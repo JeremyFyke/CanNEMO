@@ -8,7 +8,7 @@ set -e
 #                     comp_env=ENVIRONMENT_FILE \
 #                     [refcfg=cfgdir] \
 #                     [add_key=keys] \
-#                     [del_key=keys] 
+#                     [del_key=keys]
 #          Quantities in square brackets are optional
 #
 # Purpose: Create a nemo executable, along with associated diagnostic/rtd executables. Note that
@@ -17,15 +17,15 @@ set -e
 #
 # Options:
 # All options begin with a dash (-) and must appear before any other command line arg
-#   -j num_proc     ...number of cpus to use for parallel compilation
-#   -p storage_loc  ...instead of storing executables in the CWD, store them in storage_loc
-#   -h              ...show this usage message
-#   -x              ...run this script with 'set -x'
-#   -c              ...copy executables instead of linking them after building is complete
-#   -f              ...force a "clean" compile
+#   -j num_proc         ...number of cpus to use for parallel compilation
+#   -p storage_loc      ...instead of storing executables in the CWD, store them in storage_loc
+#   -h                  ...show this usage message
+#   -x                  ...run this script with 'set -x'
+#   -s [move|copy|link] ...after compiling, defines how the executables are stored (default is link)
+#   -f                  ...force a "clean" compile
 #
 # Variable definitions:
-#   srcpath=srcpath     ...location of the NEMO source code. 
+#   srcpath=srcpath     ...location of the NEMO source code.
 #   exec=name           ...name is the name of the nemo executable to be created
 #                           On successful compilation, a file by this name will be linked [by default] into the CWD.
 #                           Use -p to have them linked to a dif. location, or -s to have them saved to RUNPATH.
@@ -82,9 +82,8 @@ bail(){
 nemo_add_cpp_keys=''    # Nemo preprocessing keys to be added or removed at compile time
 nemo_del_cpp_keys=''    # Nemo preprocessing keys to be added or removed at compile time
 nemo_ref_config=''      # The reference configuration to be used with nemo_config
-copy_execs=0            # to copy the execcutable or link (0=link, 1=copy)
+storage_method="link"   # Define how the execs will be stored (copy|link|move)
 storage_loc=$(pwd)      # tells build-nemo where to store executables
-is_coupled=0            # Is this nemo build for a coupled model (0=ocean only, 1=coupled)
 comp_np=12              # Number of processors to use during compilation
 clean_compile=0         # force build-nemo to run make clean on the diag/rtds and clean the temp NEMO comp dirs
 CWD=$(pwd)
@@ -97,14 +96,14 @@ printf " ------------------- \n"
 # process command line options/arguments
 #=======================================
 # Flags
-while getopts p:j:hxdcf opt; do
+while getopts p:j:s:hxdf opt; do
     case $opt in
         j) comp_np="$OPTARG" ;;
         x) set -x ;;
-        c) copy_execs=1 ;;
         p) storage_loc="$OPTARG" ;;
+        s) storage_method="$OPTARG" ;;
         h) usage ; exit 0 ;;
-        f) clean_compile=1 ;; 
+        f) clean_compile=1 ;;
         ?) usage ; exit 1 ;;
     esac
 done
@@ -113,7 +112,7 @@ shift $(( OPTIND - 1 ))
 # Arguments
 for arg in "$@"; do
     case $arg in
-        *=*) 
+        *=*)
             var=$(echo $arg | awk -F\= '{printf "%s",$1}')
             val=$(echo $arg | awk -F\= '{printf "%s",$2}')
             case $var in
@@ -136,18 +135,21 @@ done
 #====================
 # Consistency Checks
 #====================
-# if -p was used, make the directory if needed
-if [[ -n "$storage_loc" ]]; then
-    mkdir -p $storage_loc
-fi
 
-# make sure the required arguments were given
+# make sure the required variables are set
+[[ -z "$storage_loc" ]]             && bail "-p must be followed by a directory in which to store the execs! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_source_path" ]]        && bail "srcpath must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_exec" ]]               && bail "exec must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_config" ]]             && bail "cfg must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_arch_identifier" ]]    && bail "nemo_arch must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_util_arch_file" ]]     && bail "util_arch must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
 [[ -z "$compilation_env_file" ]]    && bail "comp_env must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
+
+# make sure a valid storage method was given
+case $storage_method in
+    copy|link|move) : ;; # valid
+    *) bail "Accepted values for the storage method are 'link|copy|move'! See ${THIS_SCRIPT_PATH} -h";;
+esac
 
 # make sure the source directory exists
 [[ -d "$nemo_source_path" ]] || bail "The given srcpath ---> $nemo_source_path <--- doesn't exist!"
@@ -170,15 +172,15 @@ target_diag_execs="nemo_diag.exe nemo_diag_cmoc.exe nemo_diag_canoe.exe"
 target_rtd_execs="nemo_physical_rtd.exe nemo_carbon-cmoc_rtd.exe nemo_carbon-canoe_rtd.exe nemo_ice_rtd.exe"
 target_rbld_execs="rebuild_nemo.exe rebuild_nemo_mpi.exe"
 
-# prepends paths to diag/rtd/rbld exec lists 
+# prepends paths to diag/rtd/rbld exec lists
 #   - Note: "[^ ]*" -> matches words (strngs w/o interior spaces)
-#           "&"     -> represents the matched pattern 
+#           "&"     -> represents the matched pattern
 target_diag_execs=$(echo $target_diag_execs | sed "s#[^ ]*#${nemo_diag_build_dir}/&#g")
 target_rtd_execs=$(echo $target_rtd_execs | sed "s#[^ ]*#${nemo_rtd_build_dir}/&#g")
 target_rbld_execs=$(echo $target_rbld_execs | sed "s#[^ ]*#${nemo_rbld_build_dir}/&#g")
 
 # all non-model executables get saved without renamining, store in list
-non_model_execs="$target_diag_execs $target_rtd_execs $target_rbld_execs" 
+non_model_execs="$target_diag_execs $target_rtd_execs $target_rbld_execs"
 
 # set the working directory if it hasn't been set
 if [[ -z "$WRK_DIR" ]]; then
@@ -189,47 +191,6 @@ if [[ -z "$WRK_DIR" ]]; then
         # use working directory
         WRK_DIR=$(pwd)
     fi
-fi 
-
-#======================================
-# Coupled consideration for model comp
-#======================================
-[[ "$nemo_config" == "CCC_CANCPL_"* ]] && is_coupled=1
-if (( is_coupled == 1 )); then
-    # we must get code from the coupler repo, assumed to be clone besides the nemo source code
-    canesm_src="${nemo_source_path}/../"
-
-    # define header files and check that they exist
-    cppdef_config_file=${WRK_DIR}/config/cppdef_config.h
-    cppdef_sizes_file=${WRK_DIR}/config/cppdef_sizes.h
-    if [[ ! -f "$cppdef_config_file" ]] ; then
-        bail_msg="You are trying to compile a coupled config but ${cppdef_config_file} doesn't exist!"
-        bail "$bail_msg"
-    fi
-    if [[ ! -f "$cppdef_sizes_file" ]]; then
-        bail_msg="You are trying to compile a coupled config but ${cppdef_config_file} doesn't exist!"
-        bail "$bail_msg"
-    fi
-
-    # define other needed locations/files
-    #   - Note: we must alter the extension of the linked cpp header files to be ".h90", as the
-    #           the nemo compilation tools don't respect ".h" files.
-    nemo_external_src_dir=${nemo_source_path}/nemo/NEMO/external                                # where the "external" code sits
-    nemo_cppdef_config_link=${nemo_external_src_dir}/$(basename $cppdef_config_file .h).h90     # linked cpp config file
-    nemo_cppdef_sizes_link=${nemo_external_src_dir}/$(basename $cppdef_sizes_file .h).h90       # linked cpp sizes file
-    needed_cpl_src_file=${canesm_src}/CanCPL/src/comm/com_cpl.F90                               # orig. needed cplr src file
-    nemo_cpl_src_file=${nemo_external_src_dir}/com_cpl.F90                                      # copied (and modified) cplr src file
-
-    # link in the cpp files (cleaning if they already exist)
-    rm -f $nemo_cppdef_config_link
-    rm -f $nemo_cppdef_sizes_link
-    ln -s $cppdef_config_file $nemo_cppdef_config_link
-    ln -s $cppdef_sizes_file $nemo_cppdef_sizes_link
-
-    # copy in external coupler file, and alter inlcude statements to use the .h90 links
-    cp -f $needed_cpl_src_file $nemo_cpl_src_file
-    sed -i "s/$(basename $cppdef_config_file)/$(basename $nemo_cppdef_config_link)/g" $nemo_cpl_src_file
-    sed -i "s/$(basename $cppdef_sizes_file)/$(basename $nemo_cppdef_sizes_link)/g" $nemo_cpl_src_file
 fi
 
 #===========
@@ -269,33 +230,33 @@ echo 'makenemo '"${ARGS[@]}"
 files_to_reset="cfg.txt ${nemo_config}/cpp_${nemo_config}.fcm"
 for f in $files_to_reset; do
     is_diff=0
-    
+
     # check if the file has been changed
     git diff -s --exit-code $f || is_diff=1
-    
+
     # reset if changed
     if (( is_diff == 1 )); then
         echo "Resetting $f to HEAD"
         git checkout HEAD $f
     fi
-done 
+done
 
 #-------------------------------
 # compile exec's using makefiles
 #-------------------------------
 nemo_util_arch_file_basename=$(basename ${nemo_util_arch_file})
-for build_dir in $make_build_dirs; do 
+for build_dir in $make_build_dirs; do
     echo ""
     echo "=============================================="
     echo "    Compiling executables in $build_dir       "
     echo "=============================================="
     cd $build_dir
-   
+
     # get make template file
     ln -sf ${nemo_util_arch_file} ${nemo_util_arch_file_basename}
 
     # compile
-    if (( clean_compile == 1 )); then 
+    if (( clean_compile == 1 )); then
         make clean
     fi
     make COMPILER_TEMPLATE=${nemo_util_arch_file_basename}
@@ -309,29 +270,26 @@ for executable in $non_model_execs; do
     [[ -f "$executable" ]] || bail "$executable doesn't exist! Did the compilation fail?"
 done
 
-#==============================================
-# copy executables or link to desired directory
-#==============================================
+#==================================
+# store execs in desired directory
+#==================================
 echo ""
 echo "COMPILATION DONE"
 echo ""
+mkdir -p $storage_loc
+case $storage_method in
+    copy) storage_cmd="cp -f";;
+    link) storage_cmd="ln -s";;
+    move) storage_cmd="mv";;
+esac
 
-if (( copy_execs == 1 )); then
-    echo "Copying build-nemo target executables to $storage_loc"
-    cp -f $target_model_exec ${storage_loc}/${nemo_exec}
-    for executable in $non_model_execs; do
-        stored_exec=${storage_loc}/$(basename $executable)
-        cp -f $executable $stored_exec
-    done
-else 
-    echo "Linking build-nemo target executables to $storage_loc"
-    rm -f ${storage_loc}/${nemo_exec} ; ln -s $target_model_exec ${storage_loc}/${nemo_exec}
-    for executable in $non_model_execs; do
-        linked_exec=${storage_loc}/$(basename $executable)
-        rm -rf $linked_exec ; ln -s $executable $linked_exec
-    done
-fi
-
+rm -f ${storage_loc}/${nemo_exec}
+${storage_cmd} $target_model_exec ${storage_loc}/${nemo_exec}
+for executable in $non_model_execs; do
+    stored_exec=${storage_loc}/$(basename $executable)
+    rm -f $stored_exec
+    $storage_cmd $executable $stored_exec
+done
 echo "build-nemo: DONE!"
 
 # Return to the invocation directory
