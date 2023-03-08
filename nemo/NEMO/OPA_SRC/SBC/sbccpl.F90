@@ -238,8 +238,10 @@ CONTAINS
       !!----------------------------------------------------------------------
       INTEGER, INTENT(in) ::   k_ice    ! ice management in the sbc (=0/1/2/3)
       !!
-      INTEGER ::   jn   ! dummy loop index
-      REAL(wp), POINTER, DIMENSION(:,:) ::   zacs, zaos
+      INTEGER                           :: jn   ! dummy loop index
+      INTEGER, DIMENSION(jpsnd)         :: potential_send_order ! array that holds the HARDCODED, potential cpl send order
+                                                                !   as defined via sbc_cpl_snd
+      REAL(wp), POINTER, DIMENSION(:,:) :: zacs, zaos
       !!
       NAMELIST/namsbc_cpl/  sn_snd_temp, sn_snd_alb   , sn_snd_thick, sn_snd_crt   , sn_snd_co2,   &
          &                  sn_rcv_w10m, sn_rcv_taumod, sn_rcv_tau  , sn_rcv_dqnsdt, sn_rcv_qsr,   &
@@ -654,7 +656,23 @@ CONTAINS
       !   initialisation of the coupler  !
       ! ================================ !
 #if defined key_cancpl
-      CALL cpl_cancpl_define(jprcv, jpsnd)
+      ! tell the coupler the order of the vars being send from ssnd
+      potential_send_order = (/ jps_toce,   &
+                                jps_tice,   &
+                                jps_tmix,   &
+                                jps_albice, &
+                                jps_albmix, &
+                                jps_fice,   &
+                                jps_hice,   &
+                                jps_hsnw,   &
+                                jps_co2,    &
+                                jps_ocx1,   &
+                                jps_ocy1,   &
+                                jps_ocz1,   &
+                                jps_ivx1,   &
+                                jps_ivy1,   &
+                                jps_ivz1        /)
+      CALL cpl_cancpl_define(jprcv, jpsnd, potential_send_order)
 #else
       CALL cpl_prism_define(jprcv, jpsnd)
 #endif
