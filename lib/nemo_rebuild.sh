@@ -131,12 +131,25 @@ fi
 # Rebuild the restart files. These will be tarred below and saved alltogether, as
 # is custom for NEMO rs' historically.
 
-# Access the restart directory, and cd into it.
+# Determine the restart to use
+#   - note that we expect to use tiled_nemors for most executions,
+#       but at the beginning of a run, we may have a restart that has tiled files
+#       but is still using the nemors suffix
 modellast="mc_${runid}_${yearlast}_m${monlast}";
-inrs=${modellast}_nemors
-access $inrs $inrs nocp=off
-dir_del_list+=" $inrs"
-cd $inrs
+if fdb exists ${modellast}_tiled_nemors; then
+    inrs=${modellast}_tiled_nemors
+else
+    inrs=${modellast}_nemors
+fi
+outrs=${modellast}_nemors
+
+# Access the restart directory, and cd into it.
+#   - we add "in_*" to the input directory to differentiate
+#       between input/output restarts incase we have a tiled restart
+#       that doesn't have the new "tiled_nemors" suffix,
+#       which would result in $inrs=$outrs
+access in_${inrs} $inrs nocp=off
+cd in_${inrs}
 ln -s ../rebuild_nemo.exe .
 # Figure out the last time step, which is needed for the rs tile names.
 nn_itend=$(cat rs_time.step)
@@ -225,21 +238,20 @@ if [ -s "$fnpatt" ]; then
    mv $pfx.nc ${runid}_initial_trc.nc
 fi
 
-# Create the tar archive for the nemors and save it.
 release rebuild_nemo.exe $rbnl_file
-tar -cf ${inrs}.tar *
-# preserve time stamp from restart.nc
-touch -r ${runid}_${end_step}_restart.nc $fnpatt ${inrs}.tar
-save ${inrs}.tar ${inrs}.tar || bail "Could not save ${indir}.tar"
 cd $wrkdir
-rm -rf $inrs
 
-# since everything has gone successfully, cleanup tile directories from RUNPATH
-mkdir cleanup
-cd cleanup
-for fil in $dir_del_list; do
-   access xxx-to-del $fil
-   delete xxx-to-del
-done
-cd $wrkdir
-rm -rf cleanup
+
+# since rebuild has gone successfully, cleanup tile directories from RUNPATH,
+#   removing the input restart (inrs) if inrs==outrs (which should only happen
+#   for the initial restart)
+if [[ ${inrs} == ${outrs} ]]; then
+    dir_del_list+=" ${inrs}"
+fi
+fdb mdelete $dir_del_list
+
+# Finally, save new directory with the rebuilt files
+mkdir out_${outrs}
+mv in_${inrs}/* out_${outrs}/
+save out_${outrs} ${outrs}
+rm -rf in_${inrs} out_${outrs}
