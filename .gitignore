@@ -6,6 +6,7 @@
 tmp/
 *.swp*
 *.bak
+*.exe
 deploy.git/
 
 # ignore everything in the build directories except Makefiles and environment files
