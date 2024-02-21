@@ -9,7 +9,7 @@ set -e
 #                     srcpath=SRCPATH \
 #                     nemo_arch=NEMO_ARCH \
 #                     util_arch=MAKE_TEMPLATE \
-#                     [refcfg=cfgdir] \
+#                     refcfg=cfgdir \
 #                     [add_key=keys] \
 #                     [del_key=keys]
 #          Quantities in square brackets are optional
@@ -145,14 +145,15 @@ done
 #====================
 
 # Make sure the required arguments were given
-[[ -z "$storage_loc" ]]             && bail "-p must be followed by a directory in which to store the execs! See ${THIS_SCRIPT_NAME} -h"
+[[ -z "$storage_loc" ]]         && bail "-p must be followed by a directory in which to store the execs! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_source_path" ]]    && bail "srcpath must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_exec" ]]           && bail "exec must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_config" ]]         && bail "cfg must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_arch" ]]           && bail "nemo_arch must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
-[[ -z "$nemo_util_arch" ]]           && bail "nemo_util_arch must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
+[[ -z "$nemo_util_arch" ]]      && bail "nemo_util_arch must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
 [[ -z "$nemo_env" ]]            && bail "nemo_env must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
 [[ -z "$util_env" ]]            && bail "util_env must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
+[[ -z "$nemo_ref_config" ]]     && bail "nemo_ref_config must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
 [[ -d "$nemo_source_path" ]] || bail "The given srcpath ---> $nemo_source_path <--- doesn't exist!"
 
 # make sure a valid storage method was given
@@ -164,7 +165,6 @@ esac
 #========================
 # Set inherited variables
 #========================
-
 xiosdir=xios-2.5
 cfgdir=cfgs
 xios_exec=xios_server.exe
@@ -259,7 +259,7 @@ cd $nemo_model_build_dir
 
 # source nemo compilation environment
 echo "NEMO compilation environment file = $nemo_env"
-source ${nemo_source_path}/nemo/arch/CCCMA/$nemo_env ||
+source $nemo_env ||
     bail "Failed to source the nemo compilation environment! Is $nemo_env available?"
 
 # nemo compilation environment
@@ -271,8 +271,7 @@ if (( clean_compile == 1 )); then
 fi
 
 # build command line args into a bash array -> array needed for potential space delim list in add_key/del_key
-ARGS=( -j $comp_np -m $nemo_arch -n $nemo_config )
-[[ -n "$nemo_ref_config" ]]     && ARGS+=( -r $nemo_ref_config )
+ARGS=( -j $comp_np -m $nemo_arch -n $nemo_config -r $nemo_ref_config )
 [[ -n "$nemo_add_cpp_keys" ]]   && ARGS+=( add_key "$nemo_add_cpp_keys" )
 [[ -n "$nemo_del_cpp_keys" ]]   && ARGS+=( del_key "$nemo_del_cpp_keys" )
 
@@ -280,39 +279,14 @@ ARGS=( -j $comp_np -m $nemo_arch -n $nemo_config )
 echo 'makenemo '"${ARGS[@]}"
 ./makenemo "${ARGS[@]}"
 
-# reset the cfg.txt and cpp_${CONFIG}.fcm files to avoid dirtying the repo
-# files_to_reset="cfg.txt ${nemo_config}/cpp_${nemo_config}.fcm"
-files_to_reset="${cfgdir}/${nemo_config}/cpp_${nemo_config}.fcm"
-files_to_reset=
-
-# log cpp_${nemo_config}.fcm
-echo "${files_to_reset}:"
-cat $files_to_reset
-
-for f in $files_to_reset; do
-    is_diff=0
-
-    # check if the file has been changed
-    git diff -s --exit-code $f || is_diff=1
-
-    # reset if changed
-    if (( is_diff == 1 )); then
-        echo "Resetting $f to HEAD"
-        git checkout HEAD $f
-    fi
-done 
-
 #-------------------------------
 # compile exec's using makefiles
 #-------------------------------
 # source utility compilation environment
-util_compilation_env_file=${nemo_source_path}/nemo/arch/CCCMA/$util_env
 echo "Utility compilation environment file = $util_env"
-source $util_compilation_env_file ||
-	            bail "Failed to source the nemo compilation environment file - $util_compilation_env_file! Does it exist? Are the modules available?"
+source $util_env ||
+	            bail "Failed to source the nemo utility compilation environment file - $util_compilation_env_file! Does it exist? Are the modules available?"
 
-# COMPILER_TEMPLATE (utility arch file) is Makefile argument
-COMPILER_TEMPLATE=${nemo_source_path}/nemo/arch/CCCMA/$nemo_util_arch
 echo "Utility arch file = $nemo_util_arch"
 
 for build_dir in $make_build_dirs; do 
@@ -326,7 +300,7 @@ for build_dir in $make_build_dirs; do
     if (( clean_compile == 1 )); then 
         make clean
     fi
-    make COMPILER_TEMPLATE=$COMPILER_TEMPLATE
+    make COMPILER_TEMPLATE=$nemo_util_arch
     [[ -n "$build_dir" ]] && make
 done
 
