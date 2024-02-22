@@ -57,8 +57,14 @@ echo "#################### Start NEMO pre-processing #################"
   is_defined $runid                 || bail "nemo_prelude: runid must be defined"
   is_defined $uxxx                  || bail "nemo_prelude: uxxx must be defined"
   is_defined $nemo_exec             || bail "nemo_prelude: nemo_exec must be defined"
-  is_defined $xios_exec             || bail "nemo_prelude: xios_exec must be defined"
   is_defined $runmode               || bail "nemo_prelude: runmode must be defined"
+  is_defined $nemo_coordinates      || bail "nemo_prelude: nemo_coordinates must be defined"
+  is_defined $nemo_forcing          || bail "nemo_prelude: nemo_forcing must be defined"
+  is_defined $nemo_repo             || bail "nemo_prelude: nemo_repo must be defined"
+  if (( nemo_use_xios_server == 1 )); then
+    # we're using the xios server.. require this exec
+    is_defined $xios_exec || bail "nemo_prelude: xios_exec must be defined"
+  fi
 
   # This is the start of the simulation
   year_run_start=${run_start_time[0]:-1}
@@ -74,11 +80,9 @@ echo "#################### Start NEMO pre-processing #################"
       ! is_file ${f}_cfg && cp ${WRK_DIR}/config/namelists/${f}_cfg .
   done
   # configuration input files
-  is_defined $nemo_coordinates || bail "The variable nemo_coordinates must be defined in the configuration file."
   acc_cp domain_cfg.nc             $nemo_coordinates
 
   # Interannual forcing consideration
-  nemo_forcing=${nemo_forcing:coupled}
   if [[ $nemo_forcing == "coupled" ]]; then
     echo $nemo_forcing == "coupled": no files needed, fields from CanCPL
   elif [[ $nemo_forcing == "bulk" ]]; then
@@ -177,7 +181,7 @@ echo "#################### Start NEMO pre-processing #################"
     acc_cp geothermal_heating.nc     $nemo_geothermal_heating
   fi 
  
-  if [  $nemo_traqrs != "bio" ] && [ $nemo_nn_chldta == 1 ]; then
+  if [[  $nemo_traqrs != "bio" ]] && [[ $nemo_nn_chldta == 1 ]]; then
     is_defined $nemo_chlorophyll || bail "The variable nemo_chlorophyll must be defined in the configuration file."
     acc_cp chlorophyll.nc            $nemo_chlorophyll
   fi 
@@ -297,18 +301,8 @@ echo "#################### Start NEMO pre-processing #################"
   # Set Inherited params
   # =====================
 
-  # location of the source code
-  nemo_repo=${nemo_repo:=$CCRNSRC/CanESM/CanNEMO}
-  # Identify the location of the NEMO git repository and the commit within
-  #   that repository that is associated with the current run
-  if is_defined $nemo_ver; then
-    # Dereference this commit and ensure we have a full sha1 hash
-    nemo_ver=`(cd $nemo_repo; git rev-parse $nemo_ver)` ||
-        bail "Unable to validate runtime nemo_ver"
-  fi
-  export nemo_ver nemo_repo nemo_config
+  export nemo_repo nemo_config
   echo "### NEMO runtime: nemo_repo   = $nemo_repo"
-  echo "### NEMO runtime: nemo_ver    = $nemo_ver"
   echo "### NEMO runtime: nemo_config = $nemo_config"
 
   run_start_day=1
