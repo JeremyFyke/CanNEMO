@@ -109,7 +109,7 @@ set -x
 
         # make sure inputs exist, and run!
         if [[ -L grid_t ]] && [[ -s tnp.nc ]]; then
-          $diag_exe
+          ./${diag_exe}
         else
           bail "Inputs for $diag_exe (grid_t and tnp.nc) don't exist!"
         fi
