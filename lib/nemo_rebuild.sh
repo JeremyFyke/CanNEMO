@@ -87,15 +87,7 @@ dir_del_list=""
 # Restart will be rebuilt later.
 modellast="mc_${runid}_${yearlast}_m${monlast}";
 inrs=${modellast}_nemors
-access ${inrs}.tar ${inrs}.tar nocp=off na
-if [ -s "${inrs}.tar" ]; then
-  mkdir  ${inrs} 
-  tar -xf ${inrs}.tar -C ${inrs}
-  dir_del_list+=" ${inrs}.tar" #delete the tar and save the directory
-else
-  access $inrs $inrs nocp=on na #make a link to update the files in the directory 
-  #dir_del_list+=" $inrs" # DON'T delete the directory, files inside updated
-fi
+access $inrs $inrs nocp=off na
 [ -s "${inrs}" ]|| bail "Could not find ${inrs}"
 
 #access the coordinates files (used for lat/lon later)
@@ -291,8 +283,8 @@ fi
 cd $wrkdir
 rm coor.nc 
 
-#save the new untar ${inrs} (if already untar, file in direcotory are just kept)
- [ -e "${inrs}.tar" ] && ( save ${inrs} ${inrs} || bail "Could not save ${inrs}" )
+# save the new restart
+save ${inrs} ${inrs} || bail "Could not save ${inrs}"
 
 # since everything has gone successfully, cleanup tile directories from RUNPATH
 mkdir cleanup
