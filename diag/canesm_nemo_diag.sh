@@ -78,24 +78,24 @@ set -x
 
 # Get tn and sn from the last step of previous year
         if [ -L rsp ] ; then
+          work_dir=$(pwd)
           cd rsp
-          cdo select,name=votemper,timestep=-1 *_istate.nc tnp.nc
-          cdo select,name=vosaline,timestep=-1 *_istate.nc snp.nc
-          ncrename -O -v votemper,tn tnp.nc tnp.nc
-          ncrename -O -v vosaline,sn snp.nc snp.nc
+          cdo select,name=votemper,timestep=-1 *_istate.nc ${work_dir}/tnp.nc
+          cdo select,name=vosaline,timestep=-1 *_istate.nc ${work_dir}/snp.nc
+          ncrename -O -v votemper,tn ${work_dir}/tnp.nc ${work_dir}/tnp.nc
+          ncrename -O -v vosaline,sn ${work_dir}/snp.nc ${work_dir}/snp.nc
           cd ..
-          mv rsp/tnp.nc rsp/snp.nc ./
           release rsp
           rm -f -r dir_rsp
         fi
 
 # Get tn and sn from the last step of current year
         if [ -L rsc ] ; then
+          work_dir=$(pwd)
           cd rsc
-          cdo select,name=tn,timestep=-1 ${runid}_*_restart.nc tnc.nc
-          cdo select,name=sn,timestep=-1 ${runid}_*_restart.nc snc.nc
+          cdo select,name=tn,timestep=-1 ${runid}_*_restart.nc ${work_dir}/tnc.nc
+          cdo select,name=sn,timestep=-1 ${runid}_*_restart.nc ${work_dir}/snc.nc
           cd ..
-          mv rsc/tnc.nc rsc/snc.nc ./
           release rsc
           rm -f -r dir_rsc
         fi
