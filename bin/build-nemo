@@ -85,7 +85,7 @@ nemo_add_cpp_keys=''    # Nemo preprocessing keys to be added or removed at comp
 nemo_del_cpp_keys=''    # Nemo preprocessing keys to be added or removed at compile time
 nemo_ref_config=''      # The reference configuration to be used with nemo_config
 storage_method="link"   # Define how the execs will be stored (copy|link|move)
-storage_loc=$(pwd)      # tells build-nemo where to store executables
+storage_loc=$(pwd -P)      # tells build-nemo where to store executables
 comp_np=24              # Number of processors to use during nemo compilation
 xios_comp_np=12          # Number of processors to use during xios compilation
 debug=0                 # Set debug to 0 (turned off, regular optimizations used)
@@ -120,6 +120,7 @@ for arg in "$@"; do
             var=$(echo $arg | awk -F\= '{printf "%s",$1}')
             val=$(echo $arg | awk -F\= '{printf "%s",$2}')
             case $var in
+                xios_comp)  xios_comp="$val"   ;;       # compile xios (=1) or not (=0)
 		        xios_comp_np) xios_comp_np="$val"   ;;  # number of processors to use during xios compilation    
         		xios_arch)  xios_arch="$val"  ;;        # xios arch name
         		xios_netcdf_lib)  xios_netcdf_lib="$val" ;; # choice of netcdf library (netcdf4_par or netcdf4_seq)
@@ -129,8 +130,6 @@ for arg in "$@"; do
                 refcfg)     nemo_ref_config="$val" ;;   # name of subdir in which ref config lives
                 nemo_arch)  nemo_arch="$val" ;;         # nemo arch name
         		util_arch)  nemo_util_arch="$val" ;; # utility arch name (for RTD, REBUILD and so on)
-		        nemo_env)   nemo_env="$val";;           # filename containing the nemo compilation & execution environment
-        		util_env)   util_env="$val";;           # filename containing the utility (e.g., RTD, REBUILD, etc) environment
                 add_key)    nemo_add_cpp_keys="$val" ;; # a list of cpp keys to add before compiling nemo
                 del_key)    nemo_del_cpp_keys="$val" ;; # a list of cpp keys to remove before compiling nemo
                 *)          usage "Invalid command line arg --> $arg <--"; exit 1  ;;
@@ -151,8 +150,6 @@ done
 [[ -z "$nemo_config" ]]         && bail "cfg must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_arch" ]]           && bail "nemo_arch must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
 [[ -z "$nemo_util_arch" ]]      && bail "nemo_util_arch must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
-[[ -z "$nemo_env" ]]            && bail "nemo_env must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
-[[ -z "$util_env" ]]            && bail "util_env must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
 [[ -z "$nemo_ref_config" ]]     && bail "nemo_ref_config must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
 [[ -d "$nemo_source_path" ]] || bail "The given srcpath ---> $nemo_source_path <--- doesn't exist!"
 
@@ -165,7 +162,7 @@ esac
 #========================
 # Set inherited variables
 #========================
-xiosdir=xios-2.5
+xiosdir=xios-2.6
 cfgdir=cfgs
 xios_exec=xios_server.exe
 tooldir=tools
@@ -181,7 +178,7 @@ nemo_rbld_build_dir=${nemo_source_path}/nemo/${tooldir}/REBUILD_NEMO/src/build  
 make_build_dirs="$nemo_diag_build_dir $nemo_rtd_build_dir $nemo_rbld_build_dir"
 
 # define target executables (must be consistent with make_xios, makenemo and other makefiles)
-target_xios_exec=${nemo_xios_build_dir}/bin/xios_server.exe
+target_xios_exec=${nemo_xios_build_dir}/bin/$xios_exec
 target_model_exec=${nemo_model_build_dir}/${cfgdir}/${nemo_config}/BLD/bin/nemo.exe
 target_diag_execs="nemo_diag.exe nemo_diag_cmoc.exe nemo_diag_canoe.exe"
 target_rtd_execs="nemo_physical_rtd.exe nemo_carbon-cmoc_rtd.exe nemo_carbon-canoe_rtd.exe nemo_ice_rtd.exe"
@@ -194,7 +191,11 @@ target_diag_execs=$(echo $target_diag_execs | sed "s#[^ ]*#${nemo_diag_build_dir
 target_rtd_execs=$(echo $target_rtd_execs | sed "s#[^ ]*#${nemo_rtd_build_dir}/&#g")
 target_rbld_execs=$(echo $target_rbld_execs | sed "s#[^ ]*#${nemo_rbld_build_dir}/&#g")
 
-model_execs="$target_xios_exec $target_model_exec"
+if [[ $xios_comp -eq 1 ]]; then  
+    model_execs="$target_xios_exec $target_model_exec"
+else
+    model_execs=" $target_model_exec"
+fi
 
 # all non-model executables get saved without renamining, store in list
 non_model_execs="$target_diag_execs $target_rtd_execs $target_rbld_execs" 
@@ -242,25 +243,20 @@ ARGS=( --job $xios_comp_np --arch $xios_arch )
 
 # Create xios executable (note that arch.env is sourced inside make_xios)
 # compile only if doesn't exist or clean_compile
-stored_exec="${storage_loc}/$(basename $target_xios_exec)"
-#test the file exist that way ([ -e] do not work, why?)
-# OR Feb 3rd 2023 this still does not work | removing it from my branch
-# nemo4-bgc-cancpl-integration
-if ls $stored_exec && [[ "$clean_compile" -ne 1 ]] ; then
+if ls ${storage_loc}/$xios_exec 1> /dev/null 2>&1 && [[ "$clean_compile" -ne 1 ]]; then
 echo 'Skip make_xios...'
 else 
-echo 'make_xios '"${ARGS[@]}"
-./make_xios "${ARGS[@]}"
+    if [[ $xios_comp -eq 1 ]]; then  
+        echo 'make_xios '"${ARGS[@]}"
+        ./make_xios "${ARGS[@]}"
+    else
+        echo 'No need to compile XIOS'
+    fi
 fi
 
 # Compiling nemo
 echo "Compiling in:  ${nemo_model_build_dir}"
 cd $nemo_model_build_dir
-
-# source nemo compilation environment
-echo "NEMO compilation environment file = $nemo_env"
-source $nemo_env ||
-    bail "Failed to source the nemo compilation environment! Is $nemo_env available?"
 
 # nemo compilation environment
 echo "NEMO arch file = $nemo_arch"
@@ -282,11 +278,6 @@ echo 'makenemo '"${ARGS[@]}"
 #-------------------------------
 # compile exec's using makefiles
 #-------------------------------
-# source utility compilation environment
-echo "Utility compilation environment file = $util_env"
-source $util_env ||
-	            bail "Failed to source the nemo utility compilation environment file - $util_compilation_env_file! Does it exist? Are the modules available?"
-
 echo "Utility arch file = $nemo_util_arch"
 
 for build_dir in $make_build_dirs; do 

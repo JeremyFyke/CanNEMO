@@ -5,7 +5,6 @@
 !-----------------------------------------------------------------------
 &nampisext     !   air-sea exchange
 !-----------------------------------------------------------------------
-   ln_co2int  =  .false. ! read atm pco2 from a file (T) or constant (F)
 /
 !-----------------------------------------------------------------------
 &nampisatm     !  Atmospheric prrssure 
@@ -80,7 +79,15 @@
 !-----------------------------------------------------------------------
 /
 !-----------------------------------------------------------------------
-&nampissbc     !   parameters for inputs deposition
+&nampisbc      !   parameters for inputs deposition
+!-----------------------------------------------------------------------
+   sn_dust     = 'dust.orca.new'       ,     -1            , 'dust'        ,  .true.      , .true. , 'yearly'  , ''       , ''    , ''
+   ln_ironsed  =  .true.   ! boolean for Fe input from sediments
+   ln_ironice  =  .true.   ! boolean for Fe input from sea ice
+   ln_hydrofe  =  .true.   ! boolean for from hydrothermal vents
+/
+!-----------------------------------------------------------------------
+&nampissed     !   parameters for sediments mobilization
 !-----------------------------------------------------------------------
 /
 !-----------------------------------------------------------------------
@@ -94,6 +101,7 @@
 !-----------------------------------------------------------------------
 &nampisdmp     !   Damping 
 !-----------------------------------------------------------------------
+   nn_pisdmp    =  5840       !  Frequency of Relaxation
 /
 !-----------------------------------------------------------------------
 &nampismass    !   Mass conservation

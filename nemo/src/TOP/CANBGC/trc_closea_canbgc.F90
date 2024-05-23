@@ -11,11 +11,12 @@ MODULE trc_closea_canbgc
   !!                  !  location ./CanNEMO_tmp_src/nemo/tools/DOMAINcfg/
 	!!----------------------------------------------------------------------
 
-  USE par_oce         !: access jq* indices declaration
-  USE dom_oce         !: access tmask declaration
+    USE par_oce         !: access jq* indices declaration
+    USE dom_oce         !: access tmask declaration
+    USE iom            !  I/O manager
 
 	IMPLICIT NONE
-  PRIVATE
+    PRIVATE
   
     REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) :: tmask_bgc_closea !: make the mask real(wp)
 
@@ -25,7 +26,6 @@ CONTAINS
      
     SUBROUTINE trc_closea_init(read_var_flag)
     !
-    USE iom
     USE lib_mpp , ONLY: ctl_stop
     !
     LOGICAL, OPTIONAL, INTENT(in) :: read_var_flag   ! 
@@ -74,10 +74,10 @@ CONTAINS
       IF ( lwp )  WRITE(numout,*) 'trc_closea_init: prepping closed sea mask for BGCMs'
       IF ( lwp )  WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
       IF ( lwp )  WRITE(numout,*)
-      CALL iom_open('domain_cfg.nc', inum)
+      CALL iom_open(cn_domcfg, inum)
       varid = iom_varid(inum, 'closea_bgc_mask', ldstop = .false.)
       IF( varid > 0 ) THEN  ! the mask exists
-        CALL iom_get(inum, jpdom_data,'closea_bgc_mask',zdata_in(:,:), lrowattr=ln_use_jattr)
+        CALL iom_get(inum, jpdom_global,'closea_bgc_mask',zdata_in(:,:))
         CALL iom_close(inum)
         DO jk = 1, jpk
           tmask_bgc_closea(:,:,jk) = zdata_in(:,:)*tmask(:,:,jk)

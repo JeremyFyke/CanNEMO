@@ -29,7 +29,7 @@ MODULE cmocnzd
 
    USE trc_closea_canbgc  !  tmask_bgc_closea
 
-   USE prtctl_trc      !  print control for debugging
+   USE prtctl      !  print control for debugging
    USE iom             !  I/O manager
 
    ! timing modules
@@ -52,7 +52,8 @@ MODULE cmocnzd
    !
    !!* Substitution
 !#  include "top_substitute.h90"
-#  include "vectopt_loop_substitute.h90"
+!#  include "vectopt_loop_substitute.h90"
+#  include "domzgr_substitute.h90"
    !!----------------------------------------------------------------------
    !! NEMO/TOP 3.3 , NEMO Consortium (2010)
    !! $Id: p4zmort.F90 3295 2012-01-30 15:49:07Z cetlod $ 
@@ -65,7 +66,7 @@ CONTAINS
    !! Remineralization into nitrate
    !!----------------------------------------------------------------------
    !
-   SUBROUTINE cmoc_rem( kt, jnt )
+   SUBROUTINE cmoc_rem( kt, jnt, Kbb, Kmm, Krhs )
       !!---------------------------------------------------------------------
       !!                     ***  ROUTINE p4z_rem  ***
       !!
@@ -78,6 +79,7 @@ CONTAINS
       USE lib_mpp, ONLY   : ctl_stop
       ! O Riche Feb 8th 2023
       INTEGER, INTENT(in) ::   kt, jnt ! ocean time step
+      INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
       !!---------------------------------------------------------------------
       INTEGER  :: ji, jj, jk                                      ! loop indices 
       REAL(wp) :: zcompaph , ztortp , zrespp , zmortp , zfactch
@@ -114,9 +116,10 @@ CONTAINS
             DO ji = 1, jpi
                redet(ji,jj,jk) = reref_cmoc * xstepb &
                &                 * exp ( -ed_cmoc * 1e3_wp / 8.31_wp *         &
-               &                 ( 1._wp / ( tsn(ji,jj,jk,jp_tem) + 273.15_wp  &
+               &                 ( 1._wp / ( ts(ji,jj,jk,jp_tem,Kmm) + 273.15_wp  &
                &                 + rtrn ) - 1._wp / ( tvm_cmoc + 273.15_wp )   &
-               &                 )      ) * trb(ji,jj,jk,jqpoc) * tmask_bgc_closea(ji,jj,jk)
+               &                 )      ) * MAX(tr(ji,jj,jk,jqpoc, Kbb),0.)        &
+               &                 * tmask_bgc_closea(ji,jj,jk)
                rnresult(ji,jj,jk) = redet(ji,jj,jk)
             END DO
          END DO 
@@ -126,12 +129,12 @@ CONTAINS
       !     Update the arrays TRA which contain the biological sources and sinks
       !     --------------------------------------------------------------------
       DO jk = 1, jpkm1
-         tra(:,:,jk,jqpoc) = tra(:,:,jk,jqpoc) - redet(:,:,jk) 
-         tra(:,:,jk,jqno3) = tra(:,:,jk,jqno3) + redet(:,:,jk) 
-         tra(:,:,jk,jqoxy) = tra(:,:,jk,jqoxy) - redet(:,:,jk) 
-         tra(:,:,jk,jqdic) = tra(:,:,jk,jqdic) + redet(:,:,jk) 
-         tra(:,:,jk,jqtal) = tra(:,:,jk,jqtal) - redet(:,:,jk) * ncrr_cmoc
-         ! tra(:,:,jk,jqdnt) = tra(:,:,jk,jqdnt) + redet(:,:,jk) 
+         tr(:,:,jk,jqpoc, Krhs) = tr(:,:,jk,jqpoc, Krhs) - redet(:,:,jk) 
+         tr(:,:,jk,jqno3, Krhs) = tr(:,:,jk,jqno3, Krhs) + redet(:,:,jk) 
+         tr(:,:,jk,jqoxy, Krhs) = tr(:,:,jk,jqoxy, Krhs) - redet(:,:,jk) 
+         tr(:,:,jk,jqdic, Krhs) = tr(:,:,jk,jqdic, Krhs) + redet(:,:,jk) 
+         tr(:,:,jk,jqtal, Krhs) = tr(:,:,jk,jqtal, Krhs) - redet(:,:,jk) * ncrr_cmoc
+         ! tr(:,:,jk,jqdnt, Krhs) = tr(:,:,jk,jqdnt, Krhs) + redet(:,:,jk) 
       END DO
 
       ! O Riche Feb 8th 2023      
@@ -144,10 +147,10 @@ CONTAINS
       ! O Riche Feb 8th 2023      
       !
       ! print mean trends (used for debugging)
-      IF(ln_ctl)   THEN
+      IF( sn_cfctl%l_prttrc )   THEN
        WRITE(charout, FMT="('rem')")
-       CALL prt_ctl_trc_info(charout)
-       CALL prt_ctl_trc(tab4d=tra, mask=tmask_bgc_closea, clinfo=ctrcnm)
+       CALL prt_ctl_info(charout, cdcomp = 'top')
+       CALL prt_ctl(tab4d_1=tr(:,:,:,:,Krhs), mask1=tmask_bgc_closea, clinfo=ctrcnm)
       ENDIF
       !
       ! O Riche Feb 8th 2023
@@ -159,8 +162,9 @@ CONTAINS
   END SUBROUTINE cmoc_rem
 
   
-  SUBROUTINE cmoc_rem_denit
+  SUBROUTINE cmoc_rem_denit( Kmm ) 
       !
+      INTEGER, INTENT(in) ::  Kmm  ! time level indices
       INTEGER  :: ji, jj, jk         
       !!!
       ! O Riche Oct 27th 2022
@@ -184,7 +188,7 @@ CONTAINS
          DO jj = 1, jpj
             DO ji = 1, jpi
                 redettot(ji,jj) = redettot(ji,jj) + redet(ji,jj,jk)          &
-                &                                 * e3t_n(ji,jj,jk)          &
+                &                                 * e3t(ji,jj,jk,Kmm)          &
                 &                                 * tmask_bgc_closea(ji,jj,jk)
             END DO
           END DO 
@@ -260,7 +264,7 @@ CONTAINS
    !! Zooplankton grazing
    !!----------------------------------------------------------------------
    !
-  SUBROUTINE cmoc_zoo( kt, jnt )
+  SUBROUTINE cmoc_zoo( kt, jnt, Kbb, Kmm, Krhs )
       !!---------------------------------------------------------------------
       !!                     ***  ROUTINE p4z_micro  ***
       !!
@@ -269,9 +273,10 @@ CONTAINS
       !! ** Method  : - forward time integration (Euler or Leapfrog)
       !!---------------------------------------------------------------------
       INTEGER, INTENT(in) ::   kt, jnt
+      INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
       !!---------------------------------------------------------------------
       INTEGER  :: ji, jj, jk
-      REAL(wp) :: zcompaph
+      REAL(wp) :: zcompaph, zcompazo, zcompach
       REAL(wp) :: zgrapoc
       REAL(wp) :: zgrazpcmoc
       CHARACTER (len=25) :: charout
@@ -306,50 +311,54 @@ CONTAINS
          DO jj = 1, jpj
             DO ji = 1, jpi
 
-               ! Conserve the PISCES code principle of a minimum phytoplankton biomass
-               zcompaph  = MAX( ( trb(ji,jj,jk,jqphy) - xthreshphy ), 0.e0 )
+               ! set upper and lower limits to phytoplankton biomass
+               zcompaph = MAX( tr(ji,jj,jk,jqphy, Kbb) , 1.e-8 )
+               zcompaph = MIN( zcompaph , 1.e-5 )              ! upper limit of 1e-5 molC/L or ~1.5 mmolN/m^3, 98.3% saturation for kp_cmoc = 0.2 mmolN m^-3
+               zcompazo = MAX( tr(ji,jj,jk,jqzoo, Kbb), 0.)
                !
                ! Convert kp_cmoc from uM N (mmol N m^-3) to mol C L^-1 with 1e-6_wp * cnrr_cmoc
                ! lambda formula in Zahariev et al 2008
                ! grazing tendency
-               zgrazpcmoc = xstepb  * rm_cmoc * zcompaph  * trb(ji,jj,jk,jqphy)  /       &
+               zgrazpcmoc = xstepb  * rm_cmoc * zcompaph  * zcompaph  /       &
                &            ( kp_cmoc * 1e-6_wp * cnrr_cmoc * kp_cmoc * 1e-6_wp *        &
-               &             cnrr_cmoc + trb(ji,jj,jk,jqphy)                             &
-               &            * trb(ji,jj,jk,jqphy) + rtrn ) * trb(ji,jj,jk,jqzoo)
+               &             cnrr_cmoc + zcompaph                             &
+               &            * zcompaph + rtrn ) * zcompazo
                ! POC tendency due to detritus fraction of grazed phytoplankton
                zgrapoc   = ( 1._wp - ga_cmoc ) * zgrazpcmoc
 
                ! zooplankton tendencies
-               tra(ji,jj,jk,jqzoo) = tra(ji,jj,jk,jqzoo) & 
+               tr(ji,jj,jk,jqzoo, Krhs) = tr(ji,jj,jk,jqzoo, Krhs) & 
                ! grazing
                &                     +  ga_cmoc * zgrazpcmoc &
                ! linear mortality and loss to POC
-               &                     - ( mzn_cmoc + mzd_cmoc ) * xstepb * trb(ji,jj,jk,jqzoo) &
+               &                     - ( mzn_cmoc + mzd_cmoc ) * xstepb * zcompazo &
                ! quadratic mortality ( convert mz2_cmoc from (molN m^-3)^-1 to (molC L^-1)^-1 )
-               &                     - mz2_cmoc * ncrr_cmoc * 1e3_wp                          &
-               &                      * xstepb * trb(ji,jj,jk,jqzoo) * trb(ji,jj,jk,jqzoo)
+               &                     - mz2_cmoc * ncrr_cmoc * 1.e3_wp                          &
+               &                      * xstepb * zcompazo * zcompazo
 
                ! contribution to phytoplankton and POC 
-               tra(ji,jj,jk,jqphy) = tra(ji,jj,jk,jqphy) - zgrazpcmoc
-               tra(ji,jj,jk,jqnch) = tra(ji,jj,jk,jqnch) - zgrazpcmoc * trb(ji,jj,jk,jqnch)/(trb(ji,jj,jk,jqphy)+rtrn)
-               tra(ji,jj,jk,jqpoc) = tra(ji,jj,jk,jqpoc) + zgrapoc
+               zcompaph = MAX( tr(ji,jj,jk,jqphy, Kbb), 0.)
+               zcompach = MAX( tr(ji,jj,jk,jqnch, Kbb), 0.)
+               tr(ji,jj,jk,jqphy, Krhs) = tr(ji,jj,jk,jqphy, Krhs) - zgrazpcmoc
+               tr(ji,jj,jk,jqnch, Krhs) = tr(ji,jj,jk,jqnch, Krhs) - zgrazpcmoc * zcompach/(zcompaph+rtrn)
+               tr(ji,jj,jk,jqpoc, Krhs) = tr(ji,jj,jk,jqpoc, Krhs) + zgrapoc
 
                ! mortality contribution to nutrients, carbon and oxygen cycle
-               tra(ji,jj,jk,jqno3) = tra(ji,jj,jk,jqno3) + mzn_cmoc * xstepb * trb(ji,jj,jk,jqzoo)
-               tra(ji,jj,jk,jqoxy) = tra(ji,jj,jk,jqoxy) - mzn_cmoc * xstepb * trb(ji,jj,jk,jqzoo)
-               tra(ji,jj,jk,jqdic) = tra(ji,jj,jk,jqdic) + mzn_cmoc * xstepb * trb(ji,jj,jk,jqzoo)
-               tra(ji,jj,jk,jqtal) = tra(ji,jj,jk,jqtal) - mzn_cmoc * xstepb * trb(ji,jj,jk,jqzoo) * ncrr_cmoc               
-               tra(ji,jj,jk,jqpoc) = tra(ji,jj,jk,jqpoc) + mzd_cmoc * xstepb * trb(ji,jj,jk,jqzoo) &
-               &                    + ncrr_cmoc * 1e3_wp * mz2_cmoc * xstepb * trb(ji,jj,jk,jqzoo) * trb(ji,jj,jk,jqzoo)
+               tr(ji,jj,jk,jqno3, Krhs) = tr(ji,jj,jk,jqno3, Krhs) + mzn_cmoc * xstepb * zcompazo
+               tr(ji,jj,jk,jqoxy, Krhs) = tr(ji,jj,jk,jqoxy, Krhs) - mzn_cmoc * xstepb * zcompazo
+               tr(ji,jj,jk,jqdic, Krhs) = tr(ji,jj,jk,jqdic, Krhs) + mzn_cmoc * xstepb * zcompazo
+               tr(ji,jj,jk,jqtal, Krhs) = tr(ji,jj,jk,jqtal, Krhs) - mzn_cmoc * xstepb * zcompazo * ncrr_cmoc               
+               tr(ji,jj,jk,jqpoc, Krhs) = tr(ji,jj,jk,jqpoc, Krhs) + mzd_cmoc * xstepb * zcompazo &
+               &                    + ncrr_cmoc * 1.e3_wp * mz2_cmoc * xstepb * zcompazo * zcompazo
                ! O Riche Oct 28th 2022 ! This is not yet implemented.
-               ! tra(ji,jj,jk,jqdnt) = tra(ji,jj,jk,jqdnt) + mzn_cmoc * xstepb * trb(ji,jj,jk,jqzoo)
+               ! tr(ji,jj,jk,jqdnt, Krhs) = tr(ji,jj,jk,jqdnt, Krhs) + mzn_cmoc * xstepb * tr(ji,jj,jk,jqzoo, Kbb)
                !
                ! O Riche Feb9th 2023
                zgrapoc0(ji,jj,jk)    = zgrazpcmoc                                   ! Grazing
                zgrazpcmoc0(ji,jj,jk) = zgrapoc                                      ! Detritus to POC
-               mzn_cmoc0(ji,jj,jk)   = mzn_cmoc  * xstepb * trb(ji,jj,jk,jqzoo)      ! exudation (nitrogen)
-               mzd_cmoc0(ji,jj,jk)   = mzd_cmoc  * xstepb * trb(ji,jj,jk,jqzoo)      ! Linear mortality and below is quadratic mort.
-               mz2_cmoc0(ji,jj,jk)   = ncrr_cmoc * xstepb * 1e3_wp * mz2_cmoc * trb(ji,jj,jk,jqzoo) * trb(ji,jj,jk,jqzoo)
+               mzn_cmoc0(ji,jj,jk)   = mzn_cmoc  * xstepb * tr(ji,jj,jk,jqzoo, Kbb)      ! exudation (nitrogen)
+               mzd_cmoc0(ji,jj,jk)   = mzd_cmoc  * xstepb * tr(ji,jj,jk,jqzoo, Kbb)      ! Linear mortality and below is quadratic mort.
+               mz2_cmoc0(ji,jj,jk)   = ncrr_cmoc * xstepb * 1e3_wp * mz2_cmoc * tr(ji,jj,jk,jqzoo, Kbb) * tr(ji,jj,jk,jqzoo, Kbb)
                ! O Riche Feb9th 2023
                !
             END DO
@@ -373,10 +382,10 @@ CONTAINS
       DEALLOCATE( mzn_cmoc0, mzd_cmoc0  , mz2_cmoc0 )
       ! O Riche Feb9th 2023
       !
-      IF(ln_ctl)   THEN  ! print mean trends (used for debugging)
+      IF( sn_cfctl%l_prttrc )   THEN  ! print mean trends (used for debugging)
          WRITE(charout, FMT="('zoo')")
-         CALL prt_ctl_trc_info(charout)
-         CALL prt_ctl_trc(tab4d=tra, mask=tmask_bgc_closea, clinfo=ctrcnm)
+         CALL prt_ctl_info(charout, cdcomp = 'top')
+         CALL prt_ctl(tab4d_1=tr(:,:,:,:,Krhs), mask1=tmask_bgc_closea, clinfo=ctrcnm)
       ENDIF
       !
       IF( ln_timing )  CALL timing_stop('cmoc_zoo')
@@ -433,7 +442,7 @@ CONTAINS
    !!----------------------------------------------------------------------
    !
 
-  SUBROUTINE cmoc_mort( kt, jnt )
+  SUBROUTINE cmoc_mort( kt, jnt , Kbb, Kmm, Krhs)
       !!---------------------------------------------------------------------
       !!                     ***  ROUTINE p4z_mort  ***
       !!
@@ -446,9 +455,10 @@ CONTAINS
       USE lib_mpp, ONLY   : ctl_stop
       ! O Riche Feb 8th 2023      
       INTEGER, INTENT(in) ::   kt, jnt ! ocean time step
+      INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
       !!---------------------------------------------------------------------
       INTEGER  :: ji, jj, jk                                      ! loop indices
-      REAL(wp) :: zcompaph , ztortp , zrespp , zmortp , zfactch   ! working variables
+      REAL(wp) :: zcompaph, ztortp, zrespp, zmortp, zfactch   ! working variables
       ! O Riche Feb 8th 2023
       INTEGER  :: ierr    ! allocate error integer flag
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: mpresult         ! diag array
@@ -476,11 +486,13 @@ CONTAINS
          DO jj = 1, jpj
             DO ji = 1, jpi
                ! Note: conserve the PISCES practice of minimum phyto biomass (see zcompaph below)
-               zcompaph = MAX( ( trb(ji,jj,jk,jqphy) - 1e-8 ), 0.e0 )
+               zcompaph = MAX( ( tr(ji,jj,jk,jqphy, Kbb) - 1e-8 ), 0.e0 )
                
                ! Quadratic mortality
                ! <CMOC code OR 10/19/2015> 1e.3_wp convert (umol? OR Nov 2022) L^-1 to (mol ? OR Nov 2022) m^-3 ; use xstepb the global constant to convert to d^-1
-               zrespp = mpd2_cmoc * ncrr_cmoc * 1.e3_wp * xstepb * zcompaph * trb(ji,jj,jk,jqphy)
+               ! this is not strictly correct as the threshold should really only be applied to linear mortality
+               ! but zcompaph * tr(...jqphy,Kbb) can be negative
+               zrespp = mpd2_cmoc * ncrr_cmoc * 1.e3_wp * xstepb * zcompaph * zcompaph
 
                !  Linear mortality
                ztortp = mpd_cmoc * xstepb * zcompaph
@@ -490,11 +502,11 @@ CONTAINS
 
                !   Update the arrays TRA which contains the biological sources and sinks
                !   Calculate the chlorophyll to phytoplankton ratio
-               zfactch = trb(ji,jj,jk,jqnch)/(trb(ji,jj,jk,jqphy)+rtrn)
+               zfactch = MAX(tr(ji,jj,jk,jqnch, Kbb),0.)/(MAX(tr(ji,jj,jk,jqphy, Kbb),0.)+rtrn)
 
-               tra(ji,jj,jk,jqphy) = tra(ji,jj,jk,jqphy) - zmortp
-               tra(ji,jj,jk,jqnch) = tra(ji,jj,jk,jqnch) - zmortp * zfactch
-               tra(ji,jj,jk,jqpoc) = tra(ji,jj,jk,jqpoc) + zmortp      
+               tr(ji,jj,jk,jqphy, Krhs) = tr(ji,jj,jk,jqphy, Krhs) - zmortp
+               tr(ji,jj,jk,jqnch, Krhs) = tr(ji,jj,jk,jqnch, Krhs) - zmortp * zfactch
+               tr(ji,jj,jk,jqpoc, Krhs) = tr(ji,jj,jk,jqpoc, Krhs) + zmortp      
       ! O Riche Feb 8th 2023               
                mpresult(ji,jj,jk)  = zmortp
       ! O Riche Feb 8th 2023               
@@ -511,10 +523,10 @@ CONTAINS
       ! O Riche Feb 8th 2023      
       !
       ! print mean trends (used for debugging)
-      IF(ln_ctl)   THEN
+      IF( sn_cfctl%l_prttrc )   THEN
        WRITE(charout, FMT="('mort')")
-       CALL prt_ctl_trc_info(charout)
-       CALL prt_ctl_trc(tab4d=tra, mask=tmask_bgc_closea, clinfo=ctrcnm)
+       CALL prt_ctl_info(charout, cdcomp = 'top')
+       CALL prt_ctl(tab4d_1=tr(:,:,:,:,Krhs), mask1=tmask_bgc_closea, clinfo=ctrcnm)
       ENDIF
       !
       ! O Riche Feb 8th 2023
@@ -568,3 +580,4 @@ CONTAINS
 
 
 END MODULE cmocnzd
+

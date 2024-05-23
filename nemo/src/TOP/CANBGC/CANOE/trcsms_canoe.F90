@@ -28,6 +28,7 @@ MODULE trcsms_canoe
    !
    USE canoetemp          ! CanOE temperature dependencies module   
    USE canoeprod          ! CanOE PP module
+   USE canoenzd           ! CanOE grazing/mortality/remineralization module
 
    IMPLICIT NONE
    PRIVATE
@@ -47,7 +48,7 @@ MODULE trcsms_canoe
    !!----------------------------------------------------------------------
 CONTAINS
 
-   SUBROUTINE trc_sms_canoe( kt )
+   SUBROUTINE trc_sms_canoe( kt, Kbb, Kmm, Krhs )
       !!----------------------------------------------------------------------
       !!                     ***  trc_sms_canoe  ***
       !!
@@ -60,7 +61,8 @@ CONTAINS
       USE trcsrc_canbgc             ! loading external files/sources
       !
       INTEGER, INTENT(in) ::   kt   ! ocean time-step index
-      INTEGER  ::  jnt			        ! time (-step) splitting index
+      INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
+      INTEGER  ::  jnt              ! time (-step) splitting index
       INTEGER  ::  jn, ji, jj, jk   ! dummy loop indices
       INTEGER  ::  zrfact           ! working variable      
       INTEGER  ::  jp_tot           ! jp_bgc+jp_cmoc
@@ -76,7 +78,7 @@ CONTAINS
       IF(lwp) WRITE(numout,*) ' trc_sms_canoe:  CANOE model'
       IF(lwp) WRITE(numout,*) ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~'
       !
-      ! Sum of all the tracers shared TOP + CMOC
+      ! Sum of all the tracers shared TOP + CANOE
       jp_tot = jp_bgc + jp_canoe
       !
       ALLOCATE(rnegtr2(jpi,jpj,jpk))      
@@ -124,25 +126,15 @@ CONTAINS
           IF(lwp) write(numout,*) ' New chemical constants and various rates for biogeochemistry at new day : ', nday_year
           IF(lwp) write(numout,*) '~~~~~~'
           !
-          CALL trc_che_2D( kt )   ! computation of carbon chemistry constants
-          ! initialize the chemical constants
-          ! JC's 2D carbon chem mode 
-          !
-        !  
+          CALL trc_che_2D( kt, Kmm )   ! computation of carbon chemistry constants
         ELSE
             WRITE(numout,*)
             WRITE(numout,*) 'Should something be done for the restart mode here? Nothing coded here yet, some code exists in TOP/trcini.F90 to take care of this though.'
             WRITE(numout,*)
         ENDIF
-          !
+         !
       ENDIF
       ! 
-      ! Do we need this or is this covered at least partly by all the new
-      ! external sources subroutines, e.g. trcsrc.F90 modules.
-      ! anything else to add?
-      ! ?IF( ll_sbc ) CALL p4z_sbc( kt )   ! external sources of nutrients
-      ! Do we need a CMOC- and CanOE-specific *_sbc.F90 file?
-      !
       IF( qndayflxtr /= nday_year ) THEN      ! New days
         !
         qndayflxtr = nday_year
@@ -151,18 +143,15 @@ CONTAINS
         IF(lwp) write(numout,*) ' New chemical constants and various rates for biogeochemistry at new day : ', nday_year
         IF(lwp) write(numout,*) '~~~~~~'
   
-        CALL trc_che_2D( kt )           ! computation of carbon chemistry constants
-        ! initialize the chemical constants
-        ! JC's 2D carbon chem mode 
+        CALL trc_che_2D( kt,Kmm )           ! computation of carbon chemistry constants
             !
       ENDIF  
       !
       ! Update temperature dependencies
-      ! use for BGC rates
-      CALL canoe_temp
+      CALL canoe_temp( Kmm )
       !
       DO jn = 1, jp_tot                    !   Store the tracer concentrations before entering CMOC
-        rtrbbio(:,:,:,jn) = trb(:,:,:,jn)
+        rtrbbio(:,:,:,jn) = tr(:,:,:,jn, Kbb)
       END DO
       !  
       DO jnt = 1, qnrdttrc             ! Potential time splitting if requested
@@ -171,50 +160,45 @@ CONTAINS
         ! This is the equivalent of p4z_bio call
         ! in trcsms_pisces.F90/CanESM5/CANOE
         !
-        ! trcsink calls go here according to p4z_bio
-        ! O Riche Jan 18th 2023
-        ! will have to make sure the time stepping scheme
-        ! properly work with NEMO4/PISCES/TRP infrastructure
-        ! before activating.
-	      !
-        ! Test print narea
         WRITE(numout,*)
         WRITE(numout,*) 'time step            #', kt
         WRITE(numout,*) 'split loop iteration #', jnt
         WRITE(numout,*) 'narea                #', narea
         WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
         CALL FLUSH(numout)
-	      !
-        ! CALL canoe_sink( kt , jnt )     ! particule sinking 
-	      !
+       !
+        CALL canoe_sink( kt , jnt, Kbb, Kmm, Krhs )     ! particle sinking 
+       !
         !!!!!!!!!!! CALL trc_opt_stairs( kt, jnt )       ! test PAR vert profile.
-        ! CALL trc_opt( kt, jnt )       ! 3-band PAR attenuation
-        !
-	      ! call CanOE production S/R
-        ! CALL canoe_prod( kt, jnt )
+         CALL trc_opt( kt, jnt, Kmm )       ! 3-band PAR attenuation
+       !
+       ! call CanOE production S/R
+         CALL canoe_prod( kt, jnt, Kbb, Kmm, Krhs  )
+         CALL canoe_meso( kt, jnt, Kbb, Kmm, Krhs )
+         CALL canoe_mzoo( kt, jnt, Kbb, Kmm, Krhs )
+         CALL canoe_mort1( kt, jnt, Kbb, Kmm, Krhs  )
+         CALL canoe_mort2( kt, jnt, Kbb, Kmm, Krhs  )
+         CALL canoe_rem( kt, jnt, Kbb, Kmm, Krhs  )
+         CALL trc_src_fedep( kt, Kbb, Kmm, Krhs )
+         CALL trc_src_fesed( Kbb, Kmm, Krhs )
+         CALL trc_n2fx_canoe( kt, jnt, Kbb, Kmm, Krhs )
         !
         ! Initialize rnegtr2, if no call to trc_xnegtr tra used w/o correction
         rnegtr2(:,:,:) = 1._wp
         !
-        IF( ln_canoenegtr )  CALL trc_xnegtr( 1, jp_tot, rnegtr2 )   !!! O Riche Nov 8th 2022 ! reside in sms_top_canbgc.F90
+        IF( ln_canoenegtr )  CALL trc_xnegtr( 1, jp_tot, Kbb, Kmm, Krhs, rnegtr2 )   !!! O Riche Nov 8th 2022 ! reside in sms_top_canbgc.F90
         DO jn = 1, jp_tot
-          trb(:,:,:,jn) = trb(:,:,:,jn) + rnegtr2(:,:,:) * tra(:,:,:,jn)        
-          tra(:,:,:,jn) = 0._wp
+          tr(:,:,:,jn, Kbb) = tr(:,:,:,jn, Kbb) + rnegtr2(:,:,:) * tr(:,:,:,jn, Krhs)        
+          tr(:,:,:,jn, Krhs) = 0._wp
         END DO
         !  
-        !!!!!!! End   of "p4zbio" block !!!!!!!        
-        !
-        !!!!!!! Start of "p4zsed" block !!!!!!!
-        !
-        !!!!!!! End   of "p4zsed" block !!!!!!!
-        !
-	  CALL trc_flx( kt )     ! compute air-sea gas exchange 
-	!
+        CALL trc_flx( kt, Kbb, Kmm, Krhs )     ! compute air-sea gas exchange 
+      !
       END DO
       !
       DO jn = 1, jp_tot
-        tra(:,:,:,jn) = ( trb(:,:,:,jn) - rtrbbio(:,:,:,jn) ) * qfactr
-        trb(:,:,:,jn) = rtrbbio(:,:,:,jn)
+        tr(:,:,:,jn, Krhs) = ( tr(:,:,:,jn, Kbb) - rtrbbio(:,:,:,jn) ) * qfactr
+        tr(:,:,:,jn, Kbb) = rtrbbio(:,:,:,jn)
         rtrbbio(:,:,:,jn) = 0._wp
       END DO
       !
@@ -224,24 +208,23 @@ CONTAINS
       !CALL total_element(totfe,totn)
       !WRITE(numout,*) totfe, totn
       !
-      !
       IF( l_trdtrc )  ALLOCATE( ztrmyt(jpi,jpj,jpk) )
 
       ! Save the trends in the mixed layer
       IF( l_trdtrc ) THEN
           DO jn = 1, jp_tot
-            ztrmyt(:,:,:) = tra(:,:,:,jn)
-            CALL trd_trc( ztrmyt, jn, jptra_sms, kt )   ! save trends
+            ztrmyt(:,:,:) = tr(:,:,:,jn, Krhs)
+            CALL trd_trc( ztrmyt, jn, jptra_sms, kt, Kmm )   ! save trends
           END DO
           DEALLOCATE( ztrmyt )
       END IF
-	  
+  
       !
       IF( ln_timing )   CALL timing_stop('trc_sms_canoe')
       !
    END SUBROUTINE trc_sms_canoe
    
-   SUBROUTINE total_element(totfe,totn)
+   SUBROUTINE total_element(totfe,totn, Kmm)
       !!---------------------------------------------------------------------
       !!                     ***  ROUTINE total_element  ***
       !!
@@ -251,6 +234,7 @@ CONTAINS
       USE lib_fortran,   ONLY: glob_sum
       USE sms_canoe,     ONLY: rr_c2n, rr_fe2c
       !
+      INTEGER, INTENT(in) ::    Kmm  ! time level indices
       REAL(wp) :: totfe, totn
       !!---------------------------------------------------------------------
 
@@ -258,18 +242,18 @@ CONTAINS
       totn  = 0._wp
 
       totn = glob_sum( 'total_element',                                   &
-                         (   (trn(:,:,:,jqno3)   + trn(:,:,:,jrnh4)       &
-      &                     + trn(:,:,:,jrnn)  + trn(:,:,:,jrdn))*rr_c2n  &
-      &                     + trn(:,:,:,jrzoo) + trn(:,:,:,jrmes)         &
-      &                     + trn(:,:,:,jrpoc) + trn(:,:,:,jrgoc)  ) * cvol(:,:,:)  )
+                         (   (tr(:,:,:,jqno3, Kmm)   + tr(:,:,:,jrnh4, Kmm)       &
+      &                     + tr(:,:,:,jrnn, Kmm)  + tr(:,:,:,jrdn, Kmm))*rr_c2n  &
+      &                     + tr(:,:,:,jrzoo, Kmm) + tr(:,:,:,jrmes, Kmm)         &
+      &                     + tr(:,:,:,jrpoc, Kmm) + tr(:,:,:,jrgoc, Kmm)  ) * cvol(:,:,:)  )
       totn = totn/rr_c2n
 
       ! zoo and poc concs are in C units
 
       totfe = glob_sum( 'total_element',                                               &
-                          (   trn(:,:,:,jrfer) + trn(:,:,:,jrdfe) + trn(:,:,:,jrnfe)   &
-      &                     + trn(:,:,:,jrzoo)*rr_fe2c + trn(:,:,:,jrmes)*rr_fe2c      &
-      &                     + trn(:,:,:,jrpoc)*rr_fe2c + trn(:,:,:,jrgoc)*rr_fe2c  ) * cvol(:,:,:)  )
+                          (   tr(:,:,:,jrfer, Kmm) + tr(:,:,:,jrdfe, Kmm) + tr(:,:,:,jrnfe, Kmm)   &
+      &                     + tr(:,:,:,jrzoo, Kmm)*rr_fe2c + tr(:,:,:,jrmes, Kmm)*rr_fe2c      &
+      &                     + tr(:,:,:,jrpoc, Kmm)*rr_fe2c + tr(:,:,:,jrgoc, Kmm)*rr_fe2c  ) * cvol(:,:,:)  )
 
       !
    END SUBROUTINE total_element
@@ -289,3 +273,5 @@ CONTAINS
 
    !!======================================================================
 END MODULE trcsms_canoe
+
+

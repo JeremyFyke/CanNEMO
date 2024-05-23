@@ -83,12 +83,23 @@ echo "#################### Start NEMO pre-processing #################"
   acc_cp domain_cfg.nc             $nemo_coordinates
 
   # Interannual forcing consideration
-  if [[ $nemo_forcing == "coupled" ]]; then
-    echo $nemo_forcing == "coupled": no files needed, fields from CanCPL
-  elif [[ $nemo_forcing == "bulk" ]]; then
+  if [[ $config == "ESM" ]]; then
+    echo config == "ESM" : no forcing files needed, fields from CanCPL
+  elif [[ $config == "OMIP" ]] && [[ $runmode == "CORE-NY" ]]; then
+    acc_cp tair10m.nc          ${nemo_t}
+    acc_cp uwnd10m.nc          ${nemo_u}
+    acc_cp vwnd10m.nc          ${nemo_v}
+    acc_cp humi10m.nc          ${nemo_q}
+    acc_cp qsr.nc              ${nemo_qsr}
+    acc_cp qlw.nc              ${nemo_qlw}
+    acc_cp precip.nc           ${nemo_precip}
+    acc_cp snow.nc             ${nemo_snow}
+	acc_cp slp.nc              ${nemo_slp}
+	acc_cp apr.nc              ${nemo_apr}
 
-    # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
-    for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
+  else # all the OMIP runmode (e.g. omip1 ) 
+      # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
+      for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
         ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
         [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
 
@@ -107,20 +118,20 @@ echo "#################### Start NEMO pre-processing #################"
         acc_cp snow_y${yearc}.nc             ${nemo_snow}_y${forcing_year}.nc
 	    acc_cp slp_y${yearc}.nc              ${nemo_slp}_y${forcing_year}.nc
 	    acc_cp apr_y${yearc}.nc              ${nemo_apr}_y${forcing_year}.nc
-    done
-    if [[ $nemo_ln_weight == "on" ]];then
-      is_defined $nemo_weights_bicubic2 && is_defined $nemo_weights_bilinear2  || 
-        bail "The variables nemo_weights_bicubic2 and nemo_weights_bilinear2 must be defined in the configuration file"
-      acc_cp weights_bic2.nc           $nemo_weights_bicubic2   # weights for bulk mode
-      acc_cp weights_bil2.nc           $nemo_weights_bilinear2  # weights for bulk mode
-    fi
+      done
+  fi
 
+  if [[ $nemo_ln_weight == "on" ]];then
+    is_defined $nemo_weights_bicubic2 && is_defined $nemo_weights_bilinear2  || 
+        bail "The variables nemo_weights_bicubic2 and nemo_weights_bilinear2 must be defined in the configuration file"
+    acc_cp weights_bic2.nc           $nemo_weights_bicubic2   # weights for bulk mode
+    acc_cp weights_bil2.nc           $nemo_weights_bilinear2  # weights for bulk mode
   fi
   if [[ $nemo_ln_rnf == "on" ]]; then
     is_defined $nemo_runoff_core_monthly  || bail "The variables nemo_runoff_core_monthly must be defined in the configuration file"
     # first try with climatology, if file don't exist in the database, try the yearly vervion (with _yYYYY.nc).
     acc_cp runoff.nc    $nemo_runoff_core_monthly na
-    if [[ ! -e runoff.nc ]]; then 
+    if [[ -n "$nemo_runoff" ]]; then # empty nemo_runoff means yearly files are not used. 
       for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
         ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
         [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
@@ -130,7 +141,7 @@ echo "#################### Start NEMO pre-processing #################"
         yd=`expr ${iaf_loop_year} - ${iaf_year_offset}`
         fyl=`expr ${fy} - '(' '(' ${yearc} - 1 ')' / ${yd} ')' \* ${yd}`           
         forcing_year=`expr ${fyl} | awk  '{printf "%04d",$1}'`
-        acc_cp runoff_y${yearc}.nc          ${nemo_runoff_core_monthly}_y${forcing_year}.nc
+        acc_cp runoff_y${yearc}.nc          ${nemo_runoff}_y${forcing_year}.nc
       done
     fi
   fi
@@ -196,7 +207,7 @@ echo "#################### Start NEMO pre-processing #################"
     acc_cp bfr_coef.nc               $nemo_bfr_coef
   fi 
 
-  if [[ $nemo_ln_subbas == "on" ]]; then
+  if [[ $nemo_ln_diaptr == "on" ]]; then
     is_defined $nemo_subbasins || bail "The variable nemo_subbasins must be defined in the configuration file."
     acc_cp subbasins.nc              $nemo_subbasins  
   fi 
@@ -360,7 +371,7 @@ echo "#################### Start NEMO pre-processing #################"
     [ "$nemo_trc" = "on" ] && ln_rsttr=.false.
 
     # access the istate files
-    is_defined $nemo_data_1m_temperature_rest && is_defined $nemo_data_1m_salinty_rest || bail "The variable nemo_sss_data and nemo_sst_data must be defined in the configuration file."
+    is_defined $nemo_data_1m_temperature_rest && is_defined $nemo_data_1m_salinty_rest || bail "The variable nemo_data_1m_temperature_rest and nemo_data_1m_salinty_rest must be defined when Starting from rest."
     acc_cp data_1m_potential_temperature_nomask.nc $nemo_data_1m_temperature_rest
     acc_cp data_1m_salinity_nomask.nc              $nemo_data_1m_salinty_rest
 
