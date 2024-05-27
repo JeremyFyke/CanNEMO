@@ -59,7 +59,6 @@ echo "#################### Start NEMO pre-processing #################"
   is_defined $nemo_exec             || bail "nemo_prelude: nemo_exec must be defined"
   is_defined $runmode               || bail "nemo_prelude: runmode must be defined"
   is_defined $nemo_coordinates      || bail "nemo_prelude: nemo_coordinates must be defined"
-  is_defined $nemo_forcing          || bail "nemo_prelude: nemo_forcing must be defined"
   is_defined $nemo_repo             || bail "nemo_prelude: nemo_repo must be defined"
   if (( nemo_use_xios_server == 1 )); then
     # we're using the xios server.. require this exec
