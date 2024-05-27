@@ -17,6 +17,7 @@
 
     echo "staging" $cannemo_rtd_staging_dir
     [ -z $cannemo_rtd_staging_dir ] && bail "rtd_staging_dir not defined"
+    chmod o=r $1
     cp $1 $cannemo_rtd_staging_dir/$2
   }
 
