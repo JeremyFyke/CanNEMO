@@ -172,15 +172,7 @@ fi
 # Access the restart directory 
 modellast="mc_${runid}_${yearlast}_m${monlast}";
 inrs=${modellast}_nemors
-access ${inrs}.tar ${inrs}.tar nocp=off na
-if [ -s "${inrs}.tar" ]; then
-  mkdir  ${inrs} 
-  tar -xf ${inrs}.tar -C ${inrs}
-  dir_del_list+=" ${inrs}.tar" #delete the tar and save the directory
-else
-  access $inrs $inrs nocp=on na #make a link to update the files in the directory 
-  #dir_del_list+=" $inrs" # DON'T delete the directory, files inside updated
-fi
+access $inrs $inrs nocp=off na
 [ -s "${inrs}" ]|| bail "Could not find ${inrs}"
 
 # Rebuild the restart files. These will be saved alltogether, as
