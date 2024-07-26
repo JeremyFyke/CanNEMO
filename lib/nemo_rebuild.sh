@@ -171,7 +171,7 @@ fi
 
 # Access the restart directory 
 modellast="mc_${runid}_${yearlast}_m${monlast}";
-inrs=${modellast}_nemors
+inrs=${modellast}_tiled_nemors
 access $inrs $inrs nocp=off na
 [ -s "${inrs}" ]|| bail "Could not find ${inrs}"
 
@@ -269,8 +269,8 @@ fi
 cd $wrkdir
 rm coor.nc 
 
-# save the new restart
-save ${inrs} ${inrs} || bail "Could not save ${inrs}"
+# save the new restart under a new name ( _tiled_nemors  =>  _nemors )
+save ${inrs} ${modellast}_nemors || bail "Could not save ${inrs}"
 
 # since everything has gone successfully, cleanup tile directories from RUNPATH
 mkdir cleanup
