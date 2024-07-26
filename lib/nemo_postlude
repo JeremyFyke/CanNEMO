@@ -271,10 +271,10 @@
       # SAVE
       if [ -n "$model_rs" ]; then
 	    # Assume we are running from gcmrun
-	    rs_out=${model_rs}nemors
+	    rs_out=${model_rs}tiled_nemors
       elif [ -n "$model" ]; then
 	    # Assume we are running from gcmjcl
-	    rs_out=${model_rs}nemors
+	    rs_out=${model_rs}tiled_nemors
       else
 	    rs_out=${uxxx}_${cn_exp}_${chunk_stop_date//-/}_restart.tar
       fi
