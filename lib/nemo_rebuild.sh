@@ -171,9 +171,13 @@ fi
 
 # Access the restart directory 
 modellast="mc_${runid}_${yearlast}_m${monlast}";
-inrs=${modellast}_tiled_nemors
-access $inrs $inrs nocp=off na
-[ -s "${inrs}" ]|| bail "Could not find ${inrs}"
+if fdb exists ${modellast}_tiled_nemors; then
+    inrs=${modellast}_tiled_nemors
+else
+    inrs=${modellast}_nemors
+fi
+
+access $inrs $inrs nocp=off
 
 # Rebuild the restart files. These will be saved alltogether, as
 # is custom for NEMO rs' historically.
