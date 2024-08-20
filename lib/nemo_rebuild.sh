@@ -23,7 +23,7 @@ function rebuild_nemo_tiles(){
       # Do the rbld
       [ -s rebuild_nemo.exe ] && ./rebuild_nemo.exe || bail "rebuild_nemo.exe not available"
       [ -s ${pfx}.nc ] || bail "Failed to rebuild file ${pfx}.nc"
-  
+
       # preserve time stamp from tiles
       touch -r $fnpatt ${pfx}.nc
 
@@ -98,8 +98,8 @@ if [ $nemo_save_hist == "on" ] ; then
       freq=${nemo_hist_file_freq_list_array[$i]}
       lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
       indir=${model1}_${freq}_${lsfx}
-      access $indir $indir nocp=off na 
-      if [ -d "$indir" ] ; then 
+      access $indir $indir nocp=off na
+      if [ -d "$indir" ] ; then
         # if don't exist, re-tile probably done by NEMO
         dir_del_list+=" $indir"
         cd $indir
@@ -120,23 +120,23 @@ if [ $nemo_save_hist == "on" ] ; then
       if [ -e "$ncsave.nc" ] ; then
         # detect the grid (U/V/F/T) with the suffix
         if [[ ${sfx,,} == *"grid_u"*  ]];then
-                  ( ncks -A -h -v glamu,gphiu coor.nc $ncsave.nc && 
+                  ( ncks -A -h -v glamu,gphiu coor.nc $ncsave.nc &&
                     ncap2 -h -O -s "nav_lon=glamu;nav_lat=gphiu"  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"grid_v"*  ]];then
-                  ( ncks -A -h -v glamv,gphiv coor.nc $ncsave.nc && 
+                  ( ncks -A -h -v glamv,gphiv coor.nc $ncsave.nc &&
                     ncap2 -h -O -s "nav_lon=glamv;nav_lat=gphiv"  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"grid_f"*  ]];then
-                  ( ncks -A -h -v glamf,gphif coor.nc $ncsave.nc && 
+                  ( ncks -A -h -v glamf,gphif coor.nc $ncsave.nc &&
                     ncap2 -h -O -s "nav_lon=glamf;nav_lat=gphif"  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"diaptr"*  ]];then
                   (  release $ncsave.nc &&
                    continue )
-        else # grid T is the default 
-                  ( ncks -A -h -v glamt,gphit coor.nc $ncsave.nc && 
+        else # grid T is the default
+                  ( ncks -A -h -v glamt,gphit coor.nc $ncsave.nc &&
                     ncap2 -h -O -s "nav_lon=glamt;nav_lat=gphit"  $ncsave.nc  $ncsave.nc )
         fi
         ncks -h -O -x -v gphi.,glam.  $ncsave.nc  $ncsave.nc
-        access $indir.nc $indir.nc na 
+        access $indir.nc $indir.nc na
         delete  $indir.nc #delete and re-save to avoid new version
         save $ncsave.nc $indir.nc
         release $ncsave.nc
@@ -158,10 +158,10 @@ if [ -s "$indir" ] ; then
    ln -s ../rebuild_nemo.exe .
    rebuild_nemo_tiles
         # Replace the global lat/lon to remove the hold made by the land processors elimination
-   ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc 
-   ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc  
-   ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc 
-   ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc  
+   ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc
+   ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc
+   ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc
+   ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc
    save ${pfx}.nc $ncsave
 
    # cleanup
@@ -169,7 +169,7 @@ if [ -s "$indir" ] ; then
    rm -rf $indir
 fi
 
-# Access the restart directory 
+# Access the restart directory
 modellast="mc_${runid}_${yearlast}_m${monlast}";
 if fdb exists ${modellast}_tiled_nemors; then
     inrs=${modellast}_tiled_nemors
@@ -271,7 +271,7 @@ if [ -s "${pfx}_0000.nc" ]; then
 fi
 
 cd $wrkdir
-rm coor.nc 
+rm coor.nc
 
 # save the new restart under a new name ( _tiled_nemors  =>  _nemors )
 save ${inrs} ${modellast}_nemors || bail "Could not save ${inrs}"

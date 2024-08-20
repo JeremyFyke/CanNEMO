@@ -198,7 +198,7 @@ else
 fi
 
 # all non-model executables get saved without renamining, store in list
-non_model_execs="$target_diag_execs $target_rtd_execs $target_rbld_execs" 
+non_model_execs="$target_diag_execs $target_rtd_execs $target_rbld_execs"
 
 # When debugging is requested, use the debug arch and update the name of the executable
 if (( debug == 1 )); then
@@ -288,7 +288,7 @@ for build_dir in $make_build_dirs; do
     [[ -n "$build_dir" ]] && cd $build_dir
 
     # compile
-    if (( clean_compile == 1 )); then 
+    if (( clean_compile == 1 )); then
         make clean
     fi
     make COMPILER_TEMPLATE=$nemo_util_arch

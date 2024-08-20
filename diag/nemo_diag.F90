@@ -50,6 +50,7 @@ PROGRAM nemo_diag
    INTEGER   :: ntrec, id_time, id_tbnds, id_li,id_l, id_s, id_x, id_y, id_z
    INTEGER   :: ntbnds, ndim, ntdim
    INTEGER   :: i, l
+   INTEGER   :: tnsn_flag = 1     ! flag to indicate tn & sn files exist
    LOGICAL   :: exists
    !INTEGER   :: strlen
    INTEGER, DIMENSION(10)            :: ierr
@@ -133,10 +134,17 @@ PROGRAM nemo_diag
    CALL openfile (fname02,iou2)
    CALL openfile (fname03,iou3)
    CALL openfile (fname04,iou4)
-   CALL openfile (fname05,iou5)
-   CALL openfile (fname06,iou6)
-   CALL openfile (fname07,iou7)
-   CALL openfile (fname08,iou8)
+   INQUIRE (file="tnp.nc", exist=exists)
+   IF (exists) THEN
+     CALL openfile (fname05,iou5)
+     CALL openfile (fname06,iou6)
+     CALL openfile (fname07,iou7)
+     CALL openfile (fname08,iou8)
+   ELSE
+     tnsn_flag = 0       ! tnp.nc does not exist
+   ENDIF
+     
+    
 
    !!-------------------
    !! Get grid/mask data   

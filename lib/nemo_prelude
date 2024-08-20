@@ -96,7 +96,7 @@ echo "#################### Start NEMO pre-processing #################"
 	acc_cp slp.nc              ${nemo_slp}
 	acc_cp apr.nc              ${nemo_apr}
 
-  else # all the OMIP runmode (e.g. omip1 ) 
+  else # all the OMIP runmode (e.g. omip1 )
       # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
       for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
         ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
@@ -105,7 +105,7 @@ echo "#################### Start NEMO pre-processing #################"
         yearc=`expr ${current_year} | awk  '{printf "%04d",$1}'`
         fy=`expr ${yearc} + ${iaf_year_offset} | awk  '{printf "%04d",$1}'`
         yd=`expr ${iaf_loop_year} - ${iaf_year_offset}`
-        fyl=`expr ${fy} - '(' '(' ${yearc} - 1 ')' / ${yd} ')' \* ${yd}`           
+        fyl=`expr ${fy} - '(' '(' ${yearc} - 1 ')' / ${yd} ')' \* ${yd}`
         forcing_year=`expr ${fyl} | awk  '{printf "%04d",$1}'`
         acc_cp tair10m_y${yearc}.nc          ${nemo_t}_y${forcing_year}.nc
         acc_cp uwnd10m_y${yearc}.nc          ${nemo_u}_y${forcing_year}.nc
@@ -121,7 +121,7 @@ echo "#################### Start NEMO pre-processing #################"
   fi
 
   if [[ $nemo_ln_weight == "on" ]];then
-    is_defined $nemo_weights_bicubic2 && is_defined $nemo_weights_bilinear2  || 
+    is_defined $nemo_weights_bicubic2 && is_defined $nemo_weights_bilinear2  ||
         bail "The variables nemo_weights_bicubic2 and nemo_weights_bilinear2 must be defined in the configuration file"
     acc_cp weights_bic2.nc           $nemo_weights_bicubic2   # weights for bulk mode
     acc_cp weights_bil2.nc           $nemo_weights_bilinear2  # weights for bulk mode
@@ -130,7 +130,7 @@ echo "#################### Start NEMO pre-processing #################"
     is_defined $nemo_runoff_core_monthly  || bail "The variables nemo_runoff_core_monthly must be defined in the configuration file"
     # first try with climatology, if file don't exist in the database, try the yearly vervion (with _yYYYY.nc).
     acc_cp runoff.nc    $nemo_runoff_core_monthly na
-    if [[ -n "$nemo_runoff" ]]; then # empty nemo_runoff means yearly files are not used. 
+    if [[ -n "$nemo_runoff" ]]; then # empty nemo_runoff means yearly files are not used.
       for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
         ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
         [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
@@ -138,7 +138,7 @@ echo "#################### Start NEMO pre-processing #################"
         yearc=`expr ${current_year} | awk  '{printf "%04d",$1}'`
         fy=`expr ${yearc} + ${iaf_year_offset} | awk  '{printf "%04d",$1}'`
         yd=`expr ${iaf_loop_year} - ${iaf_year_offset}`
-        fyl=`expr ${fy} - '(' '(' ${yearc} - 1 ')' / ${yd} ')' \* ${yd}`           
+        fyl=`expr ${fy} - '(' '(' ${yearc} - 1 ')' / ${yd} ')' \* ${yd}`
         forcing_year=`expr ${fyl} | awk  '{printf "%04d",$1}'`
         acc_cp runoff_y${yearc}.nc          ${nemo_runoff}_y${forcing_year}.nc
       done
@@ -157,63 +157,63 @@ echo "#################### Start NEMO pre-processing #################"
   fi
   if [[ $nemo_ln_zdfiwm == "on" ]]; then
     is_defined $nemo_mixing_power_bot && is_defined $nemo_mixing_power_pyc && is_defined $nemo_mixing_power_cri &&
-    is_defined $nemo_decay_scale_cri && is_defined $nemo_decay_scale_bot || 
+    is_defined $nemo_decay_scale_cri && is_defined $nemo_decay_scale_bot ||
         bail "The files for tidal mixing parameterization must be defined in the configuration file."
-    acc_cp mixing_power_bot.nc       $nemo_mixing_power_bot 
-    acc_cp mixing_power_pyc.nc       $nemo_mixing_power_pyc 
-    acc_cp mixing_power_cri.nc       $nemo_mixing_power_cri 
-    acc_cp decay_scale_bot.nc        $nemo_decay_scale_bot 
-    acc_cp decay_scale_cri.nc        $nemo_decay_scale_cri 
-  fi 
- 
+    acc_cp mixing_power_bot.nc       $nemo_mixing_power_bot
+    acc_cp mixing_power_pyc.nc       $nemo_mixing_power_pyc
+    acc_cp mixing_power_cri.nc       $nemo_mixing_power_cri
+    acc_cp decay_scale_bot.nc        $nemo_decay_scale_bot
+    acc_cp decay_scale_cri.nc        $nemo_decay_scale_cri
+  fi
+
   if [[ $nemo_nn_ahm_ijk_t == -30 ]]; then
     is_defined $nemo_eddy_viscosity_3D || bail "The variable nemo_eddy_viscosity_3D must be defined in the configuration file."
-    acc_cp eddy_viscosity_3D.nc      $nemo_eddy_viscosity_3D 
+    acc_cp eddy_viscosity_3D.nc      $nemo_eddy_viscosity_3D
   fi
 
   if [[ $nemo_nn_ahm_ijk_t == -20 ]]; then
     is_defined $nemo_eddy_viscosity_2D || bail "The variable nemo_eddy_viscosity_2D must be defined in the configuration file."
-    acc_cp eddy_viscosity_2D.nc      $nemo_eddy_viscosity_2D 
+    acc_cp eddy_viscosity_2D.nc      $nemo_eddy_viscosity_2D
   fi
 
   if [[ $nemo_ln_tradmp == "on" ]]; then
     is_defined $nemo_resto || bail "The variable nemo_resto must be defined in the configuration file."
-    acc_cp resto.nc                  $nemo_resto 
-  fi 
+    acc_cp resto.nc                  $nemo_resto
+  fi
 
   if [[ $nemo_nn_sssr != 0 ]]; then
     is_defined $nemo_sss_data || bail "The variable nemo_sss_data must be defined in the configuration file."
     acc_cp sss_data.nc               $nemo_sss_data
-  fi 
+  fi
 
   if [[ $nemo_ln_trabbc == "on" ]]; then
     is_defined $nemo_geothermal_heating || bail "The variable nemo_geothermal_heating must be defined in the configuration file."
     acc_cp geothermal_heating.nc     $nemo_geothermal_heating
-  fi 
- 
+  fi
+
   if [[  $nemo_traqrs != "bio" ]] && [[ $nemo_nn_chldta == 1 ]]; then
     is_defined $nemo_chlorophyll || bail "The variable nemo_chlorophyll must be defined in the configuration file."
     acc_cp chlorophyll.nc            $nemo_chlorophyll
-  fi 
+  fi
 
   if [[ $nemo_ln_use_calving == "on" ]]; then
     is_defined $nemo_calving || bail "The variable nemo_calving must be defined in the configuration file."
-    acc_cp calving.nc                $nemo_calving 
-  fi 
+    acc_cp calving.nc                $nemo_calving
+  fi
 
   if [[ $nemo_bfr_boost != 0 ]]; then
     is_defined $nemo_bfr_coef || bail "The variable nemo_bfr_coef must be defined in the configuration file."
     acc_cp bfr_coef.nc               $nemo_bfr_coef
-  fi 
+  fi
 
   if [[ $nemo_ln_diaptr == "on" ]]; then
     is_defined $nemo_subbasins || bail "The variable nemo_subbasins must be defined in the configuration file."
-    acc_cp subbasins.nc              $nemo_subbasins  
-  fi 
-  
+    acc_cp subbasins.nc              $nemo_subbasins
+  fi
+
   if [[ $nemo_nn_fwb == 2 ]];then
     is_defined $nemo_empave_old || bail "The variable nemo_empave_old must be defined in the configuration file."
-    acc_cp EMPave_old.dat            $nemo_empave_old 
+    acc_cp EMPave_old.dat            $nemo_empave_old
   fi
 
   # CanBGC IC and forcing files additional section defined in canesm.cfg.
@@ -221,56 +221,56 @@ echo "#################### Start NEMO pre-processing #################"
 
       is_defined $nemo_presatm || bail "The variable nemo_presatm must be defined in canesm.cfg"
       acc_cp presatm.nc           $nemo_presatm
-      
+
       is_defined $nemo_bathy_orca || bail "The variable nemo_bathy_orca must be defined in canesm.cfg"
       acc_cp bathy.orca.nc        $nemo_bathy_orca
 
       is_defined $nemo_chlorophyll || bail "The variable nemo_chlorophyll must be defined in canesm.cfg"
-      acc_cp chlorophyll.nc       $nemo_chlorophyll  na 
+      acc_cp chlorophyll.nc       $nemo_chlorophyll  na
 
       is_defined $nemo_dust_orca || bail "The variable nemo_dust_orca must be defined in canesm.cfg"
       acc_cp dust.orca.nc         $nemo_dust_orca
-      
+
       is_defined $nemo_river_orca || bail "The variable nemo_river_orca must be defined in canesm.cfg"
       acc_cp river.orca.nc        $nemo_river_orca
-      
-      is_defined $nemo_par_orca || bail "The variable nemo_par_orca must be defined in canesm.cfg"      
+
+      is_defined $nemo_par_orca || bail "The variable nemo_par_orca must be defined in canesm.cfg"
       acc_cp par.orca.nc          $nemo_par_orca
-      
-      is_defined $nemo_solubility_orca || bail "The variable nemo_solubility_orca must be defined in canesm.cfg"      
+
+      is_defined $nemo_solubility_orca || bail "The variable nemo_solubility_orca must be defined in canesm.cfg"
       acc_cp solubility.orca.nc   $nemo_solubility_orca
-      
-      is_defined $nemo_hydrofe_orca || bail "The variable nemo_hydrofe_orca must be defined in canesm.cfg"      
+
+      is_defined $nemo_hydrofe_orca || bail "The variable nemo_hydrofe_orca must be defined in canesm.cfg"
       acc_cp hydrofe.orca.nc      $nemo_hydrofe_orca
 
-      is_defined $nemo_ndeposition_orca || bail "The variable nemo_ndeposition_orca must be defined in canesm.cfg"      
+      is_defined $nemo_ndeposition_orca || bail "The variable nemo_ndeposition_orca must be defined in canesm.cfg"
       acc_cp ndeposition.orca.nc  $nemo_ndeposition_orca
-      
-      is_defined $nemo_data_dic_nomask || bail "The variable nemo_data_dic_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_dic_nomask || bail "The variable nemo_data_dic_nomask must be defined in canesm.cfg"
       acc_cp data_DIC_nomask.nc        $nemo_data_dic_nomask
-      
-      is_defined $nemo_data_alkalini_nomask || bail "The variable nemo_data_alkalini_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_alkalini_nomask || bail "The variable nemo_data_alkalini_nomask must be defined in canesm.cfg"
       acc_cp data_Alkalini_nomask.nc   $nemo_data_alkalini_nomask
-      
-      is_defined $nemo_data_o2_nomask || bail "The variable nemo_data_o2_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_o2_nomask || bail "The variable nemo_data_o2_nomask must be defined in canesm.cfg"
       acc_cp data_O2_nomask.nc         $nemo_data_o2_nomask
-      
-      is_defined $nemo_data_po4_nomask || bail "The variable nemo_data_po4_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_po4_nomask || bail "The variable nemo_data_po4_nomask must be defined in canesm.cfg"
       acc_cp data_PO4_nomask.nc        $nemo_data_po4_nomask
-      
-      is_defined $nemo_data_si_nomask || bail "The variable nemo_data_si_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_si_nomask || bail "The variable nemo_data_si_nomask must be defined in canesm.cfg"
       acc_cp data_Si_nomask.nc        $nemo_data_si_nomask
-      
-      is_defined $nemo_data_doc_nomask || bail "The variable nemo_data_doc_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_doc_nomask || bail "The variable nemo_data_doc_nomask must be defined in canesm.cfg"
       acc_cp data_DOC_nomask.nc        $nemo_data_doc_nomask
-      
-      is_defined $nemo_data_fer_nomask || bail "The variable nemo_data_fer_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_fer_nomask || bail "The variable nemo_data_fer_nomask must be defined in canesm.cfg"
       acc_cp data_Fer_nomask.nc        $nemo_data_fer_nomask
       # trcsrc_canbgc.F90 use this file too.
-      is_defined $nemo_fermask_orca    || bail "The variable nemo_fermask_orca must be defined in canesm.cfg"      
+      is_defined $nemo_fermask_orca    || bail "The variable nemo_fermask_orca must be defined in canesm.cfg"
       acc_cp femask.nc                 $nemo_fermask_orca
-      
-      is_defined $nemo_data_no3_nomask || bail "The variable nemo_data_no3_nomask must be defined in canesm.cfg"      
+
+      is_defined $nemo_data_no3_nomask || bail "The variable nemo_data_no3_nomask must be defined in canesm.cfg"
       acc_cp data_NO3_nomask.nc        $nemo_data_no3_nomask
   fi
 
@@ -285,7 +285,7 @@ echo "#################### Start NEMO pre-processing #################"
                file_def_nemo-oce.xml \
                grid_def_nemo.xml \
                iodef.xml )
-  # add xios filoes if nemo_config is set to a CMOC, a CanOE or a PISCES config 
+  # add xios filoes if nemo_config is set to a CMOC, a CanOE or a PISCES config
   if [[ $nemo_config == *"CANOE" ]] ; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-canoe.xml  file_def_nemo-canoe.xml )
   elif [[ $nemo_config == *"CMOC" ]] ; then
@@ -297,7 +297,7 @@ echo "#################### Start NEMO pre-processing #################"
   for file in "${xios_files[@]}"; do
     echo $file
     find_nemo_config_EXP00 $file
-    # Update NEMO priority level of output variables in each file: output_level 
+    # Update NEMO priority level of output variables in each file: output_level
     # Not all have the output_level, but this is a secure way to have the same
     # output_level everywhere (should be in "context_nemo.mxl")
     sed -i "s/output_level=\"\([0-9]\+\)\"/output_level=\"${output_level}\"/" $file
@@ -310,7 +310,7 @@ echo "#################### Start NEMO pre-processing #################"
   # disabled the ptr file if nemo_ln_diaptr="off"
   if [[ $nemo_ln_diaptr == "off" ]]; then
     sed -i '/diaptr/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-oce.xml
-  fi 
+  fi
   # =====================
   # Set Inherited params
   # =====================
@@ -366,9 +366,9 @@ echo "#################### Start NEMO pre-processing #################"
     echo "###############################"
 
     # bail if use asked to use a specific restart and start from rest
-    is_defined $nemo_restart && 
+    is_defined $nemo_restart &&
         bail "nemo_prelude: nemo_restart=$nemo_restart and nemo_from_rest='on' are mutually exclusive"
-  
+
     # starting from rest, NOT a restart
     ln_rstart=.false.
     [ "$nemo_trc" = "on" ] && ln_rsttr=.false.
@@ -492,14 +492,14 @@ echo "#################### Start NEMO pre-processing #################"
     fi
   fi
 
-  # make namelist mods foir the restart switch 
-    mod_nl namelist_cfg ln_rstart 
+  # make namelist mods foir the restart switch
+    mod_nl namelist_cfg ln_rstart
     [ "$nemo_trc" = "on" ] && mod_nl namelist_top_cfg ln_rsttr
 
-  # force nn_istate=1 when  $output_level -ge 1  and $with_nemo_diag -eq 1 because 
+  # force nn_istate=1 when  $output_level -ge 1  and $with_nemo_diag -eq 1 because
   # ocean_diag needs the init.nc of the current year (1st Jan).
   # init.nc keep only if nemo_nn_istate
-  if [ $output_level -ge 1 ] && [ $with_nemo_diag -eq 1 ] && [ $chunk_start_month == $run_start_month ];then 
+  if [ $output_level -ge 1 ] && [ $with_nemo_diag -eq 1 ] && [ $chunk_start_month == $run_start_month ];then
     nn_istate=1
     mod_nl namelist_cfg nn_istate
   fi
@@ -507,8 +507,8 @@ echo "#################### Start NEMO pre-processing #################"
   # nemo executable
   ! is_file $nemo_exec && cp ${EXEC_STORAGE_DIR}/$nemo_exec .
   # xios executable
-  if [[ $nemo_use_xios_server -eq 1 ]]; then  
+  if [[ $nemo_use_xios_server -eq 1 ]]; then
     ! is_file $xios_exec && cp ${EXEC_STORAGE_DIR}/$xios_exec .
-  fi                                 
+  fi
 
 echo "#################### Stop NEMO pre-processing #################"
