@@ -94,6 +94,7 @@ CONTAINS
       INTEGER  ::   ji, jj     ! dummy loop indices
       REAL(wp) ::   ztinta     ! ratio applied to after  records when doing time interpolation
       REAL(wp) ::   ztintb     ! ratio applied to before records when doing time interpolation
+      REAL(wp), DIMENSION(jpi,jpj)     ::  sstfrz
       !!----------------------------------------------------------------------
       !
       IF( ln_timing )   CALL timing_start( 'sbc_ssm')
@@ -148,6 +149,8 @@ CONTAINS
          frq_m(:,:) = 1._wp                              !              - -
          ssh  (:,:,Kmm) = 0._wp                          !              - -
       ENDIF
+      CALL eos_fzp( sss_m(:,:), sstfrz(:,:) )          ! set min sst_m to the freezing point
+      WHERE(sst_m(:,:).le. sstfrz(:,:) ) sst_m(:,:)=sstfrz(:,:)
 
       IF ( nn_ice == 1.or.ln_cpl ) THEN
          ts(:,:,1,jp_tem,Kmm) = sst_m(:,:)
