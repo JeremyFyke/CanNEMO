@@ -34,9 +34,11 @@
       <field id="icemass"      long_name="Sea-ice mass per gridcell area"                          standard_name="sea_ice_amount"                            unit="kg/m2"/>
       <field id="snwmass"      long_name="Snow mass per area"                                      standard_name="liquid_water_content_of_surface_snow"      unit="kg/m2"/>
       <field id="iceconc"      long_name="Sea-ice area fraction"                                   standard_name="sea_ice_area_fraction"                     unit=""     />
-      <field id="sncover"     long_name="Sea-ice cover by snow area fraction"                     standard_name="snow_cover"                                unit=""      />
+      <field id="sncover"     long_name="Sea-ice cover by snow area fraction"                      standard_name="snow_cover"                                unit=""      />
       <field id="icevolu"      long_name="Sea-ice volume per area"                                 standard_name="sea_ice_thickness"                         unit="m"    />
       <field id="icethic"      long_name="Sea-ice thickness"                                       standard_name="sea_ice_thickness"                         unit="m"    />
+      <field id="icethic_created"   long_name="Sea-ice volume per area created when siconc defined"      standard_name="sea_ice_thickness"                         unit="m"    />
+      <field id="icethic_lost"      long_name="Sea-ice volume per area lost when siconc definded"        standard_name="sea_ice_thickness"                         unit="m"    />
       <field id="snwthic"      long_name="Snow thickness"                                          standard_name="snow_thickness"                            unit="m"    />
       <field id="icebrv"       long_name="brine volume"                                                                                                      unit="%"    />
       <field id="iceage"       long_name="ice age"                                                                                                           unit="days" detect_missing_value="true"/>
@@ -326,6 +328,8 @@
       <field id="iceage_cat"   long_name="Ice age per category"                              unit="days"    detect_missing_value="true" />
       <field id="icebrv_cat"   long_name="Brine volume per category"                         unit="%"       detect_missing_value="true" />
       <field id="icealb_cat"   long_name="Sea-ice or snow albedo"                            unit=""        detect_missing_value="true" />
+      <field id="icehc_cat"    long_name="ice heat content per category"                     unit="J/m2" />
+      <field id="snwhc_cat"    long_name="snow heat content per category"                    unit="J/m2" />
 
       <!-- Add-ons for SIMIP -->
       <field id="iceconc_cat_cmip"     long_name="Sea-ice area fractions in thickness categories"  standard_name="sea_ice_area_fraction_over_categories" detect_missing_value="true" unit=""   > iceconc_cat      * icemask_cat  </field>
