@@ -185,7 +185,7 @@ CONTAINS
       !
    END SUBROUTINE sbc_ssm
 
-   SUBROUTINE sbc_ssm_ice( kt, Kbb, Kmm )
+   SUBROUTINE sbc_ssm_ice( kt )
       !!----------------------------------------------------------------------
       !!                  ***  ROUTINE sbc_ssm_ice  ***
       !!
@@ -196,8 +196,6 @@ CONTAINS
       !!             - interpolates data if needed
       !!----------------------------------------------------------------------
       INTEGER, INTENT(in) ::   kt   ! ocean time-step index
-      INTEGER, INTENT(in) ::   Kbb, Kmm   ! ocean time level indices
-      ! (not needed for SAS but needed to keep a consistent interface in sbcmod.F90)
       !
       INTEGER  ::   ji, jj, jk, jl     ! dummy loop indices
       REAL(wp) ::   ztinta     ! ratio applied to after  records when doing time interpolation
@@ -485,21 +483,19 @@ CONTAINS
       !
    END SUBROUTINE sbc_ssm_init
 
-   SUBROUTINE sbc_ssm_ice_init( Kbb, Kmm )
+   SUBROUTINE sbc_ssm_ice_init
       !!----------------------------------------------------------------------
       !!                  ***  ROUTINE sbc_ssm_init  ***
       !!
-      !! ** Purpose :   Initialisation of sea surface mean ice data
+      !! ** Purpose :   Initialisation of sea-ice surface mean ice data
       !!----------------------------------------------------------------------
-      INTEGER, INTENT(in) ::   Kbb, Kmm   ! ocean time level indices
-      ! (not needed for SAS but needed to keep a consistent interface in sbcmod.F90)
       INTEGER  :: ierr, ierr0, ierr1, ierr2, ierr3   ! return error code
       INTEGER  :: ifpr                               ! dummy loop indice
       INTEGER  :: inum, idv, idimv, jpm              ! local integer
       INTEGER  ::   ios                              ! Local integer output status for namelist read
 
 
-      IF( ln_rstart .AND. nn_components == jp_iam_sas )   RETURN
+      IF( ln_rstart .AND. nn_components == jp_iam_oce )   RETURN
       !
       IF(lwp) THEN
          WRITE(numout,*)
@@ -522,7 +518,7 @@ CONTAINS
 
       ENDIF
       !
-      CALL sbc_ssm_ice( nit000, Kbb, Kmm )   ! need to define ss?_m arrays used in iceistate
+      CALL sbc_ssm_ice( nit000 )   ! need to define ss?_m arrays used in iceistate
       !
    END SUBROUTINE sbc_ssm_ice_init
    !!======================================================================
