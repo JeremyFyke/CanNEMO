@@ -229,7 +229,7 @@ CONTAINS
                       a_i(ji,jj,:)=a_i(ji,jj,:)*at_i_read(ji,jj)/at_i(ji,jj)
                 ELSEIF (at_i_read(ji,jj).gt.epsi20) THEN !new ice 
                       a_i(ji,jj  ,:) = 0._wp ; a_i(ji,jj  ,1) = at_i_read(ji,jj)
-                      h_i(ji,jj  ,:) = 0._wp ; h_i(ji,jj  ,1) = rn_himin
+                      h_i(ji,jj  ,:) = 0._wp ; h_i(ji,jj  ,1) = ht_i_new(ji,jj)
                       h_s(ji,jj,:)   = 0._wp
                       t_s(ji,jj,:,:) = rt0 
                       t_i(ji,jj,:,:) = rt0 

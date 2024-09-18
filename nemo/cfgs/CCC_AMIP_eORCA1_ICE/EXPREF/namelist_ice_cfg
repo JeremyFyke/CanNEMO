@@ -66,6 +66,7 @@
 !------------------------------------------------------------------------------
 &namthd_do      !   Ice growth in open water
 !------------------------------------------------------------------------------
+   rn_hinew         =   0.1           !  thickness for new ice formation in open water (m), must be larger than rn_himin
 /
 !------------------------------------------------------------------------------
 &namthd_sal     !   Ice salinity
