@@ -13,7 +13,7 @@
    
    <file_group id="1m" output_freq="1mo"  enabled=".TRUE.">  <!-- real monthly files -->   	
      <file id="file43" name_suffix="_sas" description="ice variables" sync_freq="1mo"  >
-          <field field_ref="sst"           name='tos'        level="0"  /> 
+          <field field_ref="sst_m"           name='tos'        level="0"  /> 
           <field field_ref="iceconc_pct"   name="siconc"     level="0"  /> 
           <field field_ref="icethic_created" name="sithick_created" level="4" operation="accumulate" /> 
           <field field_ref="icethic_lost"    name="sithick_lost"    level="4" operation="accumulate" /> 
@@ -30,7 +30,7 @@
    <file_group id="6h"  output_freq="6h"  enabled=".TRUE."/> <!-- 6h files -->        
    <file_group id="1d"  output_freq="1d"  enabled=".TRUE."> <!-- 1d files -->        
      <file id="file53" name_suffix="_sas" description="ice variables" sync_freq="1d"  >
-          <field field_ref="sst"           name='tos'        level="1"  /> 
+          <field field_ref="sst_m"           name='tos'        level="1"  /> 
           <field field_ref="iceconc_pct"   name="siconc"     level="1"  /> 
           <field field_ref="icepres"       name="sitimefrac"  level="1" /> 
           <field field_ref="icethic_cmip"  name="sithick"     level="1" /> 
