@@ -119,8 +119,8 @@ echo "#################### Start NEMO pre-processing #################"
       done
   fi
 
-if [[ $config != "AMIP" ]]; then 
-  # in AMIP configuration, nemo is in SAS mode, no need for ocean input files
+if [[ $USE_SAS == 0 ]]; then 
+  # not in nemo SAS mode, need ocean input files
   if [[ $nemo_ln_weight == "on" ]];then
     is_defined $nemo_weights_bicubic2 && is_defined $nemo_weights_bilinear2  || 
         bail "The variables nemo_weights_bicubic2 and nemo_weights_bilinear2 must be defined in the configuration file"
@@ -295,7 +295,7 @@ if [[ $config != "AMIP" ]]; then
   fi
 
 else
-    echo "config == \"AMIP\" : surface condition for Stand alone surface module (SAS) forcing fields from CanCPL"
+    echo "USE_SAS == 1 : Ocean conditions for Stand alone surface module (SAS) (forcing fields from CanCPL)"
     # GT and SICN specified in SAS
     # get the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
     yearc=`expr ${current_year} - 1 | awk  '{printf "%04d",$1}'`
@@ -320,7 +320,7 @@ else
                grid_def_nemo.xml \
                iodef.xml )
 
-fi  # config != AMIP
+fi  # USE_SAS == 0
 
 
   for file in "${xios_files[@]}"; do
@@ -403,7 +403,7 @@ fi  # config != AMIP
     [ "$nemo_trc" = "on" ] && ln_rsttr=.false.
 
     # access the istate files
-    if [[ $config != "AMIP" ]]; then # AMIP use the SAS modele how done not need intial state files
+    if [[ $USE_SAS == 0 ]]; then # not in SAS mode (SAS do not need intial state files)
       is_defined $nemo_data_1m_temperature_rest && is_defined $nemo_data_1m_salinty_rest || bail "The variable nemo_data_1m_temperature_rest and nemo_data_1m_salinty_rest must be defined when Starting from rest."
       acc_cp data_1m_potential_temperature_nomask.nc $nemo_data_1m_temperature_rest
       acc_cp data_1m_salinity_nomask.nc              $nemo_data_1m_salinty_rest
