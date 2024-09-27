@@ -26,12 +26,6 @@ set -x
     lyear=$year
     lmon=`echo $fmon | awk '{printf "%02d", $1 - 1}'`
   fi
-  #last month of the first chunk (for istate)
-  if [ $nmon -eq 1 ];then
-    lmon0=$lmon
-  else
-    lmon0=`echo $nemo_rtd_mons | awk '{printf "%02d", $2 - 1}'`
-  fi
 
 # Previous year
   yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
@@ -54,12 +48,7 @@ set -x
 # suffix list for yearly nemo historical files.
   nemo_diag_file_1y_suffix_list=${nemo_diag_file_1y_suffix_list}
 
-# Append yearly diagnostics
-  if [ $nmon -eq 1 -a $fmon -eq 1 ] ; then
-    nemo_diag_file_suffix_list="$nemo_diag_file_suffix_list $nemo_diag_file_1y_suffix_list"
-  fi
-
-# access to time series
+# Access the history files
   for sfx in $nemo_diag_file_suffix_list ; do
     diag_hist="mc_${runid}_${fyear}_m${fmon}_${sfx}.nc"
     access ${sfx}_${fmon} $diag_hist na
@@ -162,20 +151,18 @@ set -x
   # split to time series
   for sfx in $nemo_diag_file_suffix_list ; do
     [ ! -e ${sfx}_${fmon} ] && continue
-    ncks -O -C -x -v time_centered_bounds,time_centered ${sfx}_${fmon} ${sfx}_${fmon} 
     cdo splitname ${sfx}_${fmon} xxx-${sfx}_ || true
     # UGLY PATCH : Spetial treatments for diaptr (5D-variables not suported) || true to not cause error if no variable with that name (nil001, july 2023)
     if [ "${sfx}_${fmon}" == "1m_diaptr_01" ]; then
-      ncks -v znltem  ${sfx}_${fmon} xxx-${sfx}_znltem.nc && ncrename -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_znltem.nc xxx-${sfx}_znltem.nc || true
-      ncks -v znlsal  ${sfx}_${fmon} xxx-${sfx}_znlsal.nc && ncrename -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_znlsal.nc xxx-${sfx}_znlsal.nc || true
-      ncks -v znlsrf  ${sfx}_${fmon} xxx-${sfx}_znlsrf.nc && ncrename -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_znlsrf.nc xxx-${sfx}_znlsrf.nc || true
-      ncks -v msftyz  ${sfx}_${fmon} xxx-${sfx}_msftyz.nc && ncrename -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_msftyz.nc xxx-${sfx}_msftyz.nc || true
-
+      ncks -v znltem  ${sfx}_${fmon} xxx-${sfx}_znltem.nc && ncrename  -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_znltem.nc xxx-${sfx}_znltem.nc
+      ncks -v znlsal  ${sfx}_${fmon} xxx-${sfx}_znlsal.nc && ncrename  -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_znlsal.nc xxx-${sfx}_znlsal.nc
+      ncks -v znlsrf  ${sfx}_${fmon} xxx-${sfx}_znlsrf.nc && ncrename  -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_znlsrf.nc xxx-${sfx}_znlsrf.nc
+      ncks -v msftyz  ${sfx}_${fmon} xxx-${sfx}_msftyz.nc && ncrename  -O -v time_counter_bounds,time_counter_bnds xxx-${sfx}_msftyz.nc xxx-${sfx}_msftyz.nc
     fi
     rm  ${sfx}_${fmon}
   done
 
-  # Save time series
+# Save time series
   tslist=`ls -1 xxx-*`
   for ts in $tslist ; do
     tssfx=`echo $ts |cut -f 2 -d '-' |sed 's/_ar6//'`

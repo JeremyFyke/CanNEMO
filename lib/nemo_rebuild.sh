@@ -58,22 +58,26 @@ stop_day=$( days_in_month $monlast )
 start_date=$(echo $year $mon $start_day|awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
 stop_date=$(echo $yearlast $monlast $stop_day|awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
 
-# History file suffix and frequency lists. Must be the same lengths. I.E. repeat filenames for multiple freq.
+# History file suffix and frequency lists
 # Get bash arrays with the freq and suffix list
 nemo_hist_file_suffix_list_array=($nemo_rbld_hist_file_suffix_list)
-nemo_hist_file_freq_list_array=($nemo_rbld_hist_file_freq_list)
-
-# Check that the lists are the same length. Use this number to loop below..
 n_suffix=${#nemo_hist_file_suffix_list_array[@]}
-n_freq=${#nemo_hist_file_freq_list_array[@]}
-if [ "$n_suffix" -ne "$n_freq" ]; then
-   bail "ERROR: nemo_hist_file_suffix_list_array and nemo_hist_file_freq_list_array MUST have the same number of elements."
-fi
+
+nemo_file_suffixes_array=()
+nemo_file_freqs_array=()
+for i in $(seq 0 $((n_suffix-1))); do
+    fs=${nemo_hist_file_suffix_list_array[$i]}
+    IFS='_' read -r freq param <<< $fs
+    if [[ $freq =~ ^[0-9]+[hdmy]$ ]]; then
+        nemo_file_suffixes_array+=("$param")
+        nemo_file_freqs_array+=("$freq")
+    else
+        echo "file list entry does not match required format {\$freq_\$suffix}; skipping: $a"
+    fi
+done
 
 # The rebuild executable must be accessable at run time and namelist files present in cwd
-if [[ ! -f rebuild_nemo.exe ]]; then
-  cp ${EXEC_STORAGE_DIR}/rebuild_nemo.exe . || bail "Unable to get rebuild_nemo.exe"
-fi
+cp ${EXEC_STORAGE_DIR}/rebuild_nemo.exe . || bail "Unable to get rebuild_nemo.exe"
 
 # Can use Open MP. But probably only running on one processor.
 export OMP_NUM_THREADS=2
@@ -88,14 +92,15 @@ ncrename -h -O -d t,time_counter coor.nc coor.nc || true #no error if already do
 ncks -h -O -v e1.,e2.,nav_lon,nav_lat,glam.,gphi. coor.nc coor.nc
 ncwa -h -O -a time_counter coor.nc coor.nc && ncks -h -O -x -v  time_counter coor.nc coor.nc
 
+
 # A list of directories to delete from RUNPATH at the end
 if [ $nemo_save_hist == "on" ] ; then
    # Loop over the list of history files/freqs to rebuild
    for i in $(seq 0 $(($n_suffix-1))); do
       cd $wrkdir
       # Get the directory with the tiles, and extract them
-      sfx=${nemo_hist_file_suffix_list_array[$i]}
-      freq=${nemo_hist_file_freq_list_array[$i]}
+      sfx=${nemo_file_suffixes_array[$i]}
+      freq=${nemo_file_freqs_array[$i]}
       lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
       indir=${model1}_${freq}_${lsfx}
       access $indir $indir nocp=off na
@@ -114,10 +119,11 @@ if [ $nemo_save_hist == "on" ] ; then
         cd $wrkdir
         rm -rf $indir
       fi
-         # Replace the lat/lon to remove the hold made by the land processors elimination
-        ncsave=${freq}_${lsfx}
-        access  $ncsave.nc $indir.nc nocp=no na #force copy because we make temporary changes
+               # Replace the lat/lon to remove the hold made by the land processors elimination
+      ncsave=${freq}_${lsfx}
+      access  $ncsave.nc $indir.nc na 
       if [ -e "$ncsave.nc" ] ; then
+        chmod u+w $(readlink -f "$ncsave.nc")
         # detect the grid (U/V/F/T) with the suffix
         if [[ ${sfx,,} == *"grid_u"*  ]];then
                   ( ncks -A -h -v glamu,gphiu coor.nc $ncsave.nc &&
@@ -136,11 +142,10 @@ if [ $nemo_save_hist == "on" ] ; then
                     ncap2 -h -O -s "nav_lon=glamt;nav_lat=gphit"  $ncsave.nc  $ncsave.nc )
         fi
         ncks -h -O -x -v gphi.,glam.  $ncsave.nc  $ncsave.nc
-        access $indir.nc $indir.nc na
-        delete  $indir.nc #delete and re-save to avoid new version
-        save $ncsave.nc $indir.nc
+        chmod u-w $(readlink -f "$ncsave.nc")
         release $ncsave.nc
       fi
+
    done
 fi
 
@@ -152,7 +157,6 @@ ncsave=${model1}_${pfx}.nc
 access $indir $indir nocp=off na
 if [ -s "$indir" ] ; then
    cd $indir
-   dir_del_list+=" $indir"
 
    # Define the pattern and do the rebld
    ln -s ../rebuild_nemo.exe .
@@ -169,7 +173,13 @@ if [ -s "$indir" ] ; then
    rm -rf $indir
 fi
 
-# Access the restart directory
+# Rebuild the restart files. These will be tarred below and saved alltogether, as
+# is custom for NEMO rs' historically.
+
+# Determine the restart to use
+#   - note that we expect to use tiled_nemors for most executions,
+#       but at the beginning of a run, we may have a restart that has tiled files
+#       but is still using the nemors suffix
 modellast="mc_${runid}_${yearlast}_m${monlast}";
 if fdb exists ${modellast}_tiled_nemors; then
     inrs=${modellast}_tiled_nemors
@@ -212,7 +222,7 @@ if [ ! -s "${pfx}_0000.nc" -a ! -e "${pfx}.nc" ]; then
     done
    # an already rebuilt rs with a different name
    found_rs=`(ls -1 *_restart.nc || : ) 2>/dev/null`
-   [ -z "$found_rs" ] || mv $found_rs $pfx.nc
+   [ -z "$found_rs" ] || mv -n $found_rs $pfx.nc
 fi
 
 # Check if the RS is already rebuilt, in which case do nothing.
@@ -260,7 +270,7 @@ if [ ! -s "${pfx}_0000.nc"  -a ! -e "${pfx}.nc" ]; then
     done
    # an already rebuilt rs with a different name
    found_rs=`(ls -1 *_restart_trc.nc || : ) 2>/dev/null`
-   [ -z "$found_rs" ] || mv $found_rs $pfx.nc
+   [ -z "$found_rs" ] || mv -n $found_rs $pfx.nc
 fi
 
 if [ -s "${pfx}_0000.nc" ]; then

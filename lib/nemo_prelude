@@ -59,11 +59,11 @@ echo "#################### Start NEMO pre-processing #################"
   is_defined $nemo_exec             || bail "nemo_prelude: nemo_exec must be defined"
   is_defined $runmode               || bail "nemo_prelude: runmode must be defined"
   is_defined $nemo_coordinates      || bail "nemo_prelude: nemo_coordinates must be defined"
-  is_defined $nemo_repo             || bail "nemo_prelude: nemo_repo must be defined"
   if (( nemo_use_xios_server == 1 )); then
     # we're using the xios server.. require this exec
     is_defined $xios_exec || bail "nemo_prelude: xios_exec must be defined"
   fi
+  is_defined $input_rs_date_string  || bail "nemo_prelude: input_rs_date_string must be defined"
 
   # This is the start of the simulation
   year_run_start=${run_start_time[0]:-1}
@@ -95,6 +95,45 @@ echo "#################### Start NEMO pre-processing #################"
     acc_cp snow.nc             ${nemo_snow}
 	acc_cp slp.nc              ${nemo_slp}
 	acc_cp apr.nc              ${nemo_apr}
+  elif [[ $config == "OMIP" ]] && [[ $runmode == "CanTODS" ]]; then
+      # CanTODS setup
+      # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
+      for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
+        ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
+        [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
+
+        yearc=`expr ${current_year} | awk  '{printf "%04d",$1}'`
+        # In future, will want different forcing. For now, just repeat 2017.
+        #forcing_year=`expr ${current_year} | awk  '{printf "%04d",$1}'`
+        forcing_year=2017
+        acc_cp tair_cantods025_y${yearc}.nc       ${nemo_t}_y${forcing_year}.nc
+        acc_cp u_cantods025_y${yearc}.nc          ${nemo_u}_y${forcing_year}.nc
+        acc_cp v_cantods025_y${yearc}.nc          ${nemo_v}_y${forcing_year}.nc
+        acc_cp humi_cantods025_y${yearc}.nc        ${nemo_q}_y${forcing_year}.nc
+        acc_cp qsr_cantods025_y${yearc}.nc        ${nemo_qsr}_y${forcing_year}.nc
+        acc_cp qlw_cantods025_y${yearc}.nc       ${nemo_qlw}_y${forcing_year}.nc
+        acc_cp prec_cantods025_y${yearc}.nc        ${nemo_precip}_y${forcing_year}.nc
+        acc_cp snow_cantods025_y${yearc}.nc        ${nemo_snow}_y${forcing_year}.nc
+        acc_cp slp_cantods025_y${yearc}.nc        ${nemo_slp}_y${forcing_year}.nc
+        acc_cp apr_cantods025_y${yearc}.nc        ${nemo_apr}_y${forcing_year}.nc
+        # boundaries
+        acc_cp obc_north_cantods025_y${yearc}.nc     ${nemo_bn_north}_y${forcing_year}.nc
+        acc_cp obc_south_cantods025_y${yearc}.nc     ${nemo_bn_south}_y${forcing_year}.nc
+      done
+	 
+      #ICE IC
+      if [[ $chunk_start_date == $run_start_date ]] ; then
+        if [ ! -f restart_ice_in.nc ]; then
+          acc_cp restart_ice_in.nc ctds-creg-2017-5y_ice_restart.nc
+        fi
+      fi
+
+      # tides
+      for tidebound in {north,south}; do
+        acc_cp tide_${tidebound}_cantods025_grid_T.nc ${nemo_tide_elev}.nc 
+        acc_cp tide_${tidebound}_cantods025_grid_U.nc ${nemo_tide_uvel}.nc
+        acc_cp tide_${tidebound}_cantods025_grid_V.nc ${nemo_tide_vvel}.nc
+      done
 
   else # all the OMIP runmode (e.g. omip1 )
       # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
@@ -129,8 +168,12 @@ echo "#################### Start NEMO pre-processing #################"
   if [[ $nemo_ln_rnf == "on" ]]; then
     is_defined $nemo_runoff_core_monthly  || bail "The variables nemo_runoff_core_monthly must be defined in the configuration file"
     # first try with climatology, if file don't exist in the database, try the yearly vervion (with _yYYYY.nc).
-    acc_cp runoff.nc    $nemo_runoff_core_monthly na
-    if [[ -n "$nemo_runoff" ]]; then # empty nemo_runoff means yearly files are not used.
+    if [[ $config == "OMIP" ]] && [[ $runmode == "CanTODS" ]]; then
+      acc_cp runoff_1m_nomask.nc    $nemo_runoff_core_monthly na
+    else
+      acc_cp runoff.nc    $nemo_runoff_core_monthly na
+    fi
+    if [[ -n "$nemo_runoff" ]]; then # empty nemo_runoff means yearly files are not used. 
       for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
         ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
         [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
@@ -156,19 +199,18 @@ echo "#################### Start NEMO pre-processing #################"
     acc_cp Eddyengf.nc               $nemo_Eddyengf
   fi
   if [[ $nemo_ln_zdfiwm == "on" ]]; then
-    is_defined $nemo_mixing_power_bot && is_defined $nemo_mixing_power_pyc && is_defined $nemo_mixing_power_cri &&
-    is_defined $nemo_decay_scale_cri && is_defined $nemo_decay_scale_bot ||
-        bail "The files for tidal mixing parameterization must be defined in the configuration file."
-    acc_cp mixing_power_bot.nc       $nemo_mixing_power_bot
-    acc_cp mixing_power_pyc.nc       $nemo_mixing_power_pyc
-    acc_cp mixing_power_cri.nc       $nemo_mixing_power_cri
-    acc_cp decay_scale_bot.nc        $nemo_decay_scale_bot
-    acc_cp decay_scale_cri.nc        $nemo_decay_scale_cri
-  fi
+    is_defined $nemo_zdfiwm || bail "The file for tidal mixing parameterization must be defined in the configuration file."
+    acc_cp zdfiwm_forcing.nc         $nemo_zdfiwm 
+  fi 
 
+  if [[ $nemo_nn_aei_ijk_t == -20 ]]; then
+    is_defined $nemo_eddy_induced_velocity_2D || bail "The variable nemo_eddy_induced_velocity_2D must be defined in the configuration file."
+    acc_cp eddy_induced_velocity_2D.nc $nemo_eddy_induced_velocity_2D
+  fi
+ 
   if [[ $nemo_nn_ahm_ijk_t == -30 ]]; then
     is_defined $nemo_eddy_viscosity_3D || bail "The variable nemo_eddy_viscosity_3D must be defined in the configuration file."
-    acc_cp eddy_viscosity_3D.nc      $nemo_eddy_viscosity_3D
+    acc_cp eddy_viscosity_3D.nc      $nemo_eddy_viscosity_3D 
   fi
 
   if [[ $nemo_nn_ahm_ijk_t == -20 ]]; then
@@ -302,8 +344,8 @@ echo "#################### Start NEMO pre-processing #################"
     # output_level everywhere (should be in "context_nemo.mxl")
     sed -i "s/output_level=\"\([0-9]\+\)\"/output_level=\"${output_level}\"/" $file
     if [[ $file == "iodef.xml" ]];then
-       [[  $nemo_use_xios_server -eq 1 ]] && sed -i '/using_server/c\           <variable id="using_server"              type="bool">true</variable>' $file
-       [[  $nemo_use_xios_server -eq 0 ]] && sed -i '/using_server/c\           <variable id="using_server"              type="bool">false</variable>' $file
+       [[  $nemo_use_xios_server -eq 1 ]] && sed -i '/using_server\b/c\           <variable id="using_server"              type="bool">true</variable>' $file
+       [[  $nemo_use_xios_server -eq 0 ]] && sed -i '/using_server\b/c\           <variable id="using_server"              type="bool">false</variable>' $file
     fi
   done
 
@@ -315,7 +357,16 @@ echo "#################### Start NEMO pre-processing #################"
   # Set Inherited params
   # =====================
 
-  export nemo_repo nemo_config
+  # location of the source code
+  nemo_repo=${nemo_repo:=$CCRNSRC/CanESM/CanNEMO}
+  # Identify the location of the NEMO git repository and the commit within
+  #   that repository that is associated with the current run
+  if is_defined $nemo_ver; then
+    # Dereference this commit and ensure we have a full sha1 hash
+    nemo_ver=`(cd $nemo_repo; git rev-parse $nemo_ver)` ||
+        bail "Unable to validate runtime nemo_ver"
+  fi
+  export nemo_ver nemo_repo nemo_config
   echo "### NEMO runtime: nemo_repo   = $nemo_repo"
   echo "### NEMO runtime: nemo_config = $nemo_config"
 
@@ -389,16 +440,6 @@ echo "#################### Start NEMO pre-processing #################"
 
     # Determine what restart to use
     # -----------------------------
-    if (( chunk_start_month == 1 )); then
-      rs_mon=12
-      rs_year=$(( chunk_start_year - 1 ))
-    else
-      rs_mon=$(( chunk_start_month - 1 ))
-      rs_year=$chunk_start_year
-    fi
-
-    # Determine what restart to use
-    # -----------------------------
     # We start by trying to use the tiled restart, which is produced directly
     #   by the previous model run, but it won't be present for the first chunk
     rebuilt_restart_suffix="nemors"
@@ -410,7 +451,7 @@ echo "#################### Start NEMO pre-processing #################"
          rs_file=${restart_prefix}_${rebuilt_restart_suffix}
     fi
 
-    # Access the restart and process it as necessary
+    # Access the restart and retrieve the contents
     # ----------------------------------------------
     echo "##########################"
     echo "###   Restarting from file $rs_file"
@@ -435,12 +476,12 @@ echo "#################### Start NEMO pre-processing #################"
     # - for INPUT files each domain's specific file will look like ${cn_*rst_in}_MMMM.nc
     #   while for OUTPUT files, each domain's specific file will look like ${runid}_NNNNNNN_${cn_*rst_out}_MMMM.nc
     #       - where MMMM is the MPI task number and NNNNNNNN is the timestep
-    cn_ocerst_in=${nemo_cn_ocerst_in:="restart"}
-    cn_ocerst_out=${nemo_cn_ocerst_out:="restart"}
-    cn_icerst_in=${nemo_cn_icerst_in:="restart_ice_in"}
-    cn_icerst_out=${nemo_cn_icerst_out:="restart_ice"}
-    cn_trcrst_in=${nemo_cn_trcrst_in:="restart_trc_in"}
-    cn_trcrst_out=${nemo_cn_trcrst_out:="restart_trc"}
+    cn_ocerst_in="restart"          # ocean input
+    cn_ocerst_out="restart"         # ocean output
+    cn_icerst_in="restart_ice_in"   # ice input
+    cn_icerst_out="restart_ice"     # ice output
+    cn_trcrst_in="restart_trc_in"   # pisces input
+    cn_trcrst_out="restart_trc"     # pisces output
 
     # Ocean restart files
     found_rs=`(ls -1 *_${cn_ocerst_out}_[0-9][0-9][0-9][0-9].nc || : ) 2>/dev/null`
@@ -492,9 +533,17 @@ echo "#################### Start NEMO pre-processing #################"
     fi
   fi
 
-  # make namelist mods foir the restart switch
-    mod_nl namelist_cfg ln_rstart
+  # make namelist mods foir the restart switch 
+    mod_nl namelist_cfg ln_rstart 
     [ "$nemo_trc" = "on" ] && mod_nl namelist_top_cfg ln_rsttr
+
+  # in case of CanTODS (which has open boundaries), turn off tide ramp
+  # on restart (it may not have been on, but this ensures it is off!)
+  if [[ $config == "OMIP" ]] && [[ $runmode == "CanTODS" ]] && [[ "$ln_rstart" == ".true." ]]; then
+    rn_tide_ramp_dt=0
+    mod_nl namelist_cfg rn_tide_ramp_dt
+  fi
+
 
   # force nn_istate=1 when  $output_level -ge 1  and $with_nemo_diag -eq 1 because
   # ocean_diag needs the init.nc of the current year (1st Jan).
@@ -509,6 +558,6 @@ echo "#################### Start NEMO pre-processing #################"
   # xios executable
   if [[ $nemo_use_xios_server -eq 1 ]]; then
     ! is_file $xios_exec && cp ${EXEC_STORAGE_DIR}/$xios_exec .
-  fi
+  fi                                 
 
 echo "#################### Stop NEMO pre-processing #################"
