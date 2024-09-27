@@ -5,6 +5,7 @@ tmp/
 *.swp*
 *.sw?
 *.bak
+*.exe
 deploy.git/
 core.git.*
 #.gitignore

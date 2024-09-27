@@ -116,7 +116,7 @@
                      ! Misc. options of sbc :
    ln_traqsr   = .true.    !  Light penetration in the ocean            (T => fill namtra_qsr)
    ln_ssr      = .false.   !  Sea Surface Restoring on T and/or S       (T => fill namsbc_ssr)
-   ln_rnf      = .false.   !  runoffs                                   (T => fill namsbc_rnf)
+   ln_rnf      = .true.   !  runoffs                                   (T => fill namsbc_rnf)
    ln_apr_dyn  = .false.   !  Patm gradient added in ocean & ice Eqs.   (T => fill namsbc_apr )
    nn_fwb      = 0         !  FreshWater Budget:
    !                       !    =2 annual global mean of e-p-r set to zero
@@ -170,7 +170,7 @@ sn_rcv_emp    =       'conservative'         ,    'no'    ,     ''      ,       
 sn_rcv_rnf    =       'coupled'              ,    'no'    ,     ''      ,         ''          ,   ''    
 sn_rcv_cal    =       'none'                 ,    'no'    ,     ''      ,         ''          ,   ''    
 sn_rcv_co2    =       'coupled'              ,    'no'    ,     ''      ,         ''          ,   ''    
-sn_rcv_mslp   =       'none'                 ,    'no'    ,     ''      ,         ''           ,   ''
+sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,         ''           ,   ''
 /
 !-----------------------------------------------------------------------
 &namsbc_sas    !   Stand-Alone Surface module: ocean data               (SAS_SRC  only)

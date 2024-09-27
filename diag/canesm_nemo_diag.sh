@@ -159,7 +159,7 @@ set -x
 #########################################
 
 
-# Split to time series
+  # split to time series
   for sfx in $nemo_diag_file_suffix_list ; do
     [ ! -e ${sfx}_${fmon} ] && continue
     ncks -O -C -x -v time_centered_bounds,time_centered ${sfx}_${fmon} ${sfx}_${fmon} 
@@ -175,7 +175,7 @@ set -x
     rm  ${sfx}_${fmon}
   done
 
-# Save time series
+  # Save time series
   tslist=`ls -1 xxx-*`
   for ts in $tslist ; do
     tssfx=`echo $ts |cut -f 2 -d '-' |sed 's/_ar6//'`
@@ -183,5 +183,5 @@ set -x
     release $ts
   done
 
-# Save orca grid mask with consistent name as TS files
+  # Save orca grid mask with consistent name as TS files
   save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_mesh_mask.nc

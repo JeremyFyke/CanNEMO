@@ -80,7 +80,7 @@
     rm -f saved_history_FILE_NAMES
     touch saved_history_FILE_NAMES
 
-    # Creat the RUNPATH directory (if not done in "save_restart_files" because nemo_from_rest = on). 
+    # Creat the RUNPATH directory (if not done in "save_restart_files" because nemo_from_rest = on).
     [ ! -d $RUNPATH ] && mkdir -p $RUNPATH
 
     # Translate history file suffix/freq lists into arrays and compare lengths
@@ -154,7 +154,7 @@
 
         # Identify the last NEMO timestep, which will be in the rs names
         # model_status = 0 so the last NEMO timestep sould be in `time.step`
-        nn_itend=`cat time.step` 
+        nn_itend=`cat time.step`
         end_step=$(echo $nn_itend | awk '{printf "%8.8d",$1}')
 
         # Look for ocean restart files matching the pattern below
@@ -226,16 +226,16 @@
         [ -s rs_namelist_top_ref ]     && tarlist="$tarlist rs_namelist_top_ref"
       fi
 
-      if [ "$nemo_carbon" = "on" ]; then 
-        cp -f namelist_cmoc_cfg rs_namelist_cmoc_cfg || : 
-        [ -s rs_namelist_cmoc_cfg ]  && tarlist="$tarlist rs_namelist_cmoc_cfg" 
-        cp -f namelist_cmoc_ref rs_namelist_cmoc_ref || : 
-        [ -s rs_namelist_cmoc_ref ]  && tarlist="$tarlist rs_namelist_cmoc_ref" 
-        cp -f namelist_canoe_cfg rs_namelist_canoe_cfg || : 
-        [ -s rs_namelist_canoe_cfg ]  && tarlist="$tarlist rs_namelist_canoe_cfg" 
-        cp -f namelist_canoe_ref rs_namelist_canoe_ref || : 
-        [ -s rs_namelist_canoe_ref ]  && tarlist="$tarlist rs_namelist_canoe_ref" 
-      fi 
+      if [ "$nemo_carbon" = "on" ]; then
+        cp -f namelist_cmoc_cfg rs_namelist_cmoc_cfg || :
+        [ -s rs_namelist_cmoc_cfg ]  && tarlist="$tarlist rs_namelist_cmoc_cfg"
+        cp -f namelist_cmoc_ref rs_namelist_cmoc_ref || :
+        [ -s rs_namelist_cmoc_ref ]  && tarlist="$tarlist rs_namelist_cmoc_ref"
+        cp -f namelist_canoe_cfg rs_namelist_canoe_cfg || :
+        [ -s rs_namelist_canoe_cfg ]  && tarlist="$tarlist rs_namelist_canoe_cfg"
+        cp -f namelist_canoe_ref rs_namelist_canoe_ref || :
+        [ -s rs_namelist_canoe_ref ]  && tarlist="$tarlist rs_namelist_canoe_ref"
+      fi
 
       # time step file
       cp -f time.step rs_time.step || :
