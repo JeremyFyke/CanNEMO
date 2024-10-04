@@ -20,12 +20,12 @@ set -e
 #
 # Options:
 # All options begin with a dash (-) and must appear before any other command line arg
-#   -j num_proc     ...number of cpus to use for parallel compilation
-#   -p storage_loc  ...instead of storing executables in the CWD, store them in storage_loc
-#   -h              ...show this usage message
-#   -x              ...run this script with 'set -x'
-#   -s              ...executables manipulation when compile. link|copy|move
-#   -f              ...force a "clean" compile
+#   -j num_proc         ...number of cpus to use for parallel compilation
+#   -p storage_loc      ...instead of storing executables in the CWD, store them in storage_loc
+#   -h                  ...show this usage message
+#   -x                  ...run this script with 'set -x'
+#   -s [move|copy|link] ...after compiling, defines how the executables are stored (default is link)
+#   -f                  ...force a "clean" compile
 #
 # Variable definitions:
 #   srcpath=srcpath     ...location of the NEMO source code.
@@ -86,7 +86,7 @@ nemo_del_cpp_keys=''    # Nemo preprocessing keys to be added or removed at comp
 nemo_ref_config=''      # The reference configuration to be used with nemo_config
 storage_method="link"   # Define how the execs will be stored (copy|link|move)
 storage_loc=$(pwd -P)      # tells build-nemo where to store executables
-comp_np=24              # Number of processors to use during nemo compilation
+comp_np=12              # Number of processors to use during nemo compilation
 xios_comp_np=12          # Number of processors to use during xios compilation
 debug=0                 # Set debug to 0 (turned off, regular optimizations used)
 clean_compile=0         # force build-nemo to run make clean on the diag/rtds and clean the temp NEMO comp dirs
@@ -100,7 +100,7 @@ printf " ------------------- \n"
 # process command line options/arguments
 #=======================================
 # Flags
-while getopts p:j:s:hxdcf opt; do
+while getopts p:j:s:hxdf opt; do
     case $opt in
         j) comp_np="$OPTARG" ;;
         x) set -x ;;
@@ -129,7 +129,7 @@ for arg in "$@"; do
                 cfg)        nemo_config="$val" ;;       # name of subdir in which config lives
                 refcfg)     nemo_ref_config="$val" ;;   # name of subdir in which ref config lives
                 nemo_arch)  nemo_arch="$val" ;;         # nemo arch name
-        		util_arch)  nemo_util_arch="$val" ;; # utility arch name (for RTD, REBUILD and so on)
+        		util_arch)  nemo_util_arch_file="$val" ;; # utility arch name (for RTD, REBUILD and so on)
                 add_key)    nemo_add_cpp_keys="$val" ;; # a list of cpp keys to add before compiling nemo
                 del_key)    nemo_del_cpp_keys="$val" ;; # a list of cpp keys to remove before compiling nemo
                 *)          usage "Invalid command line arg --> $arg <--"; exit 1  ;;
@@ -143,14 +143,21 @@ done
 # Consistency Checks
 #====================
 
-# Make sure the required arguments were given
-[[ -z "$storage_loc" ]]         && bail "-p must be followed by a directory in which to store the execs! See ${THIS_SCRIPT_NAME} -h"
-[[ -z "$nemo_source_path" ]]    && bail "srcpath must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
-[[ -z "$nemo_exec" ]]           && bail "exec must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
-[[ -z "$nemo_config" ]]         && bail "cfg must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
-[[ -z "$nemo_arch" ]]           && bail "nemo_arch must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
-[[ -z "$nemo_util_arch" ]]      && bail "nemo_util_arch must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
-[[ -z "$nemo_ref_config" ]]     && bail "nemo_ref_config must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
+# make sure the required variables are set
+[[ -z "$storage_loc" ]]             && bail "-p must be followed by a directory in which to store the execs! See ${THIS_SCRIPT_NAME} -h"
+[[ -z "$nemo_source_path" ]]        && bail "srcpath must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
+[[ -z "$nemo_exec" ]]               && bail "exec must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
+[[ -z "$nemo_config" ]]             && bail "cfg must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
+[[ -z "$nemo_arch" ]]               && bail "nemo_arch must be given at the command line! See ${THIS_SCRIPT_NAME} -h"
+[[ -z "$nemo_util_arch_file" ]]     && bail "util_arch must be given at the command line! See ${THIS_SCRIPT_PATH} -h"
+
+# make sure a valid storage method was given
+case $storage_method in
+    copy|link|move) : ;; # valid
+    *) bail "Accepted values for the storage method are 'link|copy|move'! See ${THIS_SCRIPT_PATH} -h";;
+esac
+
+# make sure the source directory exists
 [[ -d "$nemo_source_path" ]] || bail "The given srcpath ---> $nemo_source_path <--- doesn't exist!"
 
 # make sure a valid storage method was given
@@ -278,20 +285,22 @@ echo 'makenemo '"${ARGS[@]}"
 #-------------------------------
 # compile exec's using makefiles
 #-------------------------------
-echo "Utility arch file = $nemo_util_arch"
-
-for build_dir in $make_build_dirs; do 
+nemo_util_arch_file_basename=$(basename ${nemo_util_arch_file})
+for build_dir in $make_build_dirs; do
     echo ""
     echo "=============================================="
     echo "    Compiling executables in $build_dir       "
     echo "=============================================="
-    [[ -n "$build_dir" ]] && cd $build_dir
+    cd $build_dir
+
+    # get make template file
+    ln -sf ${nemo_util_arch_file} ${nemo_util_arch_file_basename}
 
     # compile
     if (( clean_compile == 1 )); then
         make clean
     fi
-    make COMPILER_TEMPLATE=$nemo_util_arch
+    make COMPILER_TEMPLATE=$nemo_util_arch_file_basename
     [[ -n "$build_dir" ]] && make
 done
 
