@@ -521,7 +521,7 @@ fi  # USE_SAS == 0
     rm -f input_ocn_restart_file_names
     touch input_ocn_restart_file_names
     for rsfile in $found_rs; do
-      [ $rsfile = 'cpl_restart.nc' ] && continue
+      [[ $rsfile =~ cpl_.*restart.nc ]] && continue
       sfx=`echo $rsfile|sed 's/^.*\(_[0-9][0-9][0-9][0-9].nc\).*$/\1/'`
       [ "x$sfx" = "x$rsfile" ] && sfx=`echo $rsfile|sed 's/^.*\(\.nc\).*$/\1/'`
       mv $rsfile ${cn_ocerst_in}$sfx
@@ -538,7 +538,7 @@ fi  # USE_SAS == 0
       with_ice=off
     else
       for rsfile in $found_rs; do
-        [ $rsfile = 'cpl_restart.nc' ] && continue
+        [[ $rsfile =~ cpl_.*restart.nc ]] && continue
         sfx=`echo $rsfile|sed 's/^.*\(_[0-9][0-9][0-9][0-9].nc\).*$/\1/'`
         [ "x$sfx" = "x$rsfile" ] && sfx=`echo $rsfile|sed 's/^.*\(\.nc\).*$/\1/'`
         mv $rsfile ${cn_icerst_in}$sfx
@@ -555,7 +555,7 @@ fi  # USE_SAS == 0
       [ "$nemo_trc" = "on" ] && bail "No trc restart files were found in $rs_file"
     else
       for rsfile in $found_rs; do
-        [ $rsfile = 'cpl_restart.nc' ] && continue
+        [[ $rsfile =~ cpl_.*restart.nc ]] && continue
         sfx=`echo $rsfile|sed 's/^.*\(_[0-9][0-9][0-9][0-9].nc\).*$/\1/'`
         [ "x$sfx" = "x$rsfile" ] && sfx=`echo $rsfile|sed 's/^.*\(\.nc\).*$/\1/'`
         mv $rsfile ${cn_trcrst_in}$sfx
