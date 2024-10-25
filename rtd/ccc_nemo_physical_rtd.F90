@@ -515,7 +515,6 @@ PROGRAM nemo_ocean_diag
           status = nf_inq_varid(iou1, "O_QnsMix", varid)
           IF (status.eq.nf90_noerr) THEN 
               CALL getvara ('O_QnsMix', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qns_tot, 1., 0.)
-              hflx_qns_tot=hflx_qns_tot - hflx_evap_cea + hflx_rain_cea
           ELSE; print*,'WARNING: Coupler fluxes not found (normal if forcing from blk)'
           ENDIF
           status = nf_inq_varid(iou1, "O_QsrMix", varid)
