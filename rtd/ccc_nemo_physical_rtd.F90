@@ -850,6 +850,14 @@ PROGRAM nemo_ocean_diag
           call area_ave_flx(e1t, e2t, g_mask, hflx_qns_ice(:, :), imt      &
             &                  , jmt, hflx_qns_ice_ave(l), dum)
 
+    !---------------------------------------------------
+    ! (10) definition in server.R
+    !---------------------------------------------------
+                
+          ! hglo is treated in server.R as if it does not include melt(PCPN) but include hrunoff. 
+          ! So melt(PCPN) is removed and hflx_rnf is added 
+          hglo(l)=hglo(l)-hflx_snow(i)-hflx_snow(l)+hflx_rnf(l)
+
 !---------------------------------------------------
 !   Main outputs 
 !--------------------------------------------------
