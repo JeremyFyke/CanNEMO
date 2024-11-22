@@ -19,16 +19,25 @@ set -x
   nmon=`echo $nemo_rtd_mons | wc -w` # number of chunks in 12-month period
   if [ $fmon -eq 1 ] ; then
     fyear=$year
-    lyear=$year
     lmon=12
   else
     fyear=`echo $year | awk '{printf "%04d", $1 - 1}'`
-    lyear=$year
     lmon=`echo $fmon | awk '{printf "%02d", $1 - 1}'`
   fi
 
 # Previous year
-  yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
+  if [[ "$year" == "$run_start_year" ]] && [[ $nemo_from_rest == 'on' ]]; then
+    # use the current year because output.init.nc is used in that case (below)
+    yearm1=`echo $year | awk '{printf "%04d", $1}'`
+    file_state="istate"
+    t_state="votemper"
+    s_state="vosaline"
+  else
+    yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
+    file_state="restart"
+    t_state="tn"
+    s_state="sn"
+  fi
 
 # copy in the nemo diag executable
   diag_exe=nemo_diag.exe
@@ -49,7 +58,7 @@ set -x
   nemo_diag_file_1y_suffix_list=${nemo_diag_file_1y_suffix_list}
 
 # Access the history files
-  for sfx in $nemo_diag_file_suffix_list ; do
+  for sfx in $nemo_diag_file_suffix_list $nemo_diag_file_1y_suffix_list; do
     diag_hist="mc_${runid}_${fyear}_m${fmon}_${sfx}.nc"
     access ${sfx}_${fmon} $diag_hist na
   done
@@ -60,8 +69,9 @@ set -x
       # Run offline computation only if starting from January 
       if [ $fmon -eq 1 ] ; then 
 # Access the nemo restart files
-        diag_rs1="mc_${runid}_${fyear}_m${lmon0}_nemors" # First restart of that year (for init.nc)
-        diag_rs2="mc_${runid}_${lyear}_m${lmon}_nemors" # last restart of that year (for restart.nc)
+        diag_rs1="mc_${runid}_${yearm1}_m${lmon}_nemors" # previous year
+        diag_rs2="mc_${runid}_${year}_m${lmon}_nemors"   # current year
+
         access rsp $diag_rs1 || ( echo "$diag_rs1 does not exist" ; exit 1 )
         access rsc $diag_rs2 || ( echo "$diag_rs2 does not exist" ; exit 1 )
 
@@ -69,10 +79,8 @@ set -x
         if [ -L rsp ] ; then
           work_dir=$(pwd)
           cd rsp
-          cdo select,name=votemper,timestep=-1 *_istate.nc ${work_dir}/tnp.nc
-          cdo select,name=vosaline,timestep=-1 *_istate.nc ${work_dir}/snp.nc
-          ncrename -O -v votemper,tn ${work_dir}/tnp.nc ${work_dir}/tnp.nc
-          ncrename -O -v vosaline,sn ${work_dir}/snp.nc ${work_dir}/snp.nc
+          cdo select,name=$t_state,timestep=-1 *_$file_state.nc ${work_dir}/tnp.nc
+          cdo select,name=$s_state,timestep=-1 *_$file_state.nc ${work_dir}/snp.nc
           cd ..
           release rsp
           rm -f -r dir_rsp
@@ -149,7 +157,7 @@ set -x
 
 
   # split to time series
-  for sfx in $nemo_diag_file_suffix_list ; do
+  for sfx in $nemo_diag_file_suffix_list $nemo_diag_file_1y_suffix_list; do
     [ ! -e ${sfx}_${fmon} ] && continue
     cdo splitname ${sfx}_${fmon} xxx-${sfx}_ || true
     # UGLY PATCH: cdo split name of 1m_diad_t failed because of the pH (I don't knoe why). Try again here by removing the pH. (nil001, oct 2023)
@@ -172,9 +180,9 @@ set -x
   tslist=`ls -1 xxx-*`
   for ts in $tslist ; do
     tssfx=`echo $ts |cut -f 2 -d '-' |sed 's/_ar6//'`
-    save $ts sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_${tssfx}
+    save $ts sc_${runid}_${fyear}${fmon}_${year}${lmon}_${tssfx}
     release $ts
   done
 
   # Save orca grid mask with consistent name as TS files
-  save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_mesh_mask.nc
+  save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${year}${lmon}_mesh_mask.nc
