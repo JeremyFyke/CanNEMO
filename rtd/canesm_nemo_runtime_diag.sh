@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 # Local function/variable defs
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
