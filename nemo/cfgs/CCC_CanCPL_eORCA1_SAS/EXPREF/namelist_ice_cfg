@@ -28,6 +28,8 @@
 !------------------------------------------------------------------------------
 &namitd         !   Ice discretization
 !------------------------------------------------------------------------------
+   rn_himax         =   99.           !  maximum ice thickness (m) allowed
+   rn_himin         =   0.10           !  minimum ice thickness (m) allowed
 /
 !------------------------------------------------------------------------------
 &namdyn         !   Ice dynamics
@@ -54,6 +56,10 @@
 !------------------------------------------------------------------------------
 &namthd         !   Ice thermodynamics
 !------------------------------------------------------------------------------
+   ln_icedH         = .true.          !  activate ice thickness change from growing/melting (T) or not (F)
+   ln_icedA         = .false.          !  activate lateral melting param. (T) or not (F)
+   ln_icedO         = .false.          !  activate ice growth in open-water (T) or not (F)
+   ln_icedS         = .false.          !  activate brine drainage (T) or not (F)
 /
 !------------------------------------------------------------------------------
 &namthd_zdf     !   Ice heat diffusion
