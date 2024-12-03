@@ -127,7 +127,7 @@ CONTAINS
          ENDIF
          !
          IF( TRIM(sf_ssm_2d(jf_sal)%clrootname) == 'NOT USED' ) &
-            &     sf_ssm_2d(jf_sal)%fnow(:,:,1) = 35._wp
+            &     sf_ssm_2d(jf_sal)%fnow(:,:,1) = 35.35_wp
          IF( TRIM(sf_ssm_2d(jf_tem)%clrootname) == 'NOT USED' ) &
             &     CALL eos_fzp( sf_ssm_2d(jf_sal)%fnow(:,:,1), sf_ssm_2d(jf_tem)%fnow(:,:,1) )
          IF( TRIM(sf_ssm_2d(jf_ssh)%clrootname) == 'NOT USED' ) &
@@ -141,7 +141,7 @@ CONTAINS
             frq_m(:,:) = 1._wp
          ENDIF
       ELSE
-         sss_m(:,:) = 35._wp                             ! =35. to obtain a physical value for the freezing point
+         sss_m(:,:) = 35.35_wp                             ! =32.2 to obtain a physical value for the freezing point
          CALL eos_fzp( sss_m(:,:), sst_m(:,:) )          ! sst_m is set at the freezing point
          ssu_m(:,:) = 0._wp
          ssv_m(:,:) = 0._wp
@@ -186,7 +186,7 @@ CONTAINS
       !
    END SUBROUTINE sbc_ssm
 
-   SUBROUTINE sbc_ssm_ice( kt )
+   SUBROUTINE sbc_ssm_ice( kt, Kbb, Kmm )
       !!----------------------------------------------------------------------
       !!                  ***  ROUTINE sbc_ssm_ice  ***
       !!
@@ -197,6 +197,8 @@ CONTAINS
       !!             - interpolates data if needed
       !!----------------------------------------------------------------------
       INTEGER, INTENT(in) ::   kt   ! ocean time-step index
+      INTEGER, INTENT(in) ::   Kbb, Kmm   ! ocean time level indices
+      ! (not needed for SAS but needed to keep a consistent interface in sbcmod.F90)
       !
       INTEGER  ::   ji, jj, jk, jl     ! dummy loop indices
       REAL(wp) ::   ztinta     ! ratio applied to after  records when doing time interpolation
@@ -485,12 +487,14 @@ CONTAINS
       !
    END SUBROUTINE sbc_ssm_init
 
-   SUBROUTINE sbc_ssm_ice_init
+   SUBROUTINE sbc_ssm_ice_init( Kbb, Kmm )
       !!----------------------------------------------------------------------
       !!                  ***  ROUTINE sbc_ssm_init  ***
       !!
-      !! ** Purpose :   Initialisation of sea-ice surface mean ice data
+      !! ** Purpose :   Initialisation of sea surface mean ice data
       !!----------------------------------------------------------------------
+      INTEGER, INTENT(in) ::   Kbb, Kmm   ! ocean time level indices
+      ! (not needed for SAS but needed to keep a consistent interface in sbcmod.F90)
       INTEGER  :: ierr, ierr0, ierr1, ierr2, ierr3   ! return error code
       INTEGER  :: ifpr                               ! dummy loop indice
       INTEGER  :: inum, idv, idimv, jpm              ! local integer
@@ -520,7 +524,7 @@ CONTAINS
 
       ENDIF
       !
-      CALL sbc_ssm_ice( nit000 )   ! need to define ss?_m arrays used in iceistate
+      CALL sbc_ssm_ice( nit000, Kbb, Kmm )   ! need to define ss?_m arrays used in iceistate
       !
    END SUBROUTINE sbc_ssm_ice_init
    !!======================================================================
