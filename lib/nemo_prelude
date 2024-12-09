@@ -169,11 +169,7 @@ if [[ $USE_SAS == 0 ]]; then
   if [[ $nemo_ln_rnf == "on" ]]; then
     is_defined $nemo_runoff_core_monthly  || bail "The variables nemo_runoff_core_monthly must be defined in the configuration file"
     # first try with climatology, if file don't exist in the database, try the yearly vervion (with _yYYYY.nc).
-    if [[ $config == "OMIP" ]] && [[ $runmode == "CanTODS" ]]; then
-      acc_cp runoff_1m_nomask.nc    $nemo_runoff_core_monthly na
-    else
-      acc_cp runoffs.nc    $nemo_runoff_core_monthly na
-    fi
+    acc_cp runoffs.nc    $nemo_runoff_core_monthly na
     if [[ -n "$nemo_runoff" ]]; then # empty nemo_runoff means yearly files are not used. 
       for current_year in `seq $(( $chunk_start_year -1 )) $(( $chunk_stop_year +1 )) `; do
         ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
@@ -184,7 +180,7 @@ if [[ $USE_SAS == 0 ]]; then
         yd=`expr ${iaf_loop_year} - ${iaf_year_offset}`
         fyl=`expr ${fy} - '(' '(' ${yearc} - 1 ')' / ${yd} ')' \* ${yd}`
         forcing_year=`expr ${fyl} | awk  '{printf "%04d",$1}'`
-        acc_cp runoff_y${yearc}.nc          ${nemo_runoff}_y${forcing_year}.nc
+        acc_cp runoffs_y${yearc}.nc          ${nemo_runoff}_y${forcing_year}.nc
       done
     fi
   fi
