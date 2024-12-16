@@ -55,7 +55,7 @@ CONTAINS
    END SUBROUTINE cor_c1d
 
 
-   SUBROUTINE dyn_cor_c1d( kt 
+   SUBROUTINE dyn_cor_c1d( kt )
       !!----------------------------------------------------------------------
       !!                   ***  ROUTINE dyn_cor_c1d  ***
       !! 
