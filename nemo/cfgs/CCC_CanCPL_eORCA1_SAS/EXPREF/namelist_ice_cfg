@@ -21,7 +21,9 @@
 !------------------------------------------------------------------------------
 &nampar         !   Generic parameters
 !------------------------------------------------------------------------------
+   jpl              =   1             !  number of ice  categories
    nlay_i           =   5             !  number of ice  layers
+   nlay_s           =   1             !  number of snw  layers
    cn_icerst_in     = "restart_ice"   !  suffix of ice restart name (input)
    cn_icerst_out    = "restart_ice"   !  suffix of ice restart name (output)
    ln_icedyn        = .false.          !  ice dynamics (T) or not (F)
