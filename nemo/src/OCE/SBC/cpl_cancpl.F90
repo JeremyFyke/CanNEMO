@@ -31,8 +31,7 @@ MODULE cpl_cancpl
   use lbclnk                       ! ocean lateral boundary conditions (or mpp link)
   use timing
   use par_kind, only : wp
-  use lib_mpp, only : mpi_comm_oce, ctl_stop, mppgather, mppsync, mppscatter, mppstop
-  use lib_mpp, only : reconstruct_global_2d
+  use lib_mpp
   use cpl_types, only : srcv, ssnd, FLD_C, FLD_CPL, nmaxfld
 
   implicit none
@@ -653,17 +652,17 @@ contains
         nemo_glamt(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("glamu")
-        call reconstruct_global_2d_ptr(glamu,0,work)
+        call reconstruct_global_2d_ptr(glamu,0,work,'U')
         IF (.NOT. ASSOCIATED(nemo_glamu)) ALLOCATE(nemo_glamu(nemo_jpiglo,nemo_jpjglo))
         nemo_glamu(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("glamv")
-        call reconstruct_global_2d_ptr(glamv,0,work)
+        call reconstruct_global_2d_ptr(glamv,0,work,'V')
         IF (.NOT. ASSOCIATED(nemo_glamv)) ALLOCATE(nemo_glamv(nemo_jpiglo,nemo_jpjglo))
         nemo_glamv(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("glamf")
-        call reconstruct_global_2d_ptr(glamf,0,work)
+        call reconstruct_global_2d_ptr(glamf,0,work,'F')
         IF (.NOT. ASSOCIATED(nemo_glamf)) ALLOCATE(nemo_glamf(nemo_jpiglo,nemo_jpjglo))
         nemo_glamf(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
@@ -673,17 +672,17 @@ contains
         nemo_gphit(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("gphiu")
-        call reconstruct_global_2d_ptr(gphiu,0,work)
+        call reconstruct_global_2d_ptr(gphiu,0,work,'U')
         IF (.NOT. ASSOCIATED(nemo_gphiu)) ALLOCATE(nemo_gphiu(nemo_jpiglo,nemo_jpjglo))
         nemo_gphiu(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("gphiv")
-        call reconstruct_global_2d_ptr(gphiv,0,work)
+        call reconstruct_global_2d_ptr(gphiv,0,work,'V')
         IF (.NOT. ASSOCIATED(nemo_gphiv)) ALLOCATE(nemo_gphiv(nemo_jpiglo,nemo_jpjglo))
         nemo_gphiv(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("gphif")
-        call reconstruct_global_2d_ptr(gphif,0,work)
+        call reconstruct_global_2d_ptr(gphif,0,work,'F')
         IF (.NOT. ASSOCIATED(nemo_gphif)) ALLOCATE(nemo_gphif(nemo_jpiglo,nemo_jpjglo))
         nemo_gphif(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
@@ -693,17 +692,17 @@ contains
         nemo_e1t(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("e1u")
-        call reconstruct_global_2d_ptr(e1u,0,work)
+        call reconstruct_global_2d_ptr(e1u,0,work,'U')
         IF (.NOT. ASSOCIATED(nemo_e1u)) ALLOCATE(nemo_e1u(nemo_jpiglo,nemo_jpjglo))
         nemo_e1u(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("e1v")
-        call reconstruct_global_2d_ptr(e1v,0,work)
+        call reconstruct_global_2d_ptr(e1v,0,work,'V')
         IF (.NOT. ASSOCIATED(nemo_e1v)) ALLOCATE(nemo_e1v(nemo_jpiglo,nemo_jpjglo))
         nemo_e1v(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("e1f")
-        call reconstruct_global_2d_ptr(e1f,0,work)
+        call reconstruct_global_2d_ptr(e1f,0,work,'F')
         IF (.NOT. ASSOCIATED(nemo_e1f)) ALLOCATE(nemo_e1f(nemo_jpiglo,nemo_jpjglo))
         nemo_e1f(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
@@ -713,17 +712,17 @@ contains
         nemo_e2t(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("e2u")
-        call reconstruct_global_2d_ptr(e2u,0,work)
+        call reconstruct_global_2d_ptr(e2u,0,work,'U')
         IF (.NOT. ASSOCIATED(nemo_e2u)) ALLOCATE(nemo_e2u(nemo_jpiglo,nemo_jpjglo))
         nemo_e2u(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("e2v")
-        call reconstruct_global_2d_ptr(e2v,0,work)
+        call reconstruct_global_2d_ptr(e2v,0,work,'V')
         IF (.NOT. ASSOCIATED(nemo_e2v)) ALLOCATE(nemo_e2v(nemo_jpiglo,nemo_jpjglo))
         nemo_e2v(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("e2f")
-        call reconstruct_global_2d_ptr(e2f,0,work)
+        call reconstruct_global_2d_ptr(e2f,0,work,'F')
         IF (.NOT. ASSOCIATED(nemo_e2f)) ALLOCATE(nemo_e2f(nemo_jpiglo,nemo_jpjglo))
         nemo_e2f(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
@@ -738,17 +737,17 @@ contains
         nemo_tmask(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("umask")
-        call reconstruct_global_2d_ptr(umask(:,:,1),0,work)
+        call reconstruct_global_2d_ptr(umask(:,:,1),0,work,'U')
         IF (.NOT. ASSOCIATED(nemo_umask)) ALLOCATE(nemo_umask(nemo_jpiglo,nemo_jpjglo))
         nemo_umask(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("vmask")
-        call reconstruct_global_2d_ptr(vmask(:,:,1),0,work)
+        call reconstruct_global_2d_ptr(vmask(:,:,1),0,work,'V')
         IF (.NOT. ASSOCIATED(nemo_vmask)) ALLOCATE(nemo_vmask(nemo_jpiglo,nemo_jpjglo))
         nemo_vmask(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
       case ("fmask")
-        call reconstruct_global_2d_ptr(fmask(:,:,1),0,work)
+        call reconstruct_global_2d_ptr(fmask(:,:,1),0,work,'F')
         IF (.NOT. ASSOCIATED(nemo_fmask)) ALLOCATE(nemo_fmask(nemo_jpiglo,nemo_jpjglo))
         nemo_fmask(1:nemo_jpiglo,1:nemo_jpjglo) = work(1:nemo_jpiglo,1:nemo_jpjglo)
 
@@ -778,7 +777,7 @@ contains
       IF (.NOT. ASSOCIATED(pio)) ALLOCATE(pio(jpiglo,jpjglo))
       IF (PRESENT(grid))  THEN
          ptab_local(:,:) = ptab(:,:)
-         call lbc_lnk('cpl_cancpl_snd', ptab_local, grid, 1.)
+         call lbc_lnk('cpl_cancpl_snd', ptab_local, grid, 1., kfillmode = jpfillcopy)
          CALL reconstruct_global_2d(ptab_local, kp, pio)
       ELSE
          CALL reconstruct_global_2d(ptab, kp, pio)
