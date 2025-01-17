@@ -61,6 +61,7 @@ MODULE sbcssm
    INTEGER     ::   jf_frq         ! index of fraction of qsr absorbed in the 1st T level
 
    INTEGER     ::   jf_ifr         ! index of ice fraction
+   INTEGER     ::   jf_ims         ! index of ice mass
    INTEGER     ::   jf_tic         ! index of ice surface temperature
    INTEGER     ::   jf_ial         ! index of sea-ice albedo (not implemented yet)
 
@@ -126,7 +127,7 @@ CONTAINS
          ENDIF
          !
          IF( TRIM(sf_ssm_2d(jf_sal)%clrootname) == 'NOT USED' ) &
-            &     sf_ssm_2d(jf_sal)%fnow(:,:,1) = 35._wp
+            &     sf_ssm_2d(jf_sal)%fnow(:,:,1) = 35.35_wp
          IF( TRIM(sf_ssm_2d(jf_tem)%clrootname) == 'NOT USED' ) &
             &     CALL eos_fzp( sf_ssm_2d(jf_sal)%fnow(:,:,1), sf_ssm_2d(jf_tem)%fnow(:,:,1) )
          IF( TRIM(sf_ssm_2d(jf_ssh)%clrootname) == 'NOT USED' ) &
@@ -140,7 +141,7 @@ CONTAINS
             frq_m(:,:) = 1._wp
          ENDIF
       ELSE
-         sss_m(:,:) = 35._wp                             ! =35. to obtain a physical value for the freezing point
+         sss_m(:,:) = 35.35_wp                             ! =32.2 to obtain a physical value for the freezing point
          CALL eos_fzp( sss_m(:,:), sst_m(:,:) )          ! sst_m is set at the freezing point
          ssu_m(:,:) = 0._wp
          ssv_m(:,:) = 0._wp
@@ -185,7 +186,7 @@ CONTAINS
       !
    END SUBROUTINE sbc_ssm
 
-   SUBROUTINE sbc_ssm_ice( kt )
+   SUBROUTINE sbc_ssm_ice( kt, Kbb, Kmm )
       !!----------------------------------------------------------------------
       !!                  ***  ROUTINE sbc_ssm_ice  ***
       !!
@@ -196,72 +197,83 @@ CONTAINS
       !!             - interpolates data if needed
       !!----------------------------------------------------------------------
       INTEGER, INTENT(in) ::   kt   ! ocean time-step index
+      INTEGER, INTENT(in) ::   Kbb, Kmm   ! ocean time level indices
+      ! (not needed for SAS but needed to keep a consistent interface in sbcmod.F90)
       !
       INTEGER  ::   ji, jj, jk, jl     ! dummy loop indices
       REAL(wp) ::   ztinta     ! ratio applied to after  records when doing time interpolation
       REAL(wp) ::   ztintb     ! ratio applied to before records when doing time interpolation
       REAL(wp) ::   ztmelts
-      REAL(wp), DIMENSION(jpi,jpj)     ::  seaice_lost, seaice_created,at_i_read
+      REAL(wp), DIMENSION(jpi,jpj)     ::  at_i_read, vt_i_read
       !!----------------------------------------------------------------------
       !
       IF( ln_timing )   CALL timing_start( 'sbc_ssm_ice')
-      seaice_created=0.
-      seaice_lost=0.
 
       IF ( l_sasread ) THEN
          IF( nfld_ice > 0 ) CALL fld_read( kt, 1, sf_ssm_ice )      !==   read data at kt time step   ==!
          !
 
+                                     ! 1. -- Change the category concentrations according to the input (will be rebin later)
          IF( TRIM(sf_ssm_ice(jf_tic)%clrootname) /= 'NOT USED' ) THEN
             t_su(:,:,:) = 0.
             t_su (:,:,1) = sf_ssm_ice(jf_tic)%fnow(:,:,1)
          ENDIF
          IF( TRIM(sf_ssm_ice(jf_ifr)%clrootname) /= 'NOT USED' ) THEN 
-             ! ===== Work on the total concentration and thinkness on single category
-                                         ! 1. -- Change the cathegory concentrations according to the input (will be rebin later)
              at_i_read(:,:) = sf_ssm_ice(jf_ifr)%fnow(:,:,1)
-             WHERE(sum(a_i(:,:,:), dim=3).lt.at_i_read(:,:) ) seaice_created = seaice_created + (sum(h_i(:,:,:) * a_i(:,:,:), dim=3) - sum(v_i(:,:,:), dim=3  ))
-             WHERE(sum(a_i(:,:,:), dim=3).gt.at_i_read(:,:) ) seaice_lost    = seaice_lost    + (sum(h_i(:,:,:) * a_i(:,:,:), dim=3) - sum(v_i(:,:,:), dim=3  ))
-             ! limit the input sea-ice concentration to the rn_max
-             WHERE(at_i_read(:,:).gt. rn_amax_2d(:,:) ) at_i_read(:,:)=rn_amax_2d(:,:)
-             DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
-                IF (at_i(ji,jj).gt.epsi20) THEN
-                      a_i(ji,jj,:)=a_i(ji,jj,:)*at_i_read(ji,jj)/at_i(ji,jj)
-                ELSEIF (at_i_read(ji,jj).gt.epsi20) THEN !new ice 
-                      a_i(ji,jj  ,:) = 0._wp ; a_i(ji,jj  ,1) = at_i_read(ji,jj)
-                      h_i(ji,jj  ,:) = 0._wp ; h_i(ji,jj  ,1) = ht_i_new(ji,jj)
-                      h_s(ji,jj,:)   = 0._wp
-                      t_s(ji,jj,:,:) = rt0 
-                      t_i(ji,jj,:,:) = rt0 
-                      t_su(ji,jj ,:) = rt0 
-                      s_i (ji,jj ,:) = rn_simin 
-                      o_i (ji,jj ,:) = 0._wp
-                ELSE
-                      a_i(ji,jj  ,:) = 0._wp 
-                      h_i(ji,jj  ,:) = 0._wp
-                      h_s(ji,jj,:)   = 0._wp
-                      o_i (ji,jj ,:) = 0._wp
-                ENDIF
-                v_i (ji,jj ,:) = h_i(ji,jj,:) * a_i(ji,jj,:)
-                v_s (ji,jj ,:) = h_s(ji,jj,:) * a_i(ji,jj,:)
-                sv_i(ji,jj ,:) = s_i(ji,jj,:) * v_i(ji,jj,:)
-             END_2D
+         ELSE ! if ice volume not read, the volume does not change
+             at_i_read = at_i
+         ENDIF
+         IF( TRIM(sf_ssm_ice(jf_ims)%clrootname) /= 'NOT USED' ) THEN
+            vt_i_read = sf_ssm_ice(jf_ims)%fnow(:,:,1) / rhoi
+         ELSE ! if ice volume not read, the volume does not change
+            vt_i_read = vt_i
+         ENDIF
 
-             CALL ice_cor( kt , 0 )      ! 2. -- Check for thickness <rn_himin  and >rn_amax
-                                         ! 3. -- Rebin categories with thickness out of bounds     
-                                         ! 4. -- Check for salinity in bounds [Simin,Simax] 
-             DO jl  = 1, jpl             ! 5. -- Re-calculate the enthalpy (snow & ice)
-               DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
-                 DO jk = 1, nlay_s           
+         ! limit the input sea-ice concentration to the rn_max
+         WHERE(at_i_read(:,:).gt. rn_amax_2d(:,:) ) at_i_read(:,:)=rn_amax_2d(:,:)
+         ! defined the sea ice variables for different cases. 
+         DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
+             IF (at_i(ji,jj).gt.epsi20) THEN ! change in concentration
+                 a_i(ji,jj,:)=a_i(ji,jj,:)*at_i_read(ji,jj)/at_i(ji,jj)
+                 IF (vt_i(ji,jj).gt.epsi20) THEN !
+                     v_i(ji,jj,:)=v_i(ji,jj,:)*vt_i_read(ji,jj)/vt_i(ji,jj)
+                 ELSE
+                     v_i(ji,jj  ,:) = 0._wp ; v_i(ji,jj  ,1) = max(vt_i_read(ji,jj),ht_i_new(ji,jj)*at_i_read(ji,jj)  )
+                 ENDIF
+             ELSEIF (at_i_read(ji,jj).gt.epsi20) THEN !new ice (put in first category) 
+                 a_i(ji,jj  ,:) = 0._wp ; a_i(ji,jj  ,1) = at_i_read(ji,jj)
+                 v_i(ji,jj  ,:) = 0._wp ; v_i(ji,jj  ,1) = max(vt_i_read(ji,jj) ,ht_i_new(ji,jj)*at_i_read(ji,jj) )
+                 h_s(ji,jj,:)   = 0._wp
+                 t_s(ji,jj,:,:) = rt0 
+                 t_i(ji,jj,:,:) = rt0 
+                 t_su(ji,jj ,:) = rt0 
+                 s_i (ji,jj ,:) = rn_simin 
+                 o_i (ji,jj ,:) = 0._wp
+             ELSE
+                 a_i(ji,jj  ,:) = 0._wp 
+                 v_i(ji,jj  ,:) = 0._wp
+                 h_s(ji,jj,:)   = 0._wp
+                 o_i (ji,jj ,:) = 0._wp
+             ENDIF
+             v_s (ji,jj ,:) = h_s(ji,jj,:) * a_i(ji,jj,:)
+             sv_i(ji,jj ,:) = s_i(ji,jj,:) * v_i(ji,jj,:)
+         END_2D
+
+         CALL ice_cor( kt , 0 )      ! 2. -- Check for thickness <rn_himin  and >rn_amax
+                                     ! 3. -- Rebin categories with thickness out of bounds     
+                                     ! 4. -- Check for salinity in bounds [Simin,Simax] 
+         DO jl  = 1, jpl             ! 5. -- Re-calculate the enthalpy (snow & ice)
+            DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
+                DO jk = 1, nlay_s           
                     t_s(ji,jj,jk,jl) = MIN( t_s(ji,jj,jk,jl), -0.15_wp + rt0 )           ! Force t_s to be lower than -0.15deg (arbitrary) => likely conservation issue
                     !                                                                    !       otherwise instant melting can occur
                     e_s(ji,jj,jk,jl) = rhos * ( rcpi * ( rt0 - t_s(ji,jj,jk,jl) ) + rLfus )   ! enthalpy in J/m3
                     e_s(ji,jj,jk,jl) = e_s(ji,jj,jk,jl) * v_s(ji,jj,jl) * r1_nlay_s           ! enthalpy in J/m2
-                  END DO               
-               END_2D
-               DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
-                 t_su(ji,jj,jl) = MIN( t_su(ji,jj,jl), -0.15_wp + rt0 )                  ! Force t_su to be lower than -0.15deg (arbitrary)
-                 DO jk = 1, nlay_i
+                END DO               
+            END_2D
+            DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
+               t_su(ji,jj,jl) = MIN( t_su(ji,jj,jl), -0.15_wp + rt0 )                  ! Force t_su to be lower than -0.15deg (arbitrary)
+               DO jk = 1, nlay_i
                     ztmelts          = - rTmlt  * sz_i(ji,jj,jk,jl)             ! Melting temperature in C
                     t_i(ji,jj,jk,jl) = MIN( t_i(ji,jj,jk,jl), (ztmelts-0.15_wp) + rt0 )  ! Force t_i to be lower than melting point (-0.15) => likely conservation issue
                     !
@@ -269,16 +281,10 @@ CONTAINS
                        &                      + rLfus * ( 1._wp - ztmelts / ( t_i(ji,jj,jk,jl) - rt0 ) )   &
                        &                      - rcp   *   ztmelts )                  
                     e_i(ji,jj,jk,jl) = e_i(ji,jj,jk,jl) * v_i(ji,jj,jl) * r1_nlay_i                            ! enthalpy in J/m2
-                 END DO
-               END_2D
-             END DO               
-             CALL ice_var_agg(1)         ! 6. -- integrate variables over layers and categories post inputs
-
-
-         ENDIF
-         ! Albedo not implemented (will be replaced by ice_stp is defind here).
-         !IF( TRIM(sf_ssm_ice(jf_ial)%clrootname) /= 'NOT USED' ) &
-         !   &     alb_ice (:,:,:) = sf_ssm_ice(jf_ial)%fnow(:,:,1)
+               END DO
+            END_2D
+         END DO               
+         CALL ice_var_agg(1)         ! 6. -- integrate variables over layers and categories post inputs
       ENDIF
 
 
@@ -286,8 +292,6 @@ CONTAINS
          CALL prt_ctl(tab3d_1=a_i , clinfo1=' a_i     - : ', kdim=jpl      )
          CALL prt_ctl(tab3d_1=t_su, clinfo1=' t_su    - : ', kdim=jpl      )
       ENDIF
-      CALL iom_put('icethic_created',seaice_created)
-      CALL iom_put('icethic_lost',seaice_lost)
       !
       IF( ln_timing )   CALL timing_stop( 'sbc_ssm_ice')
       !
@@ -314,11 +318,11 @@ CONTAINS
       TYPE(FLD_N) ::   sn_usp, sn_vsp
       TYPE(FLD_N) ::   sn_ssh, sn_e3t, sn_frq
       !!
-      TYPE(FLD_N) ::   sn_ifr, sn_tic, sn_ial
+      TYPE(FLD_N) ::   sn_ifr, sn_ims, sn_tic, sn_ial
       !!
       NAMELIST/namsbc_sas/ l_sasread, cn_dir, ln_3d_uve, ln_read_frq,   &
          &                 sn_tem, sn_sal, sn_usp, sn_vsp, sn_ssh, sn_e3t, sn_frq, &
-         &                 sn_ifr, sn_tic, sn_ial
+         &                 sn_ifr, sn_ims, sn_tic, sn_ial
       !!----------------------------------------------------------------------
       !
       IF( ln_rstart .AND. nn_components == jp_iam_sas )   RETURN
@@ -391,10 +395,10 @@ CONTAINS
             nfld_2d  = 5 + COUNT( (/.NOT.ln_linssh/) ) + COUNT( (/ln_read_frq/) )    ! number of 2D fields to read
          ENDIF
 #if defined key_si3
-         jf_ifr =  1   ;   jf_tic =  2   ;  jf_ial =  3  ! Sea-Ice 2D fields
-         nfld_ice = 3
+         jf_ifr =  1   ;   jf_ims = 2 ; jf_tic =  3   ;  jf_ial =  4  ! Sea-Ice 2D fields
+         nfld_ice = 4
 #else
-         jf_ifr = -1 ;   jf_tic = -1 ;  jf_ial = -1 ! Sea-Ice 2D fields (dummy value to avoid bad matching)
+         jf_ifr = -1 ;   jf_ims = -1;   jf_tic = -1 ;  jf_ial = -1 ! Sea-Ice 2D fields (dummy value to avoid bad matching)
          nfld_ice = 0
 #endif
          !
@@ -427,7 +431,7 @@ CONTAINS
             IF( ierr > 0 ) THEN
                CALL ctl_stop( 'sbc_ssm_init: unable to allocate slf 2d structure' )   ;   RETURN
             ENDIF
-            slf_ice(jf_ifr) = sn_ifr   ;   slf_ice(jf_tic) = sn_tic   ;   slf_ice(jf_ial) = sn_ial
+            slf_ice(jf_ifr) = sn_ifr   ; slf_ice(jf_ims) = sn_ims   ;   slf_ice(jf_tic) = sn_tic   ;   slf_ice(jf_ial) = sn_ial
             ALLOCATE( sf_ssm_ice(nfld_ice), STAT=ierr )         ! set sf structure
             CALL fld_fill( sf_ssm_ice, slf_ice, cn_dir, 'sbc_ssm_init', 'Ice Data in file', 'namsbc_ssm' )
          ENDIF
@@ -483,12 +487,14 @@ CONTAINS
       !
    END SUBROUTINE sbc_ssm_init
 
-   SUBROUTINE sbc_ssm_ice_init
+   SUBROUTINE sbc_ssm_ice_init( Kbb, Kmm )
       !!----------------------------------------------------------------------
       !!                  ***  ROUTINE sbc_ssm_init  ***
       !!
-      !! ** Purpose :   Initialisation of sea-ice surface mean ice data
+      !! ** Purpose :   Initialisation of sea surface mean ice data
       !!----------------------------------------------------------------------
+      INTEGER, INTENT(in) ::   Kbb, Kmm   ! ocean time level indices
+      ! (not needed for SAS but needed to keep a consistent interface in sbcmod.F90)
       INTEGER  :: ierr, ierr0, ierr1, ierr2, ierr3   ! return error code
       INTEGER  :: ifpr                               ! dummy loop indice
       INTEGER  :: inum, idv, idimv, jpm              ! local integer
@@ -518,7 +524,7 @@ CONTAINS
 
       ENDIF
       !
-      CALL sbc_ssm_ice( nit000 )   ! need to define ss?_m arrays used in iceistate
+      CALL sbc_ssm_ice( nit000, Kbb, Kmm )   ! need to define ss?_m arrays used in iceistate
       !
    END SUBROUTINE sbc_ssm_ice_init
    !!======================================================================
