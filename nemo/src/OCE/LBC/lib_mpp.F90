@@ -564,6 +564,10 @@ CONTAINS
                   ! Mapping from local index on processor to global index is based on the NEMO book
                   ji_glo = ji + nimppt(jproc) - 1
                   jj_glo = jj + njmppt(jproc) - 1
+                  if (jj.eq.1..and.jj_glo.ne.1) cycle
+                  if (ji.eq.1..and.ji_glo.ne.1) cycle
+                  if (jj.eq.nlcjt(jproc).and.jj.ne.jpjglo) cycle
+                  if (ji.eq.nlcit(jproc).and.ji.ne.jpiglo) cycle
                   pio(ji_glo,jj_glo) = pio1d(j1d)
                ENDDO
             ENDDO
