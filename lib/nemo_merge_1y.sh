@@ -47,7 +47,6 @@ set -x
      if [ $nmon -gt 1 -a -e "${sfx}_$fmon" ] ; then
        diag_hist="mc_${runid}_${yr}_m${fmon}_${sfx}.nc"
        ncrcat ${sfx}_?? ${sfx}_merged
-       cdo mergetime  ${sfx}_?? ${sfx}_merged 
        for dfile in $(ls  ${sfx}_??)
        do
           delete ${dfile}
