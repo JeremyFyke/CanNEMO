@@ -367,8 +367,9 @@
    ln_dynldf_lap =  .false.    !  laplacian operator
    ln_dynldf_blp =  .true.     !  bilaplacian operator
    ln_dynldf_lev = .true.      !  iso-level
-   nn_ahm_ijk_t  =  20         !  =-30  3D coeff. read in eddy_diffusivity_3D.nc
+   nn_ahm_ijk_t  =  30         !  =-30  3D coeff. read in eddy_diffusivity_3D.nc
                                !  = 20  F(i,j)=F(grid spacing)=c2d
+   rn_ahm_ratio  = 0.5         ! surface to bottom ratio of lateral eddy coefficient (nn_ahm_ijk_t = 10, 30)
    rn_Uv = 0.0838
    rn_Lv = 10.e+3              !  lateral viscous length   [m]   (nn_ahm_ijk_t= 0, 10)
 /
