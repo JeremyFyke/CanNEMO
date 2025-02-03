@@ -21,6 +21,9 @@
 !------------------------------------------------------------------------------
 &nampar         !   Generic parameters
 !------------------------------------------------------------------------------
+   jpl              =   1             !  number of ice  categories
+   nlay_i           =   5             !  number of ice  layers
+   nlay_s           =   1             !  number of snw  layers
    cn_icerst_in     = "restart_ice"   !  suffix of ice restart name (input)
    cn_icerst_out    = "restart_ice"   !  suffix of ice restart name (output)
    ln_icedyn        = .false.          !  ice dynamics (T) or not (F)
@@ -28,6 +31,8 @@
 !------------------------------------------------------------------------------
 &namitd         !   Ice discretization
 !------------------------------------------------------------------------------
+   rn_himax         =   99.           !  maximum ice thickness (m) allowed
+   rn_himin         =   0.10           !  minimum ice thickness (m) allowed
 /
 !------------------------------------------------------------------------------
 &namdyn         !   Ice dynamics
@@ -49,11 +54,19 @@
 !------------------------------------------------------------------------------
 &namsbc         !   Ice surface boundary conditions
 !------------------------------------------------------------------------------
-      nn_qtrice     =   1              !  Solar flux transmitted thru the surface scattering layer
+   nn_flxdist       =   2             !  Redistribute heat flux over ice categories
+                                      !     =-1  Do nothing (needs N(cat) fluxes)
+                                      !     = 0  Average N(cat) fluxes then apply the average over the N(cat) ice
+                                      !     = 1  Average N(cat) fluxes then redistribute over the N(cat) ice using T-ice and albedo sensitivity
+                                      !     = 2  Redistribute a single flux over categories
 /
 !------------------------------------------------------------------------------
 &namthd         !   Ice thermodynamics
 !------------------------------------------------------------------------------
+   ln_icedH         = .true.          !  activate ice thickness change from growing/melting (T) or not (F)
+   ln_icedA         = .false.          !  activate lateral melting param. (T) or not (F)
+   ln_icedO         = .false.          !  activate ice growth in open-water (T) or not (F)
+   ln_icedS         = .false.          !  activate brine drainage (T) or not (F)
 /
 !------------------------------------------------------------------------------
 &namthd_zdf     !   Ice heat diffusion
