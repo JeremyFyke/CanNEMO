@@ -6,7 +6,7 @@
 # lib/jobdefs/canesm_nemo_diag_jobdef
 #########################################################
 
-set -x
+set -e
 
 # Note that nemo_rtd_mons used below is first month of the time chunk. 
 # nemo_rtd_mons=1 for a run starting from January in a single 12-month chunk;
@@ -29,7 +29,7 @@ set -x
   if [[ $year == $run_start_time ]] && [[ $nemo_from_rest == 'on' ]]; then
     # use the current year because output.init.nc is used in that case (below)
     yearm1=`echo $year | awk '{printf "%04d", $1}'`
-    mon1=`echo $fmon $months_run | awk '{printf "%02d", $1 - 1 + $2 }'` 
+    mon1=`echo $fmon $months | awk '{printf "%02d", $1 - 1 + $2 }'` 
     file_state="istate"
     t_state="votemper"
     s_state="vosaline"
