@@ -288,6 +288,7 @@ sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,       
 &namdrg        !   top/bottom drag coefficient                          (default: NO selection)
 !-----------------------------------------------------------------------
    ln_lin = .true.         !     linear  drag: Cd = Cd0 Uc0
+      ln_drgice_imp = .true. ! implicit ice-ocean drag
 /
 !-----------------------------------------------------------------------
 &nambbc        !   bottom temperature boundary condition                (default: OFF)
