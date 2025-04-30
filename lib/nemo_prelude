@@ -32,12 +32,12 @@
       acc_cp $1 $2 nocp=no
     else
       # Otherwise look for a configuration specific file in the NEMO repository
-      # nemo_repo, nemo_ver and nemo_config must be defined in this case
-      [ -z "$nemo_repo" -o -z "$nemo_ver" -o -z "$nemo_config" ] &&
-        bail "find_nemo_config_EXP00: One or more of nemo_repo, nemo_ver, nemo_config are undefined"
+      # nemo_repo, nemo_ver and CanNEMO_CONFIG must be defined in this case
+      [ -z "$nemo_repo" -o -z "$nemo_ver" -o -z "$CanNEMO_CONFIG" ] &&
+        bail "find_nemo_config_EXP00: One or more of nemo_repo, nemo_ver, CanNEMO_CONFIG are undefined"
       # Attempt to extract this file from the NEMO repository
       rm -f $1
-      cp ${nemo_repo}/nemo/cfgs/$nemo_config/EXPREF/$1 .
+      cp ${nemo_repo}/nemo/cfgs/$CanNEMO_CONFIG/EXPREF/$1 .
       [ -s $1 ] || bail "find_nemo_config_EXP00: Unable to copy $1 from $nemo_repo"
     fi
   }
@@ -53,7 +53,7 @@ echo "#################### Start NEMO pre-processing #################"
   is_defined $run_start_month       || bail "nemo_prelude: run_start_month must be defined"
   is_defined $run_stop_year         || bail "nemo_prelude: run_stop_year must be defined"
   is_defined $run_stop_month        || bail "nemo_prelude: run_stop_month must be defined"
-  is_defined $nemo_config           || bail "nemo_prelude: nemo_config must be defined"
+  is_defined $CanNEMO_CONFIG        || bail "nemo_prelude: CanNEMO_CONFIG must be defined"
   is_defined $runid                 || bail "nemo_prelude: runid must be defined"
   is_defined $uxxx                  || bail "nemo_prelude: uxxx must be defined"
   is_defined $nemo_exec             || bail "nemo_prelude: nemo_exec must be defined"
@@ -323,12 +323,12 @@ if [[ $USE_SAS == 0 ]]; then
                file_def_nemo-oce.xml \
                grid_def_nemo.xml \
                iodef.xml )
-  # add xios filoes if nemo_config is set to a CMOC, a CanOE or a PISCES config
-  if [[ $nemo_config == *"CANOE" ]] ; then
+  # add xios filoes if CanNEMO_CONFIG is set to a CMOC, a CanOE or a PISCES config
+  if [[ $CanNEMO_CONFIG == *"CANOE" ]] ; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-canoe.xml  file_def_nemo-canoe.xml )
-  elif [[ $nemo_config == *"CMOC" ]] ; then
+  elif [[ $CanNEMO_CONFIG == *"CMOC" ]] ; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-cmoc.xml    file_def_nemo-cmoc.xml )
-  elif [[ $nemo_config == *"PISCES" ]] ; then
+  elif [[ $CanNEMO_CONFIG == *"PISCES" ]] ; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-pisces.xml file_def_nemo-pisces.xml )
   fi
 
@@ -395,9 +395,9 @@ fi  # USE_SAS == 0
     nemo_ver=`(cd $nemo_repo; git rev-parse $nemo_ver)` ||
         bail "Unable to validate runtime nemo_ver"
   fi
-  export nemo_ver nemo_repo nemo_config
+  export nemo_ver nemo_repo CanNEMO_CONFIG
   echo "### NEMO runtime: nemo_repo   = $nemo_repo"
-  echo "### NEMO runtime: nemo_config = $nemo_config"
+  echo "### NEMO runtime: CanNEMO_CONFIG = $CanNEMO_CONFIG"
 
   run_start_day=1
   run_start_date=$( printf "%04d-%02d-%02d" $run_start_year $run_start_month $run_start_day )
