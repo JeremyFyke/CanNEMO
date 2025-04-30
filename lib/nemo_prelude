@@ -332,6 +332,10 @@ if [[ $USE_SAS == 0 ]]; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-pisces.xml file_def_nemo-pisces.xml )
   fi
 
+  if [[ $nemo_cfc == "on"]] ; then 
+  xios_files=( "${xios_files[@]}" field_def_nemo-innerttrc.xml )
+  fi
+
 else
     echo "USE_SAS == 1 : Ocean conditions for Stand alone surface module (SAS) (forcing fields from CanCPL)"
     # GT and SICN specified in SAS
