@@ -386,6 +386,14 @@ fi  # USE_SAS == 0
   if [[ $nemo_ln_diaptr == "off" ]]; then
     sed -i '/diaptr/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-oce.xml
   fi
+
+  # disabled the cfc file if nemo_cfc="off"
+  if [[ $nemo_cfc == "off" ]] && [[ $nemo_config == *"CANOE"]]; then 
+    sed -i '/cfc/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-canoe.xml
+  elif [[ $nemo_cfc == "off" ]] && [[ $nemo_config == *"CANOE"]]; then
+    sed -i '/cfc/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-cmoc.xml
+  fi
+
   # =====================
   # Set Inherited params
   # =====================
