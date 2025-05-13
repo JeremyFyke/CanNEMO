@@ -251,8 +251,8 @@
     [ -s rs_ocean.output ] && filelist="$filelist rs_ocean.output"
 
     # checksum file of ocean prognostic state (for bit identity checks)
-    #cp -f final.state rs_final.state || :
-    #[ -s rs_final.state ] && filelist="$filelist rs_final.state"
+    cp -f final.state rs_final.state || :
+    [ -s rs_final.state ] && filelist="$filelist rs_final.state"
 
     # ocean timing stats
     cp -f timing.output rs_timing.output || :
