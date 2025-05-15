@@ -194,9 +194,9 @@ CONTAINS
       IF ( ln_canoe .OR. ln_cmoc ) THEN
         CALL chksum( tr(:,:,:,jqdic,Nstep), mask = tmask, alt_unit = write_unit, bc_out = bc, msg = "DIC now array "//TRIM(msg))
         bc_sum = bc_sum + bc
-        CALL chksum( tr(:,:,:,jqtal,Nstep), mask = tmask, alt_unit = write_unit, bc_out = bc, msg = "TALK now array "//TRIM(msg))
+        CALL chksum( tr(:,:,:,jqtal,Nstep), mask = tmask, alt_unit = write_unit, bc_out = bc, msg = "TAL now array "//TRIM(msg))
         bc_sum = bc_sum + bc
-        CALL chksum( tr(:,:,:,jqoxy,Nstep), mask = tmask, alt_unit = write_unit, bc_out = bc, msg = "DO now array "//TRIM(msg))
+        CALL chksum( tr(:,:,:,jqoxy,Nstep), mask = tmask, alt_unit = write_unit, bc_out = bc, msg = "DOX now array "//TRIM(msg))
         bc_sum = bc_sum + bc
         CALL chksum( tr(:,:,:,jqno3,Nstep), mask = tmask, alt_unit = write_unit, bc_out = bc, msg = "NO3 now array "//TRIM(msg))
         bc_sum = bc_sum + bc
