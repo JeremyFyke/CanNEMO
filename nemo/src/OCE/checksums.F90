@@ -17,8 +17,8 @@ MODULE checksums
    USE oce,            only : uu, vv, ww, ts
    USE par_oce,        only : jpi, jpj, jpk, jp_tem, jp_sal
 #if defined key_top
-   USE trc             only : tr
-   USE par_trc         only : ln_canoe, ln_cmoc, jqdic, jqtal, jqoxy, jqno3
+   USE trc,            only : tr
+   USE par_trc,        only : ln_canoe, ln_cmoc, jqdic, jqtal, jqoxy, jqno3
 #endif
    USE in_out_manager, only : lwp
    IMPLICIT NONE
