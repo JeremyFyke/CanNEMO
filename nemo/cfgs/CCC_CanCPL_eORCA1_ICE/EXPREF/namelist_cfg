@@ -206,7 +206,7 @@ sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,       
 &namsbc_rnf    !   runoffs                                              (ln_rnf =T)
 !-----------------------------------------------------------------------
 
-   ln_rnf_depth = .false.   !  read in depth information for runoff
+   ln_rnf_depth = .true.    !  read in depth information for runoff
    ln_rnf_mouth = .true.    !  specific treatment at rivers mouths
 
    cn_dir = './'  !  root directory for the location of the runoff files
