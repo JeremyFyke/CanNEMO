@@ -313,13 +313,6 @@ if [[ $USE_SAS == 0 ]]; then
       acc_cp data_NO3_nomask.nc        $nemo_data_no3_nomask
   fi
 
-  if [[ $nemo_cfc == "on" ]] ; then
-      # temporary while testing out configuration
-      # need to add to database and code this properly - KR - May 14, 2025
-      #is_defined $nemo_cfc_data       || bail " The variable nemo_cfc_data must be defined in canesm.cfg"
-      ln -s /home/krr000/site6/inputs/cfc.nc cfc.nc
-  fi
-
   # Access files required to run NEMO
   xios_files=( axis_def_nemo.xml \
                context_nemo.xml \
@@ -339,8 +332,12 @@ if [[ $USE_SAS == 0 ]]; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-pisces.xml file_def_nemo-pisces.xml )
   fi
 
-  if [[ $nemo_cfc == "on"]] ; then 
-  xios_files=( "${xios_files[@]}" field_def_nemo-innerttrc.xml )
+  if [[ $nemo_cfc == "on" ]] ; then
+      # temporary while testing out configuration
+      # need to add to database and code this properly - KR - May 14, 2025
+      #is_defined $nemo_cfc_data       || bail " The variable nemo_cfc_data must be defined in canesm.cfg"
+      ln -s /home/krr000/site6/inputs/cfc.nc cfc.nc
+      xios_files=( "${xios_files[@]}" field_def_nemo-innerttrc.xml )
   fi
 
 else
@@ -395,9 +392,8 @@ fi  # USE_SAS == 0
   fi
 
   # disabled the cfc file if nemo_cfc="off"
-  if [[ $nemo_cfc == "off" ]] && [[ $nemo_config == *"CANOE"]]; then 
+  if [[ $nemo_cfc == "off" ]]; then 
     sed -i '/cfc/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-canoe.xml
-  elif [[ $nemo_cfc == "off" ]] && [[ $nemo_config == *"CANOE"]]; then
     sed -i '/cfc/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-cmoc.xml
   fi
 
