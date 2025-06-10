@@ -392,9 +392,12 @@ fi  # USE_SAS == 0
   fi
 
   # disabled the cfc file if nemo_cfc="off"
-  if [[ $nemo_cfc == "off" ]]; then 
-    sed -i '/cfc/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-canoe.xml
-    sed -i '/cfc/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-cmoc.xml
+  if [[ $nemo_config == *"CANOE" ]] && [[ $nemo_cfc == "off" ]]; then 
+    sed -i '/cfc_T/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-canoe.xml
+  fi 
+
+  if [[$nemo_config == *"CMOC"]] && [[ $nemo_cfc == "off" ]]; then
+    sed -i '/cfc_T/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-cmoc.xml
   fi
 
   # =====================
