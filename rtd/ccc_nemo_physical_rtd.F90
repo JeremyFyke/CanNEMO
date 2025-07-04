@@ -856,7 +856,7 @@ PROGRAM nemo_ocean_diag
                 
           ! hglo is treated in server.R as if it does not include melt(PCPN) but include hrunoff. 
           ! So melt(PCPN) is removed and hflx_rnf is added 
-          hglo(l)=hglo(l)-hflx_snow(i)-hflx_snow(l)+hflx_rnf(l)
+          hglo(l)=hglo(l)-hflx_snow(l)+hflx_rnf(l)
 
 !---------------------------------------------------
 !   Main outputs 
