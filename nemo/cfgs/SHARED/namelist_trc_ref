@@ -6,8 +6,8 @@
 !-----------------------------------------------------------------------
 &namcfc     !   CFC 
 !-----------------------------------------------------------------------
-   ndate_beg  = 300101    !  datedeb1
-   nyear_res  = 1932      !  iannee1
+   ndate_beg  = 650101    !  datedeb1
+   nyear_res  = 1765      !  iannee1
    !
    ! Formatted file of annual hemisperic CFCs concentration in the atmosphere (ppt)
    ! Note from KR: Taken from ras003_nemo_cfc_atmhist.nc and reformatted
