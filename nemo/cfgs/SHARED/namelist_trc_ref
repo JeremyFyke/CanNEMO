@@ -6,7 +6,7 @@
 !-----------------------------------------------------------------------
 &namcfc     !   CFC 
 !-----------------------------------------------------------------------
-   ndate_beg  = 650101    !  datedeb1
+   ndate_beg  = 17650101    !  datedeb1 yyyymmdd
    nyear_res  = 1765      !  iannee1
    !
    ! Formatted file of annual hemisperic CFCs concentration in the atmosphere (ppt)

@@ -60,7 +60,7 @@ CONTAINS
       
       ! compute the number of year in the file
       ! file starts in 1931 do jn represent the year in the century
-      jn = 31 
+      jn = 1 !!31 !! updated by KR 
       DO 
         READ(inum,'(1x)',END=100) 
         jn = jn + 1
@@ -103,7 +103,7 @@ CONTAINS
       END DO
       ! file starts in 1931 do jn represent the year in the century.jhh
       ! Read file till the end
-      jn = 31
+      jn = 1 ! -- updated by KR 
       DO 
         READ(inum,*, IOSTAT=io) zyy, p_cfc(jn,1:2,1), p_cfc(jn,1:2,2), p_cfc(jn,1:2,3)
         IF( io < 0 ) exit
