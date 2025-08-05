@@ -1,1 +1,105 @@
-!! CMOC configuration namelist 
+!! CMOC reference namelist 
+!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!! CMOC  :      1  - Phytoplankton growth                     (namcmocphy)
+!! namelists    2  - Phytoplankton mortality                  (namcmocmor)
+!!              3  - Zooplankton grazing, mortality           (namcmoczoo)
+!!              4  - Detritus remineralization                (namcmocpoc)
+!!              5  - Detritus sinking speed                   (namcmocws) 
+!!              6  - Calcite parametrization                  (namcmoccal)
+!!              7  - Dinitrogen fixation                      (namcmocnfx)
+!!              8  - Redfield ratios                          (namcmocrr)
+!!              9  - Euphotic depth                           (namcmocdeu)
+!!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+!-----------------------------------------------------------------------
+&namcmocnegtr   !   Switch the negatrive tracer block
+!-----------------------------------------------------------------------
+   ln_cmocnegtr = .true.          !  .false. means it will be skipped
+/
+!-----------------------------------------------------------------------
+&namcmocmass    !   Mass conservation
+!-----------------------------------------------------------------------
+   ln_check_mass =  .true.     !  Check mass conservation
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmocphy    !   Phytoplankton Growth
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+!  Growth
+!
+!  apar_cmoc  =  0.45          ! PAR fraction of irradiance
+!  kw_cmoc    =  0.04          ! PAR attenuation coefficient for seawater (m^-1)
+!  kchl_cmoc  =  0.03          ! PAR attenuation for chlorophyll          (m^-1) (mgChl m^-3)^-1
+   achl_cmoc  =  5. !          ! Initial slope of P-I curve               (mgC mgChl^-1 (Wm^-2)^-1 d^-1
+   thm_cmoc   =  0.03          ! Maximum chlorophyll:carbon ratio         (mgChl mgC^-1)
+   tau_cmoc   =  2.0           ! Chlorophyll relaxation time              (d)
+   itau_cmoc  =  0.5           ! Inverse of the relaxation time           (d^-1)
+   ep_cmoc    =  33.26         ! Activation energy for growth             (kJ mol^-1)
+   tvm_cmoc   =  30.0          ! Reference ocean temperature              (oC)
+   vm_cmoc    =  3.            ! Reference maximum photosynthesis rate    (d^-1 at Tvm_cmoc oC)
+   kn_cmoc    =  0.5           ! Half-saturation constant                 (mmolN m^-3)
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmocmor    !   Phytoplankton Mortality
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+!  Mortality
+!
+   mpd_cmoc   =  0.05          ! Phytoplankton mortality to detritus      (d^-1)
+   mpd2_cmoc  =  400.          ! Phytoplankton quadratic mortality        (d^-1) (molN m^-3)^-1
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmoczoo    !  Zooplankton
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+   rm_cmoc    =  0.875         ! Zooplankton maximum grazing rate         (d^-1)
+   kp_cmoc    =  0.1           ! Zooplankton grazing half-sat. constant   (mmolN m^-3)
+   ga_cmoc    =  0.7           ! Zooplankton grazing efficiency
+   mzn_cmoc   =  0.2           ! Zooplankton loss to nitrogen             (d^-1)
+   mzd_cmoc   =  0.05          ! Zooplankton loss to detritus             (d^-1)
+   mz2_cmoc   =  200.          ! Zooplankton quadratic mortality          (d^-1) (molN m^-3)^-1
+   xthreshphy =  1.e-8         ! Phyto biomass threshold on zooplankton feeding  (mmolC m^-3) 
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmocpoc    !   Detritus remineralization
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+   ed_cmoc    =  45.73         ! Activation energy for remineralization   (kJ mol^-1)
+   reref_cmoc =  0.15          ! Reference detritus remineralization rate (d^-1)
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmocws     !   Detritus sinking speed
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+   ws_cmoc    =  8.            ! Detritus sinking rate                    (m d^-1)
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmoccal    !   Calcite parametrization
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+   rmcico_cmoc=  0.085         ! Maximum rain ratio                       
+   trcico_cmoc=  10.0          ! Rain ratio half-point temperature        (oC)
+   aci_cmoc   =  0.6           ! Rain ratio scaling factor                (K^-1)
+   dci_cmoc   =  2700          ! CaCO3 redissolution depth scale          (m)
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmocnfx     !   Dinitrogen fixation
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+   phinf_cmoc =  500.0         ! Maximum reference diazotroph concentration        (trichomes L^-1)
+   phi0_cmoc  =  50.0          ! Surface reference diazotroph concentration        (trichomes L^-1)
+   anf_cmoc   =  0.1           ! Inverse depth of diazotroph concentration maximum (m^-1)
+   pnf_cmoc   =  3.            ! Maximum reference rate of dinitrogen fixation     (pmol N trichomes^-1 h^-1)
+   inf_cmoc   =  350.0         ! Maximum reference N fix surface irradiance        (W m^-2)
+   tnfMa_cmoc =  30.0          ! Maximum reference N fix sea-surface temperature   (oC)
+   tnfmi_cmoc =  20.0          ! Minimum reference N fix sea-surface temperature   (oC)
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmocrr      !   Redfield ratio
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+   cnrr_cmoc  =  6.625         ! Classic Redfield C:N ratio
+   ncrr_cmoc  =  0.15094       ! Classic Redfield N:C ratio
+/
+!'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
+&namcmocdeu     !   Euphotic zone
+!,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+   jk_eud_cmoc  =  24          ! Scale of euphotic zone ~100 m with jk = jk_eud_cmoc = 24
+                               ! OR Oct 28th 2022 this is adjusted with the 75 z-levels available,
+                               ! 24 is about 97.04 m with 100 m within the layer
+   nk_bal_cmoc  =  28          ! Open ocean criterion: Number of vertical layers required to calculate balance
+                               ! for the calcite fluxes and DNF/denitrification ~ 150 m
+                               ! OR Oct 28th 2022 same comment as for jk_eud_cmoc
+                               ! nk_bal_cmoc = 28 is about 147.4 m with 150 m within the layer
+/
