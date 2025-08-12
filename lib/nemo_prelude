@@ -336,10 +336,7 @@ if [[ $USE_SAS == 0 ]]; then
   fi
 
   if [[ $nemo_cfc == "on" ]] ; then
-      # temporary while testing out configuration
-      # need to add to database and code this properly - KR - May 14, 2025
-      #is_defined $nemo_cfc_data       || bail " The variable nemo_cfc_data must be defined in canesm.cfg"
-      ln -s /home/krr000/site6/inputs/cfc.dat cfc.dat
+      acc_cp cfc.dat $nemo_data_cfc
       xios_files=( "${xios_files[@]}" field_def_nemo-innerttrc.xml )
   fi
 
