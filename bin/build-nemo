@@ -253,12 +253,8 @@ ARGS=( --job $xios_comp_np --arch $xios_arch )
 if ls ${storage_loc}/$xios_exec 1> /dev/null 2>&1 && [[ "$clean_compile" -ne 1 ]]; then
 echo 'Skip make_xios...'
 else 
-    if [[ $xios_comp -eq 1 ]]; then  
-        echo 'make_xios '"${ARGS[@]}"
-        ./make_xios "${ARGS[@]}"
-    else
-        echo 'No need to compile XIOS'
-    fi
+    echo 'make_xios '"${ARGS[@]}"
+    ./make_xios "${ARGS[@]}"
 fi
 
 
