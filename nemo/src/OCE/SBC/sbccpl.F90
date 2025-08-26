@@ -1377,8 +1377,7 @@ CONTAINS
       !                                                      ! ========================= !
       !                                                      ! Mean Sea Level Pressure   !   (Pa)
       !                                                      ! ========================= !
-      IF( srcv(jpr_mslp)%laction) THEN                    ! UKMO SHELF effect of atmospheric pressure on SSH
-          IF( kt /= nit000 )   ssh_ibb(:,:) = ssh_ib(:,:)    !* Swap of ssh_ib fields
+      IF( srcv(jpr_mslp)%laction ) THEN                    ! UKMO SHELF effect of atmospheric pressure on SSH
 
           apr   (:,:) =     frcv(jpr_mslp)%z3(:,:,1)                         !atmospheric pressure (Pa)
 
