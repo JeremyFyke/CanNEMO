@@ -20,17 +20,14 @@ MODULE trcsms_cmoc
    USE trcopt_canbgc      ! PAR attenuation
    USE trcche_canbgc      ! carbon chemistry eq. constants
    USE trcflx_canbgc      ! air-flux gas exch.
-   USE trcsink_canbgc     ! particule sinking
+   USE trcsink_canbgc     ! particle sinking
    !
    USE sms_top_canbgc     ! basic shared TOP variables, also contains ext. src array declarations
    USE sms_cmoc, ONLY     : ln_cmocnegtr
    !
    USE cmocprod           ! CMOC PP module
-   ! USE cmocmort            ! CMOC phyto mortality module
-   ! USE cmocrem             ! CMOC carbon remineralization
-   ! USE cmoczoo             ! CMOC zooplankton grazing
-   USE cmocnzd             ! consolidated module containing remineralization to (N)itrate
-                           ! (Z)ooplankton grazing, and (D)etritus for phytoplankton mortality
+   USE cmocnzd            ! consolidated module containing remineralization to (N)itrate
+                          ! (Z)ooplankton grazing, and (D)etritus for phytoplankton mortality
    !
    IMPLICIT NONE
    PRIVATE
@@ -63,7 +60,7 @@ CONTAINS
       !
       INTEGER, INTENT(in) ::   kt   ! ocean time-step index
       INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
-      INTEGER  ::  jnt			        ! time (-step) splitting index
+      INTEGER  ::  jnt              ! time (-step) splitting index
       INTEGER  ::  jn, ji, jj, jk   ! dummy loop indices
       INTEGER  ::  zrfact           ! working variable
       INTEGER  ::  jp_tot           ! jp_bgc+jp_cmoc
@@ -188,9 +185,9 @@ CONTAINS
         WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
         CALL FLUSH(numout)
         !
-        CALL cmoc_sink( kt , jnt, Kbb, Kmm, Krhs  )     ! particule sinking 
+        CALL cmoc_sink( kt , jnt, Kbb, Kmm, Krhs  )    ! particle sinking 
         !
-        CALL trc_opt_1band( kt, jnt, Kmm )  ! 1-band PAR attenuation
+        CALL trc_opt_1band( kt, jnt, Kmm )             ! 1-band PAR attenuation
         !
         CALL cmoc_prod( kt, jnt, Kbb, Kmm, Krhs )      ! Primary production
         !

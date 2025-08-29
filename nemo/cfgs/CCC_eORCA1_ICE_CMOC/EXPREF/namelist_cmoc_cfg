@@ -1,4 +1,4 @@
-!! CMOC reference namelist 
+!! CMOC configuration namelist
 !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !! CMOC  :      1  - Phytoplankton growth                     (namcmocphy)
 !! namelists    2  - Phytoplankton mortality                  (namcmocmor)
