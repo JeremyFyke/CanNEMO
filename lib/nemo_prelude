@@ -337,7 +337,6 @@ if [[ $USE_SAS == 0 ]]; then
 
   if [[ $nemo_cfc == "on" ]] ; then
       acc_cp cfc.dat $nemo_data_cfc
-      xios_files=( "${xios_files[@]}" field_def_nemo-innerttrc.xml )
   fi
 
 else
