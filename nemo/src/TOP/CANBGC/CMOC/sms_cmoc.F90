@@ -1,7 +1,6 @@
 MODULE sms_cmoc   
    !!----------------------------------------------------------------------
-   !!                     ***  sms_pisces.F90  ***  
-   !! TOP :   PISCES Source Minus Sink variables
+   !! Source Minus Sink variables
    !!----------------------------------------------------------------------
    !! History :   1.0  !  2000-02 (O. Aumont) original code
    !!             3.2  !  2009-04 (C. Ethe & NEMO team) style
