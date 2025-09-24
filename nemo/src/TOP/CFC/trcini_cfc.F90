@@ -45,6 +45,9 @@ CONTAINS
       INTEGER  ::  iskip = 6        ! number of 1st descriptor lines
       REAL(wp) ::  zyy, zyd
       CHARACTER(len = 20)  ::  cltra
+      CHARACTER(LEN=20)   ::   clkt     ! ocean time-step define as a character
+      CHARACTER(LEN=100)  ::   clname   ! trc output restart file name
+      CHARACTER(LEN=256)  ::   clpath   ! full path to ocean output restart file
       !!----------------------------------------------------------------------
       !
       CALL trc_nam_cfc
@@ -86,8 +89,16 @@ CONTAINS
       
       ! Initialization of qint in case of  no restart 
       !----------------------------------------------
+      clname = TRIM(cexper)//"_"//TRIM(ADJUSTL(clkt))//"_"//TRIM(cn_trcrst_out)
+      clpath = TRIM(cn_trcrst_outdir)
+      id0 = iom_varid( TRIM(clpath)//TRIM(clname), 'qint_CFC11', ldstop=.FALSE. )
       qtr_cfc(:,:,:) = 0._wp
-      IF( .NOT. ln_rsttr ) THEN    
+      IF( .NOT. ln_rsttr ) .OR. (id0 = 0) THEN    
+         ! Abort if model year greater than or equal to the year CFCs were introduced into the atmosphere 
+         ! (i.e. CFC12 starts in 1936)
+         IF( nyear > 1935 ) THEN
+            CALL ctl_stop( 'trc_ini_cfc: cannot initialize qint for CFCs since nyear > 1935' )   ;   RETURN
+         ENDIF
          IF(lwp) THEN
             WRITE(numout,*)
             WRITE(numout,*) 'Initialisation of qint ; No restart : qint equal zero '
