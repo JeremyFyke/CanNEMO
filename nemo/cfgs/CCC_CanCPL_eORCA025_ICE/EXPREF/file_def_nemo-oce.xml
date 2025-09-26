@@ -201,6 +201,9 @@
             <!-- <field field_ref="ttrd_qsr_li"   name="rsdoabsorb"      level="3" /> <!-- (Oyr*) in field* but not in NEMO4 -->
             <!-- <field field_ref="eketrd_eiv"    name="tnkebto"       level="3" /> <!-- (Oyr*) in field* but not in NEMO4 --> 
         </file>
+      </file_group>
+
+      <file_group id="budget" enabled=".FALSE." >
         <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables">
           <field field_ref="areacello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="volcello"   operation="instant"      level="0" /> <!-- instant => last occurence -->
@@ -247,7 +250,6 @@
           <field field_ref="snow_ao_cea"                       level="0" />
         </file>
       </file_group>
-
 
       <file_group id="Ofx" output_freq="1ts"  enabled=".TRUE." > <!-- fix variables files files -->
         <file id="file65" name_suffix="_cfg" description="ocean T grid variables">
