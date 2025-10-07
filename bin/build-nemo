@@ -25,7 +25,8 @@ set -e
 #   -h                  ...show this usage message
 #   -x                  ...run this script with 'set -x'
 #   -s [move|copy|link] ...after compiling, defines how the executables are stored (default is link)
-#   -f                  ...force a "clean" compile
+#   -r                  ...remove compilation objects
+#   -f                  ...force a "full" compile
 #
 # Variable definitions:
 #   srcpath=srcpath     ...location of the NEMO source code.
@@ -89,7 +90,8 @@ storage_loc=$(pwd -P)      # tells build-nemo where to store executables
 comp_np=12              # Number of processors to use during nemo compilation
 xios_comp_np=12          # Number of processors to use during xios compilation
 xios_mode=""            # xios compilation mode (--debug, --dev, --prod)
-clean_compile=0         # force build-nemo to run make clean on the diag/rtds and clean the temp NEMO comp dirs
+full_compile=0         # force build-nemo to make complete compilation on the diag/rtds and the temp NEMO comp dirs
+clean_compile=0         # make build-nemo to run make clean on the diag/rtds and clean the temp NEMO comp dirs (no compilation)
 CWD=$(pwd)
 
 printf "\n\n ------------------- \n"
@@ -100,14 +102,15 @@ printf " ------------------- \n"
 # process command line options/arguments
 #=======================================
 # Flags
-while getopts p:j:s:hxdf opt; do
+while getopts p:j:s:hxdrf opt; do
     case $opt in
         j) comp_np="$OPTARG" ;;
         x) set -x ;;
         p) storage_loc="$OPTARG" ;;
         s) storage_method="$OPTARG" ;;
         h) usage ; exit 0 ;;
-        f) clean_compile=1 ;;
+        r) clean_compile=1 ;;
+        f) full_compile=1 ;;
         ?) usage ; exit 1 ;;
     esac
 done
@@ -238,11 +241,12 @@ cd ${nemo_xios_build_dir}
 # build command line args into a bash array
 ARGS=( --job $xios_comp_np --arch $xios_arch $xios_mode )
 [[ -n $xios_netcdf_lib ]] && ARGS+=( --netcdf_lib $xios_netcdf_lib )
-[[ $clean_compile -eq 1 ]] && ARGS+=( --full )
+[[ $clean_compile -eq 1 ]] && ARGS+=( --clean )
+[[ $full_compile -eq 1 ]] && ARGS+=( --full )
 
 # Create xios executable (note that arch.env is sourced inside make_xios)
-# compile only if doesn't exist or clean_compile
-if ls ${storage_loc}/$xios_exec 1> /dev/null 2>&1 && [[ "$clean_compile" -ne 1 ]]; then
+# compile only if doesn't exist or full_compile
+if ls ${storage_loc}/$xios_exec 1> /dev/null 2>&1 && [[ "$clean_compile" -ne 1 ]] && [[ "$full_compile" -ne 1 ]]; then
 echo 'Skip make_xios...'
 else 
     echo 'make_xios '"${ARGS[@]}"
@@ -257,11 +261,6 @@ cd $nemo_model_build_dir
 # nemo compilation environment
 echo "NEMO arch file = $nemo_arch"
 
-# clean temporary dirs if this is a "clean" compile
-if (( clean_compile == 1 )); then
-    ./makenemo -r $CanNEMO_CONFIG clean
-fi
-
 # build command line args into a bash array -> array needed for potential space delim list in add_key/del_key
 ARGS=( -j $comp_np -m $nemo_arch -n $CanNEMO_CONFIG -r $nemo_ref_config )
 [[ -n "$nemo_add_cpp_keys" ]]   && ARGS+=( add_key "$nemo_add_cpp_keys" )
@@ -269,7 +268,14 @@ ARGS=( -j $comp_np -m $nemo_arch -n $CanNEMO_CONFIG -r $nemo_ref_config )
 
 # Create model executable
 echo 'makenemo '"${ARGS[@]}"
-./makenemo "${ARGS[@]}"
+if (( full_compile == 1 )); then #full compilation (clean+compile) 
+    ./makenemo -r $CanNEMO_CONFIG clean
+    ./makenemo "${ARGS[@]}"
+elif (( clean_compile == 1 )); then #Clean compilation
+    ./makenemo -r $CanNEMO_CONFIG clean
+else #normal compilation
+    ./makenemo "${ARGS[@]}"
+fi
 
 #-------------------------------
 # compile exec's using makefiles
@@ -286,14 +292,23 @@ for build_dir in $make_build_dirs; do
     ln -sf ${nemo_util_arch_file} ${nemo_util_arch_file_basename}
 
     # compile
-    if (( clean_compile == 1 )); then
+    if (( full_compile == 1 )); then
         make clean
+        make COMPILER_TEMPLATE=$nemo_util_arch_file_basename
+        [[ -n "$build_dir" ]] && make
+    elif (( clean_compile == 1 )); then #Clean compilation
+        make clean
+    else
+        make COMPILER_TEMPLATE=$nemo_util_arch_file_basename
+        [[ -n "$build_dir" ]] && make
     fi
-    make COMPILER_TEMPLATE=$nemo_util_arch_file_basename
-    [[ -n "$build_dir" ]] && make
 done
 
 
+if (( clean_compile == 1 )); then #Clean compilation
+    echo  "Compilation objects cleaned"
+    exit 0
+fi
 #---------------------------------
 # confirm that compilation worked
 #---------------------------------
