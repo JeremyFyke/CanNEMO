@@ -471,7 +471,7 @@ fi  # config != AMIP
     # access the istate files
     if [[ $config != "AMIP" ]]; then # AMIP use the SAS modele how done not need intial state files
       is_defined $nemo_data_1m_temperature_rest && is_defined $nemo_data_1m_salinty_rest || bail "The variable nemo_data_1m_temperature_rest and nemo_data_1m_salinty_rest must be defined when Starting from rest."
-      acc_cp data_1m_potential_temperature_nomask.nc $nemo_data_1m_temperature_rest
+      acc_cp data_1m_temperature_nomask.nc           $nemo_data_1m_temperature_rest
       acc_cp data_1m_salinity_nomask.nc              $nemo_data_1m_salinty_rest
     fi
 
