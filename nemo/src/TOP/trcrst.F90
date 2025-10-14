@@ -130,6 +130,13 @@ CONTAINS
 
       ! READ prognostic variables and computes diagnostic variable
       DO jn = 1, jptra
+         IF ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
+            & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+            & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
+            & ( nyear <= nyear_res )  THEN
+            tr(:,:,:,jn,Kmm) = qint0
+            CYCLE ! to skip the reading of the restart file
+         ENDIF 
          CALL iom_get( numrtr, jpdom_auto, 'TRN'//ctrcnm(jn), tr(:,:,:,jn,Kmm) )
       END DO
 
