@@ -22,6 +22,8 @@ MODULE trcsbc
    USE iom
    USE trd_oce
    USE trdtra
+   USE trcnam_cfc      ! CFC SMS namelist
+   USE trcsms_cfc      ! CFC sms trends
 
    IMPLICIT NONE
    PRIVATE
@@ -91,6 +93,13 @@ CONTAINS
             IF(lwp) WRITE(numout,*) '          nittrc000-1 surface tracer content forcing fields read in the restart file'
             zfact = 0.5_wp
             DO jn = 1, jptra
+               IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
+                  & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+                  & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
+                  & ( nyear <= nyear_res ) )  THEN
+                  sbc_trc_b(:,:,jn) = qint0
+                  CYCLE ! to skip the reading of the restart file
+               ENDIF
                CALL iom_get( numrtr, jpdom_auto, 'sbc_'//TRIM(ctrcnm(jn))//'_b', sbc_trc_b(:,:,jn) )   ! before tracer content sbc
             END DO
          ELSE                                         ! No restart or restart not found: Euler forward time stepping

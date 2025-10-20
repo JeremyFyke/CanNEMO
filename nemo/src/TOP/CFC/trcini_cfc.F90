@@ -45,9 +45,6 @@ CONTAINS
       INTEGER  ::  iskip = 6        ! number of 1st descriptor lines
       REAL(wp) ::  zyy, zyd
       CHARACTER(len = 20)  ::  cltra
-      CHARACTER(LEN=20)   ::   clkt     ! ocean time-step define as a character
-      CHARACTER(LEN=100)  ::   clname   ! trc output restart file name
-      CHARACTER(LEN=256)  ::   clpath   ! full path to ocean output restart file
       !!----------------------------------------------------------------------
       !
       CALL trc_nam_cfc
@@ -89,7 +86,7 @@ CONTAINS
       
       ! Initialization of qint in case of  no restart 
       !----------------------------------------------
-      IF( .NOT. ln_rsttr ) .AND. ( nyear <= nyear_res ) THEN    
+      IF ( ( .NOT. ln_rsttr ) .AND. ( nyear <= nyear_res ) ) THEN    
          IF(lwp) THEN
             WRITE(numout,*)
             WRITE(numout,*) 'Initialisation of qint ; No restart : qint equal zero '

@@ -27,7 +27,7 @@ MODULE trcsms_cfc
    INTEGER , PUBLIC, PARAMETER ::   jphem  =   2   ! parameter for the 2 hemispheres
    INTEGER , PUBLIC            ::   jpyear         ! Number of years read in input data file (in trcini_cfc)
    INTEGER , PUBLIC            ::   ndate_beg      ! initial calendar date (aammjj) for CFC
-   INTEGER , PUBLIC            ::   nyear_res      ! restoring time constant (year)
+   INTEGER , PUBLIC            ::   nyear_res      ! initialization year for CFCs in atmosphere
    INTEGER , PUBLIC            ::   nyear_beg      ! initial year (aa) 
    
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   p_cfc    ! partial hemispheric pressure for all CFC
@@ -297,6 +297,13 @@ CONTAINS
          jl = 0
          DO jn = jp_cfc0, jp_cfc1
             jl = jl + 1
+            IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
+               & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+               & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
+               & ( nyear <= nyear_res ) )  THEN
+               qint_cfc(:,:,jl) = qint0
+               CYCLE ! to skip the reading of the restart file
+            ENDIF
             CALL iom_get( numrtr, jpdom_auto, 'qint_'//ctrcnm(jn), qint_cfc(:,:,jl) ) 
          END DO
       ENDIF
