@@ -24,12 +24,9 @@ MODULE trcini_cmoc
    USE sms_top_canbgc      ! access ext. source arrays declaration
    !
    USE trcopt_canbgc       ! PAR attenuation
-   USE trcsink_canbgc      ! CANBGC particules sinking package
+   USE trcsink_canbgc      ! CANBGC particles sinking package
    !
    USE cmocprod            ! CMOC PP module
-   ! USE cmocmort            ! CMOC phyto mortality module
-   ! USE cmocrem             ! CMOC carbon remineralization
-   ! USE cmoczoo             ! CMOC zooplankton grazing
    USE cmocnzd             ! consolidated module containing remineralization to (N)itrate
                            ! (Z)ooplankton grazing, and (D)etritus for phytoplankton mortality
    IMPLICIT NONE
@@ -156,8 +153,6 @@ CONTAINS
 
    SUBROUTINE cmoc_alloc
       !!----------------------------------------------------------------------
-      !!                     ***  ROUTINE pisces_alloc  ***
-      !!
       !! ** Purpose :   Allocate all the dynamic arrays of cmoc 
       !!----------------------------------------------------------------------
       !
