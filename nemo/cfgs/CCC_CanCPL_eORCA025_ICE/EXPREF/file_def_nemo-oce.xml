@@ -136,24 +136,24 @@
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE." >
-          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="sophtbtr"    name="htbtr"         grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="sopstbtr"    name="sltbtr"        grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="sophtadv"    name="htadv"         grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="sopstadv"    name="sltadv"        grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="sopstldf"    name="sltldf"        grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- for analysis -->
+          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) level = 2 in CMIP6 -->
+          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) level = 2 in CMIP6 -->
+          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) level = 2 in CMIP6 -->
+          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) level = 2 in CMIP6 -->
+          <field field_ref="sophtbtr"    name="htbtr"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="sopstbtr"    name="sltbtr"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="sophtadv"    name="htadv"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="sopstadv"    name="sltadv"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) level = 2 in CMIP6 -->
+          <field field_ref="sopstldf"    name="sltldf"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- for analysis -->
           <field field_ref="sophtvtr"    name="hfbasin"       grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="sopstvtr"    name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="zomsf"       name="msftyz"        grid_ref="grid_ptr_W_3D"  level="0"  /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="zotem"       name="znltem"        grid_ref="grid_ptr_T_3D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="0"  /> <!-- for analysis -->
-          <field field_ref="zosrf"       name="znlsrf"        grid_ref="grid_ptr_T_3D"  level="0"  /> <!-- for analysis -->
+          <field field_ref="sopstvtr"    name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) level = 2 in CMIP6 -->
+          <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="zomsf"       name="msftyz"        grid_ref="grid_ptr_W_3D"  level="1"  /> <!-- (Omon*) level = 2 in CMIP6 -->
+          <field field_ref="zotem"       name="znltem"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- for analysis -->
+          <field field_ref="zosrf"       name="znlsrf"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- for analysis -->
         </file>
         <file id="file42" name_suffix="_strait_oce" description="transport variables through straits" >
           <!-- <field field_ref="masstr_strait"    name="mfo"         level="1" /> <!-- (Omon)  maskMFO_* does not exist in field_def_neo-oce -->
