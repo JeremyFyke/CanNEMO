@@ -29,6 +29,7 @@ MODULE trcsms_cfc
    INTEGER , PUBLIC            ::   ndate_beg      ! initial calendar date (aammjj) for CFC
    INTEGER , PUBLIC            ::   nyear_res      ! initialization year for CFCs in atmosphere
    INTEGER , PUBLIC            ::   nyear_beg      ! initial year (aa) 
+   INTEGER , PUBLIC            ::   qint0          ! initialization value for CFC restarts
    
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   p_cfc    ! partial hemispheric pressure for all CFC
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:)   ::   xphem    ! spatial interpolation factor for patm
