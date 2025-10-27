@@ -86,8 +86,7 @@ CONTAINS
       
       ! Initialization of qint in case of  no restart 
       !----------------------------------------------
-      qtr_cfc(:,:,:) = 0._wp
-      IF( .NOT. ln_rsttr ) THEN    
+      IF ( ( .NOT. ln_rsttr ) .AND. ( nyear <= nyear_res ) ) THEN    
          IF(lwp) THEN
             WRITE(numout,*)
             WRITE(numout,*) 'Initialisation of qint ; No restart : qint equal zero '

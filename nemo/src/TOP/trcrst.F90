@@ -24,6 +24,9 @@ MODULE trcrst
    USE iom
    USE daymod
    USE lib_mpp
+   use trc
+   USE trcnam_cfc      ! CFC SMS namelist
+   USE trcsms_cfc      ! CFC sms trends
    
    IMPLICIT NONE
    PRIVATE
@@ -130,6 +133,13 @@ CONTAINS
 
       ! READ prognostic variables and computes diagnostic variable
       DO jn = 1, jptra
+         IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
+            & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+            & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
+            & ( nyear <= nyear_res ) )  THEN
+            tr(:,:,:,jn,Kmm) = cfcinit
+            CYCLE ! to skip the reading of the restart file
+         ENDIF 
          CALL iom_get( numrtr, jpdom_auto, 'TRN'//ctrcnm(jn), tr(:,:,:,jn,Kmm) )
       END DO
 
@@ -138,6 +148,13 @@ CONTAINS
          tr(:,:,:,1:jptra,Kbb) = tr(:,:,:,1:jptra,Kmm)
       ELSE
          DO jn = 1, jptra
+            IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
+               & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+               & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
+               & ( nyear <= nyear_res ) )  THEN
+               tr(:,:,:,jn,Kmm) = cfcinit
+               CYCLE ! to skip the reading of the restart file
+            ENDIF
             CALL iom_get( numrtr, jpdom_auto, 'TRB'//ctrcnm(jn), tr(:,:,:,jn,Kbb) )
          END DO
       END IF
