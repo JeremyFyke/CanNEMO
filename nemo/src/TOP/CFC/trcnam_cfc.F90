@@ -39,7 +39,7 @@ CONTAINS
       INTEGER ::   ios   ! Local integer
       INTEGER ::   jl, jn
       !!
-      NAMELIST/namcfc/ ndate_beg, nyear_res, qint0, clname
+      NAMELIST/namcfc/ ndate_beg, nyear_res, cfcinit, clname
       !!----------------------------------------------------------------------
       !
       IF(lwp) THEN

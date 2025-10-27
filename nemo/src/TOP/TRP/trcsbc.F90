@@ -97,7 +97,7 @@ CONTAINS
                   & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
                   & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
                   & ( nyear <= nyear_res ) )  THEN
-                  sbc_trc_b(:,:,jn) = qint0
+                  sbc_trc_b(:,:,jn) = cfcinit
                   CYCLE ! to skip the reading of the restart file
                ENDIF
                CALL iom_get( numrtr, jpdom_auto, 'sbc_'//TRIM(ctrcnm(jn))//'_b', sbc_trc_b(:,:,jn) )   ! before tracer content sbc

@@ -29,7 +29,7 @@ MODULE trcsms_cfc
    INTEGER , PUBLIC            ::   ndate_beg      ! initial calendar date (aammjj) for CFC
    INTEGER , PUBLIC            ::   nyear_res      ! initialization year for CFCs in atmosphere
    INTEGER , PUBLIC            ::   nyear_beg      ! initial year (aa) 
-   INTEGER , PUBLIC            ::   qint0          ! initialization value for CFC restarts
+   INTEGER , PUBLIC            ::   cfcinit        ! initialization value for CFC restarts
    
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   p_cfc    ! partial hemispheric pressure for all CFC
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:)   ::   xphem    ! spatial interpolation factor for patm
@@ -303,7 +303,7 @@ CONTAINS
                & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
                & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
                & ( nyear <= nyear_res ) )  THEN
-               qint_cfc(:,:,jl) = qint0
+               qint_cfc(:,:,jl) = cfcinit
                CYCLE ! to skip the reading of the restart file
             ENDIF
             CALL iom_get( numrtr, jpdom_auto, 'qint_'//ctrcnm(jn), qint_cfc(:,:,jl) ) 
