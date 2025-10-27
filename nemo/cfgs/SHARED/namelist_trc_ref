@@ -8,7 +8,7 @@
 !-----------------------------------------------------------------------
    ndate_beg  = 17650101    !  datedeb1 yyyymmdd
    nyear_res  = 1932        !  Year that CFCs are initialized (yyyy)
-   cfcinit    = 0           !  Initialization value for qint in case of no restarts (Note: in most cases this should equal zero)
+   cfcinit    = 0           !  Initialization value for CFC variables in case of no restarts (Note: in most cases this should equal zero)
 
    !
    ! Formatted file of annual hemisperic CFCs concentration in the atmosphere (ppt)

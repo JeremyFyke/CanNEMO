@@ -60,7 +60,7 @@ CONTAINS
       IF(lwp) THEN                  ! control print
          WRITE(numout,*) '   Namelist : namcfc'
          WRITE(numout,*) '      initial calendar date (aammjj) for CFC     ndate_beg = ', ndate_beg, '[yymmdd]'
-         WRITE(numout,*) '      initialization year for CFCs             nyear_res = ', nyear_res
+         WRITE(numout,*) '      initialization year for CFCs               nyear_res = ', nyear_res
       ENDIF
       nyear_beg = ndate_beg / 10000
       IF(lwp) WRITE(numout,*) '      associated initial year (aa)               nyear_beg = ', nyear_beg, '[yy]'
