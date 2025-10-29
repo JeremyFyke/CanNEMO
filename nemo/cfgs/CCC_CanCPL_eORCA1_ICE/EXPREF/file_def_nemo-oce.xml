@@ -41,6 +41,7 @@
           <field field_ref="O_QsrMix"         name="O_QsrMix"       level="0" /> <!-- only rtd -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <field field_ref="Age"              name="Age"            level="0" />
+          <field field_ref="agessc"           name="agessc"         level="0" />
 	      <field field_ref="runoffs"          name="friver"         level="0" />	  
 	      <field field_ref="ahmtc_2d"         name="ahmtc2d"        level="0" operation="once" />
 

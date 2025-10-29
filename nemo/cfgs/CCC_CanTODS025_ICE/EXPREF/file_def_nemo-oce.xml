@@ -38,6 +38,7 @@
           <field field_ref="qt"               name="hfds"           level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <field field_ref="Age"              name="Age"            level="0" />
+          <field field_ref="agessc"           name="agessc"         level="0" />
 	  <field field_ref="runoffs"          name="friver"         level="0" />	  
 	  <field field_ref="ahmtc_2d"         name="ahmtc2d"        level="0" operation="once" />
         </file>
