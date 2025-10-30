@@ -473,8 +473,8 @@ fi  # USE_SAS == 0
     # access the istate files
     if [[ $USE_SAS == 0 ]]; then # not in SAS mode (SAS do not need intial state files)
       is_defined $nemo_data_1m_temperature_rest && is_defined $nemo_data_1m_salinty_rest || bail "The variable nemo_data_1m_temperature_rest and nemo_data_1m_salinty_rest must be defined when Starting from rest."
-      acc_cp data_1m_temperature_nomask.nc           $nemo_data_1m_temperature_rest
-      acc_cp data_1m_salinity_nomask.nc              $nemo_data_1m_salinty_rest
+      acc_cp data_1m_temperature.nc           $nemo_data_1m_temperature_rest
+      acc_cp data_1m_salinity.nc              $nemo_data_1m_salinty_rest
     fi
 
   else
