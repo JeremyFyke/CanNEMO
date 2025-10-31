@@ -321,6 +321,7 @@ if [[ $USE_SAS == 0 ]]; then
                domain_def_nemo.xml \
                field_def_nemo-ice.xml \
                field_def_nemo-oce.xml \
+               field_def_nemo-innerttrc.xml \
                file_def_nemo-ice.xml \
                file_def_nemo-oce.xml \
                grid_def_nemo.xml \
@@ -332,6 +333,10 @@ if [[ $USE_SAS == 0 ]]; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-cmoc.xml    file_def_nemo-cmoc.xml )
   elif [[ $CanNEMO_CONFIG == *"PISCES" ]] ; then
 	xios_files=( "${xios_files[@]}"  field_def_nemo-pisces.xml file_def_nemo-pisces.xml )
+  fi
+
+  if [[ $nemo_cfc == "on" ]] ; then
+      acc_cp cfc.dat $nemo_data_cfc
   fi
 
 else
@@ -384,6 +389,16 @@ fi  # USE_SAS == 0
   if [[ $nemo_ln_diaptr == "off" ]]; then
     sed -i '/diaptr/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-oce.xml
   fi
+
+  # disabled the cfc file if nemo_cfc="off"
+  if [[ $CanNEMO_CONFIG == *"CANOE" ]] && [[ $nemo_cfc == "off" ]]; then 
+    sed -i '/cfc_T/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-canoe.xml
+  fi 
+
+  if [[$CanNEMO_CONFIG == *"CMOC"]] && [[ $nemo_cfc == "off" ]]; then
+    sed -i '/cfc_T/s/enabled=".TRUE."/enabled=".FALSE."/' file_def_nemo-cmoc.xml
+  fi
+
   # =====================
   # Set Inherited params
   # =====================

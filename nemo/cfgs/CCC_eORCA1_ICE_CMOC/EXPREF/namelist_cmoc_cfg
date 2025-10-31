@@ -1,4 +1,4 @@
-!! CMOC reference namelist 
+!! CMOC configuration namelist
 !>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !! CMOC  :      1  - Phytoplankton growth                     (namcmocphy)
 !! namelists    2  - Phytoplankton mortality                  (namcmocmor)
@@ -11,7 +11,7 @@
 !!              9  - Euphotic depth                           (namcmocdeu)
 !!>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
 !-----------------------------------------------------------------------
-&namcmocnegtr   !   Switch the negatrive tracer block
+&namcmocnegtr   !   Switch to prevent negative tracer concentrations
 !-----------------------------------------------------------------------
    ln_cmocnegtr = .true.          !  .false. means it will be skipped
 /
