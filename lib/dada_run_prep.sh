@@ -57,7 +57,7 @@ if [[ $ctds_dnscl != 0 ]] && [[ $NEMO_CHUNK_START_DATE == $run_start_date ]] ; t
       python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -y ${dada_ic_year} -P ${dada_parent_path%%nc_output*} -m tmp_ic.nc -t 0 -H 1 > ic_status
     fi
   fi
-  if [[ -z "$(ls ./data_1m_*_nomask.nc)" && -z "$(ls ./restart*.nc)" ]] ; then
+  if [[ -z "$(ls ./data_1m_*.nc)" && -z "$(ls ./restart*.nc)" ]] ; then
     echo "ERROR: No IC files generated!"
     exit 29
   fi
