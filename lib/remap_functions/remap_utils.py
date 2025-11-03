@@ -242,16 +242,15 @@ def getZ(meshFile: str, outFile: str) -> None:
     """
     if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
         with xr.open_dataset(meshFile) as mF:
-            if 'e3t_0' in mF.keys():
-                err=subproc(f"ncks -h -v e3t_0 {meshFile} -O {outFile}.onlyz.tmp.nc")
-            elif 'tmask' in mF.keys():
-                err=subproc(f"ncks -h -v tmask {meshFile} -O {outFile}.onlyz.tmp.nc")
-            elif 'gdept_0' in mF.keys():
-                err=subproc(f"ncks -h -v gdept_0 {meshFile} -O {outFile}.onlyz.tmp.nc")
-            elif 'votemper' in mF.keys():
-                err=subproc(f"ncks -h -v votemper {meshFile} -O {outFile}.onlyz.tmp.nc")
-            else:
-                sys.exit('Error: cannot find depth coordinate.')
+            foundVar=False
+            vars=['e3t_0','tmask','gdept_0','votemper','temperature','vosaline','salinity']
+            for vV in vars:
+                if vV in mF.keys():
+                    err=subproc(f"ncks -h -v {vV} {meshFile} -O {outFile}.onlyz.tmp.nc")
+                    foundVar=True
+                    break
+            if not foundVar:
+                sys.exit(f"Error: getZ. Cannot find any of {vars} in {meshFile}")
     return
 
 def intZ(inFile: str, outFile: str, zFile: str) -> None:
