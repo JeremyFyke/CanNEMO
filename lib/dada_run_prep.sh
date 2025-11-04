@@ -86,7 +86,7 @@ fi
 
 # sea-surface salinity
 if [[ $nemo_nn_sssr != 0 ]] ; then
-  python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -o sss_${dada_outfield}_yYYYY -t 4 > sos_status
+  python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -o sss_${dada_outfield}_yYYYY.nc -t 4 > sos_status
   if [ -z "$(ls ./sss_${dada_outfield}_y*)" ] ; then
     echo "ERROR: SSS file not generated!"
     exit 2007
