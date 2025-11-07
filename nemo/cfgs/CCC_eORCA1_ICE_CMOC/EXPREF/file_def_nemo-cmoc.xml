@@ -149,10 +149,11 @@
           <field field_ref="phabio"         name="phabio"           level="0" />
           <field field_ref="phabioos"       name="phabioos"         level="0" />
           <field field_ref="phnat"          name="phnat"            level="0" />
-          <field field_ref="phnatos"        name="phnatos"          level="0" />
+          <field field_ref="phnatos"        name="phnatos"          level="0" /> -->
+          <field field_ref="ph"             name="ph"               level="0" />
           <field field_ref="phos"           name="phos"             level="0" />
           <field field_ref="spco2"          name="spco2"            level="0" />
-          <field field_ref="spco2abio"      name="spco2abio"        level="0" />
+     <!-- <field field_ref="spco2abio"      name="spco2abio"        level="0" />
           <field field_ref="spco2nat"       name="spco2nat"         level="0" />
           <field field_ref="zsatarag"       name="zsatarag"         level="0" />
           <field field_ref="zsatcalc"       name="zsatcalc"         level="0" /> -->
