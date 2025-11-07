@@ -1142,7 +1142,7 @@ contains
         !--- Send elapsed coupler time in seconds from the coupler to the ocean
         !--- cpl_elapsed_time_secs is found in the com_cpl module
         call bcast_inter(cpl_elapsed_time_secs, cpl_master, "ocn")
-        write(numout,*)"isec=",isec,"  cpl_elapsed_time_secs=",cpl_elapsed_time_secs
+        !write(numout,*)"isec=",isec,"  cpl_elapsed_time_secs=",cpl_elapsed_time_secs
         call flush(numout)
       endif
   end subroutine query_start_cpl2ocn

@@ -474,7 +474,7 @@ CONTAINS
       END DO
 
       ! area-weighted total in TgN/y (note that this is the total for current tile only)
-      WRITE(numout,*) 'DNF sum:', SUM(zn2fixtot(:,:)*e1t(:,:)*e2t(:,:))*365.*14.*1.e-15
+      !WRITE(numout,*) 'DNF sum:', SUM(zn2fixtot(:,:)*e1t(:,:)*e2t(:,:))*365.*14.*1.e-15
 
       IF( lk_iomput ) THEN
          IF( jnt == qnrdttrc ) THEN

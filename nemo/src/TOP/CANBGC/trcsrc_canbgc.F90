@@ -708,7 +708,7 @@ CONTAINS
       ! Store 3D denitrication rate
       denit_cmoc(:,:,:) = zJNd(:,:,:) - n2fix_cmoc(:,:,:)
       !
-       WRITE(numout,*) 'DNF sum:', SUM(zn2fixtot(:,:)) , SUM(zdenittot(:,:))
+       !WRITE(numout,*) 'DNF sum:', SUM(zn2fixtot(:,:)) , SUM(zdenittot(:,:))
 
       !     --------------------------------------------------------------------
       !     Update the arrays TRA which contain the biological sources and sinks

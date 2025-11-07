@@ -177,13 +177,6 @@ CONTAINS
         ! properly work with NEMO4/PISCES/TRP infrastructure
         ! before activating.
         !
-        ! Test print narea
-        WRITE(numout,*)
-        WRITE(numout,*) 'time step            #', kt
-        WRITE(numout,*) 'split loop iteration #', jnt
-        WRITE(numout,*) 'narea                #', narea
-        WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        CALL FLUSH(numout)
         !
         CALL cmoc_sink( kt , jnt, Kbb, Kmm, Krhs  )    ! particle sinking 
         !

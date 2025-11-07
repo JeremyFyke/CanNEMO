@@ -87,7 +87,6 @@ CONTAINS
       ! assign an index in trc array for each extra CMOC prognostic variable
       DO jp = 1,jp_canoe
        jn = jp + jp_bgc
-       write(numout,*) ctrcnm(jn)
        cltra = TRIM( ctrcnm(jn) )     
        IF( cltra == 'NH4'      )   jrnh4 = jn      !: Ammonium Concentration
        IF( cltra == 'Fer'      )   jrfer = jn      !: Dissolved Iron Concentration

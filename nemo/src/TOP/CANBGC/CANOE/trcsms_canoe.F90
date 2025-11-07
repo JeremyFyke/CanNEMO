@@ -164,12 +164,6 @@ CONTAINS
         ! This is the equivalent of p4z_bio call
         ! in trcsms_pisces.F90/CanESM5/CANOE
         !
-        WRITE(numout,*)
-        WRITE(numout,*) 'time step            #', kt
-        WRITE(numout,*) 'split loop iteration #', jnt
-        WRITE(numout,*) 'narea                #', narea
-        WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        CALL FLUSH(numout)
        !
         CALL canoe_sink( kt , jnt, Kbb, Kmm, Krhs )     ! particle sinking 
        !
