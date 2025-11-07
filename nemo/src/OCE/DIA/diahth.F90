@@ -109,6 +109,7 @@ CONTAINS
       REAL(wp), DIMENSION(jpi,jpj) ::   zrho0_1    ! MLD rho = rho(surf) = 0.01
       REAL(wp), DIMENSION(jpi,jpj) ::   zmaxdzT    ! max of dT/dz
       REAL(wp), DIMENSION(jpi,jpj) ::   zdelr      ! delta rho equivalent to deltaT = 0.2
+      REAL(wp), DIMENSION(jpi,jpj) ::   zr1_wch300 ! inverse of water column height over first 300 m
       !!----------------------------------------------------------------------
       IF( ln_timing )   CALL timing_start('dia_hth')
 
@@ -137,6 +138,7 @@ CONTAINS
          ztinv  (:,:) = 0._wp  
          zdepinv(:,:) = 0._wp  
          zmaxdzT(:,:) = 0._wp  
+         zr1_wch300(:,:) = 0._wp
          IF( iom_use( 'mlddzt' ) .OR. iom_use( 'mld_dt02' ) .OR. iom_use( 'topthdep' )   &
             &                    .OR. iom_use( 'mldr10_3' ) .OR. iom_use( 'pycndep'  ) ) THEN
             DO_2D( 1, 1, 1, 1 )
@@ -281,23 +283,37 @@ CONTAINS
             CALL dia_hth_dep( Kmm, ztem2, hd17 )  
             CALL iom_put( '17d', hd17 )    
          ENDIF
-        
-         ! -----------------------------        !
+
+         ! ------------------------------ !
+         ! Inverse of water column height !
+         ! ------------------------------ !
+         IF( iom_use ('t300') .OR. iom_use ('s300') ) THEN
+            zzdep = 300.
+
+            IF( ln_linssh ) THEN
+               zr1_wch300(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), 300. )
+            ELSE
+               zr1_wch300(:,:) = MIN( ht(:,:), 300. )
+            ENDIF
+            zr1_wch300(:,:) = ssmask (:,:) / ( zr1_wch300(:,:) + 1._wp -  ssmask (:,:) )
+         ENDIF
+
+         ! ------------------------------------ !
          !  Average temperature of first 300 m  !
-         ! -----------------------------        !
+         ! ------------------------------------ !
          IF( iom_use ('t300') ) THEN  
             zzdep = 300.
             CALL  dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), t300 )
-            CALL iom_put( 't300', t300*r1_ht_0 )  ! vertically integrated temperature divided by depth 
+            CALL iom_put( 't300', t300*zr1_wch300 )  ! vertically integrated temperature divided by depth 
          ENDIF
          !
-         ! -----------------------------        !
-         !  Average salinity of first 300 m  !
-         ! -----------------------------        !
+         ! ------------------------------------ !
+         !  Average salinity of first 300 m     !
+         ! ------------------------------------ !
          IF( iom_use ('s300') ) THEN  
             zzdep = 300.
             CALL  dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), s300 )
-            CALL iom_put( 's300', s300*r1_ht_0 )  ! vertically integrated salinity divided by depth 
+            CALL iom_put( 's300', s300*zr1_wch300 )  ! vertically integrated salinity divided by depth 
          ENDIF
          !
          ! ----------------------------- !
