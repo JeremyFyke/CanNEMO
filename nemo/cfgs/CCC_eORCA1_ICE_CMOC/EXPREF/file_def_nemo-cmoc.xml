@@ -13,15 +13,15 @@
     
         <file id="file32" name_suffix="_btrc_T" description="CMOC sms variables + TOP tracers" >
           <!-- BGCM standard : variables available with TOP activated alone  -->
-          <field field_ref="DIC"      name="DIC"        level="0" />
+     <!-- <field field_ref="DIC"      name="DIC"        level="0" />
           <field field_ref="Alkalini" name="Alkalini"   level="0" />
           <field field_ref="O2"       name="O2"         level="0" />
-          <field field_ref="NO3"      name="NO3"        level="0" /> 
+          <field field_ref="NO3"      name="NO3"        level="0" /> -->
           <!-- CMOC specific -->
-          <field field_ref="POC"      name="POC"    level="0" />
+     <!-- <field field_ref="POC"      name="POC"    level="0" />
           <field field_ref="PHY"      name="PHY"    level="0" />
           <field field_ref="ZOO"      name="ZOO"    level="0" />
-          <field field_ref="NCHL"     name="NCHL"   level="0" />
+          <field field_ref="NCHL"     name="NCHL"   level="0" /> -->
           <!-- <field ref="DICnat"     name="DICnat"    level="0" /> -->
           <!-- <field ref="ALKabio"    name="ALKabio"   level="0" /> -->
           <!-- <field ref="DICabio"    name="DICabio"   level="0" /> -->
@@ -62,7 +62,7 @@
         <file id="file33" name_suffix="_diad_T" description="additional CMOC diagnostics" >
 
           <!-- 3D fields here -->
-          <field field_ref="pH"       name="pH"   level="0" />
+          <!-- <field field_ref="pH"       name="pH"   level="0" /> -->
           <!-- <field field_ref="CO3"     name="CO3"       level="0" /> -->
           <!-- <field field_ref="CO3sat"  name="CO3sat"    level="0" /> -->
           <!-- <field field_ref="HCO3"    name="HCO3"      level="0" /> -->
@@ -71,9 +71,9 @@
 
           <field field_ref="closea"   name="closea"    level="0" />
                                           
-         <!-- 2D fields here -->
-          <field field_ref="Cflx"     name="Cflx"   level="0" />
-          <field field_ref="Oflx"     name="Oflx"   level="0" />
+          <!-- 2D fields here -->
+     <!-- <field field_ref="Cflx"     name="Cflx"   level="0" />
+          <field field_ref="Oflx"     name="Oflx"   level="0" /> -->
                                            
           <field field_ref="KgCO2"    name="KgCO2"   level="0" />
           <field field_ref="KgO2"     name="KgO2"   level="0" />
@@ -97,11 +97,11 @@
           <field field_ref="photor"   name="photor"    level="0" />
           <!-- CMOC export diagnostics -->
           <field field_ref="oomask"          name="oomask"    level="0" />
-          <field field_ref="EPC100"          name="EPC100"    level="0" />
-          <field field_ref="EPCALC100"       name="EPCALC100" level="0" />
+     <!-- <field field_ref="EPC100"          name="EPC100"    level="0" />
+          <field field_ref="EPCALC100"       name="EPCALC100" level="0" /> -->
           <!-- CMOC N2 diagnostics -->                
-          <field field_ref="Nfix"            name="Nfix"      level="0" />
-          <field field_ref="Denit"           name="Denit"     level="0" />
+     <!-- <field field_ref="Nfix"            name="Nfix"      level="0" />
+          <field field_ref="Denit"           name="Denit"     level="0" /> -->
           
           <!-- Temporary addition -->
           <field field_ref="MORTP"     name="MORTP"      level="0" />
@@ -140,6 +140,7 @@
           <field field_ref="fgo2"           name="fgo2"             level="0" />
     <!--  <field field_ref="fgsf6"          name="fgsf6"            level="0" /> -->
           <field field_ref="intpn2"         name="intpn2"           level="0" />
+          <field field_ref="frn"            name="frn"              level="0" />
           <field field_ref="intpp"          name="intpp"            level="0" />
           <field field_ref="limfemisc"      name="limfemisc"        level="0" />
           <field field_ref="limirrmisc"     name="limirrmisc"       level="0" />
@@ -149,9 +150,9 @@
           <field field_ref="phabio"         name="phabio"           level="0" />
           <field field_ref="phabioos"       name="phabioos"         level="0" />
           <field field_ref="phnat"          name="phnat"            level="0" />
-          <field field_ref="phnatos"        name="phnatos"          level="0" />
+          <field field_ref="phnatos"        name="phnatos"          level="0" /> -->
           <field field_ref="ph"             name="ph"               level="0" />
-          <field field_ref="phos"           name="phos"             level="0" /> -->
+     <!-- <field field_ref="phos"           name="phos"             level="0" /> -->
           <field field_ref="spco2"          name="spco2"            level="0" />
      <!-- <field field_ref="spco2abio"      name="spco2abio"        level="0" />
           <field field_ref="spco2nat"       name="spco2nat"         level="0" />
