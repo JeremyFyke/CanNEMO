@@ -10,7 +10,6 @@ access domain_cfg.nc $nemo_coordinates
 cp ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.json remap_canesm.json
 
 # overwrite default JSON file values
-#TODO: this needs to be done the IMSI way and these variables will have to be modified nicely...
 sed -i "/\"parent_path\":/c\ \"parent_path\": \"${dada_parent_path}\"," remap_canesm.json
 sed -i "/\"parent_name\":/c\ \"parent_name\": \"${dada_parent_name}\"," remap_canesm.json
 sed -i "/\"parent_ensemble\":/c\ \"parent_ensemble\": \"${dada_parent_ensemble}\"," remap_canesm.json
@@ -27,72 +26,49 @@ fi
 sed -i "/\"mor\":/c\ \"mor\": \"${dada_forcing_freq}\"," remap_canesm.json
 
 # activate correct Python environment
-#TODO: this needs to be done the IMSI way
 eval ${dada_env_setup_command}
 
 # determine loop parameters/iteration info
-#TODO: this needs to be done the IMSI way
 python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -t -1 
 # Source the file with this info
 . nemo_counter_info.cfg
 
 # overwrite model years
-#TODO: this needs to be done the IMSI way
 sed -i "/\"years\":/c\ \"years\": [$(($NEMO_CHUNK_START_YEAR - 1)), $(($NEMO_CHUNK_START_YEAR +1))]," remap_canesm.json
 
-
-# TODO: variable names will have changed and may not be accessible
-# TODO: first try to access relevant files before creating them
-# TODO: save created files to the local database
-
 # initial conditions
-if [[ $NEMO_CHUNK_START_DATE == $run_start_date ]] ; then
-  if [[ $nemo_from_rest == "on" ]] ; then
-    # Start from rest
-    python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -o dada_ic_VAR.nc -y ${dada_ic_year} -t 0 > ic_status
+if [[ $ctds_dnscl != 0 ]] && [[ $NEMO_CHUNK_START_DATE == $run_start_date ]] ; then
+  if [[ $runmode == *"CanTODS"* ]]; then
+    if [[ $nemo_from_rest == "on" ]] ; then
+      # Start from rest
+      python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -y ${dada_ic_year} -t 0 > ic_status
+    else
+      # hot start; interpolate restart files from parent run
+      python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -y ${dada_ic_year} -P ${dada_parent_path%%nc_output*} -p ${dada_parent_name/CanESM5-NEMO4-/} -t 0 -H 1 -V 1 > ic_status
+    fi
   else
-    # hot start; interpolate restart files from parent run
-    python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -y ${dada_ic_year} -P ${dada_parent_path%%nc_output*} -p ${dada_parent_name/CanESM5-NEMO4-/} -t 0 -H 1 -V 1 > ic_status
+    # eORCA grids slightly different, so interpolate to an existing IC file
+    access tmp_ic.nc $nemo_data_1m_temperature_rest
+    if [[ $nemo_from_rest == "on" ]] ; then
+      # Start from rest
+      python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -y ${dada_ic_year} -m tmp_ic.nc -t 0 > ic_status
+    else
+      # hot start; interpolate restart files
+      python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -y ${dada_ic_year} -P ${dada_parent_path%%nc_output*} -m tmp_ic.nc -t 0 -H 1 > ic_status
+    fi
   fi
-  if [[ -z "$(ls ./dada_ic_*.nc)" && -z "$(ls ./restart*.nc)" ]] ; then
+  if [[ -z "$(ls ./data_1m_*_nomask.nc)" && -z "$(ls ./restart*.nc)" ]] ; then
     echo "ERROR: No IC files generated!"
     exit 29
-  else
-    # save the files to the database
-    if [[ $nemo_from_rest == "on" ]] ; then
-      save dada_ic_temperature.nc
-      save dada_ic_salinity.nc
-    else
-      for rs in restart*.nc ; do
-        save $rs
-      done
   fi
 fi
 
 # boundary conditions
 if [[ $ctds_dnscl != 0 ]] && [[ $runmode == *"CanTODS"* ]] ; then
-  # check if files available in database already; if not, proceed
-  # TODO: modify years in the json file for any files that need finding
-  filesInDB=true
-  for obc in OBCFILES; do
-    noFile=false
-    access tmp.nc $obc || noFile=true
-    if [[ $noFile ]] ; then
-      fileInDB=$(( fileInDB && false ))
-      # add year to process boundary file
-
-    fi
-  done
-  if [[ ! $fileInDB ]] ; then
-    python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -o obc_BDY_${dada_outfield}_yYYYY.nc -t 1 > bc_status
-    if [ -z "$(ls ./obc_*_${dada_outfield}_y*.nc)" ] ; then
-      echo "ERROR: No OBC files generated!"
-      exit 10
-    else
-      # save files to database
-      save XXXXX
-    fi
-  else
+  python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm.py -o obc_BDY_${dada_outfield}_yYYYY.nc -t 1 > bc_status
+  if [ -z "$(ls ./obc_*_${dada_outfield}_y*.nc)" ] ; then
+    echo "ERROR: No OBC files generated!"
+    exit 10
   fi
 fi
 
