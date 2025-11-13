@@ -176,7 +176,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
             print(f"  The closest year appears to be {fyears[np.argmin(np.array(fyears)-year)]}")
             print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}")
         else:
-            print('No files available.')
+            print(f'No files available.\n\{pathPattern}')
         return None,None,False
 
 def checkMeshFile(meshFile: str) -> Tuple[float, float]:
