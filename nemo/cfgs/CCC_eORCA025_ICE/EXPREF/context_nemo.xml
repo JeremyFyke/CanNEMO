@@ -31,6 +31,7 @@
     <!-- <file_definition src="./file_def_nemo-cmoc.xml"/>   <!--  NEMO ocean biology       --> -->
     <!-- <file_definition src="./file_def_nemo-canoe.xml"/>   <!--  NEMO ocean biology       --> -->
     <!-- <file_definition src="./file_def_nemo-pisces.xml"/>  <!--  NEMO ocean biology       --> -->
+    <field_definition src="./field_def_nemo-innerttrc.xml"/> <!-- NEMO innert tracers-->
 
 <!-- Axis definition -->
     <axis_definition src="./axis_def_nemo.xml"/>
