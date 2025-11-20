@@ -191,11 +191,11 @@
    cn_dir        =  './'     !  root directory for the location of the data files
    !
    nb_src3d      = 6
-   sn_src3d(1)   = 'data_NO3_nomask' ,        -12       ,  'NO3'    ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src3d(1)   = 'NOT USED'        ,        -12       ,  'NO3'    ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
    sn_src3d(2)   = 'data_Si_nomask'  ,        -12       ,  'Si'     ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src3d(3)   = 'data_PO4_nomask' ,        -12       ,  'PO4'    ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src3d(4)   = 'data_DOC_nomask' ,        -12       ,  'DOC'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src3d(5)   = 'data_Fer_nomask' ,        -12       ,  'Fer'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src3d(3)   = 'NOT USED'        ,        -12       ,  'PO4'    ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src3d(4)   = 'NOT USED'        ,        -12       ,  'DOC'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src3d(5)   = 'NOT USED'        ,        -12       ,  'Fer'    ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_src3d(6)   = 'NOT USED'    ,        -12       ,  'epsdb'  ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    !
    rn_src3d(1)   =   1.0e-06   ! model is in mol/L
@@ -217,12 +217,12 @@
    sn_src2d(2)   = 'dust.orca'      ,        -1        ,  'dust'   ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_src2d(3)   = 'NOT USED'       ,         24       ,  'fr_par' ,    .true.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_src2d(4)   = 'femask'         ,        -12       ,  'femask' ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src2d(5)   = 'NOT USED',       -12       ,  'ndep'   ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src2d(6)   = 'NOT USED'     ,        -12       ,  'riverdic',   .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src2d(7)   = 'NOT USED'     ,        -12       ,  'riverdoc',   .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src2d(8)   = 'NOT USED'     ,        -12       ,  'riverpoc',   .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src2d(9)   = 'NOT USED',        -12       ,'solubility1',  .false.   , .true. , 'yearly'  , ''       , ''       , ''
-   sn_src2d(10)  = 'NOT USED',        -12       ,'solubility2',  .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src2d(5)   = 'NOT USED'       ,       -12       ,  'ndep'   ,    .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src2d(6)   = 'NOT USED'       ,        -12       ,  'riverdic',   .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src2d(7)   = 'NOT USED'       ,        -12       ,  'riverdoc',   .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src2d(8)   = 'NOT USED'       ,        -12       ,  'riverpoc',   .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src2d(9)   = 'NOT USED'       ,        -12       ,'solubility1',  .false.   , .true. , 'yearly'  , ''       , ''       , ''
+   sn_src2d(10)  = 'NOT USED'       ,        -12       ,'solubility2',  .false.   , .true. , 'yearly'  , ''       , ''       , ''
    !
    rn_src2d(1)   =   1.        !                   
    rn_src2d(2)   =   1.        !                   
