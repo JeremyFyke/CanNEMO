@@ -15,6 +15,7 @@
        <variable id="convSpsu"  type="float" > 0.99530670233846  </variable>
        <variable id="rhoic"     type="float" > 917.0 </variable>
        <variable id="rhosn"     type="float" > 330.0 </variable>
+       <variable id="rhow"      type="float" > 1000.0 </variable>
        <variable id="missval"   type="float" > 1.e20 </variable>
     </variable_definition>
 
