@@ -41,7 +41,7 @@ def ic_remap(args: Namespace) -> None:
         outFile='data_1m_VAR_nomask.nc'
     else:
         outFile=args.outfile
-    vRep={'thetao':'potential_temperature','so':'salinity'}
+    vRep={'thetao':'temperature','so':'salinity'}
 
     for iV,vV in enumerate(['thetao','so']):
         print(f'{vV}')

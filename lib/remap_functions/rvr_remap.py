@@ -195,4 +195,5 @@ def rvr_remap(args: Namespace) -> None:
             err=subproc(f"cdo --no_history merge {outFile.replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc {outFile.replace('yYYYY',f'y{year:04}')}.masked.nc")
             # delete temporary file
             cleanTmp(f"{outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc")
+    cleanTmp(f"*.tmp.nc")
     return
