@@ -16,7 +16,8 @@
           <field field_ref="voltot"           name="volo"          level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="temptot"          name="thetaoga"      level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="saltot"           name="sogay"         level="0" />
-          <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+	  <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+	  <field field_ref="sshthster"        name="zostoga"       level="0" /> <!-- (Omon*) reference start needs to be updated -->
         </file>
 
         <file id="file11" name_suffix="_grid_T" description="ocean T grid variables">
