@@ -214,17 +214,18 @@
 
       <!-- intermediary variables for intensive sea ice variables -->
       <field id="iceconcm"              field_ref="iceconc"     standard_name="sea_ice_area_fraction_masked"            detect_missing_value="true"  freq_op="1ts" > this * icemask  </field>
+      <field id="iceconcm15"            field_ref="iceconc"     standard_name="sea_ice_area_fraction_masked15"          detect_missing_value="true"  freq_op="1ts" > this * icemask15  </field>
 
       <field id="snwthic_iceconcm"      field_ref="snwthic"     standard_name="snwthic ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
       <field id="icethic_iceconcm"      field_ref="icethic"     standard_name="icethic ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
       <field id="utau_ai_iceconcm"      field_ref="utau_ai"     standard_name="utau_ai ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
       <field id="vtau_ai_iceconcm"      field_ref="vtau_ai"     standard_name="vtau_ai ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
       <field id="icettop_iceconcm"      field_ref="icettop"     standard_name="icettop ice area masked"                 detect_missing_value="true"  freq_op="1ts"  unit="K" > (this + 273.15) * iceconcm </field> 
-      <field id="uice_iceconcm"         field_ref="uice"        standard_name="uice ice area masked"                    detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="vice_iceconcm"         field_ref="vice"        standard_name="vice ice area masked"                    detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
+      <field id="uice_iceconcm"         field_ref="uice"        standard_name="uice ice area masked"                    detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field>
+      <field id="vice_iceconcm"         field_ref="vice"        standard_name="vice ice area masked"                    detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field>
       <field id="icetsni_iceconcm"      field_ref="icetsni"     standard_name="icetsni ice area masked"                 detect_missing_value="true"  freq_op="1ts"  unit="K" > (this + 273.15) * iceconcm </field> 
       <field id="icetbot_iceconcm"      field_ref="icetbot"     standard_name="icetbot ice area masked"                 detect_missing_value="true"  freq_op="1ts"  unit="K" > (this + 273.15) * iceconcm </field> 
-      <field id="iceage_iceconcm"       field_ref="iceage"      standard_name="iceage ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
+      <field id="iceage_iceconcm15"     field_ref="iceage"      standard_name="iceage ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm15 </field> 
       <field id="icesalt_iceconcm"      field_ref="icesalt"     standard_name="icesalt ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
       <field id="icefrb_iceconcm"       field_ref="icefrb"      standard_name="icefrb ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
       <!--  rjs000: icempnd_iceconcm, icemlid_iceconcm and sirdgthick_iceconcm are not validated; DR 1.2.2.2 asks for melt pond depht and ice lid thickness 
@@ -256,7 +257,7 @@
       <field id="snwthic_cmip" long_name="Snow thickness"                                          standard_name="surface_snow_thickness"                                              unit="m"      > @snwthic_iceconcm / @iceconcm </field>
       <field id="iceconc_pct"  long_name="Sea-ice area fraction in percent"                        standard_name="sea_ice_area_fraction_in_percent"                                    unit="%"      > iceconc * 100.       </field>
       <field id="sncover_cmip" long_name="Sea-ice cover by snow area fraction"                     standard_name="snow_cover"                              detect_missing_value="true" unit="%"      > sncover * 100.       </field>
-      <field id="iceage_cmip"  long_name="Age of sea ice"                                          standard_name="age_of_sea_ice"                                                      unit="days"   > @iceage_iceconcm / @iceconcm </field>
+      <field id="iceage_cmip"  long_name="Age of sea ice"                                          standard_name="age_of_sea_ice"                                                      unit="days"   > @iceage_iceconcm15 / @iceconcm15 </field>
       <field id="icesalt_cmip" long_name="Sea ice salinity"                                        standard_name="sea_ice_salinity"                                                    unit="g/kg"   > @icesalt_iceconcm / @iceconcm </field>
       <field id="icefrb_cmip"  long_name="Sea-ice freeboard"                                       standard_name="sea_ice_freeboard"                                                   unit="m"      > @icefrb_iceconcm / @iceconcm </field>
       <!--  rjs000: not validated
