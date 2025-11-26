@@ -87,9 +87,9 @@ CONTAINS
       IF( kt == nit000 )     CALL dia_ar5_init
 
       IF( l_ar5 ) THEN
-         ALLOCATE( zarea_ssh(jpi,jpj), zbotpres(jpi,jpj), z2d(jpi,jpj), vol(jpi,jpj), zbotpresn0(jpi,jpj) )
-         ALLOCATE( zrhd(jpi,jpj,jpk), z3d(jpi,jpj,jpk), zrhdn0(jpi,jpj,jpk) )
-         ALLOCATE( ztsn(jpi,jpj,jpk,jpts), ztsnn0(jpi,jpj,jpk,jpts) )
+         ALLOCATE( zarea_ssh(jpi,jpj), zbotpres(jpi,jpj), z2d(jpi,jpj) )
+         ALLOCATE( zrhd(jpi,jpj,jpk), z3d(jpi,jpj,jpk) )
+         ALLOCATE( ztsn(jpi,jpj,jpk,jpts) )
          zarea_ssh(:,:) = e1e2t(:,:) * ssh(:,:,Kmm)
       ENDIF
       !
@@ -122,7 +122,8 @@ CONTAINS
       zvolssh =glob_sum( 'diaar5', CASTDP(zarea_ssh(:,:)) )
       CALL iom_put( 'sshtot', zvolssh / area_tot )
       CALL iom_put( 'sshdyn', ssh(:,:,Kmm) - (zvolssh / area_tot) )
-         
+        
+      ALLOCATE( vol(jpi,jpj) ) 
       vol(:,:) = 0._wp         ! vertical integrated ocean volume
       DO jk = 1, jpkm1
          vol(:,:) = vol(:,:) + e3t(:,:,jk,Kmm) * tmask(:,:,jk)
@@ -133,6 +134,7 @@ CONTAINS
          zvol = vol0 + zvolssh
       END IF 
       CALL iom_put( 'voltot', zvol )
+      DEALLOCATE( vol )
          !
 
       IF( iom_use( 'botpres' ) .OR. iom_use( 'sshthster' )  .OR. iom_use( 'sshsteric' ) .OR. &
@@ -143,11 +145,13 @@ CONTAINS
          ! V: total ocean volume; A: total ocean surface area
          ! zrhd: in situ density anomaly with reference salinity and depth
          ! zrhd0: in situ reference density anomaly
+         ALLOCATE( ztsnn0(jpi,jpj,jpk,jpts) )
+         ALLOCATE( zgdept(jpi,jpj,jpk), zrhdn0(jpi,jpj,jpk) )
+         ALLOCATE( zbotpresn0(jpi,jpj) )
          ztsn(:,:,:,jp_tem) = ts(:,:,:,jp_tem,Kmm)                    
          ztsn(:,:,:,jp_sal) = sn0(:,:,:) 
          ztsnn0(:,:,:,jp_tem) = tn0(:,:,:)
          ztsnn0(:,:,:,jp_sal) = sn0(:,:,:)
-         ALLOCATE( zgdept(jpi,jpj,jpk) )
          DO jk = 1, jpk
             zgdept(:,:,jk) = gdept(:,:,jk,Kmm)
          END DO
@@ -182,6 +186,7 @@ CONTAINS
          zarhon0 = glob_sum( 'diaar5', e1e2t(:,:) * zbotpresn0(:,:) )                 !sum(zrhd0*dV)
          zssh_steric = - zarho * zvol / (zarhon0 + zvol) / area_tot
          CALL iom_put( 'sshthster', zssh_steric )
+         DEALLOCATE( ztsnn0, zgdept, zrhdn0, zbotpresn0 )
 
          !                                         ! steric sea surface height
          zbotpres(:,:) = 0._wp                        ! no atmospheric surface pressure, levitating sea-ice
