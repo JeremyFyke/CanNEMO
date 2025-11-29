@@ -115,6 +115,7 @@ that are available in the tidal-forcing implementation (see
     <field id="e3tb"         long_name="bottom T-cell thickness"             standard_name="bottom_cell_thickness" unit="m"   grid_ref="grid_T_2D"/>
     <field id="e3t_300"      field_ref="e3t"                grid_ref="grid_T_zoom_300"       detect_missing_value="true" />
     <field id="e3t_vsum300"  field_ref="e3t_300"            grid_ref="grid_T_vsum"   detect_missing_value="true" />
+    <field id="e3t_vsum"     field_ref="e3t"                grid_ref="grid_T_vsum"   detect_missing_value="true" />
     <field id="masscello"    long_name="Sea Water Mass per unit area"   standard_name="sea_water_mass_per_unit_area"   unit="kg/m2"   grid_ref="grid_T_3D"/>
     <field id="volcello"     long_name="Ocean Volume"                   standard_name="ocean_volume"   unit="m3"       grid_ref="grid_T_3D"/>
     <field id="toce"         long_name="temperature"                         standard_name="sea_water_potential_temperature"   unit="degC"     grid_ref="grid_T_3D"/>
@@ -167,8 +168,13 @@ that are available in the tidal-forcing implementation (see
 
     <!-- Case EOS = TEOS-10 : output potential temperature -->
     <field id="toce_pot"     long_name="Sea Water Potential Temperature"              standard_name="sea_water_potential_temperature"   unit="degC"     grid_ref="grid_T_3D"/>
-    <field id="sst_pot"      long_name="potential sea surface temperature"             standard_name="sea_surface_temperature"             unit="degC"     />
+    <field id="sst_pot"      long_name="potential sea surface temperature"            standard_name="sea_surface_temperature"           unit="degC"     />
     <field id="tosmint_pot"  long_name="vertical integral of potential temperature times density"   standard_name="integral_wrt_depth_of_product_of_density_and_potential_temperature"  unit="(kg m2) degree_C" />
+    <field id="sst2_pot"     long_name="square of potential sea surface temperature"  standard_name="square_of_sea_surface_temperature" unit="degC*degC"  > sst_pot * sst_pot </field>
+
+    <field id="toce_pot_e3t" long_name="potential temperature (thickness weighted)"                                                     unit="degC*m"    grid_ref="grid_T_3D"   > toce_pot * e3t </field>
+    <field id="toce_pot_vsum"  field_ref="toce_pot_e3t"                                                                                 unit="degC*m"    grid_ref="grid_T_vsum"/> 
+    <field id="thetaot"      long_name="Vertically Averaged Sea Water Potential Temperature"                                            unit="degC"      grid_ref="grid_T_vsum" > toce_pot_vsum / e3t_vsum </field>
 
     <field id="ht"           long_name="water column height at T point"                     standard_name="water_column_height_T"                      unit="m" />
     <field id="ssh"          long_name="sea surface height"                                 standard_name="sea_surface_height_above_geoid"             unit="m" />
@@ -855,7 +861,7 @@ that are available in the tidal-forcing implementation (see
     <field id="sshsteric"  long_name="global mean ssh steric"                       standard_name="global_average_steric_sea_level_change"         unit="m"    />
     <field id="sshthster"  long_name="global mean ssh thermosteric"                 standard_name="global_average_thermosteric_sea_level_change"   unit="m"    />
     <field id="masstot"    long_name="global total mass"                            standard_name="sea_water_mass"                                 unit="kg"   />
-    <field id="temptot"    long_name="global mean temperature"                      standard_name="sea_water_potential_temperature"                unit="degC" />
+    <field id="temptot"    long_name="global mean conservative temperature"         standard_name="sea_water_conservative_temperature"             unit="degC" />
     <field id="saltot"     long_name="global mean salinity"                         standard_name="sea_water_salinity"                             unit="1e-3" />
     <field id="ssttot"     long_name="global mean sea surface temperature"          standard_name="sea_water_conservative_temperature"             unit="degC" />
     <!-- EOS = TEOS-10 -->

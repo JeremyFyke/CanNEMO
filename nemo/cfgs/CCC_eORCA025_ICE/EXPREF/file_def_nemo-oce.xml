@@ -14,15 +14,17 @@
       
         <file id="file10" name_suffix="_scalar" description="ocean scalar variables">
           <field field_ref="voltot"           name="volo"          level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
-          <field field_ref="temptot"          name="thetaoga"      level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+          <field field_ref="temptot_pot"      name="thetaoga"      level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+          <field field_ref="temptot"          name="bigthetaoga"   level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="saltot"           name="sogay"         level="0" />
           <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
         </file>
 
         <file id="file11" name_suffix="_grid_T" description="ocean T grid variables">
-          <field field_ref="toce"             name="thetao"         level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+          <field field_ref="toce_pot"         name="thetao"         level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+          <field field_ref="toce"             name="bigthetao"      level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="soce"             name="so"             level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
-          <field field_ref="sst"              name="tos"            level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+          <field field_ref="sst_pot"          name="tos"            level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="e3t"              name="thkcello"       level="0" /> <!-- (Omon*) level = 1 in CMIP6-->
           <field field_ref="sshdyn"           name="zos"            level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
           <field field_ref="empmr"            name="wfo"            level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
@@ -43,11 +45,12 @@
 	      <field field_ref="runoffs"          name="friver"         level="0" />	  
 	      <field field_ref="ahmtc_2d"         name="ahmtc2d"        level="0" operation="once" />
           <!-- Emon -->
-	      <field field_ref="17d_pot"          name="t17d"            level="1" />
-	      <field field_ref="20d_pot"          name="t20d"            level="1" />
-	      <field field_ref="t300_pot"         name="thetaot300"     level="1" />
-	      <field field_ref="t700_pot"         name="thetaot700"     level="1" />
-	      <field field_ref="t2000_pot"        name="thetaot2000"    level="1" />
+	      <field field_ref="17d_pot"          name="t17d"           level="0" />
+	      <field field_ref="20d_pot"          name="t20d"           level="0" />
+	      <field field_ref="t300_pot"         name="thetaot300"     level="0" />
+	      <field field_ref="t700_pot"         name="thetaot700"     level="0" />
+	      <field field_ref="t2000_pot"        name="thetaot2000"    level="0" />
+	      <field field_ref="thetaot"          name="thetaot"        level="0" />
         </file>
         <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
           <field field_ref="uoce"        name="uo"       level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
@@ -102,7 +105,7 @@
           <field field_ref="qsb_oce"          name="hfsso"       level="2" /> <!-- (Omon*) <!-- Not in CMIP6 but available in NEMO4 -->
           <field field_ref="qsr3d"            name="rsdo"        level="2" /> <!-- (Omon*) -->
           <field field_ref="sshdyn2"          name="zossq"       level="3" /> <!-- (Omon*) -->
-          <field field_ref="sst2"             name="tossq"       level="3" /> <!-- (Omon*) -->
+          <field field_ref="sst2_pot"         name="tossq"       level="3" /> <!-- (Omon*) -->
           <field field_ref="sss2"             name="sossq"       level="3" /> <!-- (Omon*) <!-- Not in CMIP6 but available in NEMO4 -->
           <field field_ref="volcello"                            level="1" /> <!-- (Omon*) -->
           <field field_ref="masscello"       name="masscello"    level="1" /> <!-- (Omon*) --> 
@@ -168,14 +171,14 @@
 
       <file_group id="3h"  output_freq="3h"  enabled=".TRUE."> <!-- real yearly files -->
         <file id="file20" name_suffix="_grid_T_ar6" description="ocean T grid variables">
-          <field field_ref="sst"              name="tos"            level="1" /> <!-- (3hr*) -->
+          <field field_ref="sst_pot"          name="tos"            level="1" /> <!-- (3hr*) -->
         </file>
       </file_group>
 
       <file_group id="1d"  output_freq="1d"  enabled=".TRUE."> <!-- real yearly files -->
         <file id="file21" name_suffix="_grid_T_ar6" description="ocean T grid variables">
-            <field field_ref="sst"           name='tos'             level="3" /> <!-- (Oday*) -->
-            <field field_ref="sst2"          name='tossq'           level="3" /> <!-- (Oday*) -->
+            <field field_ref="sst_pot"       name='tos'             level="3" /> <!-- (Oday*) -->
+            <field field_ref="sst2_pot"      name='tossq'           level="3" /> <!-- (Oday*) -->
             <field field_ref="sss"           name='sos'             level="3" /> <!-- (Oday*) -->
             <field field_ref="sss2"          name='sossq'           level="3" /> <!-- (Oday*) -->
             <field field_ref="mldkz5"        name='omldamax'        level="1" operation="maximum" />
