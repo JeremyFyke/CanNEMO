@@ -449,19 +449,38 @@ def fillMiss2(inFile: str, outFile: str) -> None:
 
     return
 
-def remap(grdFile: str, inFile: str, outFile: str) -> None:
+def setMiss2nn(infile: str, outFile: str) -> None:
     """
-    Use cdo remapdis to remap from input file to a new grid.
+    Use cdo setmisstonn to fill any gaps in file.
+
+    Inputs:
+        inFile - path to input file
+        outFile - path for writing new filled file
+    Output:
+        writes filled file to outFile
+    """
+
+    err=subproc(f"cdo -w --no_history setmisstonn {inFile} {outFile}")
+
+    return
+
+def remap(grdFile: str, inFile: str, outFile: str, remapBil: Optional[bool] = False) -> None:
+    """
+    Use cdo remapdis or remapbil to remap from input file to a new grid.
 
     Inputs:
         grdFile - path grid file to which you want to remap
         inFile - path to original file on original grid
         outFile - path for writing new file remapped to grdFile
+        remapBil - if True, use remapbil; otherwise remapdis (default)
     Output:
         Writes remapped field to outFile.
     """
 
-    err=subproc(f"cdo -w --no_history remapdis,{grdFile} {inFile} {outFile}")
+    if remapBil:
+        err=subproc(f"cdo -w --no_history remapbil,{grdFile} {inFile} {outFile}")
+    else:
+        err=subproc(f"cdo -w --no_history remapdis,{grdFile} {inFile} {outFile}")
 
     return
 
