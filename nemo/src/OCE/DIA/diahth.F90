@@ -29,24 +29,9 @@ MODULE diahth
    PRIVATE
 
    PUBLIC   dia_hth       ! routine called by step.F90
-   PUBLIC   dia_hth_alloc ! routine called by nemogcm.F90
+   !PUBLIC   dia_hth_alloc ! routine called by nemogcm.F90
 
    LOGICAL, SAVE  ::   l_hth     !: thermocline-20d depths flag
-   
-   ! note: following variables should move to local variables once iom_put is always used 
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   hth    !: depth of the max vertical temperature gradient [m]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   hd20   !: depth of 20 C isotherm                         [m]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   hd26   !: depth of 26 C isotherm                         [m]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   hd28   !: depth of 28 C isotherm                         [m]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   htc3   !: heat content of first 300 m                    [W]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   htc7   !: heat content of first 700 m                    [W]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   htc20  !: heat content of first 2000 m                   [W]
-   
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   hd14   !: depth of 14 C isotherm                         [m]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   hd17   !: depth of 17 C isotherm                         [m]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   t300   !: first 300 m mean temperature                   [degC]
-   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:) ::   s300   !: first 300 m mean salinity                      [psu]
-
 
    !! * Substitutions
 #  include "do_loop_substitute.h90"
@@ -59,19 +44,18 @@ MODULE diahth
    !!----------------------------------------------------------------------
 CONTAINS
 
-   FUNCTION dia_hth_alloc()
-      !!---------------------------------------------------------------------
-      INTEGER :: dia_hth_alloc
-      !!---------------------------------------------------------------------
-      !
-      ALLOCATE( hth(jpi,jpj), hd20(jpi,jpj), hd26(jpi,jpj), hd28(jpi,jpj), &
-                hd14(jpi,jpj), hd17(jpi,jpj), t300(jpi,jpj), s300(jpi,jpj), &
-         &      htc3(jpi,jpj), htc7(jpi,jpj), htc20(jpi,jpj), STAT=dia_hth_alloc )
-      !
-      CALL mpp_sum ( 'diahth', dia_hth_alloc )
-      IF(dia_hth_alloc /= 0)   CALL ctl_stop( 'STOP', 'dia_hth_alloc: failed to allocate arrays.' )
-      !
-   END FUNCTION dia_hth_alloc
+   !FUNCTION dia_hth_alloc()
+   !   !!---------------------------------------------------------------------
+   !   INTEGER :: dia_hth_alloc
+   !   !!---------------------------------------------------------------------
+   !
+   !   ! rjs000: not needed anymore.
+   !   !ALLOCATE( hth(jpi,jpj), STAT=dia_hth_alloc )
+   !
+   !   CALL mpp_sum ( 'diahth', dia_hth_alloc )
+   !   IF(dia_hth_alloc /= 0)   CALL ctl_stop( 'STOP', 'dia_hth_alloc: failed to allocate arrays.' )
+   !
+   !END FUNCTION dia_hth_alloc
 
 
    SUBROUTINE dia_hth( kt, Kmm )
@@ -115,24 +99,25 @@ CONTAINS
       REAL(wp), DIMENSION(jpi,jpj) ::   zdelr      ! delta rho equivalent to deltaT = 0.2
       REAL(wp), DIMENSION(jpi,jpj) ::   zr1_wch    ! inverse of water column height (m-1)
       REAL(wp), DIMENSION(jpi,jpj,jpk) :: ztpot    ! potential temperature
-      REAL(wp), DIMENSION(jpi,jpj) ::   ztemp      ! temporary mean 2d temperature
+      REAL(wp), DIMENSION(jpi,jpj) ::   zvar       ! temporary 2d variable
+      REAL(wp), DIMENSION(jpi,jpj) ::   hth        ! depth of the max vertical temperature gradient [m]
       !!----------------------------------------------------------------------
       IF( ln_timing )   CALL timing_start('dia_hth')
 
       IF( kt == nit000 ) THEN
          !
-         l_hth = iom_use( 'mlddzt'   ) .OR. iom_use( 'mldr0_3'  ) .OR. iom_use( 'mldr0_1'  )    .OR.  &
-            &    iom_use( 'mld_dt02' ) .OR. iom_use( 'topthdep' ) .OR. iom_use( 'mldr10_3' )    .OR.  &
-            &    iom_use( '20d'      ) .OR. iom_use( '26d'      ) .OR. iom_use( '28d'      )    .OR.  &
-            &    iom_use( '14d'      ) .OR. iom_use( '17d'      ) .OR. iom_use( 't300'     )    .OR. iom_use( 's300' ) .OR.  &
-            &    iom_use( '17d_pot'  ) .OR. iom_use( '20d_pot'  )                               .OR.  &
-            &    iom_use( 't300_pot' ) .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' )   .OR.  &
-            &    iom_use( 'hc300'    ) .OR. iom_use( 'hc700'    ) .OR. iom_use( 'hc2000'   )    .OR.  &
+         l_hth = iom_use( 'mlddzt'   ) .OR. iom_use( 'mldr0_3'  ) .OR. iom_use( 'mldr0_1'  )    .OR.  & 
+            &    iom_use( 'mld_dt02' ) .OR. iom_use( 'topthdep' ) .OR. iom_use( 'mldr10_3' )    .OR.  &    
+            &    iom_use( '20d'      ) .OR. iom_use( '26d'      ) .OR. iom_use( '28d'      )    .OR.  &    
+            &    iom_use( '14d'      ) .OR. iom_use( '17d'      ) .OR. iom_use( 't300'     )    .OR. iom_use( 's300' ) .OR.  &    
+            &    iom_use( '17d_pot'  ) .OR. iom_use( '20d_pot'  )                               .OR.  & 
+            &    iom_use( 't300_pot' ) .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' )   .OR.  & 
+            &    iom_use( 'hc300'    ) .OR. iom_use( 'hc700'    ) .OR. iom_use( 'hc2000'   )    .OR.  &    
             &    iom_use( 'pycndep'  ) .OR. iom_use( 'tinv'     ) .OR. iom_use( 'depti'    )
          !
          !                                      ! allocate dia_hth array
          IF( l_hth ) THEN 
-            IF( dia_hth_alloc() /= 0 )   CALL ctl_stop( 'STOP', 'dia_hth : unable to allocate standard arrays' )
+            !IF( dia_hth_alloc() /= 0 )   CALL ctl_stop( 'STOP', 'dia_hth : unable to allocate standard arrays' )
             IF(lwp) WRITE(numout,*)
             IF(lwp) WRITE(numout,*) 'dia_hth : diagnostics of the thermocline depth'
             IF(lwp) WRITE(numout,*) '~~~~~~~ '
@@ -265,7 +250,7 @@ CONTAINS
          ! ---------------------- !
          IF( ln_teos10 ) THEN        ! ! potential temperature (TEOS-10 case)
             IF(  iom_use( '17d_pot') .OR. iom_use( '20d_pot')  .OR.   &
-               & iom_use( 't300_pot') .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' ) ) THEN
+               & iom_use( 't300_pot') .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' ) ) THEN 
                DO jk = 1, jpkm1
                   ztpot(:,:,jk) = eos_pt_from_ct( CASTSP(ts(:,:,jk,jp_tem,Kmm)), CASTSP(ts(:,:,jk,jp_sal,Kmm)) )
                END DO
@@ -279,47 +264,52 @@ CONTAINS
          ! potential or conservative depending on ln_teos10
          IF( iom_use ('20d') ) THEN  ! depth of the 20 isotherm
             ztem2 = 20.
-            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), hd20 )  
-            CALL iom_put( '20d', hd20 )    
+            zvar(:,:) = 0._wp
+            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( '20d', zvar )
          ENDIF
          !
          IF( iom_use ('26d') ) THEN  ! depth of the 26 isotherm
             ztem2 = 26.
-            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), hd26 )  
-            CALL iom_put( '26d', hd26 )    
+            zvar(:,:) = 0._wp
+            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( '26d', zvar )
          ENDIF
          !
          IF( iom_use ('28d') ) THEN  ! depth of the 28 isotherm
             ztem2 = 28.
-            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), hd28 )  
-            CALL iom_put( '28d', hd28 )    
+            zvar(:,:) = 0._wp
+            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( '28d', zvar )
          ENDIF
          !
          IF( iom_use ('14d') ) THEN  ! depth of the 14 isotherm
             ztem2 = 14.
-            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), hd14 )  
-            CALL iom_put( '14d', hd14 )    
+            zvar(:,:) = 0._wp
+            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( '14d', zvar )
          ENDIF
          !
          IF( iom_use ('17d') ) THEN  ! depth of the 17 isotherm 
             ztem2 = 17.
-            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), hd17 )  
-            CALL iom_put( '17d', hd17 )    
+            zvar(:,:) = 0._wp
+            CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( '17d', zvar )
          ENDIF
          !
          ! potential temperature (TEOS-10 case)
          IF( ln_teos10 ) THEN        
             IF( iom_use ('17d_pot') ) THEN  ! depth of the 17 isotherm (potential)
                ztem2 = 17.
-               ztemp(:,:)  = 0._wp
-               CALL dia_hth_dep( Kmm, ztem2, ztpot(:,:,:), ztemp )  
-               CALL iom_put( '17d_pot', ztemp )    
+               zvar(:,:)  = 0._wp
+               CALL dia_hth_dep( Kmm, ztem2, ztpot(:,:,:), zvar )
+               CALL iom_put( '17d_pot', zvar )
             ENDIF
             IF( iom_use ('20d_pot') ) THEN  ! depth of the 20 isotherm (potential)
                ztem2 = 20.
-               ztemp(:,:)  = 0._wp
-               CALL dia_hth_dep( Kmm, ztem2, ztpot(:,:,:), ztemp )  
-               CALL iom_put( '20d_pot', ztemp )    
+               zvar(:,:)  = 0._wp
+               CALL dia_hth_dep( Kmm, ztem2, ztpot(:,:,:), zvar )
+               CALL iom_put( '20d_pot', zvar )
             ENDIF
  
          ENDIF
@@ -330,7 +320,6 @@ CONTAINS
          IF( iom_use ('t300') .OR. iom_use ('s300') .OR. iom_use ('t300_pot') ) THEN
             zzdep = 300.
             IF( ln_linssh ) THEN
-               ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
                zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
             ELSE
                zr1_wch(:,:) = MIN( ht(:,:), zzdep )
@@ -341,29 +330,31 @@ CONTAINS
          ! ------------------------------------ !
          !  Average temperature of first 300 m  !
          ! ------------------------------------ !
-         IF( iom_use ('t300') ) THEN
+         IF( iom_use ('t300') ) THEN  
             zzdep = 300.
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), t300 )
-            CALL iom_put( 't300', t300*zr1_wch )  ! vertically integrated temperature divided by depth
+            zvar(:,:) = 0._wp
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( 't300', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
-         !
+         ! 
          ! ---------------------------------------------- !
          !  Average potential temperature of first 300 m  !
          ! ---------------------------------------------- !
-         IF( iom_use ('t300_pot') ) THEN
+         IF( iom_use ('t300_pot') ) THEN  
             zzdep = 300.
-            ztemp(:,:)  = 0._wp
-            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), ztemp )
-            CALL iom_put( 't300_pot', ztemp*zr1_wch )  ! vertically integrated temperature divided by depth
+            zvar(:,:)  = 0._wp
+            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar )
+            CALL iom_put( 't300_pot', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
-         !
+         !         
          ! ------------------------------------ !
          !  Average salinity of first 300 m     !
          ! ------------------------------------ !
          IF( iom_use ('s300') ) THEN  
             zzdep = 300.
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), s300 )
-            CALL iom_put( 's300', s300*zr1_wch )  ! vertically integrated salinity divided by depth 
+            zvar(:,:) = 0._wp
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar )
+            CALL iom_put( 's300', zvar*zr1_wch )  ! vertically integrated salinity divided by depth
          ENDIF
          !
          ! ----------------------------- !
@@ -371,8 +362,9 @@ CONTAINS
          ! ----------------------------- !
          IF( iom_use ('hc300') ) THEN  
             zzdep = 300.
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), htc3 )
-            CALL iom_put( 'hc300', rho0_rcp * htc3 )  ! vertically integrated heat content (J/m2)
+            zvar(:,:) = 0._wp
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( 'hc300', rho0_rcp * zvar )  ! vertically integrated heat content (J/m2)
          ENDIF
          !
          ! ---------------------------------------------- !
@@ -380,7 +372,7 @@ CONTAINS
          ! ---------------------------------------------- !
          IF( iom_use ('t700_pot') ) THEN
             zzdep = 700.
-            ztemp(:,:)  = 0._wp
+            zvar(:,:)  = 0._wp
             IF( ln_linssh ) THEN
                zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
             ELSE
@@ -388,8 +380,8 @@ CONTAINS
             ENDIF
             zr1_wch(:,:) = ssmask (:,:) / ( zr1_wch(:,:) + 1._wp -  ssmask (:,:) )
 
-            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), ztemp )
-            CALL iom_put( 't700_pot', ztemp*zr1_wch )  ! vertically integrated temperature divided by depth
+            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar )
+            CALL iom_put( 't700_pot', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
          !
          ! ----------------------------- !
@@ -397,8 +389,9 @@ CONTAINS
          ! ----------------------------- !
          IF( iom_use ('hc700') ) THEN  
             zzdep = 700.
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), htc7 )
-            CALL iom_put( 'hc700', rho0_rcp * htc7 )  ! vertically integrated heat content (J/m2)
+            zvar(:,:) = 0._wp
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( 'hc700', rho0_rcp * zvar )  ! vertically integrated heat content (J/m2)
          ENDIF
          !
          ! ---------------------------------------------- !
@@ -406,7 +399,7 @@ CONTAINS
          ! ---------------------------------------------- !
          IF( iom_use ('t2000_pot') ) THEN
             zzdep = 2000.
-            ztemp(:,:)  = 0._wp
+            zvar(:,:)  = 0._wp
             IF( ln_linssh ) THEN
                zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
             ELSE
@@ -414,8 +407,8 @@ CONTAINS
             ENDIF
             zr1_wch(:,:) = ssmask (:,:) / ( zr1_wch(:,:) + 1._wp -  ssmask (:,:) )
 
-            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), ztemp )
-            CALL iom_put( 't2000_pot', ztemp*zr1_wch )  ! vertically integrated temperature divided by depth
+            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar )
+            CALL iom_put( 't2000_pot', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
          !
          ! ----------------------------- !
@@ -423,8 +416,9 @@ CONTAINS
          ! ----------------------------- !
          IF( iom_use ('hc2000') ) THEN  
             zzdep = 2000.
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), htc20 )
-            CALL iom_put( 'hc2000', rho0_rcp * htc20 )  ! vertically integrated heat content (J/m2)  
+            zvar(:,:) = 0._wp
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( 'hc2000', rho0_rcp * zvar )  ! vertically integrated heat content (J/m2)
          ENDIF
          !
       ENDIF
