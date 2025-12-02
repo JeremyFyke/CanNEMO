@@ -165,7 +165,9 @@ CONTAINS
             zbotpres(:,:) = zbotpres(:,:) + e3t(:,:,jk,Kmm) * ( zrhd(:,:,jk) - zrhdn0(:,:,jk) )  ! sum((zrhd-zrhd0)*dz)
             zbotpresn0(:,:) = zbotpresn0(:,:) + e3t(:,:,jk,Kmm)  * zrhdn0(:,:,jk)                ! sum(zrhd0*dz)
          END DO
-         IF( ln_linssh ) THEN                         ! linear free surface case
+         ! linear free surface case
+         ! Please verify correctnes when ln_linssh & ln_isfcav are activated.
+         IF( ln_linssh ) THEN                         
             IF( ln_isfcav ) THEN
                DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
                   iks = mikt(ji,jj)
