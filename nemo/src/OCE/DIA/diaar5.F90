@@ -149,7 +149,7 @@ CONTAINS
          ALLOCATE( zgdept(jpi,jpj,jpk), zrhdn0(jpi,jpj,jpk) )
          ALLOCATE( zbotpresn0(jpi,jpj) )
          ztsn(:,:,:,jp_tem) = ts(:,:,:,jp_tem,Kmm)                    
-         ztsn(:,:,:,jp_sal) = tsn0(:,:,:,2)
+         ztsn(:,:,:,jp_sal) = tsn0(:,:,:,jp_sal)
          DO jk = 1, jpk
             zgdept(:,:,jk) = gdept(:,:,jk,Kmm)
          END DO
@@ -421,8 +421,8 @@ CONTAINS
 
          IF( iom_use( 'sshthster' ) ) THEN
             CALL iom_open ( 'tsrefdata.nc', inum )
-            CALL iom_get  ( inum, jpdom_global, 'thetao' , tsn0(:,:,:,1)  )
-            CALL iom_get  ( inum, jpdom_global, 'so' , tsn0(:,:,:,2)  )
+            CALL iom_get  ( inum, jpdom_global, 'thetao' , tsn0(:,:,:,jp_tem)  )
+            CALL iom_get  ( inum, jpdom_global, 'so' , tsn0(:,:,:,jp_sal)  )
             CALL iom_close( inum )
            
             DO jn = 1, jpts
