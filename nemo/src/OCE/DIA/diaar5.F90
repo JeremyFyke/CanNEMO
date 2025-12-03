@@ -17,7 +17,6 @@ MODULE diaar5
    USE in_out_manager  ! I/O manager
    USE zdfddm
    USE zdf_oce
-   USE par_oce
    !
    USE lib_mpp        ! distribued memory computing library
    USE iom            ! I/O manager library
@@ -138,8 +137,7 @@ CONTAINS
       DEALLOCATE( vol )
          !
 
-      IF( iom_use( 'botpres' ) .OR. iom_use( 'sshthster' )  .OR. iom_use( 'sshsteric' ) .OR. &
-          iom_use( 'temptot' )  .OR. iom_use( 'saltot' )  ) THEN
+      IF( iom_use( 'sshthster' )  .OR. iom_use( 'temptot' )  .OR. iom_use( 'saltot' )  ) THEN
          !
          ! thermosteric sea level change (zostoga), reformulated as
          ! -(V/A)(sum((zrhd-zrhd0)*dV)/(sum(zrhd0*dV)+V)
@@ -187,7 +185,9 @@ CONTAINS
          zssh_steric = - zarho * zvol / (zarhon0 + zvol) / area_tot
          CALL iom_put( 'sshthster', zssh_steric )
          DEALLOCATE( zgdept, zrhdn0, zbotpresn0 )
+      ENDIF
 
+      IF( iom_use( 'botpres' )  ) THEN
          !                                         ! steric sea surface height
          zbotpres(:,:) = 0._wp                        ! no atmospheric surface pressure, levitating sea-ice
          DO jk = 1, jpkm1
@@ -206,9 +206,11 @@ CONTAINS
             END IF
          END IF
          !
-         zarho = glob_sum( 'diaar5', e1e2t(:,:) * zbotpres(:,:) )
-         zssh_steric = - zarho / area_tot
-         CALL iom_put( 'sshsteric', zssh_steric )
+         IF( iom_use( 'sshsteric' ) ) THEN
+           zarho = glob_sum( 'diaar5', e1e2t(:,:) * zbotpres(:,:) )
+           zssh_steric = - zarho / area_tot
+           CALL iom_put( 'sshsteric', zssh_steric )
+         ENDIF
          !                                         ! ocean bottom pressure
          zztmp = rho0 * grav * 1.e-4_wp               ! recover pressure from pressure anomaly and cover to dbar = 1.e4 Pa
          zbotpres(:,:) = zztmp * ( zbotpres(:,:) + ssh(:,:,Kmm) + thick0(:,:) )
