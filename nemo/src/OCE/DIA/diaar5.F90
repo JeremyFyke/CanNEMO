@@ -17,6 +17,7 @@ MODULE diaar5
    USE in_out_manager  ! I/O manager
    USE zdfddm
    USE zdf_oce
+   USE par_oce
    !
    USE lib_mpp        ! distribued memory computing library
    USE iom            ! I/O manager library
@@ -33,7 +34,7 @@ MODULE diaar5
    REAL(wp)                         ::   vol0         ! ocean volume (interior domain)
    REAL(wp)                         ::   area_tot     ! total ocean surface (interior domain)
    REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:  ) ::   thick0       ! ocean thickness (interior domain)
-   REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   tn0, sn0     ! initial temperature & salinity
+   REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:,:,:) :: tsn0         ! initial temperature & salinity
 
    LOGICAL  :: l_ar5
 
@@ -55,7 +56,7 @@ CONTAINS
       INTEGER :: dia_ar5_alloc
       !!----------------------------------------------------------------------
       !
-      ALLOCATE( thick0(jpi,jpj) ,tn0(jpi,jpj,jpk), sn0(jpi,jpj,jpk), STAT=dia_ar5_alloc )
+      ALLOCATE( thick0(jpi,jpj), tsn0(jpi,jpj,jpk,jpts), STAT=dia_ar5_alloc )
       !
       CALL mpp_sum ( 'diaar5', dia_ar5_alloc )
       IF( dia_ar5_alloc /= 0 )   CALL ctl_stop( 'STOP', 'dia_ar5_alloc: failed to allocate arrays' )
@@ -80,7 +81,7 @@ CONTAINS
       REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: zarea_ssh, zbotpres, vol, zbotpresn0   ! 2D workspace
       REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: z2d, zpe                               ! 2D workspace
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:)   :: z3d, zrhd, ztpot, zgdept, zrhdn0       ! 3D workspace (zgdept: needed to use the substitute)
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:,:) :: ztsn, ztsnn0                           ! 4D workspace
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:,:) :: ztsn                                   ! 4D workspace
       !!--------------------------------------------------------------------
       IF( ln_timing )   CALL timing_start('dia_ar5')
 
@@ -145,18 +146,15 @@ CONTAINS
          ! V: total ocean volume; A: total ocean surface area
          ! zrhd: in situ density anomaly with reference salinity and depth
          ! zrhd0: in situ reference density anomaly
-         ALLOCATE( ztsnn0(jpi,jpj,jpk,jpts) )
          ALLOCATE( zgdept(jpi,jpj,jpk), zrhdn0(jpi,jpj,jpk) )
          ALLOCATE( zbotpresn0(jpi,jpj) )
          ztsn(:,:,:,jp_tem) = ts(:,:,:,jp_tem,Kmm)                    
-         ztsn(:,:,:,jp_sal) = sn0(:,:,:) 
-         ztsnn0(:,:,:,jp_tem) = tn0(:,:,:)
-         ztsnn0(:,:,:,jp_sal) = sn0(:,:,:)
+         ztsn(:,:,:,jp_sal) = tsn0(:,:,:,2)
          DO jk = 1, jpk
             zgdept(:,:,jk) = gdept(:,:,jk,Kmm)
          END DO
          CALL eos( CASTDP(ztsn), zrhd, zgdept)                       
-         CALL eos( CASTDP(ztsnn0), zrhdn0, zgdept)
+         CALL eos( CASTDP(tsn0), zrhdn0, zgdept)
          !
          zbotpres(:,:) = 0._wp                        ! no atmospheric surface pressure, levitating sea-ice
          zbotpresn0(:,:) = 0._wp
@@ -188,7 +186,7 @@ CONTAINS
          zarhon0 = glob_sum( 'diaar5', e1e2t(:,:) * zbotpresn0(:,:) )                 !sum(zrhd0*dV)
          zssh_steric = - zarho * zvol / (zarhon0 + zvol) / area_tot
          CALL iom_put( 'sshthster', zssh_steric )
-         DEALLOCATE( ztsnn0, zgdept, zrhdn0, zbotpresn0 )
+         DEALLOCATE( zgdept, zrhdn0, zbotpresn0 )
 
          !                                         ! steric sea surface height
          zbotpres(:,:) = 0._wp                        ! no atmospheric surface pressure, levitating sea-ice
@@ -215,8 +213,6 @@ CONTAINS
          zztmp = rho0 * grav * 1.e-4_wp               ! recover pressure from pressure anomaly and cover to dbar = 1.e4 Pa
          zbotpres(:,:) = zztmp * ( zbotpres(:,:) + ssh(:,:,Kmm) + thick0(:,:) )
          CALL iom_put( 'botpres', zbotpres )
-         !
-         DEALLOCATE( zgdept )
          !
       ENDIF
 
@@ -389,9 +385,8 @@ CONTAINS
       !!----------------------------------------------------------------------
       INTEGER  ::   inum
       INTEGER  ::   ik
-      INTEGER  ::   ji, jj, jk  ! dummy loop indices
+      INTEGER  ::   ji, jj, jk, jn  ! dummy loop indices
       REAL(wp) ::   zztmp
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:,:) ::   zsaldta, ztemdta   ! Jan/Dec levitus salinity & temperature
       REAL(wp), ALLOCATABLE, DIMENSION(:,:)     ::   zvol0
       !
       !!----------------------------------------------------------------------
@@ -425,32 +420,25 @@ CONTAINS
          DEALLOCATE( zvol0 )
 
          IF( iom_use( 'sshthster' ) ) THEN
-            ALLOCATE( ztemdta(jpi,jpj,jpk,jpts) )
-            ALLOCATE( zsaldta(jpi,jpj,jpk,jpts) )
-            CALL iom_open ( 'data_1m_potential_temperature_nomask.nc', inum )
-            CALL iom_get  ( inum, jpdom_global, 'votemper' , ztemdta(:,:,:,1), 1  )
+            CALL iom_open ( 'tsrefdata.nc', inum )
+            CALL iom_get  ( inum, jpdom_global, 'thetao' , tsn0(:,:,:,1)  )
+            CALL iom_get  ( inum, jpdom_global, 'so' , tsn0(:,:,:,2)  )
             CALL iom_close( inum )
-            CALL iom_open ( 'data_1m_salinity_nomask.nc', inum )
-            CALL iom_get  ( inum, jpdom_global, 'vosaline' , zsaldta(:,:,:,1), 2  )
-            !CALL iom_get  ( inum, jpdom_global, 'vosaline' , zsaldta(:,:,:,2), 12 )
-            CALL iom_close( inum )
+           
+            DO jn = 1, jpts
+              tsn0(:,:,:,jn) = tsn0(:,:,:,jn) * tmask(:,:,:)
+            END DO
 
-            ! sn0(:,:,:) = 0.5_wp * ( zsaldta(:,:,:,1) + zsaldta(:,:,:,2) )
-            ! sn0(:,:,:) = sn0(:,:,:) * tmask(:,:,:) 
-            tn0(:,:,:) = ztemdta(:,:,:,1) * tmask(:,:,:)
-            sn0(:,:,:) = zsaldta(:,:,:,1) * tmask(:,:,:)
             IF( ln_zps ) THEN               ! z-coord. partial steps
                DO_2D( 1, 1, 1, 1 )          ! interpolation of salinity at the last ocean level (i.e. the partial step)
                   ik = mbkt(ji,jj)
                   IF( ik > 1 ) THEN
                      zztmp = ( gdept_1d(ik) - gdept_0(ji,jj,ik) ) / ( gdept_1d(ik) - gdept_1d(ik-1) )
-                     tn0(ji,jj,ik) = ( 1._wp - zztmp ) * tn0(ji,jj,ik) + zztmp * tn0(ji,jj,ik-1)
-                     sn0(ji,jj,ik) = ( 1._wp - zztmp ) * sn0(ji,jj,ik) + zztmp * sn0(ji,jj,ik-1)
+                     tsn0(ji,jj,ik,:) = ( 1._wp - zztmp ) * tsn0(ji,jj,ik,:) + zztmp * tsn0(ji,jj,ik-1,:)
                   ENDIF
                END_2D
             ENDIF
             !
-            DEALLOCATE( zsaldta )
          ENDIF
          !
       ENDIF
