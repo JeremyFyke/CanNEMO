@@ -290,7 +290,7 @@ CONTAINS
             CALL iom_put( '14d', zvar )
          ENDIF
          !
-         IF( iom_use ('17d') ) THEN  ! depth of the 17 isotherm 
+         IF( iom_use ('17d') ) THEN  ! depth of the 17 isotherm
             ztem2 = 17.
             zvar(:,:) = 0._wp
             CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
@@ -298,7 +298,7 @@ CONTAINS
          ENDIF
          !
          ! potential temperature (TEOS-10 case)
-         IF( ln_teos10 ) THEN        
+         IF( ln_teos10 ) THEN
             IF( iom_use ('17d_pot') ) THEN  ! depth of the 17 isotherm (potential)
                ztem2 = 17.
                zvar(:,:)  = 0._wp
@@ -320,6 +320,7 @@ CONTAINS
          IF( iom_use ('t300') .OR. iom_use ('s300') .OR. iom_use ('t300_pot') ) THEN
             zzdep = 300.
             IF( ln_linssh ) THEN
+               ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
                zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
             ELSE
                zr1_wch(:,:) = MIN( ht(:,:), zzdep )
@@ -330,27 +331,27 @@ CONTAINS
          ! ------------------------------------ !
          !  Average temperature of first 300 m  !
          ! ------------------------------------ !
-         IF( iom_use ('t300') ) THEN  
+         IF( iom_use ('t300') ) THEN
             zzdep = 300.
             zvar(:,:) = 0._wp
             CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
             CALL iom_put( 't300', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
-         ! 
+         !
          ! ---------------------------------------------- !
          !  Average potential temperature of first 300 m  !
          ! ---------------------------------------------- !
-         IF( iom_use ('t300_pot') ) THEN  
+         IF( iom_use ('t300_pot') ) THEN
             zzdep = 300.
             zvar(:,:)  = 0._wp
             CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar )
             CALL iom_put( 't300_pot', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
-         !         
+         !
          ! ------------------------------------ !
          !  Average salinity of first 300 m     !
          ! ------------------------------------ !
-         IF( iom_use ('s300') ) THEN  
+         IF( iom_use ('s300') ) THEN
             zzdep = 300.
             zvar(:,:) = 0._wp
             CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar )
@@ -374,6 +375,7 @@ CONTAINS
             zzdep = 700.
             zvar(:,:)  = 0._wp
             IF( ln_linssh ) THEN
+               ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
                zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
             ELSE
                zr1_wch(:,:) = MIN( ht(:,:), zzdep )
@@ -401,6 +403,7 @@ CONTAINS
             zzdep = 2000.
             zvar(:,:)  = 0._wp
             IF( ln_linssh ) THEN
+               ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
                zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
             ELSE
                zr1_wch(:,:) = MIN( ht(:,:), zzdep )
