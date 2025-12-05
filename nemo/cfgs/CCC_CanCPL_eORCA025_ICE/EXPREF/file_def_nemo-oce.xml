@@ -16,7 +16,7 @@
           <field field_ref="voltot"           name="volo"          level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="temptot_pot"      name="thetaoga"      level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="temptot"          name="bigthetaoga"   level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
-          <field field_ref="saltot"           name="sogay"         level="0" />
+          <field field_ref="saltot"           name="soga"          level="0" />
           <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
         </file>
 
