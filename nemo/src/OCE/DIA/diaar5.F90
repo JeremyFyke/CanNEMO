@@ -133,7 +133,7 @@ CONTAINS
 
       IF( iom_use( 'masscello' ) ) THEN
          z3d(:,:,jpk) = 0._wp        ! ocean mass per unit area
-         DO jk = 1, jpk
+         DO jk = 1, jpkm1
             z3d(:,:,jk) = rho0 * e3t(:,:,jk,Kmm) * tmask(:,:,jk)
          END DO
          CALL iom_put( 'masscello' , z3d(:,:,:) )   ! ocean mass per unit area
@@ -206,7 +206,7 @@ CONTAINS
          DEALLOCATE( zgdept, zrhdn0, zbotpresn0 )
       ENDIF
 
-      IF( iom_use( 'botpres' ) .OR. iom_use( 'masstot' ) .OR. iom_use( 'sshsteric' ) ) THEN
+      IF( iom_use( 'botpres' ) .OR. iom_use( 'sshsteric' ) ) THEN
          !                                         ! steric sea surface height
          zbotpres(:,:) = 0._wp                        ! no atmospheric surface pressure, levitating sea-ice
          DO jk = 1, jpkm1
@@ -228,16 +228,13 @@ CONTAINS
             zbotpres(:,:) = zbotpres(:,:) + riceload(:,:)
          END IF
          !
-         IF( iom_use( 'sshsteric' ) .OR. iom_use( 'masstot' ) ) THEN
+         IF( iom_use( 'sshsteric' ) ) THEN
            ! GJS: sshsteric is computed differently than sshthster, which was updated to follow Griffies et al. (2016)
            ! sshsteric is (-1/A) int((rho^n - rho0) / rho0) dV), and it does not use a reference state, or rather,
            ! it's reference state is a globally uniform density of rho0, the Boussinesq reference density.
            zarho = glob_sum( 'diaar5', e1e2t(:,:) * zbotpres(:,:) )  ! sum((rho^n - rho0) / rho0) dV)
            zssh_steric = - zarho / area_tot
            CALL iom_put( 'sshsteric', zssh_steric )
-
-            zmass = rho0 * ( zarho + zvol )
-            CALL iom_put( 'masstot', zmass )
          ENDIF
 
          IF( iom_use( 'botpres' ) ) THEN
@@ -250,6 +247,14 @@ CONTAINS
             ENDIF
             CALL iom_put( 'botpres', zbotpres )
          ENDIF
+      ENDIF
+
+      IF( iom_use( 'masstot' ) ) THEN
+         ! GJS: Following CMIP7, 'masstot' = 'masso' is the Boussinesq reference density times the total ocean volume.
+         !      If the actual total ocean mass is desired, use     zmass = rho0 * ( zarho + zvol )    where zarho
+         !      is computed for 'sshsteric'.
+         zmass = rho0 * zvol
+         CALL iom_put( 'masstot', zmass )
       ENDIF
 
       IF( iom_use( 'temptot' ) .OR. iom_use( 'saltot' ) ) THEN
