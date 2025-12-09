@@ -239,7 +239,7 @@ CONTAINS
 
          IF( iom_use( 'botpres' ) ) THEN
             !                                         ! ocean bottom pressure
-            zztmp = rho0 * grav * 1.e-4_wp               ! recover pressure from pressure anomaly and convert to dbar = 1.e4 Pa
+            zztmp = rho0 * grav               ! recover pressure from pressure anomaly. Units are Pa.
             IF( ln_linssh ) THEN
                zbotpres(:,:) = zztmp * ( zbotpres(:,:) + thick(:,:) + ssh(:,:,Kmm) )
             ELSE
