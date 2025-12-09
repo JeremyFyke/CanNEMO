@@ -935,7 +935,7 @@ that are available in the tidal-forcing implementation (see
 
   <!-- Poleward transport : ptr -->
   <field_group id="diaptr" >
-    <field id="zomsf"         long_name="Overturning Stream-Function : All basins"                     unit="Sv"         grid_ref="grid_znl_W_3D" />
+    <field id="zomsf"         long_name="Overturning Stream-Function : All basins"                     unit="kg/s"       grid_ref="grid_znl_W_3D" > this * 1e6 * $rau0 </field>
     <field id="zotem"         long_name="Zonal Mean Temperature : All basins"                          unit="degree_C"   grid_ref="grid_znl_T_3D" />
     <field id="zosal"         long_name="Zonal Mean Salinity : All basins"                             unit="0.001"      grid_ref="grid_znl_T_3D" />
     <field id="zosrf"         long_name="Zonal Mean Surface : All basins"                              unit="m2"         grid_ref="grid_znl_T_3D" />
