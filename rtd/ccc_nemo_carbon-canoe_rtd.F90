@@ -188,7 +188,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
          &      phyn(imt,jmt,km), phy2n(imt,jmt,km), zoo(imt,jmt,km),   &
          &      zoo2(imt,jmt,km), ppphy(imt,jmt,km), ppphy2(imt,jmt,km),&
          &      nfix(imt,jmt,km), irondep(imt,jmt,km), STAT=ierr(4) )
-      ALLOCATE( epc100(imt,jmt), epcal100(imt,jmt), cflux(imt,jmt,),     &
+      ALLOCATE( epc100(imt,jmt), epcal100(imt,jmt), cflux(imt,jmt),     &
          &      oflux(imt,jmt), ph(imt,jmt),    STAT=ierr(5) ) 
       ALLOCATE( dic_z(km, lm), caco3_z(km, lm), tal_z(km, lm),                   &
          &      oxy_z(km, lm), poc_z(km, lm), goc_z(km, lm), no3_z(km, lm),      &

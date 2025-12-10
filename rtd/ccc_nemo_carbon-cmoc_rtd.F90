@@ -235,7 +235,7 @@ PROGRAM nemo_ocean_diag
 !---------------------------------------------------
 ! Read in from NetCDF
 !---------------------------------------------------
-
+      print*,'opening files...'
 !     read prognostic variables from the prtc_t file        
       CALL openfile (fname06,iou5)
 
@@ -275,7 +275,8 @@ PROGRAM nemo_ocean_diag
       ppphyvol(:) = 0.0_dp
       ppphy2vol(:) = 0.0_dp
                        
-      do l = 1, lm 
+      do l = 1, lm
+         print*,'Reading monhtly data...' 
       !---------------------------------------------------
       ! Read in monthly data from NetCDF
       !---------------------------------------------------
@@ -283,10 +284,10 @@ PROGRAM nemo_ocean_diag
       !  DIC, TA, O2 
          CALL getvara('DIC', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), dic, 1., 0.)                                 
          CALL getvara('Alkalini', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), tal, 1., 0.)   
-
+         print*,'read in DIC and TA '
       !  PH moved below for reading with other diat_t input
          CALL getvara('O2', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), oxy, 1., 0.)   
-
+         
       ! POC, GOC, DOC
          CALL getvara('POC', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), poc, 1., 0.)   
 
@@ -296,12 +297,13 @@ PROGRAM nemo_ocean_diag
       !  PHY, PHY2, ZOO, ZOO2
          CALL getvara('PHY',  iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phy, 1., 0.)  
          CALL getvara('ZOO' , iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), zoo, 1., 0.)    
-      
+         print*,'Read in Phy and zoo'
 !        Diagnostic variables
          if (exists) then 
+            print*,'Reading primary production'
 !           3-D: PPPHY, PPPHY2, EPC100,
-            CALL getvara('PPPHY',    iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,lm/), ppphy, 1., 0.)   
-
+            CALL getvara('PPPHY',    iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), ppphy, 1., 0.)   
+            print*,'Reading 2d fields'
 !           2-D :  PH, EPCAL100, DIC flux, Oflux, Nfix, Irondep
             CALL getvara('pH',       iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),       ph, 1., 0.)   
             CALL getvara('EPC100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
@@ -310,12 +312,13 @@ PROGRAM nemo_ocean_diag
             CALL getvara('Oflx',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
             CALL getvara('Nfix',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),     nfix, 1., 0.)    
             CALL getvara('Denit',    iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    denit, 1., 0.)     !<CMOC code OR 15/01/2016> denitrification
+            print*,'loaded in!'
          endif 
 
          vol = 0.0_dp
          do k = 1, km   
              g_mask(:, :)  = t_mask(:, :, k) 
-
+             print*,'doing area averages...'
     !        DIC, TA, PH, O2 
              CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, dic(:, :, k), imt, jmt, km, dicz,   dvol, k)  
              CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, tal(:, :, k), imt, jmt, km, talz,   dvol, k)  
@@ -417,15 +420,15 @@ PROGRAM nemo_ocean_diag
 
           if (exists) then 
     !        EPC100, EPCAL100  
-             CALL area_ave_flx(e1t, e2t, g_mask, epc100(:,:,l),   imt, jmt,   epc100glo(l), dum) 
-             CALL area_ave_flx(e1t, e2t, g_mask, epcal100(:,:,l), imt, jmt, epcal100glo(l), dum) 
-             CALL area_ave_flx(e1t, e2t, g_mask, ph(:, :, l),  imt, jmt, phglo(l), dum)  
+             CALL area_ave_flx(e1t, e2t, g_mask, epc100(:,:),   imt, jmt,   epc100glo(l), dum) 
+             CALL area_ave_flx(e1t, e2t, g_mask, epcal100(:,:), imt, jmt, epcal100glo(l), dum) 
+             CALL area_ave_flx(e1t, e2t, g_mask, ph(:, :),  imt, jmt, phglo(l), dum)  
 
     !        Cflux, Oflux, Nfix, Irondep  
-             CALL area_ave_flx (e1t, e2t, g_mask, cflux(:,:,l),   imt, jmt, cglo(l),       dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, oflux(:,:,l),   imt, jmt, ofluxglo(l),   dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, nfix(:,:,l),    imt, jmt, nfixglo(l),   dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, denit(:,:,l),   imt, jmt, denitglo(l),  dum) !<CMOC code OR 15/01/2016> denitrification
+             CALL area_ave_flx (e1t, e2t, g_mask, cflux(:,:),   imt, jmt, cglo(l),       dum) 
+             CALL area_ave_flx (e1t, e2t, g_mask, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
+             CALL area_ave_flx (e1t, e2t, g_mask, nfix(:,:),    imt, jmt, nfixglo(l),   dum) 
+             CALL area_ave_flx (e1t, e2t, g_mask, denit(:,:),   imt, jmt, denitglo(l),  dum) !<CMOC code OR 15/01/2016> denitrification
 
     !        convert into PgC/yr 
              cglo(l)         = cglo(l)        * dum * 12.e-15 * 86400 * 365
