@@ -119,18 +119,18 @@
         </file>
 
         <file id="file16" name_suffix="_grid_U_ar6" description="ocean U grid variables">
-          <field field_ref="u_masstr"         name="umo"           level="1" /> <!-- (Omon*) -->
+          <field field_ref="umo"              name="umo"           level="1" /> <!-- (Omon*) -->
           <field field_ref="xmtrptot"         name="sidmasstranx"  level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
         </file>
 
         <file id="file17" name_suffix="_grid_V_ar6" description="ocean V grid variables">
-          <field field_ref="v_masstr"         name="vmo"           level="1" /> <!-- (Omon*) -->
+          <field field_ref="vmo"              name="vmo"           level="1" /> <!-- (Omon*) -->
           <field field_ref="ymtrptot"         name="sidmasstrany"  level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
         </file>
 
         <file id="file18" name_suffix="_grid_W_ar6" description="ocean W grid variables">
           <field field_ref="bn2"              name="obvfsq"      level="1" /> <!-- (Omon*) -->
-          <field field_ref="w_masstr"         name="wmo"         level="1" /> <!-- (Omon*) -->
+          <field field_ref="wmo"              name="wmo"         level="1" /> <!-- (Omon*) -->
           <field field_ref="avt"              name="difvho"      level="3" /> <!-- (Oyr*) -->
           <field field_ref="avs"              name="difvso"      level="3" /> <!-- (Oyr*) -->
         </file>

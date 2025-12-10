@@ -647,7 +647,6 @@ that are available in the tidal-forcing implementation (see
     <field id="uocetr_vsum_cumul" long_name="ocean current along i-axis * e3u * e2u cumulated from southwest point" freq_offset="_reset_" operation="instant" freq_op="1mo"  unit="m3/s" />
     <field id="msftbarot"         long_name="ocean_barotropic_mass_streamfunction"   unit="kg s-1" > uocetr_vsum_cumul * $rau0 </field>
 
-
     <field id="ssu"          long_name="ocean surface current along i-axis"                                                                 unit="m/s"                             />
     <field id="sbu"          long_name="ocean bottom current along i-axis"                                                                  unit="m/s"  grid_ref="grid_U_2D_inner" />
     <field id="ubar"         long_name="ocean barotropic current along i-axis"                                                              unit="m/s"                             />
@@ -655,6 +654,9 @@ that are available in the tidal-forcing implementation (see
     <field id="uocet"        long_name="ocean transport along i-axis times temperature (CRS)"                                               unit="degC*m/s"   grid_ref="grid_U_3D" />
     <field id="uoces"        long_name="ocean transport along i-axis times salinity (CRS)"                                                  unit="1e-3*m/s"   grid_ref="grid_U_3D" />
     <field id="ssuww"        long_name="ocean surface wind work along i-axis"                   standard_name="surface_x_wind_work"         unit="N/m*s"                            > utau * ssu </field>
+
+    <field id="umo"          field_ref="uocetr_eff"     long_name="Ocean Mass X Transport"      standard_name="ocean_mass_x_transport"      unit="kg s-1"     grid_ref="grid_V_3D" > this * $rau0 </field> <!-- Y-ward mass transport from residual mean (resolved plus parameterized) advective transport. -->
+
     <!-- AGRIF sponge -->
     <field id="agrif_spu"    long_name=" AGRIF u-sponge coefficient"   unit=" " />
     <!-- u-eddy diffusivity coefficients (time-varying, available if l_ldftra_time = .TRUE.) -->
@@ -721,6 +723,9 @@ that are available in the tidal-forcing implementation (see
     <field id="vocet"        long_name="ocean transport along j-axis times temperature (CRS)"                                               unit="degC*m/s"   grid_ref="grid_V_3D" />
     <field id="voces"        long_name="ocean transport along j-axis times salinity (CRS)"                                                  unit="1e-3*m/s"   grid_ref="grid_V_3D" />
     <field id="ssvww"        long_name="ocean surface wind work along j-axis"                   standard_name="surface_y_wind_work"         unit="N/m*s"                            > vtau * ssv </field>
+
+    <field id="vmo"          field_ref="vocetr_eff"     long_name="Ocean Mass Y Transport"      standard_name="ocean_mass_y_transport"      unit="kg s-1"     grid_ref="grid_V_3D"  > this * $rau0 </field> <!-- Y-ward mass transport from residual mean (resolved plus parameterized) advective transport. -->
+
     <!-- AGRIF sponge -->
     <field id="agrif_spv"    long_name=" AGRIF v-sponge coefficient"   unit=" " />
     <!-- v-eddy diffusivity coefficients (time-varying, available if l_ldftra_time = .TRUE.) -->
@@ -777,6 +782,8 @@ that are available in the tidal-forcing implementation (see
     <field id="woce"         long_name="ocean vertical velocity"                       standard_name="upward_sea_water_velocity"              unit="m/s"  />
     <field id="woce_e3w"     long_name="ocean vertical velocity * e3w"                                                                        unit="m2/s"  > woce * e3w </field>
     <field id="wocetr_eff"   long_name="effective ocean vertical transport"                                                                   unit="m3/s" />
+
+    <field id="wmo"          field_ref="wocetr_eff"     long_name="Upward Ocean Mass Transport"      standard_name="upward_ocean_mass_transport"      unit="kg s-1" > this * $rau0 </field> <!-- Upward mass transport from residual mean (resolved plus parameterized) advective transport. -->
 
     <!-- woce_eiv: available with EIV  (ln_ldfeiv=T and ln_ldfeiv_dia=T)  -->
     <field id="woce_eiv"     long_name="EIV ocean vertical velocity"                    standard_name="bolus_upward_sea_water_velocity"       unit="m/s"  />
