@@ -528,7 +528,7 @@ PROGRAM nemo_ocean_diag
 
           CALL getvara ('volo', iou7, 1, (/l/), (/1/), vol(l), 1., 0.)
           CALL getvara ('thetaoga', iou7, 1, (/l/), (/1/), tvol(l), 1., 0.)
-          CALL getvara ('sogay', iou7, 1, (/l/), (/1/), svol(l), 1., 0.)
+          CALL getvara ('soga', iou7, 1, (/l/), (/1/), svol(l), 1., 0.)
           CALL getvara ('zosga', iou7, 1, (/l/), (/1/), sshglo(l), 1., 0.)
 
          ! Wind enery input
