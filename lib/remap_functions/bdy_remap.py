@@ -125,7 +125,7 @@ def bdy_remap(args: Namespace) -> int:
                     fdates=f'{yr}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
@@ -133,7 +133,7 @@ def bdy_remap(args: Namespace) -> int:
                     fdates=f'{year}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
                 yr=int(year)
 
             if (file is not None) and (not sameFile):
@@ -367,7 +367,7 @@ def bdy_slc(args: Namespace) -> int:
                     fdates=f'{yr}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
@@ -375,7 +375,7 @@ def bdy_slc(args: Namespace) -> int:
                     fdates=f'{year}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
                 yr=int(year)
 
             if (file is not None) and (not sameFile):
