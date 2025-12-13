@@ -50,9 +50,9 @@ CONTAINS
       INTEGER, INTENT(in) ::   kt       ! number of iteration
       !
       CHARACTER(LEN=20)   ::   clkt     ! ocean time-step define as a character
-      CHARACTER(LEN=50)   ::   clname   ! trc output restart file name
+      CHARACTER(LEN=100)  ::   clname   ! trc output restart file name
       CHARACTER(LEN=256)  ::   clpath   ! full path to ocean output restart file
-      CHARACTER(LEN=50)   ::   clpname  ! trc output restart file name including AGRIF
+      CHARACTER(LEN=102)  ::   clpname  ! trc output restart file name including AGRIF
       !!----------------------------------------------------------------------
       !
       IF( l_offline ) THEN
