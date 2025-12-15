@@ -260,16 +260,14 @@ def getZ(meshFile: str, outFile: str) -> None:
         Writes outFile with only vertical coordinate variables
     """
     if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
+        # look for a 3D variable that could include depth
+        dVrs=['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']
         with xr.open_dataset(meshFile) as mF:
-            if 'e3t_0' in mF.keys():
-                err=subproc(f"ncks -h -v e3t_0 {meshFile} -O {outFile}.onlyz.tmp.nc")
-            elif 'tmask' in mF.keys():
-                err=subproc(f"ncks -h -v tmask {meshFile} -O {outFile}.onlyz.tmp.nc")
-            elif 'gdept_0' in mF.keys():
-                err=subproc(f"ncks -h -v gdept_0 {meshFile} -O {outFile}.onlyz.tmp.nc")
-            elif 'votemper' in mF.keys():
-                err=subproc(f"ncks -h -v votemper {meshFile} -O {outFile}.onlyz.tmp.nc")
-            else:
+            for dV in dVrs:
+              if dV in mF.keys():
+                err=subproc(f"ncks -h -v {dV} {meshFile} -O {outFile}.onlyz.tmp.nc")
+                break
+              elif dV==dVrs[-1]:
                 sys.exit('Error: cannot find depth coordinate.')
     return
 
