@@ -149,11 +149,12 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
         fdates=file[0].split('_')[-1].split('-')[0]+'-'+file[-1].split('_')[-1].split('-')[1]
     else:
         for tryYear in range(year-1,-1,-1):
+            if not foundFile:
             # check for a file that starts before the desired year and ends on or after the desired year
             for fle in flist:
                 if f'_{tryYear:04}' in fle:
                     # check that a later year is also in the file name (or year at the end)
-                    for tryYear2 in range(year,year+201):
+                    for tryYear2 in range(year,year+501):
                         if f'-{tryYear2:04}' in fle:
                             file=[fle]
                             fdates=os.path.basename(fle).split('_')[-1]
