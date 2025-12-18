@@ -152,7 +152,7 @@ CONTAINS
                & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
                & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
                & ( nyear <= nyear_res ) )  THEN
-               tr(:,:,:,jn,Kmm) = cfcinit
+               tr(:,:,:,jn,Kbb) = cfcinit
                CYCLE ! to skip the reading of the restart file
             ENDIF
             CALL iom_get( numrtr, jpdom_auto, 'TRB'//ctrcnm(jn), tr(:,:,:,jn,Kbb) )
