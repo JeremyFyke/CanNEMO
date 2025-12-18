@@ -53,7 +53,7 @@
 %FCFLAGS             -i4 -r8 -O2 -fp-model strict -xHost -fno-alias
 %FFLAGS              %FCFLAGS
 %LD                  %FC
-%LDFLAGS             
+%LDFLAGS             -qmkl
 %FPPFLAGS            -P -traditional
 %AR                  ar
 %ARFLAGS             rs
