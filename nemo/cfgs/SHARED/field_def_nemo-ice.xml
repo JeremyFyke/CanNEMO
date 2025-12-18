@@ -213,42 +213,42 @@
       <!-- ================= -->
 
       <!-- intermediary variables for intensive sea ice variables -->
-      <field id="iceconcm"              field_ref="iceconc"     standard_name="sea_ice_area_fraction_masked"            detect_missing_value="true"  freq_op="1ts" > this * icemask  </field>
-      <field id="iceconcm15"            field_ref="iceconc"     standard_name="sea_ice_area_fraction_masked15"          detect_missing_value="true"  freq_op="1ts" > this * icemask15  </field>
+      <field id="iceconcm"              field_ref="iceconc"     standard_name="sea_ice_area_fraction_masked"            > this * icemask  </field>
+      <field id="iceconcm15"            field_ref="iceconc"     standard_name="sea_ice_area_fraction_masked15"          > this * icemask15  </field>
 
-      <field id="snwthic_iceconcm"      field_ref="snwthic"     standard_name="snwthic ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="icethic_iceconcm"      field_ref="icethic"     standard_name="icethic ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="utau_ai_iceconcm"      field_ref="utau_ai"     standard_name="utau_ai ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="vtau_ai_iceconcm"      field_ref="vtau_ai"     standard_name="vtau_ai ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="icettop_iceconcm"      field_ref="icettop"     standard_name="icettop ice area masked"                 detect_missing_value="true"  freq_op="1ts"  unit="K" > (this + 273.15) * iceconcm </field> 
-      <field id="uice_iceconcm"         field_ref="uice"        standard_name="uice ice area masked"                    detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field>
-      <field id="vice_iceconcm"         field_ref="vice"        standard_name="vice ice area masked"                    detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field>
-      <field id="icetsni_iceconcm"      field_ref="icetsni"     standard_name="icetsni ice area masked"                 detect_missing_value="true"  freq_op="1ts"  unit="K" > (this + 273.15) * iceconcm </field> 
-      <field id="icetbot_iceconcm"      field_ref="icetbot"     standard_name="icetbot ice area masked"                 detect_missing_value="true"  freq_op="1ts"  unit="K" > (this + 273.15) * iceconcm </field> 
-      <field id="iceage_iceconcm15"     field_ref="iceage"      standard_name="iceage ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm15 </field> 
-      <field id="icesalt_iceconcm"      field_ref="icesalt"     standard_name="icesalt ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="icefrb_iceconcm"       field_ref="icefrb"      standard_name="icefrb ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
+      <field id="snwthic_iceconcm"      field_ref="snwthic"     standard_name="snwthic ice area masked"                 > this * iceconcm </field>
+      <field id="icethic_iceconcm"      field_ref="icethic"     standard_name="icethic ice area masked"                 > this * iceconcm </field>
+      <field id="utau_ai_iceconcm"      field_ref="utau_ai"     standard_name="utau_ai ice area masked"                 > this * iceconcm </field>
+      <field id="vtau_ai_iceconcm"      field_ref="vtau_ai"     standard_name="vtau_ai ice area masked"                 > this * iceconcm </field>
+      <field id="icettop_iceconcm"      field_ref="icettop"     standard_name="icettop ice area masked"        unit="K" > (this + 273.15) * iceconcm </field>
+      <field id="uice_iceconcm"         field_ref="uice"        standard_name="uice ice area masked"                    > this * iceconcm </field>
+      <field id="vice_iceconcm"         field_ref="vice"        standard_name="vice ice area masked"                    > this * iceconcm </field>
+      <field id="icetsni_iceconcm"      field_ref="icetsni"     standard_name="icetsni ice area masked"        unit="K" > (this + 273.15) * iceconcm </field>
+      <field id="icetbot_iceconcm"      field_ref="icetbot"     standard_name="icetbot ice area masked"        unit="K" > (this + 273.15) * iceconcm </field>
+      <field id="iceage_iceconcm15"     field_ref="iceage"      standard_name="iceage ice area masked"                  > this * iceconcm15 </field>
+      <field id="icesalt_iceconcm"      field_ref="icesalt"     standard_name="icesalt ice area masked"                 > this * iceconcm </field>
+      <field id="icefrb_iceconcm"       field_ref="icefrb"      standard_name="icefrb ice area masked"                  > this * iceconcm </field>
       <!--  rjs000: icempnd_iceconcm, icemlid_iceconcm and sirdgthick_iceconcm are not validated; DR 1.2.2.2 asks for melt pond depht and ice lid thickness 
-      <field id="icehpnd_iceconcm"      field_ref="icehpnd"     standard_name="icehpnd ice area masked"                 detect_missing_value="true"  freq_op="1ts" units="m" > this * iceconcm </field> 
-      <field id="icehlid_iceconcm"      field_ref="icehlid"     standard_name="icelid ice area masked"                  detect_missing_value="true"  freq_op="1ts" units="m" > this * iceconcm * $rhow / $rhoic </field>
-      <field id="sirdgthick_iceconcm"   field_ref="sirdgthick"  standard_name="sirdgthick ice area masked"              detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> rjs000: I cannot find it as iom output in SI3-->
+      <field id="icehpnd_iceconcm"      field_ref="icehpnd"     standard_name="icehpnd ice area masked"                 unit="m"  > this * iceconcm </field>
+      <field id="icehlid_iceconcm"      field_ref="icehlid"     standard_name="icelid ice area masked"                  unit="m"  > this * iceconcm * $rhow / $rhoic </field>
+      <field id="sirdgthick_iceconcm"   field_ref="sirdgthick"  standard_name="sirdgthick ice area masked"              > this * iceconcm </field> rjs000: I cannot find it as iom output in SI3-->
       <!-- end of unvalidated intensive variables -->
-      <field id="vfxice_iceconcm"       field_ref="vfxice"      standard_name="vfxice ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="vfxsum_iceconcm"       field_ref="vfxsum"      standard_name="vfxsum ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field>
-      <field id="hfxsensib_iceconcm"    field_ref="hfxsensib"   standard_name="hfxsensib ice area masked"               detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field>
-      <field id="hfxcndtop_iceconcm"    field_ref="hfxcndtop"   standard_name="hfxcndtop ice area masked"               detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="hfxcndbot_iceconcm"    field_ref="hfxcndbot"   standard_name="hfxcndbot ice area masked"               detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="sfxice_iceconcm"       field_ref="sfxice"      standard_name="sfxice ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="utau_oi_iceconcm"      field_ref="utau_oi"     standard_name="utau_oi ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="vtau_oi_iceconcm"      field_ref="vtau_oi"     standard_name="vtau_oi ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="icestr_iceconcm"       field_ref="icestr"      standard_name="icestr ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="dssh_dx_iceconcm"      field_ref="dssh_dx"     standard_name="dssh_dx ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="dssh_dy_iceconcm"      field_ref="dssh_dy"     standard_name="dssh_dy ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="corstrx_iceconcm"      field_ref="corstrx"     standard_name="corstrx ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="corstry_iceconcm"      field_ref="corstry"     standard_name="corstry ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="intstrx_iceconcm"      field_ref="intstrx"     standard_name="intstrx ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="intstry_iceconcm"      field_ref="intstry"     standard_name="intstry ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
-      <field id="icevel_iceconcm"       field_ref="icevel"      standard_name="icevel ice area masked"                  detect_missing_value="true"  freq_op="1ts" > this * iceconcm </field> 
+      <field id="vfxice_iceconcm"       field_ref="vfxice"      standard_name="vfxice ice area masked"                  > this * iceconcm </field>
+      <field id="vfxsum_iceconcm"       field_ref="vfxsum"      standard_name="vfxsum ice area masked"                  > this * iceconcm </field>
+      <field id="hfxsensib_iceconcm"    field_ref="hfxsensib"   standard_name="hfxsensib ice area masked"               > this * iceconcm </field>
+      <field id="hfxcndtop_iceconcm"    field_ref="hfxcndtop"   standard_name="hfxcndtop ice area masked"               > this * iceconcm </field>
+      <field id="hfxcndbot_iceconcm"    field_ref="hfxcndbot"   standard_name="hfxcndbot ice area masked"               > this * iceconcm </field>
+      <field id="sfxice_iceconcm"       field_ref="sfxice"      standard_name="sfxice ice area masked"                  > this * iceconcm </field>
+      <field id="utau_oi_iceconcm"      field_ref="utau_oi"     standard_name="utau_oi ice area masked"                 > this * iceconcm </field>
+      <field id="vtau_oi_iceconcm"      field_ref="vtau_oi"     standard_name="vtau_oi ice area masked"                 > this * iceconcm </field>
+      <field id="icestr_iceconcm"       field_ref="icestr"      standard_name="icestr ice area masked"                  > this * iceconcm </field>
+      <field id="dssh_dx_iceconcm"      field_ref="dssh_dx"     standard_name="dssh_dx ice area masked"                 > this * iceconcm </field>
+      <field id="dssh_dy_iceconcm"      field_ref="dssh_dy"     standard_name="dssh_dy ice area masked"                 > this * iceconcm </field>
+      <field id="corstrx_iceconcm"      field_ref="corstrx"     standard_name="corstrx ice area masked"                 > this * iceconcm </field>
+      <field id="corstry_iceconcm"      field_ref="corstry"     standard_name="corstry ice area masked"                 > this * iceconcm </field>
+      <field id="intstrx_iceconcm"      field_ref="intstrx"     standard_name="intstrx ice area masked"                 > this * iceconcm </field>
+      <field id="intstry_iceconcm"      field_ref="intstry"     standard_name="intstry ice area masked"                 > this * iceconcm </field>
+      <field id="icevel_iceconcm"       field_ref="icevel"      standard_name="icevel ice area masked"                  > this * iceconcm </field>
 
       <!-- mass, age and dimensions -->
       <field id="icemass_cmip" long_name="Sea-ice mass per area"                                   standard_name="sea_ice_amount"                          detect_missing_value="true" unit="kg/m2"  > icemass * icemask    </field>
@@ -262,8 +262,8 @@
       <field id="icefrb_cmip"  long_name="Sea-ice freeboard"                                       standard_name="sea_ice_freeboard"                                                   unit="m"      > @icefrb_iceconcm / @iceconcm </field>
       <!--  rjs000: not validated
       <field id="simpconc"     long_name="Percentage of Sea Ice Covered by Melt Pond"              standard_name="percentage_of_sea_ice_covered_by_melt_pond"                          unit="%"      > iceapnd / iceconc * icemask * 100 </field>
-      <field id="icehpnd_cmip" long_name="Melt Pond Depth"                                         standard_name="sea_ice_melt_pond_thickness"                                         units="kg/m2" > @icehpnd_iceconcm / @iceconcm </field> 
-      <field id="icehlid_cmip" long_name="Thickness of Refrozen Ice on Melt Pond"                  standard_name="thickness_of_ice_on_sea_ice_melt_pond"                               units="m"     > @icehlid_iceconcm / @iceconcm </field>
+      <field id="icehpnd_cmip" long_name="Melt Pond Depth"                                         standard_name="sea_ice_melt_pond_thickness"                                         unit="kg/m2"  > @icehpnd_iceconcm / @iceconcm </field>
+      <field id="icehlid_cmip" long_name="Thickness of Refrozen Ice on Melt Pond"                  standard_name="thickness_of_ice_on_sea_ice_melt_pond"                               unit="m"      > @icehlid_iceconcm / @iceconcm </field>
       -->
 
       <!-- heat -->
@@ -390,9 +390,9 @@
       <!-- Add-ons for SIMIP -->
 
       <!-- intermediary variables for intensive sea ice variables -->
-      <field id="iceconc_catm"          field_ref="iceconc_cat"     standard_name="sea_ice_area_fraction_per_category_masked"   detect_missing_value="true"  freq_op="1ts" > this * icemask_cat  </field>
-      <field id="icethic_iceconc_catm"  field_ref="icethic_cat"     standard_name="icethic_cat ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconc_catm </field> 
-      <field id="snwthic_iceconc_catm"  field_ref="snwthic_cat"     standard_name="snwthic_cat ice area masked"                 detect_missing_value="true"  freq_op="1ts" > this * iceconc_catm </field> 
+      <field id="iceconc_catm"          field_ref="iceconc_cat"     standard_name="sea_ice_area_fraction_per_category_masked"   > this * icemask_cat  </field>
+      <field id="icethic_iceconc_catm"  field_ref="icethic_cat"     standard_name="icethic_cat ice area masked"                 > this * iceconc_catm </field>
+      <field id="snwthic_iceconc_catm"  field_ref="snwthic_cat"     standard_name="snwthic_cat ice area masked"                 > this * iceconc_catm </field>
 
       <field id="iceconc_cat_cmip"     long_name="Sea-ice area fractions in thickness categories"  standard_name="sea_ice_area_fraction_over_categories" detect_missing_value="true" unit=""   > iceconc_cat      * icemask_cat  </field>
       <field id="sncover_cat_cmip"     long_name="Sea-ice cover by snow in thickness categories"   standard_name="sea_ice_area_fraction_over_categories" detect_missing_value="true" unit=""   > sncover_cat*100. * icemask_cat</field>
