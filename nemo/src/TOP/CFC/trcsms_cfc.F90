@@ -26,7 +26,7 @@ MODULE trcsms_cfc
 
    INTEGER , PUBLIC, PARAMETER ::   jphem  =   2   ! parameter for the 2 hemispheres
    INTEGER , PUBLIC            ::   jpyear         ! Number of years read in input data file (in trcini_cfc)
-   INTEGER , PUBLIC            ::   ndate_beg      ! initial calendar date (aammjj) for CFC   
+   INTEGER , PUBLIC            ::   ndate_beg      ! initial calendar date (aammjj) for CFC
    INTEGER , PUBLIC            ::   nyear_res      ! initialization year for CFCs in atmosphere
    INTEGER , PUBLIC            ::   nyear_beg      ! initial year (aa) 
    INTEGER , PUBLIC            ::   cfcinit        ! initialization value for CFC restarts
