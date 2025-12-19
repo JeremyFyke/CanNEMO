@@ -19,7 +19,7 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, matchFileYear, parseArgYears, remap, selBox, selYear, subproc
+from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, subproc
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
     """
@@ -69,9 +69,7 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
         for year in years:
             fexpect+=1
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
             else:
                 # find matching file
@@ -153,9 +151,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
 
             # identify file based on desired year
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
             else:
                 # find matching file
@@ -232,9 +228,7 @@ def sos_remap(args: Namespace) -> None:
     # identify file based on desired year
     for year in years:
         if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-            fy=year + int(args.iaf_year_offset)
-            yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-            yr=fy-int((year-1)/yd)*yd
+            yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
             file=matchFileYear(yr,fPattern)[0]
         else:
             # find matching file

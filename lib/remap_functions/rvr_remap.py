@@ -18,7 +18,7 @@ import os
 import sys
 import xarray as xr
 
-from remap_functions.remap_utils import cellAreas, cleanTmp, matchFileYear, parseArgYears, selYear, subproc
+from remap_functions.remap_utils import cellAreas, cleanTmp, matchFileYear, offsetYear, parseArgYears, selYear, subproc
 
 def rvr_remap(args: Namespace) -> None:
     """
@@ -51,9 +51,7 @@ def rvr_remap(args: Namespace) -> None:
 
     for year in years:
         if args.iaf_year_offset is not None and args.iaf_loop_year is not None:
-            fy=year + int(args.iaf_year_offset)
-            yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-            yr=fy-int((year-1)/yd)*yd
+            yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
         else:
             yr=year
         file0=matchFileYear(yr,fPattern)[0]

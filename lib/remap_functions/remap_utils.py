@@ -115,6 +115,27 @@ def parseArgYears(args: Namespace) -> List[int]:
         years=np.array(args.years)
     return years
 
+def offsetYear(year: int, run_start_year: int, year_offset: int, loop_year: int ) -> int:
+    """
+    Calculate the year given the appropriate offset and loop.
+
+    Inputs:
+        year - desired year
+        run_start_year - start year of the entire run
+        loop_year - year at which to loop (i.e., iaf_loop_year)
+        year_offset - offset for calculations (i.e., iaf_year_offset)
+    Outputs:
+        fyl - the equivalent year with appropriate loop and offset
+    """
+    # if the desired year is within the forcing range, then this will simply be the desired year
+    # if it is outside the desired range, then it will loop
+    # Note: integer conversion may or may not be necessary...but doesn't hurt to ensure correct
+    yearca=int(year)-int(year_offset)
+    yd=int(loop_year)-int(year_offset)
+    fyl=int(year_offset) + 1 + np.mod(yd+yearca-1,yd)
+
+    return int(fyl)
+
 def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tuple[Optional[List[str]], Optional[str], bool]:
     """
     Match the desired year to the file.
@@ -173,11 +194,10 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
             for fle in flist:
                 # get dates from file name
                 fyears.append([int(yy[0:-2]) for yy in re.search("([0-9]{6}\-[0-9]{6})", fle)[0].split('-')])
-            print(fyears)
-            print(f"  The closest year appears to be {fyears[np.argmin(np.array(fyears)-year)]}")
-            print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}")
+            print(f"  The closest year appears to be {fyears[np.argmin(np.abs(np.array(fyears)-year))]}")
+            print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}\n")
         else:
-            print(f'No files available.\n\{pathPattern}')
+            print(f'No files available.\n\{pathPattern}\n')
         return None,None,False
 
 def checkMeshFile(meshFile: str) -> Tuple[float, float]:
