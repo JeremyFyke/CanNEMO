@@ -57,7 +57,7 @@
 !-----------------------------------------------------------------------
 &namdom        !   time and space domain
 !-----------------------------------------------------------------------
-  rn_Dt = 600
+  rn_Dt = 180
   ln_meshmask = .true.
 /
 !-----------------------------------------------------------------------
@@ -338,17 +338,17 @@
 &nambdy_index  !  structured open boundaries definition     ("key_bdy")
 !-----------------------------------------------------------------------
    ctypebdy=S
-   nbdyind=820
-   nbdybeg=2
-   nbdyend=688
+   nbdyind=2449
+   nbdybeg=571
+   nbdyend=2050
 /
 !-----------------------------------------------------------------------
 &nambdy_index ! open boundaries - definition ("key_bdy")
 !-----------------------------------------------------------------------
    ctypebdy=S
    nbdyind=788
-   nbdybeg=826  !the first water point in the boudary
-   nbdyend=1439   !the last water point in the boudary
+   nbdybeg=2481  !the first water point in the boudary
+   nbdyend=3273   !the last water point in the boudary
 /
 
 !-----------------------------------------------------------------------
