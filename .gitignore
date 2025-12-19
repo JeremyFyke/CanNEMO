@@ -14,7 +14,9 @@ nemo/mk/cpp_tools.fcm
 
 # ignore everything in the build directories except Makefiles and environment files
 diag/build/*
+!diag/build/README
 rtd/build/*
+!rtd/build/README
 !diag/build/Makefile
 !diag/build/compile.*
 !rtd/build/Makefile
@@ -22,7 +24,6 @@ rtd/build/*
 !nemo/TOOLS/REBUILD_NEMO/src/build/Makefile
 !nemo/TOOLS/REBUILD_NEMO/src/build/compile.*
 
-nemo/arch/CCCMA/arch-imsi.fcm
 nemo/arch/CCCMA/arch-nemo-imsi.fcm
 nemo/xios-2.6/arch/arch-xios-imsi.fcm
 nemo/xios-2.6/arch/arch-xios-imsi.path
