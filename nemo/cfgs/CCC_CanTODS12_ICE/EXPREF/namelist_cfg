@@ -346,7 +346,7 @@
 &nambdy_index ! open boundaries - definition ("key_bdy")
 !-----------------------------------------------------------------------
    ctypebdy=S
-   nbdyind=788
+   nbdyind=2355
    nbdybeg=2481  !the first water point in the boudary
    nbdyend=3273   !the last water point in the boudary
 /
