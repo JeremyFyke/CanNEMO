@@ -17,7 +17,6 @@
           <field field_ref="temptot"          name="thetaoga"      level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="saltot"           name="sogay"         level="0" />
 	  <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
-	  <field field_ref="sshthster"        name="zostoga"       level="0" /> <!-- (Omon*) reference state needs to be updated -->
         </file>
 
         <file id="file11" name_suffix="_grid_T" description="ocean T grid variables">
@@ -134,6 +133,7 @@
           <!-- <field field_ref="ssstot"           name="sosga"       level="1" --> <!-- (Omon)  not avaialble in  NEMO4(need to code it?) -->
           <field field_ref="masstot"          name="masso"       level="1" /> <!-- (Omon*) -->
           <field field_ref="saltot"           name="soga"        level="1" /> <!-- (Omon*) -->
+	  <field field_ref="sshthster"        name="zostoga"     level="0" /> <!-- (Omon*) reference state needs to be updated -->
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE."  >
