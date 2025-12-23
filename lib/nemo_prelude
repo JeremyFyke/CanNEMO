@@ -274,7 +274,7 @@ if [[ $config != "AMIP" ]]; then
     acc_cp chlorophyll.nc            $nemo_chlorophyll
   fi 
 
-  if [[ $nemo_ln_use_calving == "on" ]] || [[ nemo_nn_test_icebergs -eq -1 ]]; then
+  if [[ $nemo_ln_icebergs == "on" ]] && ( [[ $nemo_ln_use_calving == "on" ]] || [[ nemo_nn_test_icebergs -eq -1 ]] ); then
     is_defined $nemo_calving || bail "The variable nemo_calving must be defined in the configuration file."
     acc_cp calving.nc                $nemo_calving 
   fi 
