@@ -234,6 +234,8 @@ echo "=================================="
 echo "      Compiling the Model!        "
 echo "=================================="
 
+echo "Compiler is" $(which mpif90)
+
 # Compiling xios first
 echo "Compiling in:  ${nemo_xios_build_dir}"
 cd ${nemo_xios_build_dir}
