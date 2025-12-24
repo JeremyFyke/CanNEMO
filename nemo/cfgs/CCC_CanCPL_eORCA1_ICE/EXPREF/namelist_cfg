@@ -76,8 +76,8 @@
    !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
    !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
-   sn_tem = 'data_1m_potential_temperature_nomask',     -1.     ,'temperature',   .true.    , .true. , 'yearly'  ,    ''    ,    ''    ,    ''
-   sn_sal = 'data_1m_salinity_nomask'             ,     -1.     ,'salinity',   .true.    , .true. , 'yearly'  ,    ''    ,    ''    ,    ''
+   sn_tem = 'data_1m_temperature'        ,     -12.         ,'temperature',   .true.   , .true. , 'yearly'  ,    ''            ,    ''    ,    ''
+   sn_sal = 'data_1m_salinity'           ,     -12.         ,'salinity'   ,   .true.   , .true. , 'yearly'  ,    ''            ,    ''    ,    ''
 /
 !!======================================================================
 !!            ***  Surface Boundary Condition namelists  ***          !!
@@ -450,14 +450,21 @@ sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,       
 !-----------------------------------------------------------------------
 &namzdf_tke    !   turbulent eddy kinetic dependent vertical diffusion  (ln_zdftke =T)
 !-----------------------------------------------------------------------
-      nn_mxl      =   3       !  mixing length: = 0 bounded by the distance to surface and bottom
-      !                       !                 = 1 bounded by the local vertical scale factor
-      !                       !                 = 2 first vertical derivative of mixing length bounded by 1
-      !                       !                 = 3 as =2 with distinct dissipative an mixing length scale
-      nn_etau     =   0       !  penetration of tke below the mixed layer (ML) due to NIWs
-                               !        = 0 none ; = 1 add a tke source below the ML
-                               !        = 2 add a tke source just at the base of the ML
-                               !        = 3 as = 1 applied on HF part of the stress           (ln_cpl=T)
+   nn_etau     =   0       !  penetration of tke below the mixed layer (ML) due to NIWs
+                              !        = 0 none ; = 1 add a tke source below the ML
+                              !        = 2 add a tke source just at the base of the ML
+                              !        = 3 as = 1 applied on HF part of the stress           (ln_cpl=T)
+      rn_efr      =   0.05    !  fraction of surface tke value which penetrates below the ML (nn_etau=1 or 2)
+      nn_htau     =   0       !  type of exponential decrease of tke penetration below the ML
+      !                       !        = 0  constant length scale given by rn_htau
+      !                       !        = 1  0.5m at the equator to 30m poleward of 40 degrees
+      rn_htau     = 10.       ! exponential decay scale of tke (nn_etau=1 and nn_htau=0)
+   nn_eice     =   1       !  attenutaion of langmuir & surface wave breaking under ice
+   !                       !           = 0 no impact of ice cover on langmuir & surface wave breaking
+   !                       !           = 1 weigthed by 1-TANH(2.5*rn_eice*fr_i)
+   !                       !           = 2 weighted by 1-fr_i
+   !                       !           = 3 weighted by 1-MIN(1,rn_eice*fr_i)   
+   rn_eice     = 4.        ! scale factor of sea ice concentration (nn_eice=1 or 3)
 /
 !-----------------------------------------------------------------------
 &namzdf_iwm    !    internal wave-driven mixing parameterization        (ln_zdfiwm =T)
