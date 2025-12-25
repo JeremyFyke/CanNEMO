@@ -89,7 +89,7 @@
         </file>
           <!-- CMIP6 variables, started by NL, to be completed -->
         <file id="file15" name_suffix="_grid_T_ar6" description="ocean T grid variables">
-          <field field_ref="botpres"          name="pbo"         level="1" /> <!-- (Omon*) -->
+          <field field_ref="botpres_tot"      name="pbo"         level="1" /> <!-- (Omon*) -->
           <field field_ref="tpt_dep"          name="zfullo"      level="1" /> <!--(Oclim) <!-- Not in CMIP6 but available in NEMO4 -->
           <field field_ref="sbt"              name="tob"         level="1" /> <!-- (Omon*) -->
           <field field_ref="sss"              name="sos"         level="1" /> <!-- (Omon*) -->

@@ -244,7 +244,8 @@ that are available in the tidal-forcing implementation (see
 
 
     <!-- variables available with diaar5 -->
-    <field id="botpres"      long_name="Sea Water Pressure at Sea Floor"          standard_name="sea_water_pressure_at_sea_floor"                    unit="Pa" />
+    <field id="botpres"      long_name="Sea Water Pressure at Sea Floor excluding Atmospheric Pressure"  standard_name="sea_water_pressure_at_sea_floor_excluding_atmospheric_pressure" unit="Pa" />
+    <field id="botpres_tot"  long_name="Sea Water Pressure at Sea Floor"          standard_name="sea_water_pressure_at_sea_floor"                    unit="Pa"    > botpres + apr </field>
     <field id="sshdyn"       long_name="dynamic sea surface height"               standard_name="dynamic_sea_surface_height_above_geoid"             unit="m"    />
     <field id="sshdyn2"      long_name="square of dynamic sea surface height"     standard_name="dynamic_sea_surface_height_above_geoid_squared"     unit="m2"    > sshdyn * sshdyn </field>
     <field id="tnpeo"        long_name="Tendency of ocean potential energy content"                                                                  unit="W/m2" />
