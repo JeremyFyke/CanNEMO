@@ -72,9 +72,11 @@ CONTAINS
       !
       IF( ln_timing )   CALL timing_start('trc_sms_cmoc')
       !
-      IF(lwp) WRITE(numout,*)
-      IF(lwp) WRITE(numout,*) ' trc_sms_cmoc:  CMOC model'
-      IF(lwp) WRITE(numout,*) ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+      IF( lwp .AND. kt == nittrc000 ) THEN       
+              WRITE(numout,*)
+              WRITE(numout,*) ' trc_sms_cmoc:  CMOC model'
+              WRITE(numout,*) ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+      ENDIF
       !
       ! Sum of all the tracers shared TOP + CMOC
       jp_tot = jp_bgc + jp_cmoc
@@ -85,34 +87,6 @@ CONTAINS
       IF( ln_dust0 .OR. ln_river0 .OR. ln_ndepo0 ) THEN   ;   ll_sbc = .TRUE.
       ELSE                                                ;   ll_sbc = .FALSE.
       ENDIF
-
-      !
-      ! IF ( kt == nit000) THEN
-        ! ! Calling external sources
-        ! IF(lwp) WRITE(numout,*)
-        ! IF(lwp) WRITE(numout,*) '   number of external sources to be read:', nb_src2d+nb_src3d
-        ! IF(lwp) WRITE(numout,*) '   3D fields: ', nb_src3d
-        ! IF(lwp) WRITE(numout,*) '   2D fields: ', nb_src2d
-        ! IF(lwp) WRITE(numout,*)
-        ! IF(lwp) WRITE(numout,*) '   ext. source array indices:'
-        ! IF(lwp) WRITE(numout,*) '   js3d_no3 /NO3    : ', js3d_no3
-        ! IF(lwp) WRITE(numout,*) '   js3d_si  /Si     : ', js3d_si
-        ! IF(lwp) WRITE(numout,*) '   js3d_po4 /PO4    : ', js3d_po4
-        ! IF(lwp) WRITE(numout,*) '   js3d_doc /DOC    : ', js3d_doc
-        ! IF(lwp) WRITE(numout,*) '   js3d_fe  /Fer    : ', js3d_fe
-        ! IF(lwp) WRITE(numout,*) '   js3d_hyfe/Fe bott: ', js3d_hyfe
-        ! IF(lwp) WRITE(numout,*) '   js2d_chla/CHLA   : ', js2d_chla
-        ! IF(lwp) WRITE(numout,*) '   js2d_dust /dust  : ', js2d_dust
-        ! IF(lwp) WRITE(numout,*) '   js2d_par  /fr_par: ', js2d_par
-        ! IF(lwp) WRITE(numout,*) '   js2d_femask      : ', js2d_femask
-        ! IF(lwp) WRITE(numout,*) '   js2d_ndep        : ', js2d_ndep
-        ! IF(lwp) WRITE(numout,*) '   js2d_rdic        : ', js2d_rdic
-        ! IF(lwp) WRITE(numout,*) '   js2d_rdoc        : ', js2d_rdoc
-        ! IF(lwp) WRITE(numout,*) '   js2d_rpoc        : ', js2d_rpoc
-        ! IF(lwp) WRITE(numout,*) '   js2d_fsol1       : ', js2d_fsol1
-        ! IF(lwp) WRITE(numout,*) '   js2d_fsol2       : ', js2d_fsol2
-        ! CALL FLUSH(numout)
-      ! ENDIF
 
       IF( kt == nittrc000 ) THEN       
         !
@@ -145,9 +119,11 @@ CONTAINS
         !
         qndayflxtr = nday_year
 
-        IF(lwp) write(numout,*)
-        IF(lwp) write(numout,*) ' New chemical constants and various rates for biogeochemistry at new day : ', nday_year
-        IF(lwp) write(numout,*) '~~~~~~'
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                write(numout,*)
+                write(numout,*) ' New chemical constants and various rates for biogeochemistry at new day : ', nday_year
+                write(numout,*) '~~~~~~'
+        ENDIF
 
         CALL trc_che_2D( kt, Kmm )   ! computation of carbon chemistry constants
         !
@@ -190,17 +166,9 @@ CONTAINS
         !
         CALL cmoc_zoo( kt, jnt, Kbb, Kmm, Krhs )       ! Zooplankton grazing and mortality
         !
-        ! Here CMOC would call the new subroutines that
-        ! compute the various sources that were scattered
-        ! within CanESM5/CMOC p4zsed.F90 code, e.g.
-        ! river sources
-        ! Formely p4z_sbc in p4zsed.F90
-        !! OR Jan19 23 ! IF ( jnt == 1 .AND. ll_sbc ) CALL trc_src_criver( kt, Krhs )
-        ! POC bottom instant. rem
-        CALL trc_bott_cmoc( Kmm, Krhs)
+        CALL trc_bott_cmoc( kt, Kmm, Krhs)
         ! n2 fixation/denitrification
-        !! OR Jan19 23 ! CALL cmoc_rem_denit
-        CALL cmoc_rem_denit( Kmm )
+        CALL cmoc_rem_denit( kt, Kmm )
         CALL trc_n2fx_denit_cmoc( par_1band, kt, jnt, Kbb, Kmm, Krhs )
         !
         ! Move here to be consistent with NEMO4 and sidestepping from CanESM5 CMOC NEMO
@@ -216,7 +184,7 @@ CONTAINS
         ! Initialize qnegtr2, if no call to trc_xnegtr tra used w/o correction
         qnegtr2(:,:,:) = 1._wp
         !
-        IF( ln_cmocnegtr )  CALL trc_xnegtr( 1, jp_tot, Kbb, Kmm, Krhs, qnegtr2 )   !!! O Riche Nov 8th 2022 ! reside in sms_top_canbgc.F90
+        IF( ln_cmocnegtr )  CALL trc_xnegtr( kt, 1, jp_tot, Kbb, Kmm, Krhs, qnegtr2 )   
         DO jn = 1, jp_tot
           tr(:,:,:,jn, Kbb) = tr(:,:,:,jn, Kbb) + qnegtr2(:,:,:) * tr(:,:,:,jn, Krhs)        
           tr(:,:,:,jn, Krhs) = 0._wp
@@ -254,30 +222,6 @@ CONTAINS
           DEALLOCATE( ztrmyt )
       END IF
       !
-      ! ! O Riche DBG Oct 21st 2022
-      ! IF( lwp .AND. kt == nittrc000 ) THEN
-        ! WRITE(numout,*)
-        ! WRITE(numout,*) 'Checking trn index attribution:'
-        ! WRITE(numout,*) 'jqdic = ', jqdic
-        ! WRITE(numout,*) 'jqtal = ', jqtal
-        ! WRITE(numout,*) 'jqoxy = ', jqoxy
-        ! WRITE(numout,*) 'jqno3 = ', jqno3
-        ! WRITE(numout,*) 'jqpoc = ', jqpoc
-        ! WRITE(numout,*) 'jqphy = ', jqphy
-        ! WRITE(numout,*) 'jqnch = ', jqnch
-        ! WRITE(numout,*) 'jqzoo = ', jqzoo
-        ! WRITE(numout,*) 'jp_age =', jp_age
-      ! CALL FLUSH(numout)
-      ! ENDIF
-      ! !
-      ! ! O Riche Oct 25th 2022
-      ! ! test value of jp_tot to see if jp_age is involved
-      ! IF( lwp .AND. kt == nittrc000 ) THEN
-        ! WRITE(numout,*) 'trc_sms_cmoc: jp_age and jp_tot check'
-        ! WRITE(numout,*) 'jp_age = ', jp_age
-        ! WRITE(numout,*) 'jp_tot = ', jp_tot
-      ! ENDIF
-      ! !
       IF( ln_timing )   CALL timing_stop('trc_sms_cmoc')
       !
    END SUBROUTINE trc_sms_cmoc
