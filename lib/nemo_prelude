@@ -86,6 +86,8 @@ echo "#################### Start NEMO pre-processing #################"
     # reference temerature and salinity for computing zostoga
     acc_cp tsrefdata.nc        $nemo_tsrefdata
   elif [[ $config == "OMIP" ]] && [[ $runmode == "CORE-NY" ]]; then
+    # reference temerature and salinity for computing zostoga
+    acc_cp tsrefdata.nc        $nemo_tsrefdata
     acc_cp tair10m.nc          ${nemo_t}
     acc_cp uwnd10m.nc          ${nemo_u}
     acc_cp vwnd10m.nc          ${nemo_v}
