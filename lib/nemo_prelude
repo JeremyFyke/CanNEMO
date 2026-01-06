@@ -84,7 +84,7 @@ echo "#################### Start NEMO pre-processing #################"
   if [[ $config == "ESM" ]]; then
     echo config == "ESM" : no forcing files needed, fields from CanCPL
     # reference temerature and salinity for computing zostoga
-    acc_cp tsrefdata           $nemo_tsrefdata
+    acc_cp tsrefdata.nc        $nemo_tsrefdata
   elif [[ $config == "OMIP" ]] && [[ $runmode == "CORE-NY" ]]; then
     acc_cp tair10m.nc          ${nemo_t}
     acc_cp uwnd10m.nc          ${nemo_u}
@@ -136,7 +136,7 @@ echo "#################### Start NEMO pre-processing #################"
 
   elif [[ $config == "OMIP" ]]; then  # all the other OMIP runmode (e.g. omip1 ) 
       # reference temerature and salinity for computing zostoga
-      acc_cp tsrefdata           $nemo_tsrefdata
+      acc_cp tsrefdata.nc           $nemo_tsrefdata
       # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
       for current_year in `seq $(( 10#$chunk_start_year -1 )) $(( 10#$chunk_stop_year +1 )) `; do
         ## Access three years of forcing files, including the very first and very last year, for time interpolation.
