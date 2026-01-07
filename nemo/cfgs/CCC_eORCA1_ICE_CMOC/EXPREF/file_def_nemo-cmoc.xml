@@ -78,7 +78,7 @@
           <field field_ref="KgCO2"    name="KgCO2"   level="0" />
           <field field_ref="KgO2"     name="KgO2"   level="0" />
                                            
-          <field field_ref="DpCO2"    name="DpCO2"   level="0" />
+          <field field_ref="DpCO2"    name="DpCO2"  level="0" />
           <field field_ref="DpO2"     name="DpO2"   level="0" />
                                                  
           <field field_ref="pCO2"     name="pCO2"   level="0" />
@@ -126,8 +126,8 @@
           <field field_ref="co3satarag"     name="co3satarag"       level="0" />
           <field field_ref="co3sataragos"   name="co3sataragos"     level="0" />
           <field field_ref="co3satcalc"     name="co3satcalc"       level="0" />
-          <field field_ref="co3satcalcos"   name="co3satcalcos"     level="0" />
-          <field field_ref="dpco2"          name="dpco2"            level="0" /> -->
+          <field field_ref="co3satcalcos"   name="co3satcalcos"     level="0" /> -->
+          <field field_ref="dpco2"          name="dpco2"            level="0" />
           <field field_ref="epc100"         name="epc100"           level="0" />
           <field field_ref="epcalc100"      name="epcalc100"        level="0" />
           <field field_ref="epn100"         name="epn100"           level="0" />
