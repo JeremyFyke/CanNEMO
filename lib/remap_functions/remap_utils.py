@@ -274,6 +274,48 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
         bS=np.nanmin(ds0['nav_lat'])
     return bN,bS
 
+def checkFullYear(frcFile: str) -> None:
+    """
+    Some CMORized files don't contain a full year of data (e.g., missing one time step).
+    Rectify that by duplicating time steps.
+
+    Input:
+        frcFile - file name to check and modify if necessary
+    Output:
+        Saves frcFile with appended data.
+    """
+    with xr.open_dataset(frcFile) as yrchk:
+        # times in the file
+        time=yrchk['time'].values
+        # identify time step in the file
+        tstep=np.nanmean(np.diff(time))
+        dstep=tstep.seconds/(60*60*24)+tstep.days
+        # get total number of times available in the file
+        ninf=len(time)
+        # get total number of times that should be in the annual file
+        nexp=int(np.floor(365./dstep))
+        # fix missing time step
+        if ninf == nexp-1:
+            print("  Not enough data in file.")
+            print("  Timestep  Days  N in File  N Expected  First Time Last Time")
+            print(f"  {tstep} {dstep} {ninf} {nexp} {time[0]} {time[-1]}")
+            if time[0].hour < tstep.seconds/(60*60):
+                print("  -> Repeating final step at end.")
+                subproc(f"ncks -d time,-1 {frcFile} -O {frcFile}.end\n")
+            else:
+                print("  -> Repeating initial time step at beginning.\n")
+                subproc(f"ncks -d time,0 {frcFile} -O {frcFile}.beg")
+        else:
+            print("  -> no adjustment")
+    # append as necessary
+    if os.path.isfile(f"{frcFile}.end"):
+        subproc(f"ncrcat {frcFile} {frcFile}.end -O {frcFile}")
+        subproc(f"rm -f  {frcFile}.end")
+    if os.path.isfile(f"{frcFile}.beg"):
+        subproc(f"ncrcat {frcFile}.beg {frcFile} -O {frcFile}")
+        subproc(f"rm -f  {frcFile}.beg")
+    return
+
 def getZ(meshFile: str, outFile: str) -> None:
     """
     Get a file with just z coordinates.
