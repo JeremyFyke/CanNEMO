@@ -39,9 +39,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
         vRep={'ncar_precip':'prec','ncar_rad':'rad','q_10':'humi','slp':'slp',
               't_10':'tair','u_10':'u','v_10':'v'}
     else:
-        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','psl','ps']
+        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','ps']
         vRep={'tas':'tair','uas':'u','vas':'v','huss':'humi','rsds':'qsr',
-            'rlds':'qlw','pr':'prec','prsn':'snow','psl':'slp','ps':'slp'}
+            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp'}
 
     if args.outfile is None:
         outFile=f'VAR_cantods025_yYYYY'

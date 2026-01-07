@@ -171,7 +171,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
     else:
         for tryYear in range(year-1,-1,-1):
             if not foundFile:
-                # check for a file that starts before the desired year and ends on or after the desired year
+                # check for a file that starts in/before the desired year and ends on or after the desired year
                 for fle in flist:
                     if f'_{tryYear:04}' in fle:
                         # check that a later year is also in the file name (or year at the end)
@@ -184,7 +184,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
                     if foundFile:
                         break
     if foundFile:
-        sameFile=file0==file
+        sameFile=file0==file[0]
         return file,fdates,sameFile
     else:
         # let user know no files were found and give and indication of available years
@@ -193,8 +193,12 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
             fyears=[]
             for fle in flist:
                 # get dates from file name
-                fyears.append([int(yy[0:-2]) for yy in re.search("([0-9]{6}\-[0-9]{6})", fle)[0].split('-')])
-            print(f"  The closest year appears to be {fyears[np.argmin(np.abs(np.array(fyears)-year))]}")
+                ble=os.path.basename(fle)
+                yr1=ble.split('_')[-1].split('-')[0][0:4]
+                yr2=ble.split('_')[-1].split('-')[1][0:4]
+                fyears.append([int(yr1),int(yr2)])
+            fyears=np.array(fyears)
+            print(f"  The closest year appears to be {fyears[np.argmin(np.abs(np.array(fyears[:,0])-year))]}")
             print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}\n")
         else:
             print(f'No files available.\n\{pathPattern}\n')
