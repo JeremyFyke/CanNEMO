@@ -75,7 +75,7 @@
        <field field_ref="dmisub"           name="sidmassevapsubl"   level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmisum"           name="sidmassmelttop"    level="2"  /> <!-- (SImon*) -->
        <field field_ref="dmibom"           name="sidmassmeltbot"    level="2"  /> <!-- (SImon*) -->
-       <!-- <field field_ref="dmilam"           name="sidmassmeltlat"    level="2"  /> <!-- (SImon) <!-- Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmilam"           name="sidmassmeltlat"    level="2"  /> <!-- (SImon) <!-- Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmssub"           name="sndmasssubl"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmsdyn"           name="sndmassdyn"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmsssi"           name="sndmasssi"         level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
