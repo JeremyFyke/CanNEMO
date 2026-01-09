@@ -117,8 +117,7 @@ echo "#################### Start NEMO pre-processing #################"
         # Get atmospheric forcing if not downscaling
         # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
         for current_year in `seq $(( 10#$chunk_start_year -1 )) $(( 10#$chunk_stop_year +1 )) `; do
-          ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
-          [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
+          ## Access three years of forcing files, including the very first and very last year, for time interpolation.
           yearc=`expr ${current_year} | awk  '{printf "%04d",$1}'`
           #forcing_year=`expr ${current_year} | awk  '{printf "%04d",$1}'`
           if [[ $dada_run == 0 ]]; then
@@ -172,9 +171,7 @@ echo "#################### Start NEMO pre-processing #################"
       cp_dada
     else
       for current_year in `seq $(( 10#$chunk_start_year -1 )) $(( 10#$chunk_stop_year +1 )) `; do
-        ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
-        [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
-
+        ## Access three years of forcing files, including the very first and very last year, for time interpolation.
         yearc=`expr ${current_year} | awk  '{printf "%04d",$1}'`
         fy=`expr ${yearc} - ${iaf_year_offset} | awk  '{printf "%04d",$1}'`
         yd=`expr ${iaf_loop_year} - ${iaf_year_offset}`
@@ -214,9 +211,7 @@ if [[ $config != "AMIP" ]]; then
       fi
       if [[ -n "$nemo_runoff" ]]; then # empty nemo_runoff means yearly files are not used. 
         for current_year in `seq $(( 10#$chunk_start_year -1 )) $(( 10#$chunk_stop_year +1 )) `; do
-          ## first and last year won't find the yyyy-1 and yyyy+1 (respectivelly).
-          [[ $current_year -lt run_start_year || $current_year -gt run_stop_year ]] && continue
-          
+          ## Access three years of forcing files, including the very first and very last year, for time interpolation.
           yearc=`expr ${current_year} | awk  '{printf "%04d",$1}'`
           fy=`expr ${yearc} - ${iaf_year_offset} | awk  '{printf "%04d",$1}'`
           yd=`expr ${iaf_loop_year} - ${iaf_year_offset}`
