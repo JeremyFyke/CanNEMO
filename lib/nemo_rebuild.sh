@@ -201,8 +201,10 @@ access in_${inrs} $inrs nocp=off
 cd in_${inrs}
 ln -sf ../rebuild_nemo.exe .
 # Figure out the last time step, which is needed for the rs tile names.
-nn_itend=$(cat rs_time.step)
-start_step=$(grep -m 1 -w nn_it000 rs_namelist_cfg | awk '{printf "%8.8d",$3 - 1}')
+time_step_file=$(find . -name *time.step) #for compatibility with config-canesm system
+nn_itend=$(cat ${time_step_file})
+namelist_file=$(find . -name *namelist_cfg) #for compatibility with config-canesm system
+start_step=$(grep -m 1 -w nn_it000 ${namelist_file} | awk '{printf "%8.8d",$3 - 1}')
 end_step=$(echo $nn_itend | awk '{printf "%8.8d",$1}')
 
 # The initial ice state files
