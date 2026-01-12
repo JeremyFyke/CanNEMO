@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, changeCoords, checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc
+from remap_functions.remap_utils import addCoords, changeCoords, checkMeshFile, cleanTmp, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -117,26 +117,25 @@ def rs_remap(args: Namespace) -> None:
 
     # find directory containing parent restart files
     # (this should be available through "imsi save-restarts"
-    filePath=np.array(sorted(glob.glob(os.path.join(args.parent_path,f'mc_{args.runid}_{args.run_start_year:04}_m{args.ic_ind+1:02}_nemors.*'))))
-    if len(filePath) > 1:
-        # do not want tiled files
-        iP = np.array(['tiled' not in fP for fP in filePath])
-        filePath=filePath[iP]
-    if len(filePath) > 1:
-        # only keep the highest suffix
-        sfxs=np.array([int(fP[-3::]) for fP in filePath])
-        iP = np.array([f'nemors.{max(sfxs):03}' in fP for fP in filePath])
-        filePath=filePath[iP]
-    if len(filePath) > 1:
-        # only keep the correct month
-        iP = np.array([f'm{args.ic_ind+1:02}_nemors' in fP for fP in filePath])
-        filePath=filePath[iP]
-    if len(filePath) != 1:
+    if os.path.isdir("./nemors"):
+      filePath=np.array(["./nemors"])
+    else:
+      filePath=np.array(sorted(glob.glob(f'mc_{args.runid}_*_nemors*')))
+      if len(filePath) > 1:
+          # do not want tiled files
+          iP = np.array(['tiled' not in fP for fP in filePath])
+          filePath=filePath[iP]
+      if len(filePath) > 1:
+          # only keep the highest suffix
+          sfxs=np.array([int(fP[-3::]) for fP in filePath])
+          iP = np.array([f'nemors.{max(sfxs):03}' in fP for fP in filePath])
+          filePath=filePath[iP]
+      if len(filePath) > 1:
+          # only keep the correct month
+          iP = np.array([f'm{args.ic_ind+1:02}_nemors' in fP for fP in filePath])
+          filePath=filePath[iP]
+      if len(filePath) != 1:
         sys.exit('No restart files found!')
-
-    # create restart directory
-    rs_tmp=filePath[0][0:-3]
-    os.makedirs(rs_tmp,exist_ok=True) 
 
     # loop through different restart file types
     for tT in ['restart','restart_ice','restart_trc']:
@@ -192,7 +191,10 @@ def rs_remap(args: Namespace) -> None:
     # remove remaining intermediate files
     cleanTmp("*.tmp.*nc*")
 
+    # create restart directory
+    rs_tmp=f"mc_{args.runid}_{min(args.years):04}_m{args.ic_ind+1:02}_nemors"
+    os.makedirs(rs_tmp,exist_ok=True) 
     # move restart files to mc directory
-    subproc(f"mv {outFile.replace('TYPE','restart*')}.nc {rs_tmp}/")
+    subscript(f"mv {outFile.replace('TYPE','restart*')}.nc {rs_tmp}/")
 
     return
