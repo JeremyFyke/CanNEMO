@@ -533,7 +533,7 @@ def fillMiss2(inFile: str, outFile: str) -> None:
 
     return
 
-def setMiss2nn(infile: str, outFile: str) -> None:
+def setMiss2nn(inFile: str, outFile: str) -> None:
     """
     Use cdo setmisstonn to fill any gaps in file.
 

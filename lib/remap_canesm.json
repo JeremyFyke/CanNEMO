@@ -1,4 +1,5 @@
 {
+ "runid": "RUNID",
  "type": 0,
  "years": [0, 1],
  "iaf_year_offset": null,
@@ -9,7 +10,7 @@
  "parent_experiment": "piControl",
  "parent_grid": null,
  "outfile": null,
- "meshfile": "CREG_NEMO4_domain_meshfile_forRemapping.nc",
+ "meshfile": "domain_cfg.nc",
  "bdyFile": null,
  "forcing": "CanESM",
  "ic_ind": 0,
