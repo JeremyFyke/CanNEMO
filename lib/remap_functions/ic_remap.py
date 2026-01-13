@@ -161,7 +161,8 @@ def rs_remap(args: Namespace) -> None:
         selBox(-180,180,np.nanmax([-90,bS-args.Xdeg]),np.nanmin([90,bN+args.Xdeg]),f"{outFile.replace('TYPE',tT)}.atts.tmp.nc",f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc")
         
         # fill any gaps in the sliced srcFile (two iterations)
-        fillMiss2(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
+        #fillMiss2(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
+        setMiss2nn(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
 
         # remap to child grid
         remap("grd.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc", f"{outFile.replace('TYPE',tT)}.remapped.tmp.nc")
@@ -194,7 +195,8 @@ def rs_remap(args: Namespace) -> None:
     # create restart directory
     rs_tmp=f"mc_{args.runid}_{min(args.years):04}_m{args.ic_ind+1:02}_nemors"
     os.makedirs(rs_tmp,exist_ok=True) 
-    # move restart files to mc directory
-    subscript(f"mv {outFile.replace('TYPE','restart*')}.nc {rs_tmp}/")
+    # move restart files to mc directory with expected file format
+    for tT in ['restart','restart_ice','restart_trc']:
+      subscript(f"mv {outFile.replace('TYPE',tT)}.nc {rs_tmp}/{args.runid}_00000000_{tT}.nc")
 
     return
