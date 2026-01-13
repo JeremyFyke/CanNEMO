@@ -117,10 +117,10 @@ def rs_remap(args: Namespace) -> None:
 
     # find directory containing parent restart files
     # (this should be available through "imsi save-restarts"
-    if os.path.isdir("./nemors"):
+    if os.path.islink("./nemors") or os.path.isdir("./nemors"):
       filePath=np.array(["./nemors"])
     else:
-      filePath=np.array(sorted(glob.glob(f'mc_{args.runid}_*_nemors*')))
+      filePath=np.array(sorted(glob.glob(f'${RUNPATH}/mc_{args.runid}_*_nemors*')))
       if len(filePath) > 1:
           # do not want tiled files
           iP = np.array(['tiled' not in fP for fP in filePath])
@@ -140,7 +140,8 @@ def rs_remap(args: Namespace) -> None:
     # loop through different restart file types
     for tT in ['restart','restart_ice','restart_trc']:
         # ensure coordinates are correctly assigned to variable metadata (for remapping)
-        rsFile=glob.glob(os.path.join(filePath[0],f"{args.parent_name}*_{tT}.nc"))[0]
+        rsFile=glob.glob(os.path.join(filePath[0],f"*_{tT}.nc"))[0]
+        print(f"Remapping {rsFile}")
         changeCoords(rsFile,f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
 
         # loop through variables in file and assign coordinates as appropriate
