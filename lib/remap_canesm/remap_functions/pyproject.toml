@@ -1,0 +1,12 @@
+# pyproject.toml
+
+[project]
+name = "dada-env"
+version="0.10"
+description = "Environment to run DADA pre-processing."
+dependencies = [
+    "netcdf4",
+    "numpy",
+    "pandas",
+    "scipy",
+    "xarray"]
