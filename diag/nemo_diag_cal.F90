@@ -320,7 +320,7 @@ CONTAINS
       ! coeft=1035*4000/(365*24*3600)=0.13127854    ! LIM2
       coeft=rho0*4000/(365*24*3600)
       ! coefs=1035/(1000*365*24*3600)=3.3*e-8       ! LIM2
-      coefs=rho0/(1000*365*24*3600)=3.3*e-8
+      coefs=rho0/(1000*365*24*3600)
       !WRITE(*,*) 'tnp & tnc & snp & snc & e3t, tmask'
       !WRITE(*,*) tnp(144,45,1), tnc(144,45,1), snp(144,45,1), snc(144,45,1), e3t(144,45,1), tmask(144,45,1)
       opottemptend(:,:,:,l) = ( tnc(:,:,:) - tnp(:,:,:) ) * e3t(:,:,:,l*12) * tmask(:,:,:) * coeft
