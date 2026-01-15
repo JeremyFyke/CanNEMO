@@ -21,7 +21,7 @@ MODULE nemo_diag_cal
    PUBLIC cmip6_msftbarot             ! Called by nemo_diag.F90
    PUBLIC cmip6_tstend                ! Called by nemo_diag.F90
 
-   REAL, PARAMETER :: rho0 = 1035.    ! LIM (1026. if CICE)
+   REAL, PARAMETER :: rho0 = 1026.    ! SI3 (1035. if LIM2)
 
 CONTAINS
 
@@ -317,10 +317,10 @@ CONTAINS
       !! Compute T & S tendencies
       !!-------------------------
       ! rhozero=1035 kg/m3; cpocean=4000 J/(kgC)
-      ! coeft=1035*4000/(365*24*3600)=0.13127854
-      coeft = 0.13127854
-      ! coefs=1035/(1000*365*24*3600)=3.3*e-8
-      coefs = 3.3e-8
+      ! coeft=1035*4000/(365*24*3600)=0.13127854    ! LIM2
+      coeft=rho0*4000/(365*24*3600)
+      ! coefs=1035/(1000*365*24*3600)=3.3*e-8       ! LIM2
+      coefs=rho0/(1000*365*24*3600)=3.3*e-8
       !WRITE(*,*) 'tnp & tnc & snp & snc & e3t, tmask'
       !WRITE(*,*) tnp(144,45,1), tnc(144,45,1), snp(144,45,1), snc(144,45,1), e3t(144,45,1), tmask(144,45,1)
       opottemptend(:,:,:,l) = ( tnc(:,:,:) - tnp(:,:,:) ) * e3t(:,:,:,l*12) * tmask(:,:,:) * coeft
