@@ -74,7 +74,7 @@ CONTAINS
       !!!!!!!!!! CMOC subroutines
       !!----------------------------------------------------------------------
       !
-  SUBROUTINE trc_sink0( pwsink, psinkflx, Kbb, Kmm, jp_tra )
+  SUBROUTINE trc_sink0( kt, pwsink, psinkflx, Kbb, Kmm, jp_tra )
       !!---------------------------------------------------------------------
       !!                     ***  ROUTINE trc_sink0  ***
       !!
@@ -88,7 +88,7 @@ CONTAINS
       !
       INTEGER , INTENT(in   )                         ::   jp_tra    ! tracer index index      
       REAL(wp), INTENT(in   ), DIMENSION(jpi,jpj,jpk) ::   pwsink    ! sinking speed
-      INTEGER, INTENT(in) ::   Kbb, Kmm  ! time level indices
+      INTEGER, INTENT(in) ::   kt, Kbb, Kmm  ! time level indices
       REAL(wp), INTENT(inout), DIMENSION(jpi,jpj,jpk) ::   psinkflx  ! sinking fluxe
       !!
       INTEGER  ::   ji, jj, jk, jn
@@ -98,7 +98,7 @@ CONTAINS
       !
       IF( ln_timing )  CALL timing_start('trc_sink0')
       !
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*) 'trc_sink0:'
         WRITE(numout,*) 'on tracer ', TRIM( ctrcnm(jp_tra) )
@@ -219,7 +219,7 @@ CONTAINS
       !   Compute the sedimentation term using cmocsink2 for POC
       !   -----------------------------------------------------
       !
-      CALL trc_sink0( wsbio3, sinking, Kbb, Kmm , jqpoc )
+      CALL trc_sink0( kt, wsbio3, sinking, Kbb, Kmm , jqpoc )
       !
       !     Calcite sinking flux
       !     --------------------------------------------------------------------
@@ -443,9 +443,9 @@ CONTAINS
       !   Compute the sedimentation term using canoesink2 for all the sinking particles
       !   -----------------------------------------------------
       !
-      CALL trc_sink0( wsbio3, sinking, Kbb, Kmm , jrpoc )
-      CALL trc_sink0( wsbio4, sinking2, Kbb, Kmm, jrgoc )
-      CALL trc_sink0( wscal , sinkcal, Kbb, Kmm , jrcal )
+      CALL trc_sink0( kt, wsbio3, sinking, Kbb, Kmm , jrpoc )
+      CALL trc_sink0( kt, wsbio4, sinking2, Kbb, Kmm, jrgoc )
+      CALL trc_sink0( kt, wscal , sinkcal, Kbb, Kmm , jrcal )
       !
       ! Bottom sedimentation of calcite. Dissolution IFF Omega_C<1
       !

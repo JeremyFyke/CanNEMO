@@ -89,21 +89,17 @@ CONTAINS
       REAL(wp), DIMENSION(jpi,jpj    ) :: zdepmoy, zetmp1, zetmp2
       REAL(wp), DIMENSION(jpi,jpj    ) :: zqsr100, zqsr_corr
       REAL(wp), DIMENSION(jpi,jpj,jpk) :: zpar, ze0, ze1, ze2, ze3, zchl3d
-      ! O Riche Sept 13th 2022
-      ! add an intermediate/working array to track total chla
-      ! regardless of the BGCM used.
       REAL(wp), DIMENSION(jpi,jpj,jpk) :: ztotchla
       !!---------------------------------------------------------------------
       !
       IF( ln_timing )   CALL timing_start('trc_opt')
       
-      IF( lwp ) WRITE(numout,*) 'trc_opt: PAR attenuation'
-      IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~'
-      IF( lwp ) WRITE(numout,*)
-      IF( lwp ) CALL FLUSH(numout)
-
-      ! O Riche Aug 16th 2022
-      ! knt/time splitting 
+      IF( lwp .AND. kt == nittrc000 ) THEN       
+                WRITE(numout,*) 'trc_opt: PAR attenuation'
+                WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~'
+                WRITE(numout,*)
+                CALL FLUSH(numout)
+      ENDIF
 
       !     Initialisation of variables used to compute PAR
       !     -----------------------------------------------
@@ -133,12 +129,14 @@ CONTAINS
       !
       ! Failsafe case
       IF( .NOT. ln_cmoc .AND. .NOT. ln_canoe) THEN
-        IF( lwp ) WRITE(numout,*) 'trc_opt: no CanBGC selected:'
-        IF( lwp ) WRITE(numout,*) 'prescribed 30-m e-folding chla'
-        IF( lwp ) WRITE(numout,*) 'as a place holder here.'
-        IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        IF( lwp ) WRITE(numout,*)
-        IF( lwp ) CALL FLUSH(numout)      
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                  WRITE(numout,*) 'trc_opt: no CanBGC selected:'
+                  WRITE(numout,*) 'prescribed 30-m e-folding chla'
+                  WRITE(numout,*) 'as a place holder here.'
+                  WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+                  WRITE(numout,*)
+                  CALL FLUSH(numout)      
+        ENDIF
         CALL trc_src2d( kt, js2d_chla )
         DO jk = 1, jpkm1
           ztotchla(:,:,jk) = src2d_dta(:,:,js2d_chla)*exp(-gdept(:,:,jk,Kmm)/30.)
@@ -146,37 +144,47 @@ CONTAINS
       ENDIF
       !
       IF( ln_cmoc ) THEN
-        IF( lwp ) WRITE(numout,*) 'trc_opt: CMOC selected:'
-        IF( lwp ) WRITE(numout,*) 'using CMOC chla-a tracer'
-        IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~'
-        IF( lwp ) WRITE(numout,*)
-        IF( lwp ) CALL FLUSH(numout)         
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                  WRITE(numout,*) 'trc_opt: CMOC selected:'
+                  WRITE(numout,*) 'using CMOC chla-a tracer'
+                  WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~'
+                  WRITE(numout,*)
+                  CALL FLUSH(numout)         
+        ENDIF
         IF( iom_use("NCHL") ) THEN
-          IF( lwp ) WRITE(numout,*), 'trc_opt: NCHL detected by iom_use S/R.'
-          IF( lwp ) WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jqnch, Kmm) values'
-          IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
-          IF( lwp ) WRITE(numout,*)
+          IF( lwp .AND. kt == nittrc000 ) THEN       
+                    WRITE(numout,*), 'trc_opt: NCHL detected by iom_use S/R.'
+                    WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jqnch, Kmm) values'
+                    WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
+                    WRITE(numout,*)
+          ENDIF
           ztotchla(:,:,:) = tr(:,:,:,jqnch, Kmm)        
       ENDIF
       ENDIF
       IF( ln_canoe ) THEN
-        IF( lwp ) WRITE(numout,*) 'trc_opt: CanOE selected:'
-        IF( lwp ) WRITE(numout,*) 'using both CanOE chla-a tracers'
-        IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        IF( lwp ) WRITE(numout,*)
-        IF( lwp ) CALL FLUSH(numout)       
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                  WRITE(numout,*) 'trc_opt: CanOE selected:'
+                  WRITE(numout,*) 'using both CanOE chla-a tracers'
+                  WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+                  WRITE(numout,*)
+                  CALL FLUSH(numout)       
+        ENDIF
         IF( iom_use("NCHL") ) THEN
-          IF( lwp ) WRITE(numout,*), 'trc_opt: NCHL detected by iom_use S/R.'
-          IF( lwp ) WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jrnch, Kbb) values'
-          IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
-          IF( lwp ) WRITE(numout,*)        
+          IF( lwp .AND. kt == nittrc000 ) THEN       
+                    WRITE(numout,*), 'trc_opt: NCHL detected by iom_use S/R.'
+                    WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jrnch, Kbb) values'
+                    WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
+                    WRITE(numout,*)        
+          ENDIF
           ztotchla(:,:,:) = tr(:,:,:,jrnch, Kbb)
         ENDIF
         IF( iom_use("DCHL") ) THEN
-          IF( lwp ) WRITE(numout,*), 'trc_opt: DCHL detected by iom_use S/R.'
-          IF( lwp ) WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jrdch, Kbb) values'
-          IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
-          IF( lwp ) WRITE(numout,*)        
+          IF( lwp .AND. kt == nittrc000 ) THEN       
+                    WRITE(numout,*), 'trc_opt: DCHL detected by iom_use S/R.'
+                    WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jrdch, Kbb) values'
+                    WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
+                    WRITE(numout,*)        
+          ENDIF
           ztotchla(:,:,:) = ztotchla(:,:,:) + tr(:,:,:,jrdch, Kbb)
         ENDIF
       ENDIF
@@ -280,9 +288,11 @@ CONTAINS
       IF( ln_timing )  CALL timing_start('trc_opt_1band')
       !
       !
-      IF( lwp ) WRITE(numout,*) 'trc_opt_1band: PAR attenuation'
-      IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-      IF( lwp ) CALL FLUSH(numout)  
+      IF( lwp .AND. kt == nittrc000 ) THEN       
+                WRITE(numout,*) 'trc_opt_1band: PAR attenuation'
+                WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+                CALL FLUSH(numout)  
+      ENDIF
       !
       ALLOCATE( zetot(jpi,jpj,jpk), zparsw(jpi,jpj), ztotchla(jpi,jpj), STAT=ierr)
       IF( ierr > 0 )   CALL ctl_stop( 'STOP', 'trc_opt_1band: unable to allocate zetot' )
@@ -301,29 +311,34 @@ CONTAINS
       !
       ! Failsafe case
       IF ( .NOT. ln_cmoc .AND. .NOT. ln_canoe) THEN
-        IF( lwp ) WRITE(numout,*) 'trc_opt_1band: no CanBGC selected:'
-        IF( lwp ) WRITE(numout,*) 'prescribed 30-m e-folding chla'
-        IF( lwp ) WRITE(numout,*) 'as a place holder here.'
-        IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        IF( lwp ) WRITE(numout,*)
-        IF( lwp ) CALL FLUSH(numout)       
-        ! OR Jan 20th 2023
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                  WRITE(numout,*) 'trc_opt_1band: no CanBGC selected:'
+                  WRITE(numout,*) 'prescribed 30-m e-folding chla'
+                  WRITE(numout,*) 'as a place holder here.'
+                  WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+                  WRITE(numout,*)
+                  CALL FLUSH(numout)       
+        ENDIF
         ! Temporary changes to test PAR and PP starting off
         CALL trc_src2d( kt, js2d_chla )
         ztotchla(:,:) = src2d_dta(:,:,js2d_chla)
       ENDIF
       !
       IF ( ln_cmoc ) THEN
-        IF( lwp ) WRITE(numout,*) 'trc_opt_1band: CMOC selected:'
-        IF( lwp ) WRITE(numout,*) 'using CMOC chla-a tracer'
-        IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        IF( lwp ) WRITE(numout,*)
-        IF( lwp ) CALL FLUSH(numout)      
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                  WRITE(numout,*) 'trc_opt_1band: CMOC selected:'
+                  WRITE(numout,*) 'using CMOC chla-a tracer'
+                  WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+                  WRITE(numout,*)
+                  CALL FLUSH(numout)      
+        ENDIF
         IF( iom_use("NCHL") ) THEN
-          IF( lwp ) WRITE(numout,*), 'trc_opt_1band: NCHL detected by iom_use S/R.'
-          IF( lwp ) WRITE(numout,*), 'trc_opt_1band: ztotchla assigned current tr(:,:,1,jqnch, Kmm) values'
-          IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
-          IF( lwp ) WRITE(numout,*)
+          IF( lwp .AND. kt == nittrc000 ) THEN       
+                    WRITE(numout,*), 'trc_opt_1band: NCHL detected by iom_use S/R.'
+                    WRITE(numout,*), 'trc_opt_1band: ztotchla assigned current tr(:,:,1,jqnch, Kmm) values'
+                    WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
+                    WRITE(numout,*)
+          ENDIF
           ztotchla(:,:) = tr(:,:,1,jqnch, Kmm)  !!! OR Jan 23rd 2023 ! Only use the surface ztotchla values
           ! IF( .NOT. ln_rsttr .AND. kt <= nittrc000 + nn_dttrc) THEN
             ! ! OR Jan 20th 2023
@@ -337,23 +352,29 @@ CONTAINS
         ENDIF
       ENDIF
       IF( ln_canoe ) THEN
-        IF( lwp ) WRITE(numout,*) 'trc_opt_1band: CanOE selected:'
-        IF( lwp ) WRITE(numout,*) 'using both CanOE chla-a tracers'
-        IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        IF( lwp ) WRITE(numout,*)
-        IF( lwp ) CALL FLUSH(numout)
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                  WRITE(numout,*) 'trc_opt_1band: CanOE selected:'
+                  WRITE(numout,*) 'using both CanOE chla-a tracers'
+                  WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+                  WRITE(numout,*)
+                  CALL FLUSH(numout)
+        ENDIF
         IF( iom_use("NCHL") ) THEN
-          IF( lwp ) WRITE(numout,*), 'trc_opt_1band: NCHL detected by iom_use S/R.'
-          IF( lwp ) WRITE(numout,*), 'trc_opt_1band: ztotchla assigned current tr(:,:,1,jrnch, Kmm) values'
-          IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
-          IF( lwp ) WRITE(numout,*)
+          IF( lwp .AND. kt == nittrc000 ) THEN       
+                    WRITE(numout,*), 'trc_opt_1band: NCHL detected by iom_use S/R.'
+                    WRITE(numout,*), 'trc_opt_1band: ztotchla assigned current tr(:,:,1,jrnch, Kmm) values'
+                    WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
+                    WRITE(numout,*)
+          ENDIF
           ztotchla(:,:) = tr(:,:,1,jrnch, Kmm)  !!! OR Jan 23rd 2023 ! Only use the surface ztotchla values
         ENDIF
         IF( iom_use("DCHL") ) THEN
-          IF( lwp ) WRITE(numout,*), 'trc_opt_1band: DCHL detected by iom_use S/R.'
-          IF( lwp ) WRITE(numout,*), 'trc_opt_1band: ztotchla added current tr(:,:,1,jrdch, Kmm) values'
-          IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
-          IF( lwp ) WRITE(numout,*)
+          IF( lwp .AND. kt == nittrc000 ) THEN       
+                    WRITE(numout,*), 'trc_opt_1band: DCHL detected by iom_use S/R.'
+                    WRITE(numout,*), 'trc_opt_1band: ztotchla added current tr(:,:,1,jrdch, Kmm) values'
+                    WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
+                    WRITE(numout,*)
+          ENDIF
           ztotchla(:,:) = ztotchla(:,:) + tr(:,:,1,jrdch, Kmm)  !!! OR Jan 23rd 2023 ! Only use the surface ztotchla values   
         ENDIF
       ENDIF
