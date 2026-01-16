@@ -316,9 +316,9 @@ CONTAINS
       !!-------------------------
       !! Compute T & S tendencies
       !!-------------------------
-      ! rhozero=1035 kg/m3; cpocean=4000 J/(kgC)
+      ! rhozero=1026 kg/m3; cpocean=3991.86795711963 J/(kgC)
       ! coeft=1035*4000/(365*24*3600)=0.13127854    ! LIM2
-      coeft=rho0*4000/(365*24*3600)
+      coeft=rho0*3991.86795711963/(365*24*3600)
       ! coefs=1035/(1000*365*24*3600)=3.3*e-8       ! LIM2
       coefs=rho0/(1000*365*24*3600)
       !WRITE(*,*) 'tnp & tnc & snp & snc & e3t, tmask'
