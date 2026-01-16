@@ -174,7 +174,7 @@
             <field field_ref="sst"           name='tos'             level="0" /> <!-- (Oday*) -->
             <field field_ref="sst2"          name='tossq'           level="1" /> <!-- (Oday*) -->
             <field field_ref="sss"           name='sos'             level="0" /> <!-- (Oday*) -->
-            <field field_ref="zos"           name='zos'             level="0" /> <!-- (Oday*) -->
+            <field field_ref="sshdyn"        name='zos'             level="0" /> <!-- (Oday*) -->
             <field field_ref="sss2"          name='sossq'           level="9" /> <!-- (Oday*) -->
             <field field_ref="mldkz5"        name='omldamax'        level="9" operation="maximum" />
         </file>
