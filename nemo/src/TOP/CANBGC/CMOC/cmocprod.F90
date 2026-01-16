@@ -223,14 +223,12 @@ CONTAINS
         END DO
      END DO
      !
-     ! O Riche Sept 14th 2022
-     ! Can be uncommented when diagnostics below
-     ! have been added to xml definition files
-     zrfact2 = 1.e3 * qfact2r  ! conversion from mol L^-1 timestep^-1 into mol m^-3 s^-1
      
      IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
-          CALL iom_put( "PPPHY"   , zprorca (:,:,:)   * tmask_bgc_closea(:,:,:) )
+          zrfact2 = 2.e3 * qfact2r  ! conversion from mol L^-1 timestep^-1 to mol m^-3 s^-1
+          ! extra 2X is necessary because qfact=7200 for a 3600 s model time step
+          CALL iom_put( "PPPHY"   , zprorca (:,:,:)   * zrfact2 * tmask_bgc_closea(:,:,:) )
           CALL iom_put( "chlaP"   , zprochln(:,:,:)   * tmask_bgc_closea(:,:,:) )
           CALL iom_put( "photor"  , zprbio(:,:,:)     * tmask_bgc_closea(:,:,:) )
           CALL iom_put( "Mumax"   , zpislopead(:,:,:) * tmask_bgc_closea(:,:,:) )
@@ -304,7 +302,7 @@ CONTAINS
         WRITE(numout,*) ' Namelist parameters for phytoplankton growth, namcmocphy'
         WRITE(numout,*) ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
         WRITE(numout,*) '    Initial slope of the P-I curve            achl_cmoc    =', achl_cmoc
-        WRITE(numout,*) '    Maximum chlorophyll relaxation time       thm_cmoc     =', thm_cmoc
+        WRITE(numout,*) '    Maximum chlorophyll-to-carbon ratio       thm_cmoc     =', thm_cmoc
         WRITE(numout,*) '    Chlorophyll relaxation time               tau_cmoc     =', tau_cmoc
         WRITE(numout,*) '    Inverse of chlorophyll relaxation time    itau_cmoc    =', itau_cmoc
         WRITE(numout,*) '    Activation energy for growth              ep_cmoc      =', ep_cmoc
@@ -314,8 +312,8 @@ CONTAINS
         WRITE(numout,*) ' '
         WRITE(numout,*) ' Namelist parameters for phytoplankton growth, namcmocrr'
         WRITE(numout,*) ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        WRITE(numout,*) '    Classic Redfield C:N ratio                cnrr_cmoc    =', cnrr_cmoc
-        WRITE(numout,*) '    Classic Redfield N:C ratio                ncrr_cmoc    =', ncrr_cmoc
+        WRITE(numout,*) '    C:N Redfield ratio                        cnrr_cmoc    =', cnrr_cmoc
+        WRITE(numout,*) '    N:C Redfield ratio                        ncrr_cmoc    =', ncrr_cmoc
 
       ENDIF
       !

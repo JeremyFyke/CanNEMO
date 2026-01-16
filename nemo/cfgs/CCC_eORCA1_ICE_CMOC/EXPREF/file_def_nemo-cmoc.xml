@@ -109,7 +109,7 @@
           <field field_ref="EPCz"      name="EPCz"       level="0" />
           <field field_ref="GRAZZ"     name="GRAZZ"      level="0" />
           <field field_ref="Z2POC"     name="Z2POC"      level="0" />
-          <field field_ref="ZEXUD"     name="ZEXUD"      level="0" />
+          <field field_ref="ZEXCR"     name="ZEXCR"      level="0" />
           <field field_ref="ZMORT"     name="ZMORT"      level="0" />         
           <field field_ref="ZMORT2"    name="ZMORT2"     level="0" />         
                                         

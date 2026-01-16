@@ -470,7 +470,6 @@ that are available in the tidal-forcing implementation (see
       <!-- * variable relative to atmospheric pressure forcing : available with ln_apr_dyn -->
       <field id="apr"          long_name="Atmospheric pressure"  standard_name="atmospheric_pressure"   unit="Pa"        />
       <field id="ssh_ib"       long_name="Inverse barometer sea surface height"  standard_name="sea_surface_height_correction_due_to_air_pressure_at_low_frequency"   unit="m"        />
-      <field id="apr"       long_name="Sea surface height"  standard_name="atmospheric_pressure"   unit="Pa"        />
 
       <!-- *_oce variables available with ln_blk_clio or ln_blk_core -->
       <field id="rho_air"      long_name="Air density at 10m above sea surface"         standard_name="rho_air_10m"                                        unit="kg/m3" />

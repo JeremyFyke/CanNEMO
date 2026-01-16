@@ -97,7 +97,7 @@
        <field id="pO2"         long_name="pO2"                                    unit="atm"                 grid_ref="grid_T_2D" />
 
        <!-- CMOC PP diagnostics -->
-       <field id="PPPHY"       long_name="Primary production"                     unit="mol/L/ts"            grid_ref="grid_T_3D" />
+       <field id="PPPHY"       long_name="Primary production"                     unit="mol/m3/s"            grid_ref="grid_T_3D" />
        <field id="Mumax"       long_name="Phyto growth rate"                      unit="s^-1"                grid_ref="grid_T_3D" />
        <field id="LNnut"       long_name="Nitrogen limitation term in Nanophyto"  unit="-"                   grid_ref="grid_T_3D" />
        <field id="LNFe"        long_name="Iron limitation term in Nanophyto"      unit="-"                   grid_ref="grid_T_2D" />
@@ -108,8 +108,8 @@
        <field id="photor"      long_name="Photosynthetic rate"                    unit="s^-1"                grid_ref="grid_T_3D" />
 
        <!-- Temporary addition -->
-       <field id="MORTP"       long_name="Phyto mortality rate"                   unit="mol/L/ts"            grid_ref="grid_T_3D" />
-       <field id="REMNO3"      long_name="Nitrate remineralization rate/redet"    unit="mol/L/ts"            grid_ref="grid_T_3D" />
+       <field id="MORTP"       long_name="Phyto mortality rate"                   unit="mol/m3/s"            grid_ref="grid_T_3D" />
+       <field id="REMNO3"      long_name="Nitrate remineralization rate/redet"    unit="mol/m3/s"            grid_ref="grid_T_3D" />
        <!-- CMOC export diagnostics -->
        <field id="oomask"      long_name="Open ocean mask v. level>= 28/ ~150m"   unit="-"                   grid_ref="grid_T_2D" />
        <field id="EPC100"      long_name="Export of carbon particles at 100 m"    unit="mol/m2/s"            grid_ref="grid_T_2D" />
@@ -119,11 +119,11 @@
        <field id="Denit"       long_name="Water column denitrification"           unit="mol/m2/s"            grid_ref="grid_T_2D" />
           
        <field id="EPCz"        long_name="Export of carbon at all depths"         unit="mol/m2/s"            grid_ref="grid_T_3D" />
-       <field id="GRAZZ"       long_name="Zooplankton grazing"                    unit="mol/L/ts"            grid_ref="grid_T_3D" />
-       <field id="Z2POC"       long_name="Zooplankton excretion"                  unit="mol/L/ts"            grid_ref="grid_T_3D" />
-       <field id="ZEXUD"       long_name="Zooplankton exudation"                  unit="mol/L/ts"            grid_ref="grid_T_3D" />
-       <field id="ZMORT"       long_name="Zooplankton mortality (linear)"         unit="mol/L/ts"            grid_ref="grid_T_3D" />
-       <field id="ZMORT2"      long_name="Zooplankton mortality (quadratic)"      unit="mol/L/ts"            grid_ref="grid_T_3D" />
+       <field id="GRAZZ"       long_name="Zooplankton grazing"                    unit="mol/m3/s"            grid_ref="grid_T_3D" />
+       <field id="Z2POC"       long_name="Zooplankton faecal pellet production"   unit="mol/m3/s"            grid_ref="grid_T_3D" />
+       <field id="ZEXCR"       long_name="Zooplankton excretion of DIN"           unit="mol/m3/s"            grid_ref="grid_T_3D" />
+       <field id="ZMORT"       long_name="Zooplankton mortality (linear)"         unit="mol/m3/s"            grid_ref="grid_T_3D" />
+       <field id="ZMORT2"      long_name="Zooplankton mortality (quadratic)"      unit="mol/m3/s"            grid_ref="grid_T_3D" />
        
        <!-- Temporary addition -->
        <!-- Ideal Age Tracer (IAT) from TOP -->
