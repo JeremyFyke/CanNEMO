@@ -82,7 +82,7 @@ echo "#################### Start NEMO pre-processing #################"
 
   # Interannual forcing consideration
   if [[ $config == "ESM" ]]; then
-    echo config == "ESM" : no forcing files needed, fields from CanCPL
+    echo config == "ESM" : forcing fields from CanCPL, except TS reference data needed for thermal sea level rise
     # reference temerature and salinity for computing zostoga
     acc_cp tsrefdata.nc        $nemo_tsrefdata
   elif [[ $config == "OMIP" ]] && [[ $runmode == "CORE-NY" ]]; then
