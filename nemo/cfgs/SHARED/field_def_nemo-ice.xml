@@ -39,7 +39,7 @@
       <field id="icethic"      long_name="Sea-ice thickness"                                       standard_name="sea_ice_thickness"                         unit="m"    />
       <field id="snwthic"      long_name="Snow thickness"                                          standard_name="snow_thickness"                            unit="m"    />
       <field id="icebrv"       long_name="brine volume"                                                                                                      unit="%"    />
-      <field id="iceage"       long_name="ice age"                                                                                                           unit="days" detect_missing_value="true"/>
+      <field id="iceage"       long_name="ice age"                                                                                                           unit="days" />
       <field id="icehnew"      long_name="frazil ice collection thickness"                                                                                   unit="m"    />
       <field id="snwvolu"      long_name="snow volume"                                                                                                       unit="m"    />
       <field id="icefrb"       long_name="Sea-ice freeboard"                                       standard_name="sea_ice_freeboard"                         unit="m"    />
@@ -59,14 +59,14 @@
       <!-- heat -->
       <field id="icetemp"      long_name="Mean ice temperature"                                                                                              unit="degC" detect_missing_value="true" />
       <field id="snwtemp"      long_name="Mean snow temperature"                                                                                             unit="degC" detect_missing_value="true" />
-      <field id="icettop"      long_name="temperature at the ice surface"                                                                                    unit="degC" detect_missing_value="true" />
-      <field id="icetbot"      long_name="temperature at the ice bottom"                                                                                     unit="degC" detect_missing_value="true" />
-      <field id="icetsni"      long_name="temperature at the snow-ice interface"                                                                             unit="degC" detect_missing_value="true" />
+      <field id="icettop"      long_name="temperature at the ice surface"                                                                                    unit="degC" />
+      <field id="icetbot"      long_name="temperature at the ice bottom"                                                                                     unit="degC" />
+      <field id="icetsni"      long_name="temperature at the snow-ice interface"                                                                             unit="degC" />
       <field id="icehc"        long_name="ice heat content"                                                                                                  unit="J/m2" />
       <field id="snwhc"        long_name="snow heat content"                                                                                                 unit="J/m2" />
 
       <!-- salt -->
-      <field id="icesalt"      long_name="Sea ice salinity"                                                                                                  unit="g/kg"  detect_missing_value="true" />
+      <field id="icesalt"      long_name="Sea ice salinity"                                                                                                  unit="g/kg"  />
       <field id="icesalm"      long_name="Mass of salt in sea ice per area"                        standard_name="sea_ice_salt_mass"                         unit="kg/m2" />
 
       <!-- momentum (rheology) -->
@@ -352,8 +352,8 @@
       <!-- standard ice fields -->
       <field id="iceconc_cat"  long_name="Sea-ice concentration per category"                unit=""        />
       <field id="sncover_cat"  long_name="Sea-ice cover by snow in thickness categories"     unit="1"       detect_missing_value="true" />
-      <field id="icethic_cat"  long_name="Sea-ice thickness per category"                    unit="m"       detect_missing_value="true" />
-      <field id="snwthic_cat"  long_name="Snow thickness per category"                       unit="m"       detect_missing_value="true" />
+      <field id="icethic_cat"  long_name="Sea-ice thickness per category"                    unit="m"       />
+      <field id="snwthic_cat"  long_name="Snow thickness per category"                       unit="m"       />
       <field id="icesalt_cat"  long_name="Sea-Ice Bulk salinity per category"                unit="g/kg"    detect_missing_value="true" />
       <field id="icetemp_cat"  long_name="Ice temperature per category"                      unit="degC"    detect_missing_value="true" />
       <field id="snwtemp_cat"  long_name="Snow temperature per category"                     unit="degC"    detect_missing_value="true" />
