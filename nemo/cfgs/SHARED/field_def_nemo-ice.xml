@@ -203,6 +203,47 @@
       <!-- ================= -->
       <!-- Add-ons for SIMIP -->
       <!-- ================= -->
+
+      <!-- intermediary variables for intensive sea ice variables -->
+      <field id="iceconcm"                                      standard_name="iceconc_masked"                 unit=""  > iceconc * icemask   </field>
+      <field id="iceconcm05"                                    standard_name="iceconc_masked_05pct"           unit=""  > iceconc * icemask05 </field>
+      <field id="iceconcm15"                                    standard_name="iceconc_masked_15pct"           unit=""  > iceconc * icemask15 </field>
+
+      <field id="snwthic_iceconcm"                              standard_name="snwthic ice area masked"        unit="m" > snwthic * iceconcm </field>
+      <field id="icethic_iceconcm"                              standard_name="icethic ice area masked"        unit="m" > icethic * iceconcm </field>
+      <field id="utau_ai_iceconcm"                              standard_name="utau_ai ice area masked"                 > utau_ai * iceconcm </field>
+      <field id="vtau_ai_iceconcm"                              standard_name="vtau_ai ice area masked"                 > vtau_ai * iceconcm </field>
+      <field id="icettop_iceconcm"                              standard_name="icettop ice area masked"        unit="K" > (icettop + 273.15) * iceconcm </field>
+      <field id="uice_iceconcm"                                 standard_name="uice ice area masked"                    > uice * iceconcm </field>
+      <field id="vice_iceconcm"                                 standard_name="vice ice area masked"                    > vice * iceconcm </field>
+      <field id="icetsni_iceconcm"                              standard_name="icetsni ice area masked"        unit="K" > (icetsni + 273.15) * iceconcm </field>
+      <field id="icetbot_iceconcm"                              standard_name="icetbot ice area masked"        unit="K" > (icetbot + 273.15) * iceconcm </field>
+      <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"                  > iceage * iceconcm15 </field>
+      <field id="icesalt_iceconcm"                              standard_name="icesalt ice area masked"                 > icesalt * iceconcm </field>
+      <field id="icefrb_iceconcm"                               standard_name="icefrb ice area masked"                  > icefrb * iceconcm </field>
+      <!--  rjs000: icempnd_iceconcm, icemlid_iceconcm and sirdgthick_iceconcm are not validated; DR 1.2.2.2 asks for melt pond depht and ice lid thickness
+      <field id="icehpnd_iceconcm"                              standard_name="icehpnd ice area masked"       unit="m"  > icehpnd * iceconcm </field>
+      <field id="icehlid_iceconcm"                              standard_name="icelid ice area masked"        unit="m"  > icehlid * iceconcm * $rhow / $rhoic </field>
+      <field id="sirdgthick_iceconcm"                           standard_name="sirdgthick ice area masked"              > sirdgthick * iceconcm </field> rjs000: I cannot find it as iom output in SI3 -->
+      <!-- end of unvalidated intensive variables -->
+      <field id="vfxice_iceconcm"                               standard_name="vfxice ice area masked"                  > vfxice * iceconcm </field>
+      <field id="vfxsum_iceconcm"                               standard_name="vfxsum ice area masked"                  > vfxsum * iceconcm </field>
+      <field id="hfxsensib_iceconcm"                            standard_name="hfxsensib ice area masked"               > hfxsensib * iceconcm </field>
+      <field id="hfxcndtop_iceconcm"                            standard_name="hfxcndtop ice area masked"               > hfxcndtop * iceconcm </field>
+      <field id="hfxcndbot_iceconcm"                            standard_name="hfxcndbot ice area masked"               > hfxcndbot * iceconcm </field>
+      <field id="sfxice_iceconcm"                               standard_name="sfxice ice area masked"                  > sfxice * iceconcm </field>
+      <field id="utau_oi_iceconcm"                              standard_name="utau_oi ice area masked"                 > utau_oi * iceconcm </field>
+      <field id="vtau_oi_iceconcm"                              standard_name="vtau_oi ice area masked"                 > vtau_oi * iceconcm </field>
+      <field id="icestr_iceconcm"                               standard_name="icestr ice area masked"                  > icestr * iceconcm </field>
+      <field id="dssh_dx_iceconcm"                              standard_name="dssh_dx ice area masked"                 > dssh_dx * iceconcm </field>
+      <field id="dssh_dy_iceconcm"                              standard_name="dssh_dy ice area masked"                 > dssh_dy * iceconcm </field>
+      <field id="corstrx_iceconcm"                              standard_name="corstrx ice area masked"                 > corstrx * iceconcm </field>
+      <field id="corstry_iceconcm"                              standard_name="corstry ice area masked"                 > corstry * iceconcm </field>
+      <field id="intstrx_iceconcm"                              standard_name="intstrx ice area masked"                 > intstrx * iceconcm </field>
+      <field id="intstry_iceconcm"                              standard_name="intstry ice area masked"                 > intstry * iceconcm </field>
+      <field id="icevel_iceconcm"                               standard_name="icevel ice area masked"                  > icevel * iceconcm </field>
+
+
       <field id="icemass_cmip" long_name="Sea-ice mass per area"                                   standard_name="sea_ice_amount"                          detect_missing_value="true" unit="kg/m2"  > icemass * icemask    </field>
       <field id="icethic_cmip" long_name="Sea-ice thickness"                                       standard_name="sea_ice_thickness"                       detect_missing_value="true" unit="m"      > icethic * icemask05  </field>
       <field id="snwmass_cmip" long_name="Snow mass per area"                                      standard_name="liquid_water_content_of_surface_snow"    detect_missing_value="true" unit="kg/m2"  > snwmass * icemask    </field>
@@ -331,6 +372,12 @@
       <field id="snwhc_cat"    long_name="snow heat content per category"                    unit="J/m2" />
 
       <!-- Add-ons for SIMIP -->
+
+      <!-- intermediary variables for intensive sea ice variables -->
+      <field id="iceconc_catm"                                  standard_name="sea_ice_area_fraction_per_category_masked"   unit=""  > iceconc_cat * icemask_cat  </field>
+      <field id="icethic_iceconc_catm"                          standard_name="icethic_cat ice area masked"                 unit="m" > icethic_cat * iceconc_catm </field>
+      <field id="snwthic_iceconc_catm"                          standard_name="snwthic_cat ice area masked"                 unit="m" > snwthic_cat * iceconc_catm </field>
+
       <field id="iceconc_cat_cmip"     long_name="Sea-ice area fractions in thickness categories"  standard_name="sea_ice_area_fraction_over_categories" detect_missing_value="true" unit=""   > iceconc_cat      * icemask_cat  </field>
       <field id="sncover_cat_cmip"     long_name="Sea-ice cover by snow in thickness categories"   standard_name="sea_ice_area_fraction_over_categories" detect_missing_value="true" unit=""   > sncover_cat*100. * icemask_cat</field>
       <field id="icethic_cat_cmip"     long_name="Sea-ice thickness in thickness categories"       standard_name="sea_ice_thickness_over_categories"     detect_missing_value="true" unit="m"  > icethic_cat      * icemask_cat  </field>
