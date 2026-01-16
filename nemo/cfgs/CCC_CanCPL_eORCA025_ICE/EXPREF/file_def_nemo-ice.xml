@@ -74,7 +74,7 @@
        <field field_ref="dmisub"           name="sidmassevapsubl"   level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmisum"           name="sidmassmelttop"    level="2"  /> <!-- (SImon*) -->
        <field field_ref="dmibom"           name="sidmassmeltbot"    level="2"  /> <!-- (SImon*) -->
-       <!-- <field field_ref="dmilam"           name="sidmassmeltlat"    level="2"  /> <!-- (SImon) <!-- Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmilam"           name="sidmassmeltlat"    level="2"  /> <!-- (SImon) <!-- Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmssub"           name="sndmasssubl"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmsdyn"           name="sndmassdyn"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmsssi"           name="sndmasssi"         level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
@@ -82,7 +82,7 @@
        <field field_ref="hfxsensib_cmip"        name="siflsensupbot"     level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="hfxcndtop_cmip"        name="siflcondtop"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="hfxcndbot_cmip"        name="siflcondbot"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <!-- In SIMIP, but not in field_def, NL : sndmasswindrif,siflswdtop,siflswutop,siflswdbot,sifllwdtop,sifllwutop,siflsenstop,sifllatstop,sipr,sfdsi,siflsaltbot -->
+       <!-- In SIMIP, but not in field_def, NL : sndmasswindrif,siflswdtop,siflswutop,siflswdbot,sifllwdtop,sifllwutop,siflsenstop,sifllatstop,sipr,siflsaltbot -->
         <!-- sea-ice dynamics -->
        <field field_ref="icevel_cmip"      name="sispeed"           level="1"  /> <!-- (SImon*) -->
        <field field_ref="utau_oi"          name="sistrxubot"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
