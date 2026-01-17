@@ -41,32 +41,34 @@
           <field field_ref="O_QsrMix"         name="O_QsrMix"       level="0" /> <!-- only rtd -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <field field_ref="Age"              name="Age"            level="0" />
-	      <field field_ref="runoffs"          name="friver"         level="0" />	  
-	      <field field_ref="ahmtc_2d"         name="ahmtc2d"        level="0" operation="once" />
-
+          <field field_ref="runoffs"          name="friver"         level="1" />
+          <field field_ref="ahmtc_2d"         name="ahmtc2d"        level="0" operation="once" />
         </file>
+
         <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
           <field field_ref="uoce"        name="uo"       level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
           <field field_ref="uoce_eiv"    name="uoce_eiv" level="0" /> <!-- only rtd -->
           <field field_ref="utau"        name="tauuo"    level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
-	      <field field_ref="e3u"         name="e3u"      level="0" /> <!-- only rtd -->
-	      <field field_ref="aeiu_2d"     name="aeiu2d"   level="0" />
-	      <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="0" operation="once" />
+          <field field_ref="e3u"         name="thkcelluo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
+          <field field_ref="aeiu_2d"     name="aeiu2d"   level="0" />
+          <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="0" operation="once" />
           <!-- <field field_ref="xatrp"            name="xatrp"         level="2"  /> --> <!-- (SImon*) Used for siareaacrossline in diag -->
           <!-- <field field_ref="xmtrpice"         name="xmtrpice"      level="2"  /> --> <!-- (SImon*) Used for simassacrossline in diag (i-direction not needed)-->
           <!-- <field field_ref="xmtrpsnw"         name="xmtrpsnw"      level="2"  /> --> <!-- (SImon*) Used for snmassacrossline in diag (i-direction not needed)-->
         </file>
+
         <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
           <field field_ref="voce"        name="vo"       level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
           <field field_ref="voce_eiv"    name="voce_eiv" level="0" /> <!-- only rtd -->
           <field field_ref="vtau"        name="tauvo"    level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
-	      <field field_ref="e3v"         name="e3v"      level="0" /> <!-- only rtd -->
-	      <field field_ref="aeiv_2d"     name="aeiv2d"   level="0" />
-	      <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="0" operation="once" />
+          <field field_ref="e3v"         name="thkcellvo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
+          <field field_ref="aeiv_2d"     name="aeiv2d"   level="0" />
+          <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="0" operation="once" />
           <field field_ref="yatrp"            name="yatrp"         level="2"  /> <!-- (SImon*) Used for siareaacrossline in diag -->
           <field field_ref="ymtrpice"         name="ymtrpice"      level="2"  /> <!-- (SImon*) Used for simassacrossline in diag -->
           <field field_ref="ymtrpsnw"         name="ymtrpsnw"      level="2"  /> <!-- (SImon*) Used for snmassacrossline in diag -->
         </file>
+
         <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
           <field field_ref="woce"        name="wo"        level="0" /> <!-- (Omon) -->
           <field field_ref="woce_eiv"    name="woce_eiv"  level="0" />  <!-- only rtd -->
@@ -93,7 +95,6 @@
           <field field_ref="rain_ao_cea"      name="prra"        level="9" /> <!-- (Omon*) not in CMIP7 -->
           <field field_ref="qsr"              name="rsntds"      level="2" /> <!-- (Omon*) -->
           <!-- <field field_ref=""             name="wfonocorr"    level="1" /> --> <!-- (Omon*) not avaialblein in NEMO4 (need to code it?) -->
-          <field field_ref="runoffs"          name="friver"      level="2" /> <!-- (Omon*) -->
           <field field_ref="qlw_oce"          name="rlntds"      level="2" /> <!-- (Omon*) Not in CMIP6 but available in NEMO4 -->
           <field field_ref="qla_oce"          name="hflso"       level="2" /> <!-- (Omon*) Not in CMIP6 but available in NEMO4 -->
           <field field_ref="qsb_oce"          name="hfsso"       level="9" /> <!-- (Omon*) Not in CMIP7 but available in NEMO4 -->
@@ -156,6 +157,7 @@
           <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="0"  /> <!-- for analysis -->
           <field field_ref="zosrf"       name="znlsrf"        grid_ref="grid_ptr_T_3D"  level="0"  /> <!-- for analysis -->
         </file>
+
         <file id="file42" name_suffix="_strait_oce" description="transport variables through straits" >
           <!-- <field field_ref="masstr_strait"    name="mfo"         level="1" /> --> <!-- (Omon)  maskMFO_* does not exist in field_def_neo-oce -->
         </file>
@@ -163,45 +165,55 @@
       </file_group>
 
 
-      <file_group id="3h"  output_freq="3h"  enabled=".TRUE."> <!-- real yearly files -->
-        <file id="file20" name_suffix="_grid_T_ar6" description="ocean T grid variables">
+      <file_group id="3h"  output_freq="3h"  enabled=".TRUE."> <!-- real 3 hourly files -->
+        <file id="file30" name_suffix="_grid_T_ar6" description="ocean T grid variables">
           <field field_ref="sst"              name="tos"            level="1" /> <!-- (3hr*) -->
+          <field field_ref="runoffs"          name="friver"         level="1" /> <!-- (3hr*) -->
+          <field field_ref="qt_oce_ai"        name="hfds"           level="1" /> <!-- (3hr*) -->
+          <field field_ref="empmr"            name="wfo"            level="1" /> <!-- (3hr*) -->
+        </file>
+        <file id="file31" name_suffix="_grid_U_ar6" description="ocean U grid variables">
+          <field field_ref="utau"             name="tauuo"          level="1" /> <!-- (3hr*) -->
+        </file>
+        <file id="file32" name_suffix="_grid_V_ar6" description="ocean V grid variables">
+          <field field_ref="vtau"             name="tauvo"          level="1" /> <!-- (3hr*) -->
         </file>
       </file_group>
 
-      <file_group id="1d"  output_freq="1d"  enabled=".TRUE."> <!-- real yearly files -->
+      <file_group id="1d"  output_freq="1d"  enabled=".TRUE."> <!-- real daily files -->
         <file id="file21" name_suffix="_grid_T_ar6" description="ocean T grid variables">
-            <field field_ref="sst"           name='tos'             level="0" /> <!-- (Oday*) -->
-            <field field_ref="sst2"          name='tossq'           level="1" /> <!-- (Oday*) -->
-            <field field_ref="sss"           name='sos'             level="0" /> <!-- (Oday*) -->
-            <field field_ref="sshdyn"        name='zos'             level="0" /> <!-- (Oday*) -->
-            <field field_ref="sss2"          name='sossq'           level="9" /> <!-- (Oday*) -->
-            <field field_ref="mldkz5"        name='omldamax'        level="9" operation="maximum" />
+          <field field_ref="sst"           name='tos'             level="0" /> <!-- (Oday*) -->
+          <field field_ref="sst2"          name='tossq'           level="1" /> <!-- (Oday*) -->
+          <field field_ref="sss"           name='sos'             level="0" /> <!-- (Oday*) -->
+          <field field_ref="sshdyn"        name='zos'             level="0" /> <!-- (Oday*) -->
+          <field field_ref="sss2"          name='sossq'           level="9" /> <!-- (Oday*) -->
+          <field field_ref="mldr10_3"      name="mlotst"          level="1" /> <!-- (Oday*) -->
+          <field field_ref="mldkz5"        name='omldamax'        level="9" operation="maximum" />
         </file>
       </file_group>
 
       <file_group id="1y"  output_freq="1y"  enabled=".TRUE."> <!-- real yearly files -->
-        <file id="file31" name_suffix="_grid_T_ar6" description="ocean T grid variables">
-            <field field_ref="ttrd_xad"      name="ttrd_xad"        level="3" /> <!-- (Oyr*)+diag -->
-            <field field_ref="strd_xad"      name="strd_xad"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="ttrd_yad"      name="ttrd_yad"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="strd_yad"      name="strd_yad"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="ttrd_zad"      name="ttrd_zad"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="strd_zad"      name="strd_zad"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="ttrd_ldf"      name="ttrd_ldf"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="strd_ldf"      name="strd_ldf"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="ttrd_zdf"      name="ttrd_zdf"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="strd_zdf"      name="strd_zdf"        level="3" /> <!-- (Oyr*)+ diag -->
-            <field field_ref="ttrd_zdfp"     name="ttrd_zdfp"       level="3" /> <!-- (Oyr*) -->
-            <field field_ref="tnpeo"         name="tnpeo"           level="3" /> <!-- (Oyr*) -->
-            <field field_ref="somint"        name="somint"          level="3" /> <!-- (Oyr*) -->
-            <field field_ref="tosmint"       name="ocontempmint"    level="3" /> <!-- (Oyr*) -->
-            <field field_ref="volcello"                             level="1" /> <!-- (Oyr*) leave in for CMIP7 because Oyr.masscello not requested -->
-            <!-- <field field_ref="strd_zdfp"     name="osaltdiff"       level="3" /> --> <!-- (Oyr)  not avaialble in  NEMO4(need to code it?) -->
-            <!-- <field field_ref="ttrd_eiv"      name="opottemppadvect" level="3" /> --> <!-- (Oyr)  not avaialble in  NEMO4(need to code it?) -->
-            <!-- <field field_ref="strd_eiv"      name="osaltpadvect"    level="3" /> --> <!-- (Oyr) not avaialble in  NEMO4(need to code it?)  -->
-            <!-- <field field_ref="ttrd_qsr_li"   name="rsdoabsorb"      level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 -->
-            <!-- <field field_ref="eketrd_eiv"    name="tnkebto"       level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 --> 
+        <file id="file50" name_suffix="_grid_T_ar6" description="ocean T grid variables">
+          <field field_ref="ttrd_xad"      name="ttrd_xad"        level="3" /> <!-- (Oyr*)+diag -->
+          <field field_ref="strd_xad"      name="strd_xad"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_yad"      name="ttrd_yad"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_yad"      name="strd_yad"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_zad"      name="ttrd_zad"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_zad"      name="strd_zad"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_ldf"      name="ttrd_ldf"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_ldf"      name="strd_ldf"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_zdf"      name="ttrd_zdf"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_zdf"      name="strd_zdf"        level="3" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_zdfp"     name="ttrd_zdfp"       level="3" /> <!-- (Oyr*) -->
+          <field field_ref="tnpeo"         name="tnpeo"           level="3" /> <!-- (Oyr*) -->
+          <field field_ref="somint"        name="somint"          level="3" /> <!-- (Oyr*) -->
+          <field field_ref="tosmint"       name="ocontempmint"    level="3" /> <!-- (Oyr*) -->
+          <field field_ref="volcello"                             level="1" /> <!-- (Oyr*) leave in for CMIP7 because Oyr.masscello not requested -->
+          <!-- <field field_ref="strd_zdfp"     name="osaltdiff"       level="3" /> --> <!-- (Oyr)  not avaialble in  NEMO4(need to code it?) -->
+          <!-- <field field_ref="ttrd_eiv"      name="opottemppadvect" level="3" /> --> <!-- (Oyr)  not avaialble in  NEMO4(need to code it?) -->
+          <!-- <field field_ref="strd_eiv"      name="osaltpadvect"    level="3" /> --> <!-- (Oyr) not avaialble in  NEMO4(need to code it?)  -->
+          <!-- <field field_ref="ttrd_qsr_li"   name="rsdoabsorb"      level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 -->
+          <!-- <field field_ref="eketrd_eiv"    name="tnkebto"       level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 --> 
         </file>
         <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables">
           <field field_ref="areacello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
