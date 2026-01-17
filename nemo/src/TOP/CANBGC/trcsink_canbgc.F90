@@ -223,17 +223,6 @@ CONTAINS
       !
       !     Calcite sinking flux
       !     --------------------------------------------------------------------
-      ! Define an open ocean mask, based on where mbkt > nk_bal_cmoc == 28 (or as define in namelist)
-      oomask(:,:) = 0.0_wp
-      !
-      DO jj = 1, jpj
-         DO ji = 1,jpi
-            ikt = mbkt(ji,jj)
-            IF ( ikt > nk_bal_cmoc ) THEN
-               oomask(ji, jj) = 1.0_wp
-            ENDIF
-         ENDDO                                                               
-      ENDDO
       !
       ! The euphotic zone depth and inverse depth, used for computing averages.
       jk_eud_cmoc_p1 = jk_eud_cmoc+1  ! t-grid index below the mixed layer 

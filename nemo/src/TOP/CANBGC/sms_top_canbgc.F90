@@ -146,7 +146,7 @@ MODULE sms_top_canbgc
 
     INTEGER FUNCTION sms_top_alloc()
       !!----------------------------------------------------------------------
-      !!        *** ROUTINE sms_pisces_alloc ***
+      !!        *** ROUTINE sms_top_alloc ***
       !!----------------------------------------------------------------------
       USE lib_mpp , ONLY: ctl_stop
       USE iom
@@ -170,16 +170,11 @@ MODULE sms_top_canbgc
     !* CMOC PP terms/factors
       ALLOCATE( xlimnfecmoc(jpi,jpj)     , STAT=ierr(2))
 
-    !ALLOCATE( etotb(jpi,jpj,jpk), nelnb(jpi,jpj), heupb(jpi,jpj),    &
-    ! &       heup_01b(jpi,jpj) , STAT=ierr(3) )
-    ! &       heup_01b(jpi,jpj) , xksib(jpi,jpj)               ,  STAT=ierr(2) )
-  
       sms_top_alloc = MAXVAL( ierr )
                 !
       IF( sms_top_alloc /= 0 )   CALL ctl_stop( 'STOP', 'sms_top_alloc: failed to allocate arrays' ) 
                 !
-    ! OR Jan 19th 2023
-    ! default concentration (useful to flag the other layers when only trc_che_2D is used).
+    ! default [H+] for initialization
       qhi(:,:,:) = 1.e-9_wp
     !
     END FUNCTION sms_top_alloc
