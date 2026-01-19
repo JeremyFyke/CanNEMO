@@ -103,7 +103,7 @@
        <field field_ref="iceconc_cat_pct_cmip" name="siitdconc"     level="3"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="sncover_cat_cmip"     name="siitdsnconc"   level="3"  /> <!-- (SImon*) --> <!-- In SIMIP, coded in SI3, NL -->
        <field field_ref="icethic_cat_cmip"     name="siitdthick"    level="3"  freq_op="1mo" detect_missing_value="true" > @icethic_iceconc_catm / @iceconc_catm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="snwthic_cat_cmip"     name="siitdsnthick"  level="3"  freq_op="1mo" detect_missing_value="true" > @snwthic_iceconc_catm / @iceconc_catm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="snwthic_cat_cmip"     name="siitdsnthick"  level="3"  freq_op="1mo" detect_missing_value="true" > @snwthic_sncover_catm / @sncover_catm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- Integrated quantities -->
        <field field_ref="NH_iceextt"           name="siextentn"    level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="SH_iceextt"           name="siextents"    level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->

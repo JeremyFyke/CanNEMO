@@ -375,8 +375,9 @@
 
       <!-- intermediary variables for intensive sea ice variables -->
       <field id="iceconc_catm"                                  standard_name="sea_ice_area_fraction_per_category_masked"   unit=""  > iceconc_cat * icemask_cat  </field>
+      <field id="sncover_catm"                                  standard_name="snow_on_ice_per_category_masked"             unit=""  > sncover_cat * iceconc_catm </field>
       <field id="icethic_iceconc_catm"                          standard_name="icethic_cat ice area masked"                 unit="m" > icethic_cat * iceconc_catm </field>
-      <field id="snwthic_iceconc_catm"                          standard_name="snwthic_cat ice area masked"                 unit="m" > snwthic_cat * iceconc_catm </field>
+      <field id="snwthic_sncover_catm"                          standard_name="snwthic_cat ice area masked"                 unit="m" > snwthic_cat * sncover_catm </field>
 
       <field id="iceconc_cat_cmip"     long_name="Sea-ice area fractions in thickness categories"  standard_name="sea_ice_area_fraction_over_categories"                             unit=""   > iceconc_cat      * icemask_cat  </field>
       <field id="sncover_cat_cmip"     long_name="Sea-ice cover by snow in thickness categories"   standard_name="sea_ice_area_fraction_over_categories"                             unit=""   > sncover_cat*100. * icemask_cat</field>
