@@ -142,6 +142,8 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:,:), ALLOCATABLE :: theta_z, salt_z
 !     Global-mean T and S  (C, g/kg)) 
       REAL, DIMENSION(:), ALLOCATABLE :: tvol, svol 
+      REAL, DIMENSION(:), ALLOCATABLE :: sst_nh  ! Mean SST in the Northern Hemsiphere
+      REAL, DIMENSION(:), ALLOCATABLE :: sst_sh  ! Mean SST in the Southern Hemsiphere
 ! (3) Global surface fields 
       REAL, DIMENSION(:), ALLOCATABLE :: hgli    ! heat flux ice top surface (W/m2) 
       REAL, DIMENSION(:), ALLOCATABLE :: hglo    ! heat flux over open-ocean surface (W/m2) 
@@ -251,7 +253,7 @@ PROGRAM nemo_ocean_diag
          &      snow_ao(lm),snow_ai(lm), &
          &      hflx_qsr_tot_ave(lm), hflx_qns_tot_ave(lm),                       &
          &      hflx_qsr_ice_ave(lm), hflx_qns_ice_ave(lm),                       &
-         &      vol(lm),                                                          &
+         &      vol(lm), sst_nh(lm), sst_sh(lm),                                  &
          &      STAT=ierr(8))
 
          IF (MAXVAL(ierr) /=0) THEN
@@ -449,7 +451,9 @@ PROGRAM nemo_ocean_diag
       h_tran_20S(:)       = 0.0_dp
       h_tran_20NA(:)      = 0.0_dp
       h_tran_20SA(:)      = 0.0_dp
-      wind_work_so(:)      = 0.0_dp
+      wind_work_so(:)     = 0.0_dp
+      sst_nh(:)           = 0.0_dp
+      sst_sh(:)           = 0.0_dp
 
     ! ---------------------------- total area    
       tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_mask(:, :, 1)
@@ -528,7 +532,7 @@ PROGRAM nemo_ocean_diag
 
           CALL getvara ('volo', iou7, 1, (/l/), (/1/), vol(l), 1., 0.)
           CALL getvara ('thetaoga', iou7, 1, (/l/), (/1/), tvol(l), 1., 0.)
-          CALL getvara ('sogay', iou7, 1, (/l/), (/1/), svol(l), 1., 0.)
+          CALL getvara ('soga', iou7, 1, (/l/), (/1/), svol(l), 1., 0.)
           CALL getvara ('zosga', iou7, 1, (/l/), (/1/), sshglo(l), 1., 0.)
 
          ! Wind enery input
@@ -579,6 +583,16 @@ PROGRAM nemo_ocean_diag
                 &           , salt(:, :, k), imt, jmt               &
                 &           , km, salt_z(k,l), dvol, k)
           enddo
+
+          ! mean SST in NH
+          g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, lat2d(:,:)))
+          call area_ave_flx(e1t, e2t, g_mask, theta(:, :, 1), imt      &
+            &               , jmt, sst_nh(l), dum)
+
+          ! mean SST in SH
+          g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, -lat2d(:,:)))
+          call area_ave_flx(e1t, e2t, g_mask, theta(:, :, 1), imt      &
+            &               , jmt, sst_sh(l), dum)
 
     !---------------------------------------------------
     ! (2) Global surface fields (fluxes, SSH, etc...)  
@@ -1041,6 +1055,12 @@ PROGRAM nemo_ocean_diag
           call defvar ('Tz', iou, 2, (/id_z, id_time/), -1.e4                  &
      &        , 1.e4,' ', 'F', 'Temperature by level'                          &
      &        , 'Tz', 'k')
+
+          call defvar ('sst_nh', iou, 1, (/id_time/), 0., 1.e20, ' ', 'F'      &
+     &        , 'Mean SST in NH', 'sst_nh', 'k')
+
+          call defvar ('sst_sh', iou, 1, (/id_time/), 0., 1.e20, ' ', 'F'      &
+     &        , 'Mean SST in SH', 'sst_sh', 'k')
 !         Salt
           call defvar ('S', iou, 1, (/id_time/), -1.e4                         &
      &        , 1.e4,' ', 'F', 'Global mean ocean salinity'                    &
@@ -1260,6 +1280,8 @@ PROGRAM nemo_ocean_diag
 !       Temp
         call putvars ('T', iou, ntrec2, tvol(l), 1., 0.)
         call putvara ('Tz', iou, km, (/1, ntrec2/), (/km, 1/), theta_z(:, l), 1., 0.)
+        call putvars ('sst_nh', iou, ntrec2, sst_nh(l), 1., 0.)
+        call putvars ('sst_sh', iou, ntrec2, sst_sh(l), 1., 0.)
 !       Salt
         call putvars ('S', iou, ntrec2, svol(l), 1., 0.)
         call putvara ('Sz', iou, km, (/1, ntrec2/), (/km, 1/), salt_z(:, l), 1., 0.)

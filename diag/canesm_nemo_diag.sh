@@ -147,7 +147,8 @@ if [[ $output_level -ge 3 ]]; then
        access 1y_grid_t_ar6.nc mc_${runid}_${year}_m${fmon}_1y_grid_t_ar6.nc na
        if [ -s 1y_grid_t_ar6.nc ]; then
          chmod u+w $(readlink -f 1y_grid_t_ar6.nc)
-         ncks -A tstend.nc $(readlink -f 1y_grid_t_ar6.nc)
+         ncks -A $(readlink -f 1y_grid_t_ar6.nc)  tstend.nc     # this order makes tstend.nc get the time from 1y_grid_t_ar6.nc
+         cp tstend.nc $(readlink -f 1y_grid_t_ar6.nc)
          chmod u-w $(readlink -f 1y_grid_t_ar6.nc)
          release 1y_grid_t_ar6.nc
        else # 1y_grid_t_ar6 does not exist if jobs shorter than 12mo

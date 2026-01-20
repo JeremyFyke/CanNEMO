@@ -83,6 +83,7 @@ CONTAINS
       !!---------------------------------------------------------------------
       INTEGER  :: ji, jj, jk                                      ! loop indices 
       REAL(wp) :: zcompaph , ztortp , zrespp , zmortp , zfactch
+      REAL(wp) :: zrfact2
       ! O Riche Feb 8th 2023
       INTEGER  :: ierr    ! allocate error integer flag
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: rnresult         ! diag array
@@ -141,7 +142,8 @@ CONTAINS
       ! Remineralization diagnostics
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
-          CALL iom_put( "REMNO3", rnresult(:,:,:) * tmask_bgc_closea(:,:,:) )
+          zrfact2 = 2.e3 * qfact2r  ! conversion from mol L^-1 timestep^-1 to mol m^-3 s^-1
+          CALL iom_put( "REMNO3", rnresult(:,:,:) * zrfact2 * tmask_bgc_closea(:,:,:) )
        ENDIF
       ENDIF
       ! O Riche Feb 8th 2023      
@@ -279,6 +281,7 @@ CONTAINS
       REAL(wp) :: zcompaph, zcompazo, zcompach
       REAL(wp) :: zgrapoc
       REAL(wp) :: zgrazpcmoc
+      REAL(wp) :: zrfact2
       CHARACTER (len=25) :: charout
       !
       ! O Riche Feb 9th 2023
@@ -355,8 +358,8 @@ CONTAINS
                !
                ! O Riche Feb9th 2023
                zgrapoc0(ji,jj,jk)    = zgrazpcmoc                                   ! Grazing
-               zgrazpcmoc0(ji,jj,jk) = zgrapoc                                      ! Detritus to POC
-               mzn_cmoc0(ji,jj,jk)   = mzn_cmoc  * xstepb * tr(ji,jj,jk,jqzoo, Kbb)      ! exudation (nitrogen)
+               zgrazpcmoc0(ji,jj,jk) = zgrapoc                                      ! Unassimilated (detritus) fraction 
+               mzn_cmoc0(ji,jj,jk)   = mzn_cmoc  * xstepb * tr(ji,jj,jk,jqzoo, Kbb)      ! excretion (nitrogen)
                mzd_cmoc0(ji,jj,jk)   = mzd_cmoc  * xstepb * tr(ji,jj,jk,jqzoo, Kbb)      ! Linear mortality and below is quadratic mort.
                mz2_cmoc0(ji,jj,jk)   = ncrr_cmoc * xstepb * 1e3_wp * mz2_cmoc * tr(ji,jj,jk,jqzoo, Kbb) * tr(ji,jj,jk,jqzoo, Kbb)
                ! O Riche Feb9th 2023
@@ -369,18 +372,17 @@ CONTAINS
       ! Zooplanton diagnostics
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
-          CALL iom_put( "GRAZZ" , zgrapoc0(:,:,:)    * tmask_bgc_closea(:,:,:) )
-          CALL iom_put( "Z2POC" , zgrazpcmoc0(:,:,:) * tmask_bgc_closea(:,:,:) )
-          CALL iom_put( "ZEXUD" , mzn_cmoc0(:,:,:)   * tmask_bgc_closea(:,:,:) )
-          CALL iom_put( "ZMORT" , mzd_cmoc0(:,:,:)   * tmask_bgc_closea(:,:,:) )
-          CALL iom_put( "ZMORT2", mz2_cmoc0(:,:,:)   * tmask_bgc_closea(:,:,:) )
+          zrfact2 = 2.e3 * qfact2r  ! conversion from mol L^-1 timestep^-1 to mol m^-3 s^-1
+          CALL iom_put( "GRAZZ" , zgrapoc0(:,:,:)    * zrfact2 * tmask_bgc_closea(:,:,:) )
+          CALL iom_put( "Z2POC" , zgrazpcmoc0(:,:,:) * zrfact2 * tmask_bgc_closea(:,:,:) )
+          CALL iom_put( "ZEXCR" , mzn_cmoc0(:,:,:)   * zrfact2 * tmask_bgc_closea(:,:,:) )
+          CALL iom_put( "ZMORT" , mzd_cmoc0(:,:,:)   * zrfact2 * tmask_bgc_closea(:,:,:) )
+          CALL iom_put( "ZMORT2", mz2_cmoc0(:,:,:)   * zrfact2 * tmask_bgc_closea(:,:,:) )
        ENDIF
       ENDIF      
       !
-      ! O Riche Feb9th 2023
       DEALLOCATE( zgrapoc0 , zgrazpcmoc0            )
       DEALLOCATE( mzn_cmoc0, mzd_cmoc0  , mz2_cmoc0 )
-      ! O Riche Feb9th 2023
       !
       IF( sn_cfctl%l_prttrc )   THEN  ! print mean trends (used for debugging)
          WRITE(charout, FMT="('zoo')")
@@ -408,7 +410,6 @@ CONTAINS
       !!----------------------------------------------------------------------
       INTEGER ::   ios       ! Local integer
       ! <CMOC code OR 10/20/2015> CMOC namelist
-      ! O Riche October 28th 2022 ! move xthreshphy from namelist_pisces* to namelist_cmoc_ref
       NAMELIST/namcmoczoo/ rm_cmoc, kp_cmoc, ga_cmoc, mzn_cmoc, mzd_cmoc, mz2_cmoc, xthreshphy      
       ! <CMOC code OR 10/20/2015> CMOC namelist end 
 
@@ -459,6 +460,7 @@ CONTAINS
       !!---------------------------------------------------------------------
       INTEGER  :: ji, jj, jk                                      ! loop indices
       REAL(wp) :: zcompaph, ztortp, zrespp, zmortp, zfactch   ! working variables
+      REAL(wp) :: zrfact2
       ! O Riche Feb 8th 2023
       INTEGER  :: ierr    ! allocate error integer flag
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: mpresult         ! diag array
@@ -517,7 +519,8 @@ CONTAINS
       ! Mortality diagnostics
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
-          CALL iom_put( "MORTP" , mpresult(:,:,:) * tmask_bgc_closea(:,:,:) )
+          zrfact2 = 2.e3 * qfact2r  ! conversion from mol L^-1 timestep^-1 to mol m^-3 s^-1
+          CALL iom_put( "MORTP" , mpresult(:,:,:) * zrfact2 * tmask_bgc_closea(:,:,:) )
        ENDIF
       ENDIF
       ! O Riche Feb 8th 2023      
