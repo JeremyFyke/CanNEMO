@@ -4,6 +4,10 @@
 
 set -e
 
+# get iaf parameters
+eval $(grep "iaf_loop_year=" ${SEQ_EXP_HOME}/../config/imsi_get_input_files.sh)
+eval $(grep "iaf_year_offset=" ${SEQ_EXP_HOME}/../config/imsi_get_input_files.sh)
+
 # get loop parameters
 inner_loop_count=$(( number_of_model_internal_chunks / number_of_model_chunks ))
 for index in $(seq 1 $inner_loop_count); do
