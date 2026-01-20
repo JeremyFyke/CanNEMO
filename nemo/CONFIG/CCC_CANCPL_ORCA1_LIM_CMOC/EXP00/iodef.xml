@@ -484,6 +484,7 @@
             <field ref="sst2"          name='tossq'         description="square_of_sea_surface_temperature"        level="3" />
             <field ref="sss"           name='sos'           description="sea_surface_salinity"                     level="3" />
             <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="3" />
+            <field ref="ssh"           name="sossheig"      description="sea_surface_height_above_geoid"           level="3" />
             <field ref="mldkz5"        name='omldamax'      description="ocean_mixed_layer_thickness_defined_by_mixing_scheme" level="1" operation="t_max(X)" />
           </file>   
 
@@ -521,6 +522,13 @@
             <field ref="fr_iv"         name="fr_iv"          description="ice fraction at V point (C-grid)"         level="1" />
           </file>
         </group>
+
+        <!--
+..............................................    scalar   .................................................
+          -->
+        <file id="1d_scalar" name="auto" name_suffix="_ar6" description="ar6" >         <!-- scalar -->
+          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="1"  />
+        </file>   
 
       </group>                                                                   <!-- end of 1d files -->
 
