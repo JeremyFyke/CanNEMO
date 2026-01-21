@@ -11,9 +11,8 @@ MODULE sms_top_canbgc
         !!                     !                  circular dependency err. in make
         !!                  !  2022-11 (J. Christian) 2D and 3D carbon chem modes
         !!----------------------------------------------------------------------
-        USE par_oce
-        USE par_trc
-        USE oce_trc                       ! O Riche June 29th 2022: to be able to use numout file ID
+        USE trc
+        USE in_out_manager                           !* IO manager *
 
         IMPLICIT NONE
         PUBLIC
@@ -98,7 +97,7 @@ MODULE sms_top_canbgc
 
    CONTAINS
 
-    SUBROUTINE trc_xnegtr( jptra0 , jptra1, Kbb, Kmm, Krhs , qnegtr )
+    SUBROUTINE trc_xnegtr( kt, jptra0 , jptra1, Kbb, Kmm, Krhs , qnegtr )
       ! 
       ! Check the effect of the trend on the current array
       ! and if any tracer goes beyond zero reduce the time step
@@ -110,12 +109,12 @@ MODULE sms_top_canbgc
       USE trc, ONLY: tr
       !
       INTEGER,                          INTENT(in)    ::  jptra0, jptra1   !: tracer indices
-      INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
+      INTEGER, INTENT(in) ::   kt, Kbb, Kmm, Krhs  ! time level indices
       REAL(wp), DIMENSION(jpi,jpj,jpk), INTENT(inout) :: qnegtr
       INTEGER             ::  jn, ji, jj, jk   !: dummy loop indices
       REAL(wp)            ::  ztra
       !
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*), 'trc_xnegtr: correct offshooting tra trend array'
         WRITE(numout,*), 'by reducing the time step for all the tracers. '

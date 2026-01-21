@@ -89,7 +89,6 @@ CONTAINS
       ! assign an index in trc array for each extra CMOC prognostic variable
       DO jp = 1,jp_cmoc
        jn = jp + jp_bgc
-       write(numout,*) ctrcnm(jn)
        cltra = TRIM( ctrcnm(jn) ) !! OR Jan 19th 2023
        IF( cltra == 'POC'      )   jqpoc = jn      !: particulate organic carbon
        IF( cltra == 'PHY'      )   jqphy = jn      !: phyto carbon
