@@ -76,9 +76,11 @@
        <field field_ref="dmisum"           name="sidmassmelttop"    level="2"  /> <!-- (SImon*) -->
        <field field_ref="dmibom"           name="sidmassmeltbot"    level="2"  /> <!-- (SImon*) -->
        <field field_ref="dmilam"           name="sidmassmeltlat"    level="2"  /> <!-- (SImon) --> <!-- Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmssub"           name="sndmasssubl"       level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmsdyn"           name="sndmassdyn"        level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmsssi"           name="sndmasssi"         level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsspr"           name="sisndmasssnf"      level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsmel"           name="sisndmassmelt"     level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmssub"           name="sisndmasssubl"       level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsdyn"           name="sisndmassdyn"        level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsssi"           name="sisndmasssi"         level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
         <!-- heat balance -->
        <field field_ref="hfxsensib_cmip"   name="siflsensbot"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxsensib_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="hfxcndtop_cmip"   name="siflcondtop"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxcndtop_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
