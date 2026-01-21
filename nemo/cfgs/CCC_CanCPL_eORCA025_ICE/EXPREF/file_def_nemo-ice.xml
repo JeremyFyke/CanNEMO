@@ -80,7 +80,7 @@
        <field field_ref="dmsdyn"           name="sndmassdyn"        level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmsssi"           name="sndmasssi"         level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
         <!-- heat balance -->
-       <field field_ref="hfxsensib_cmip"   name="siflsensupbot"     level="2"     freq_op="1mo" detect_missing_value="true" > @hfxsensib_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="hfxsensib_cmip"   name="siflsensbot"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxsensib_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="hfxcndtop_cmip"   name="siflcondtop"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxcndtop_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="hfxcndbot_cmip"   name="siflcondbot"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxcndbot_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- In SIMIP, but not in field_def, NL : sndmasswindrif,siflswdtop,siflswutop,siflswdbot,sifllwdtop,sifllwutop,siflsenstop,sifllatstop,sipr,sfdsi,siflsaltbot -->
@@ -148,7 +148,7 @@
           <field field_ref="icetsni_cmip" name="sitempsnic"  level="2" freq_op="1d" detect_missing_value="true" > @icetsni_iceconcm / @iceconcm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
           <field field_ref="icetbot_cmip" name="sitempbot"   level="2" freq_op="1d" detect_missing_value="true" > @icetbot_iceconcm / @iceconcm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
           <!-- heat balance -->
-          <field field_ref="hfxsensib_cmip"   name="siflsensupbot"     level="2"  freq_op="1d" detect_missing_value="true" > @hfxsensib_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="hfxsensib_cmip"   name="siflsensbot"       level="2"  freq_op="1d" detect_missing_value="true" > @hfxsensib_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
           <field field_ref="hfxcndtop_cmip"   name="siflcondtop"       level="2"  freq_op="1d" detect_missing_value="true" > @hfxcndtop_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
           <field field_ref="hfxcndbot_cmip"   name="siflcondbot"       level="2"  freq_op="1d" detect_missing_value="true" > @hfxcndbot_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
           <!-- category-dependent fields -->

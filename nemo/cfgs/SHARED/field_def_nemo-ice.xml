@@ -684,7 +684,7 @@
       <field field_ref="dmsssi"           name="sndmasssi"        />
 
       <!-- heat balance -->
-      <field field_ref="hfxsensib"        name="siflsensupbot"    />
+      <field field_ref="hfxsensib"        name="siflsensbot"      />
       <field field_ref="hfxcndtop"        name="siflcondtop"      />
       <field field_ref="hfxcndbot"        name="siflcondbot"      />
 
