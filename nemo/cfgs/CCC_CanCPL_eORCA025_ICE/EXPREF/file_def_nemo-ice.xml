@@ -97,8 +97,8 @@
        <field field_ref="corstry"          name="siforcecorioly"    level="3"     freq_op="1mo" detect_missing_value="true" > @corstry_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="intstrx"          name="siforceintstrx"    level="3"     freq_op="1mo" detect_missing_value="true" > @intstrx_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="intstry"          name="siforceintstry"    level="3"     freq_op="1mo" detect_missing_value="true" > @intstry_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="normstr"          name="sistresave"       operation="instant"  level="3"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="sheastr"          name="sistremax"        operation="instant"  level="3"  /> <!-- (SImon*) --> <!-- Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="normstr"          name="sistressave"      operation="instant"  level="3"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="sheastr"          name="sistressmax"      operation="instant"  level="3"  /> <!-- (SImon*) --> <!-- Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="icediv"           name="sidivvel"         operation="instant"  level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="iceshe"           name="sishearvel"       operation="instant"  level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- In SIMIP, but not in field_def, NL : sidragbot,sidragtop -->
