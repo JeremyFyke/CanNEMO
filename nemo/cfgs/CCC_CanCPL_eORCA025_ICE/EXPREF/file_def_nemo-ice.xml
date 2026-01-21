@@ -71,7 +71,7 @@
        <field field_ref="dmidyn"           name="sidmassdyn"        level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmiopw"           name="sidmassgrowthwat"  level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmibog"           name="sidmassgrowthbot"  level="2"  /> <!-- (SImon*) -->
-       <field field_ref="dmisni"           name="sidmasssi"         level="2"  /> <!-- (SImon*) -->
+       <field field_ref="dmisni"           name="sidmassgrowthsi"   level="2"  /> <!-- (SImon*) -->
        <field field_ref="dmisub"           name="sidmassevapsubl"   level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="dmisum"           name="sidmassmelttop"    level="2"  /> <!-- (SImon*) -->
        <field field_ref="dmibom"           name="sidmassmeltbot"    level="2"  /> <!-- (SImon*) -->
