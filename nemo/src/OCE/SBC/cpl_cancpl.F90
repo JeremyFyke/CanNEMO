@@ -810,7 +810,7 @@ contains
      integer :: freq
      integer(kind=impi) :: rank, ierr
      integer :: idx, nwrds
-     integer :: verbose=3
+     integer :: verbose=0
      real(wp), dimension(Ni0glo,Nj0glo) :: global_array
      !!--------------------------------------------------------------------
 
@@ -953,7 +953,7 @@ contains
      integer :: ldbg=1
      integer :: freq, idx, nwrds
      integer(kind=impi) :: rank, ierr, sz, tag
-     integer :: verbose=1
+     integer :: verbose=0
      integer (kind=impi) :: status(MPI_status_size)
      type(FLD_CPL), pointer :: cpl_ptr
      real, dimension(Ni0glo,Nj0glo) :: global_array
@@ -1133,17 +1133,23 @@ contains
     integer, intent(in) :: isec
 
     type(cpl_vinfo_t) :: cpl_vinfo
+    integer(kind=impi) :: rank, ierr
+    integer :: verbose=1
 
       cpl_vinfo = find_cpl_vinfo( name="start_cpl2ocn" )
       if ( mod(isec,cpl_vinfo%freq) == 0 ) then
+        !---Determine the rank of the calling process in model_communicator
+        call mpi_comm_rank ( model_communicator, rank, ierr )
         !--- Receive cpl_time_string from the coupler
         !--- cpl_time_string is found in the com_cpl module
         call bcast_inter(cpl_time_string, cpl_master, "ocn")
         !--- Send elapsed coupler time in seconds from the coupler to the ocean
         !--- cpl_elapsed_time_secs is found in the com_cpl module
         call bcast_inter(cpl_elapsed_time_secs, cpl_master, "ocn")
-        write(numout,*)"isec=",isec,"  cpl_elapsed_time_secs=",cpl_elapsed_time_secs
-        call flush(numout)
+        if ( rank == ocn_master .and. verbose > 0 ) then
+          write(numout,*)"isec=",isec,"  cpl_elapsed_time_secs=",cpl_elapsed_time_secs
+          call flush(numout)
+        endif
       endif
   end subroutine query_start_cpl2ocn
 
