@@ -187,10 +187,9 @@ void CClientClientDHTTemplate<T,H>::computeIndexInfoMappingLevel(const CArray<si
   for (itIndex = itbIndex; itIndex != iteIndex; ++itIndex)
     sendIndexToClients(itIndex->first, (itIndex->second), sendNbIndexBuff[itIndex->first-groupRankBegin], commLevel, request);
 
-  
   if (request.size() > 0) {
-      std::vector<MPI_Status> status(request.size());
-      MPI_Waitall(request.size(), &request[0], &status[0]);
+    std::vector<MPI_Status> status(request.size());
+    MPI_Waitall(request.size(), &request[0], &status[0]);
   }
 
   CArray<size_t,1>* tmpGlobalIndex;
@@ -296,8 +295,8 @@ void CClientClientDHTTemplate<T,H>::computeIndexInfoMappingLevel(const CArray<si
   }
 
   if (requestOnReturn.size() > 0) {
-      std::vector<MPI_Status> statusOnReturn(requestOnReturn.size());
-      MPI_Waitall(requestOnReturn.size(), &requestOnReturn[0], &statusOnReturn[0]);
+    std::vector<MPI_Status> statusOnReturn(requestOnReturn.size());
+    MPI_Waitall(requestOnReturn.size(), &requestOnReturn[0], &statusOnReturn[0]);
   }
 
   Index2VectorInfoTypeMap indexToInfoMapping;
@@ -469,8 +468,8 @@ void CClientClientDHTTemplate<T,H>::computeDistributedIndex(const Index2VectorIn
     sendInfoToClients(itInfo->first, itInfo->second, sendNbInfo[itInfo->first-groupRankBegin], commLevel, request);
 
   if (request.size() > 0) {
-      std::vector<MPI_Status> status(request.size());
-      MPI_Waitall(request.size(), &request[0], &status[0]);
+    std::vector<MPI_Status> status(request.size());
+    MPI_Waitall(request.size(), &request[0], &status[0]);
   }
 
   Index2VectorInfoTypeMap indexToInfoMapping;

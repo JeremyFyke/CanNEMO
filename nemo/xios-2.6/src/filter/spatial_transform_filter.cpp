@@ -321,10 +321,10 @@ namespace xios
           currentBuff += countSize;
         }
       }
-
-      if (sendRecvRequest.size() > 0) {
-          std::vector<MPI_Status> status(sendRecvRequest.size());
-          MPI_Waitall(sendRecvRequest.size(), &sendRecvRequest[0], &status[0]);
+      if ( sendRecvRequest.size() > 0 )
+      {
+        std::vector<MPI_Status> status(sendRecvRequest.size());
+        MPI_Waitall(sendRecvRequest.size(), &sendRecvRequest[0], &status[0]);
       }
 
       dataCurrentDest.resize(*itNbListRecv);
