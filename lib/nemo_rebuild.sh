@@ -194,8 +194,9 @@ access $inrs $inrs nocp=off
 cp rebuild_nemo.exe ${inrs}/
 cd $inrs
 # Figure out the first/last time step, which is needed for the rs tile names.
-end_step=$(grep -m 1 -w nn_itend  rs_namelist_cfg | awk '{printf "%8.8d",$3}' )
-start_step=$(grep -m 1 -w nn_it000  rs_namelist_cfg | awk '{printf "%8.8d",$3}' )
+namelist_file=$(find . -name *namelist_cfg) #for compatibility with config-canesm system
+end_step=$(grep -m 1 -w nn_itend  ${namelist_file} | awk '{printf "%8.8d",$3}' )
+start_step=$(grep -m 1 -w nn_it000  ${namelist_file} | awk '{printf "%8.8d",$3}' )
 
 # The initial state files
 pfx=output.init
