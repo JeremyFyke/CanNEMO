@@ -66,14 +66,14 @@
         </file>
         <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
           <field field_ref="woce"        name="wo"        level="0" /> <!-- (Omon) -->
-	  <field field_ref="woce_eiv"    name="woce_eiv"  level="0" />  <!-- only rtd -->
-	  <field field_ref="avt"         name="avt"       level="0" />
-	  <field field_ref="av_tmx"      name="av_tmx"    level="9" />
-	  <field field_ref="av_wave"     name="av_wave"   level="0" />
-	  <field field_ref="emix_iwm"    name="emix_iwm"  level="9" />
-	  <field field_ref="av_ratio"    name="av_ratio"  level="9" />
-	  <field field_ref="bflx_iwm"    name="bflx_iwm"  level="9" />
-	  <field field_ref="pcmap_iwm"   name="pcmap_iwm" level="9" />
+          <field field_ref="woce_eiv"    name="woce_eiv"  level="0" />  <!-- only rtd -->
+          <field field_ref="avt"         name="avt"       level="0" />
+          <field field_ref="av_tmx"      name="av_tmx"    level="9" />
+          <field field_ref="av_wave"     name="av_wave"   level="0" />
+          <field field_ref="emix_iwm"    name="emix_iwm"  level="9" />
+          <field field_ref="av_ratio"    name="av_ratio"  level="9" />
+          <field field_ref="bflx_iwm"    name="bflx_iwm"  level="9" />
+          <field field_ref="pcmap_iwm"   name="pcmap_iwm" level="9" />
         </file>
           <!-- CMIP6 variables, started by NL, to be completed -->
         <file id="file15" name_suffix="_grid_T_ar6" description="ocean T grid variables">
@@ -130,6 +130,23 @@
           <field field_ref="masstot"          name="masso"       level="1" /> <!-- (Omon*) -->
           <field field_ref="saltot"           name="soga"        level="1" /> <!-- (Omon*) -->
 	  <field field_ref="sshthster"        name="zostoga"     level="0" /> <!-- (Omon*) reference state needs to be updated -->
+        </file>
+
+        <file id="file30" name_suffix="_icbvar" description="iceberg variables">
+          <field field_ref="berg_melt"          name="berg_melt"          level="9" /> 
+	  <field field_ref="berg_melt_qlat"     name="berg_melt_qlat"     level="9" />
+	  <field field_ref="berg_buoy_melt"     name="berg_buoy_melt"     level="9" />
+	  <field field_ref="berg_eros_melt"     name="berg_eros_melt"     level="9" />
+	  <field field_ref="berg_conv_melt"     name="berg_conv_melt"     level="9" />
+	  <field field_ref="berg_virtual_area"  name="berg_virtual_area"  level="9" />
+	  <field field_ref="bits_src"           name="bits_src"           level="9" />
+          <field field_ref="bits_melt"          name="bits_meltx"         level="9" />
+          <field field_ref="bits_mass"          name="bits_mass"          level="9" />
+          <field field_ref="berg_mass"          name="berg_mass"          level="9" />
+          <field field_ref="calving"            name="calving"            level="9" />
+          <field field_ref="berg_floating_melt" name="berg_floating_melt" level="9" />
+          <field field_ref="berg_real_calving"  name="berg_real_calving"  level="9" />
+          <field field_ref="berg_stored_ice"    name="berg_stored_ice"    level="9" />	  
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE." >
