@@ -183,8 +183,6 @@ CONTAINS
 
    SUBROUTINE canoe_alloc
       !!----------------------------------------------------------------------
-      !!                     ***  ROUTINE pisces_alloc  ***
-      !!
       !! ** Purpose :   Allocate all the dynamic arrays of CANOE 
       !!----------------------------------------------------------------------
       !

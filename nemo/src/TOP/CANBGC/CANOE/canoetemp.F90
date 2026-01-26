@@ -1,17 +1,12 @@
 MODULE canoetemp
    !!======================================================================
    !!                         ***  MODULE canoetemp  ***
-   !! TOP :   PISCES interpolation and computation of various accessory fields
+   !!        Calculate Arrhenius functions for temperature-dependence of biological rates
    !!======================================================================
    !! History :   1.0  !  2004-03 (O. Aumont) Original code
    !!             2.0  !  2007-12  (C. Ethe, G. Madec)  F90
    !!----------------------------------------------------------------------
    !
-   !!----------------------------------------------------------------------
-   !!   'key_canoe'?                                       CanOE
-   !!----------------------------------------------------------------------
-   !!   canoe_temp        :  interpolation and computation of various accessory fields
-   !!----------------------------------------------------------------------
    USE oce_trc         !  shared variables between ocean and passive tracers
    USE trc             !  passive tracers common variables 
    USE sms_canoe       !  CanOE basic arrays and parameters
@@ -32,7 +27,7 @@ MODULE canoetemp
    REAL(wp), PUBLIC ::  AEP        = -4500._wp         !:
    REAL(wp), PUBLIC ::  AEZ        = -4500._wp         !:
    REAL(wp), PUBLIC ::  AEZ2       = -4500._wp         !:
-   REAL(wp), PUBLIC ::  AER        = -4500._wp         !:
+   REAL(wp), PUBLIC ::  AER        = -6500._wp         !:
 
    !!----------------------------------------------------------------------
    !! NEMO/TOP 3.3 , NEMO Consortium (2010)

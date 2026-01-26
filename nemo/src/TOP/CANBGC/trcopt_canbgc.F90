@@ -1,7 +1,7 @@
 MODULE trcopt_canbgc
    !!======================================================================
    !!                         ***  MODULE trcopt  ***
-   !! TOP - PISCES : Compute the light availability in the water column
+   !! Compute the light availability in the water column
    !!======================================================================
    !! History :  1.0  !  2004     (O. Aumont) Original code
    !!            2.0  !  2007-12  (C. Ethe, G. Madec)  F90
@@ -12,9 +12,6 @@ MODULE trcopt_canbgc
    !!----------------------------------------------------------------------
    USE trc            ! tracer variables
    USE oce_trc        ! tracer-ocean share variables
-
-   ! USE sms_pisces   ! Source Minus Sink of PISCES
-   ! USE sms_bgcm     ! Source Minus Sink of BGCMs
 
    USE iom            ! I/O manager
    USE fldread        !  time interpolation
@@ -128,6 +125,9 @@ CONTAINS
       ! this assumes that chlorophyll can be max 2 sizes
       ! and netcdf variable names are either NCHL or DCHL
       ! and NCHL is common to both CMOC and CanOE.
+
+      ! earlier versions had an error where CMOC case had chlorophyll tracer indexed as jrnch instead of jqnch,
+      ! but this had no effect as this SR is not used routinely in CMOC (JRC 2025-08-26)
       !
       ! IFs can later be replaced by cpp key activation statements
       !
@@ -153,10 +153,10 @@ CONTAINS
         IF( lwp ) CALL FLUSH(numout)         
         IF( iom_use("NCHL") ) THEN
           IF( lwp ) WRITE(numout,*), 'trc_opt: NCHL detected by iom_use S/R.'
-          IF( lwp ) WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jrnch, Kmm) values'
+          IF( lwp ) WRITE(numout,*), 'trc_opt: ztotchla assigned current tr(:,:,:,jqnch, Kmm) values'
           IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'          
           IF( lwp ) WRITE(numout,*)
-          ztotchla(:,:,:) = tr(:,:,:,jrnch, Kmm)        
+          ztotchla(:,:,:) = tr(:,:,:,jqnch, Kmm)        
       ENDIF
       ENDIF
       IF( ln_canoe ) THEN
@@ -210,7 +210,7 @@ CONTAINS
       !                                        !  --------------------------------------
       IF( l_trcdm2dc ) THEN                    !  diurnal cycle
          !
-         zqsr_corr(:,:) = qsr_mean(:,:) 
+         zqsr_corr(:,:) = qsr_mean(:,:)
          !
          CALL trc_opt_par( kt, Kmm, zqsr_corr, ze1, ze2, ze3, pqsr100 = zqsr100 ) 
          !

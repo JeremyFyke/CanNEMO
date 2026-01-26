@@ -53,7 +53,7 @@ MODULE canoeprod
    REAL(wp), PUBLIC ::  mw_c       = 12._wp            !:
    REAL(wp), PUBLIC ::  mw_n       = 14._wp            !:
    REAL(wp), PUBLIC ::  mw_fe      = 55.845_wp         !:
-   !! these are input parameters in namelist_pisces
+   !! these are input parameters in namelist_pisces (CanESM5-CanOE)
    REAL(wp), SAVE, PUBLIC ::  QNmax1     = 0.172_wp          !: Small phytoplankton max N quota
    REAL(wp), SAVE, PUBLIC ::  QNmin1     = 0.04_wp           !: Small phytoplankton min N quota
    REAL(wp), SAVE, PUBLIC ::  QNmax2     = 0.172_wp          !: Large phytoplankton max N quota
