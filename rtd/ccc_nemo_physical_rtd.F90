@@ -101,7 +101,7 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3t, e3u, e3v
       REAL, DIMENSION(:), ALLOCATABLE       :: depthw, deptht
 !     Monthly T,S,u,v,w, eddy-induced u,v,w
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: theta, salt, u, v, w
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: temp, salt, u, v, w
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: gmu, gmv, gmw
 !     Monthly fluxes of heat, water, and momentum, sea surface height, 
 !     and mixed layer depth (MLD) 
@@ -139,7 +139,7 @@ PROGRAM nemo_ocean_diag
 ! ======================================================================
 ! (1) Global volume (m3)
       REAL, DIMENSION(:), ALLOCATABLE :: vol     ! global total volume (nonlinear free surface)
-      REAL, DIMENSION(:,:), ALLOCATABLE :: theta_z, salt_z
+      REAL, DIMENSION(:,:), ALLOCATABLE :: temp_z, salt_z
 !     Global-mean T and S  (C, g/kg)) 
       REAL, DIMENSION(:), ALLOCATABLE :: tvol, svol 
       REAL, DIMENSION(:), ALLOCATABLE :: sst_nh  ! Mean SST in the Northern Hemsiphere
@@ -224,7 +224,7 @@ PROGRAM nemo_ocean_diag
       ALLOCATE( e3t(imt,jmt,km), e3u(imt,jmt,km), e3v(imt,jmt,km),              &
          &      t_mask(imt,jmt,km), u_mask(imt,jmt,km), v_mask(imt,jmt,km), STAT=ierr(2) )    
       ALLOCATE( depthw(km), deptht(km), STAT=ierr(3) )
-      ALLOCATE( theta(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),    &
+      ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),    &
          &      v(imt,jmt,km), w(imt,jmt,km), gmu(imt,jmt,km),         &
          &      gmv(imt,jmt,km), gmw(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
@@ -239,7 +239,7 @@ PROGRAM nemo_ocean_diag
          &     hflx_qsr_tot(imt,jmt), hflx_qns_tot(imt,jmt), hflx_qsr_ice(imt,jmt), hflx_qns_ice(imt,jmt), &
          &     STAT=ierr(5) )
       ALLOCATE( over_psi(jmt,km), over_psi_eddy(jmt,km), STAT=ierr(6) )
-      ALLOCATE( theta_z(km, lm), salt_z(km, lm), STAT=ierr(7) )
+      ALLOCATE( temp_z(km, lm), salt_z(km, lm), STAT=ierr(7) )
       ALLOCATE( tvol(lm), svol(lm), hglt(lm),hglo(lm),hgli(lm), wglo(lm), sshglo(lm),             &
          &      wind_work_glb(lm), wind_work_so(lm), trp_up(lm), t_nino3(lm),   &
          &      t_nino34(lm), t_nino4(lm), euc_max(lm), dp_tran(lm),            &
@@ -428,7 +428,7 @@ PROGRAM nemo_ocean_diag
       enddo
 
 ! ********** Init / probably uneeded  ************
-      theta_z(:,:)     = 0.0_dp
+      temp_z(:,:)     = 0.0_dp
       salt_z(:,:)      = 0.0_dp
       euc_max(:)       = 0.0_dp 
       dp_tran(:)       = 0.0_dp
@@ -466,10 +466,10 @@ PROGRAM nemo_ocean_diag
          !---------------------------------------------------
          ! vertical scale factors - nonlinear free surface case 
           CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
-          CALL getvara ('e3u', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3u , 1., 0.)
-          CALL getvara ('e3v', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
+          CALL getvara ('thkcelluo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3u , 1., 0.)
+          CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
          ! temperature
-          CALL getvara ('thetao', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), theta, 1., 0.)
+          CALL getvara ('bigthetao', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), temp, 1., 0.)
          ! salinity
           CALL getvara ('so', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), salt, 1., 0.)
          ! net heat flux over ocean 
@@ -531,7 +531,7 @@ PROGRAM nemo_ocean_diag
           IF (status.eq.nf90_noerr) CALL getvara ('O_QnsIce', iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qns_ice, 1., 0.)
 
           CALL getvara ('volo', iou7, 1, (/l/), (/1/), vol(l), 1., 0.)
-          CALL getvara ('thetaoga', iou7, 1, (/l/), (/1/), tvol(l), 1., 0.)
+          CALL getvara ('bigthetaoga', iou7, 1, (/l/), (/1/), tvol(l), 1., 0.)
           CALL getvara ('soga', iou7, 1, (/l/), (/1/), svol(l), 1., 0.)
           CALL getvara ('zosga', iou7, 1, (/l/), (/1/), sshglo(l), 1., 0.)
 
@@ -561,7 +561,7 @@ PROGRAM nemo_ocean_diag
     !         do j = 1, jmt
     !             do i = 1, imt
     !                 zztmp = tarea(i,j)*e3t(i,j,k)*t_mask(i, j, k)
-    !                 tvol(l) = tvol(l) + zztmp*theta(i, j, k)
+    !                 tvol(l) = tvol(l) + zztmp*temp(i, j, k)
     !                 svol(l) = svol(l) + zztmp*salt(i, j, k)
     !             enddo
     !         enddo
@@ -577,8 +577,8 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
           do k = 1, km
               call area_ave(e1t, e2t, e3t, t_mask(:, :, k)             &
-                &           , theta(:, :, k), imt, jmt              &
-                &           , km, theta_z(k,l), dvol, k)
+                &           , temp(:, :, k), imt, jmt              &
+                &           , km, temp_z(k,l), dvol, k)
               call area_ave(e1t, e2t, e3t, t_mask(:, :, k)             &
                 &           , salt(:, :, k), imt, jmt               &
                 &           , km, salt_z(k,l), dvol, k)
@@ -586,12 +586,12 @@ PROGRAM nemo_ocean_diag
 
           ! mean SST in NH
           g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, theta(:, :, 1), imt      &
+          call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
             &               , jmt, sst_nh(l), dum)
 
           ! mean SST in SH
           g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, -lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, theta(:, :, 1), imt      &
+          call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
             &               , jmt, sst_sh(l), dum)
 
     !---------------------------------------------------
@@ -644,7 +644,7 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (4) Tropical Pacific dynamics/therodynamics 
     !---------------------------------------------------
-          arr2d1(:, :)  = theta(:, :, 1)
+          arr2d1(:, :)  = temp(:, :, 1)
           arr2d2(:, :)  = w(:, :, k60)
           call area_ave_flx(e1t, e2t, trop_up_mask, arr2d2, imt, jmt   &
             &               , trp_up(l), area)
@@ -808,11 +808,11 @@ PROGRAM nemo_ocean_diag
               do i = 1, imt
     ! Global ocean at 20N 
                   arcn = e1v(i, j_20N)*e3v(i, j_20N, k)*v_mask(i, j_20N, k)
-                  arcn = arcn*0.5*(theta(i, j_20N, k) + theta(i, j_20N+1, k))*t_mask(i, j_20N, k)*t_mask(i, j_20N+1, k)
+                  arcn = arcn*0.5*(temp(i, j_20N, k) + temp(i, j_20N+1, k))*t_mask(i, j_20N, k)*t_mask(i, j_20N+1, k)
                   h_tran_20N(l) = h_tran_20N(l) + v(i, j_20N, k)*arcn
     ! Global ocean at 20S 
                   arcs = e1v(i, j_20S)*e3v(i, j_20S, k)*v_mask(i, j_20S, k)
-                  arcs = arcs*0.5*(theta(i, j_20S, k) + theta(i, j_20S+1, k))*t_mask(i, j_20S, k)*t_mask(i, j_20S+1, k)
+                  arcs = arcs*0.5*(temp(i, j_20S, k) + temp(i, j_20S+1, k))*t_mask(i, j_20S, k)*t_mask(i, j_20S+1, k)
                   h_tran_20S(l) = h_tran_20S(l) + v(i, j_20S, k)*arcs
     ! Atlantic at 20N
                   if (i.ge.i_AN_E.and.i.le.i_AN_W) then
@@ -898,12 +898,12 @@ PROGRAM nemo_ocean_diag
 !      print*,'-------------------------------------'
 !      print*,'    Temperature (C)                  '
 !      print*,'-------------------------------------'      
-!      print*,'SST     ', theta_z(1,l)
-!      print*,'T(220m) ', theta_z(15,l)
-!      print*,'T(450m) ', theta_z(19,l)
-!      print*,'T(850m) ', theta_z(23,l)
-!      print*,'T(1300m)', theta_z(26,l)
-!      print*,'T(2500m)', theta_z(32,l)
+!      print*,'SST     ', temp_z(1,l)
+!      print*,'T(220m) ', temp_z(15,l)
+!      print*,'T(450m) ', temp_z(19,l)
+!      print*,'T(850m) ', temp_z(23,l)
+!      print*,'T(1300m)', temp_z(26,l)
+!      print*,'T(2500m)', temp_z(32,l)
 !      print*,'Global T', tvol 
 !
 !      print*,'-------------------------------------'
@@ -1279,7 +1279,7 @@ PROGRAM nemo_ocean_diag
 
 !       Temp
         call putvars ('T', iou, ntrec2, tvol(l), 1., 0.)
-        call putvara ('Tz', iou, km, (/1, ntrec2/), (/km, 1/), theta_z(:, l), 1., 0.)
+        call putvara ('Tz', iou, km, (/1, ntrec2/), (/km, 1/), temp_z(:, l), 1., 0.)
         call putvars ('sst_nh', iou, ntrec2, sst_nh(l), 1., 0.)
         call putvars ('sst_sh', iou, ntrec2, sst_sh(l), 1., 0.)
 !       Salt
