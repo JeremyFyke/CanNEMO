@@ -44,7 +44,6 @@
           <field field_ref="Age"              name="Age"            level="0" /> <!-- (Omon*) -->
           <field field_ref="agessc"           name="agessc"         level="0" /> <!-- (Omon*) -->
           <field field_ref="runoffs"          name="friver"         level="1" /> <!-- (Omon*) -->
-          <field field_ref="ahmtc_2d"         name="ahmtc2d"        level="0" operation="once" /> <!-- (Omon*) Not in CMIP7 -->
           <field field_ref="17d_pot"          name="t17d"           level="2" /> <!-- (Emon*) -->
           <field field_ref="20d_pot"          name="t20d"           level="2" /> <!-- (Emon*) -->
           <field field_ref="t300_pot"         name="thetaot300"     level="1" /> <!-- (Emon*) -->
@@ -59,7 +58,7 @@
           <field field_ref="utau"        name="tauuo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3u"         name="thkcelluo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
           <field field_ref="aeiu_2d"     name="aeiu2d"   level="0" /> <!-- (Omon*) not in CMIP7-->
-          <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="0" operation="once" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <!-- <field field_ref="xatrp"            name="xatrp"         level="2"  /> --> <!-- (SImon*) Used for siareaacrossline in diag -->
           <!-- <field field_ref="xmtrpice"         name="xmtrpice"      level="2"  /> --> <!-- (SImon*) Used for simassacrossline in diag (i-direction not needed)-->
           <!-- <field field_ref="xmtrpsnw"         name="xmtrpsnw"      level="2"  /> --> <!-- (SImon*) Used for snmassacrossline in diag (i-direction not needed)-->
@@ -71,7 +70,7 @@
           <field field_ref="vtau"        name="tauvo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3v"         name="thkcellvo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
           <field field_ref="aeiv_2d"     name="aeiv2d"   level="0" /> <!-- (Omon*) not in CMIP7-->
-          <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="0" operation="once" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="yatrp"            name="yatrp"         level="2"  /> <!-- (SImon*) Used for siareaacrossline in diag -->
           <field field_ref="ymtrpice"         name="ymtrpice"      level="2"  /> <!-- (SImon*) Used for simassacrossline in diag -->
           <field field_ref="ymtrpsnw"         name="ymtrpsnw"      level="2"  /> <!-- (SImon*) Used for snmassacrossline in diag -->
@@ -283,6 +282,7 @@
             <!-- <field field_ref="masscello"    name="masscello"       level="0" operation="once" /> --> <!-- inconsistent with e3t_0 --> 
             <!-- <field field_ref="volcello"     name="volcello"        level="0" operation="once" /> --> <!-- inconsistent with e3t_0 -->
             <field field_ref="hfgeou"       name="hfgeou"          level="0" operation="once" /> <!-- (Ofx*) -->
+            <field field_ref="ahmtc_2d"     name="ahmtc2d"         level="9" operation="once" /> <!-- (Ofx*) Not in CMIP7 -->
         </file>
       </file_group>
 
