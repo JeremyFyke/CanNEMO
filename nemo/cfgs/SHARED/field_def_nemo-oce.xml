@@ -872,6 +872,7 @@ that are available in the tidal-forcing implementation (see
     <field id="temptot"    long_name="global mean conservative temperature"         standard_name="sea_water_conservative_temperature"             unit="degC" />
     <field id="saltot"     long_name="global mean salinity"                         standard_name="sea_water_salinity"                             unit="1e-3" />
     <field id="ssttot"     long_name="global mean sea surface temperature"          standard_name="sea_water_conservative_temperature"             unit="degC" />
+    <field id="ssstot"     long_name="global mean sea surface salinity"             standard_name="sea_water_salinity"                             unit="1e-3" />
     <!-- EOS = TEOS-10 -->
     <field id="temptot_pot" long_name="global mean potential temperature"            standard_name="sea_water_potential_temperature"               unit="degC" />
 

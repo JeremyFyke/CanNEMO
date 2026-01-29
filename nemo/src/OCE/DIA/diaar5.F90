@@ -73,7 +73,7 @@ CONTAINS
       INTEGER, INTENT( in ) ::   Kmm  ! ocean time level index
       !
       INTEGER  ::   ji, jj, jk, iks, ikb                      ! dummy loop arguments
-      REAL(wp) ::   zvolssh, zvol, zssh_steric, zztmp, zarho, ztemp, zsal, zmass, zsst
+      REAL(wp) ::   zvolssh, zvol, zssh_steric, zztmp, zarho, ztemp, zsal, zmass, zsst, zsss
       REAL(wp) ::   zaw, zbw, zrw
       !
       REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: zarea_ssh , zbotpres       ! 2D workspace
@@ -266,6 +266,11 @@ CONTAINS
             zsst  = glob_sum( 'diaar5', e1e2t(:,:) * ts(:,:,1,jp_tem,Kmm) )
             CALL iom_put('ssttot', zsst / area_tot )
          ENDIF
+      ENDIF
+
+      IF( iom_use('ssstot') ) THEN   ! Output sss average
+         zsss  = glob_sum( 'diaar5', e1e2t(:,:) * ts(:,:,1,jp_sal,Kmm) )
+         CALL iom_put('ssstot', zsss / area_tot )
       ENDIF
 
       IF( iom_use( 'tnpeo' )) THEN
