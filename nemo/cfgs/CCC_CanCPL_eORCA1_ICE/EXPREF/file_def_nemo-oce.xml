@@ -41,7 +41,7 @@
           <field field_ref="O_QnsMix"         name="O_QnsMix"       level="0" /> <!-- only rtd -->
           <field field_ref="O_QsrMix"         name="O_QsrMix"       level="0" /> <!-- only rtd -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
-          <field field_ref="Age"              name="Age"            level="0" /> <!-- (Omon*) -->
+          <!-- <field field_ref="Age"              name="Age"            level="0" /> --> <!-- (Omon*) Age is a duplicate of agessc -->
           <field field_ref="agessc"           name="agessc"         level="0" /> <!-- (Omon*) -->
           <field field_ref="runoffs"          name="friver"         level="1" /> <!-- (Omon*) -->
           <field field_ref="17d_pot"          name="t17d"           level="2" /> <!-- (Emon*) -->
