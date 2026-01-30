@@ -141,7 +141,6 @@
           <field field_ref="ssttot"           name="tosga"       level="1" /> <!-- (Omon*) -->
           <field field_ref="ssstot"           name="sosga"       level="1" /> <!-- (Omon*) -->
           <field field_ref="masstot"          name="masso"       level="1" /> <!-- (Omon*) -->
-          <field field_ref="saltot"           name="soga"        level="1" /> <!-- (Omon*) -->
 	        <field field_ref="sshthster"        name="zostoga"     level="0" /> <!-- (Omon*) reference state needs to be updated -->
         </file>
 
