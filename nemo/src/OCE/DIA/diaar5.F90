@@ -283,8 +283,8 @@ CONTAINS
          !
          ztemp = glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_tem)) )
          zsal  = glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_sal)) )
-         CALL iom_put( 'temptot', ztemp / zvol )  ! GJS: CMIP7 DR wants temptot = bigthetaoga to have dims (olevel, time)
-         CALL iom_put( 'saltot' , zsal  / zvol )  ! GJS: CMIP7 DR wants saltot = soga to have dims (olevel, time)
+         CALL iom_put( 'temptot', ztemp / zvol )
+         CALL iom_put( 'saltot' , zsal  / zvol )
          !
       ENDIF
 
@@ -307,7 +307,7 @@ CONTAINS
                  z2d(:,:) = z2d(:,:) + e1e2t(:,:) * e3t(:,:,jk,Kmm) * ztpot(:,:,jk)
                END DO
                ztemp = glob_sum( 'diaar5', CASTDP(z2d(:,:))  )
-               CALL iom_put( 'temptot_pot', ztemp / zvol )  ! GJS: CMIP7 DR wants temptot_pot = thetaoga to have dims (olevel, time)
+               CALL iom_put( 'temptot_pot', ztemp / zvol )
              ENDIF
              !
              IF( iom_use( 'ssttot' ) ) THEN   ! Output potential temperature in case we use TEOS-10
