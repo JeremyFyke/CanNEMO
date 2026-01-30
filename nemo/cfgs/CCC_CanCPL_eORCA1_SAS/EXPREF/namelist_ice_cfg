@@ -32,7 +32,7 @@
 &namitd         !   Ice discretization
 !------------------------------------------------------------------------------
    rn_himax         =   99.           !  maximum ice thickness (m) allowed
-   rn_himin         =   0.10           !  minimum ice thickness (m) allowed
+   rn_himin         =   0.10          !  minimum ice thickness (m) allowed
 /
 !------------------------------------------------------------------------------
 &namdyn_rhg     !   Ice rheology
@@ -42,11 +42,11 @@
 !------------------------------------------------------------------------------
 &namsbc         !   Ice surface boundary conditions
 !------------------------------------------------------------------------------
-   nn_flxdist       =  -1             !  Redistribute heat flux over ice categories
+   nn_flxdist       =   -1            !  Redistribute heat flux over ice categories
                                       !     =-1  Do nothing (needs N(cat) fluxes)
                                       !     = 0  Average N(cat) fluxes then apply the average over the N(cat) ice
                                       !     = 1  Average N(cat) fluxes then redistribute over the N(cat) ice using T-ice and albedo sensitivity
-                                      !     = 2  Redistribute a single flux over categories
+                                      !     = 2  Redistribute a single flux over categories      
 /
 !------------------------------------------------------------------------------
 &namthd         !   Ice thermodynamics
@@ -59,5 +59,5 @@
 !------------------------------------------------------------------------------
 &namthd_do      !   Ice growth in open water
 !------------------------------------------------------------------------------
-   rn_hinew         =   0.1           !  thickness for new ice formation in open water (m), must be larger than rn_himin
+   rn_hinew         =   0.10          !  thickness for new ice formation in open water (m), must be larger than rn_himin
 /

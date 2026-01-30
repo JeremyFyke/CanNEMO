@@ -77,9 +77,11 @@ CONTAINS
       !
       IF( ln_timing )   CALL timing_start('trc_sms_canoe')
       !
-      IF(lwp) WRITE(numout,*)
-      IF(lwp) WRITE(numout,*) ' trc_sms_canoe:  CANOE model'
-      IF(lwp) WRITE(numout,*) ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+      IF( lwp .AND. kt == nittrc000 ) THEN       
+              WRITE(numout,*)
+              WRITE(numout,*) ' trc_sms_canoe:  CANOE model'
+              WRITE(numout,*) ' ~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+      ENDIF
       !
       ! Sum of all the tracers shared TOP + CANOE
       jp_tot = jp_bgc + jp_canoe
@@ -90,34 +92,6 @@ CONTAINS
       IF( ln_dust0 .OR. ln_river0 .OR. ln_ndepo0 ) THEN   ;   ll_sbc = .TRUE.
       ELSE                                                ;   ll_sbc = .FALSE.
       ENDIF
-
-      !
-      ! IF ( kt == nit000) THEN
-        ! ! Calling external sources
-        ! IF(lwp) WRITE(numout,*)
-        ! IF(lwp) WRITE(numout,*) '   number of external sources to be read:', nb_src2d+nb_src3d
-        ! IF(lwp) WRITE(numout,*) '   3D fields: ', nb_src3d
-        ! IF(lwp) WRITE(numout,*) '   2D fields: ', nb_src2d
-        ! IF(lwp) WRITE(numout,*)
-        ! IF(lwp) WRITE(numout,*) '   ext. source array indices:'
-        ! IF(lwp) WRITE(numout,*) '   js3d_no3 /NO3    : ', js3d_no3
-        ! IF(lwp) WRITE(numout,*) '   js3d_si  /Si     : ', js3d_si
-        ! IF(lwp) WRITE(numout,*) '   js3d_po4 /PO4    : ', js3d_po4
-        ! IF(lwp) WRITE(numout,*) '   js3d_doc /DOC    : ', js3d_doc
-        ! IF(lwp) WRITE(numout,*) '   js3d_fe  /Fer    : ', js3d_fe
-        ! IF(lwp) WRITE(numout,*) '   js3d_hyfe/Fe bott: ', js3d_hyfe
-        ! IF(lwp) WRITE(numout,*) '   js2d_chla/CHLA   : ', js2d_chla
-        ! IF(lwp) WRITE(numout,*) '   js2d_dust /dust  : ', js2d_dust
-        ! IF(lwp) WRITE(numout,*) '   js2d_par  /fr_par: ', js2d_par
-        ! IF(lwp) WRITE(numout,*) '   js2d_femask      : ', js2d_femask
-        ! IF(lwp) WRITE(numout,*) '   js2d_ndep        : ', js2d_ndep
-        ! IF(lwp) WRITE(numout,*) '   js2d_rdic        : ', js2d_rdic
-        ! IF(lwp) WRITE(numout,*) '   js2d_rdoc        : ', js2d_rdoc
-        ! IF(lwp) WRITE(numout,*) '   js2d_rpoc        : ', js2d_rpoc
-        ! IF(lwp) WRITE(numout,*) '   js2d_fsol1       : ', js2d_fsol1
-        ! IF(lwp) WRITE(numout,*) '   js2d_fsol2       : ', js2d_fsol2
-        ! CALL FLUSH(numout)
-      ! ENDIF
 
       IF( kt == nittrc000 ) THEN       
         !
@@ -142,9 +116,11 @@ CONTAINS
         !
         qndayflxtr = nday_year
   
-        IF(lwp) write(numout,*)
-        IF(lwp) write(numout,*) ' New chemical constants and various rates for biogeochemistry at new day : ', nday_year
-        IF(lwp) write(numout,*) '~~~~~~'
+        IF( lwp .AND. kt == nittrc000 ) THEN       
+                write(numout,*)
+                write(numout,*) ' New chemical constants and various rates for biogeochemistry at new day : ', nday_year
+                write(numout,*) '~~~~~~'
+        ENDIF
   
         CALL trc_che_2D( kt,Kmm )           ! computation of carbon chemistry constants
         CALL trc_che_3D( kt,Kmm )           ! computation of carbon chemistry constants
@@ -164,12 +140,6 @@ CONTAINS
         ! This is the equivalent of p4z_bio call
         ! in trcsms_pisces.F90/CanESM5/CANOE
         !
-        WRITE(numout,*)
-        WRITE(numout,*) 'time step            #', kt
-        WRITE(numout,*) 'split loop iteration #', jnt
-        WRITE(numout,*) 'narea                #', narea
-        WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-        CALL FLUSH(numout)
        !
         CALL canoe_sink( kt , jnt, Kbb, Kmm, Krhs )     ! particle sinking 
        !
@@ -183,14 +153,14 @@ CONTAINS
         CALL canoe_mort2( kt, jnt, Kbb, Kmm, Krhs  )
         CALL canoe_rem( kt, jnt, Kbb, Kmm, Krhs  )
         CALL trc_src_fedep( kt, Kbb, Kmm, Krhs )
-        CALL trc_src_fesed( Kbb, Kmm, Krhs )
+        CALL trc_src_fesed( kt, Kbb, Kmm, Krhs )
         CALL trc_n2fx_canoe( kt, jnt, Kbb, Kmm, Krhs )
         CALL trc_sms_canoe_dmp( kt, Kbb, Kmm, Krhs )
         !
         ! Initialize rnegtr2, if no call to trc_xnegtr tra used w/o correction
         rnegtr2(:,:,:) = 1._wp
         !
-        IF( ln_canoenegtr )  CALL trc_xnegtr( 1, jp_tot, Kbb, Kmm, Krhs, rnegtr2 )   !!! O Riche Nov 8th 2022 ! reside in sms_top_canbgc.F90
+        IF( ln_canoenegtr )  CALL trc_xnegtr( kt, 1, jp_tot, Kbb, Kmm, Krhs, rnegtr2 )   !!! O Riche Nov 8th 2022 ! reside in sms_top_canbgc.F90
         DO jn = 1, jp_tot
           tr(:,:,:,jn, Kbb) = tr(:,:,:,jn, Kbb) + rnegtr2(:,:,:) * tr(:,:,:,jn, Krhs)        
           tr(:,:,:,jn, Krhs) = 0._wp
@@ -209,9 +179,6 @@ CONTAINS
       DEALLOCATE(rnegtr2)
       DEALLOCATE(rtrbbio)
       ! 
-      !CALL total_element(totfe,totn)
-      !WRITE(numout,*) totfe, totn
-      !
       IF( l_trdtrc )  ALLOCATE( ztrmyt(jpi,jpj,jpk) )
 
       ! Save the trends in the mixed layer
