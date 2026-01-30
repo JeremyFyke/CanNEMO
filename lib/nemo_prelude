@@ -97,8 +97,12 @@ echo "#################### Start NEMO pre-processing #################"
 
   # Interannual forcing consideration
   if [[ $config == "ESM" ]]; then
-    echo config == "ESM" : no forcing files needed, fields from CanCPL
+    echo config == "ESM" : forcing fields from CanCPL, except TS reference data needed for thermal sea level rise
+    # reference temerature and salinity for computing zostoga
+    acc_cp tsrefdata.nc        $nemo_tsrefdata
   elif [[ $config == "OMIP" ]] && [[ $runmode == "CORE-NY" ]]; then
+    # reference temerature and salinity for computing zostoga
+    acc_cp tsrefdata.nc        $nemo_tsrefdata
     acc_cp tair10m.nc          ${nemo_t}
     acc_cp uwnd10m.nc          ${nemo_u}
     acc_cp vwnd10m.nc          ${nemo_v}
@@ -165,6 +169,8 @@ echo "#################### Start NEMO pre-processing #################"
       done
 
   elif [[ $config == "OMIP" ]]; then  # all the other OMIP runmode (e.g. omip1 ) 
+      # reference temerature and salinity for computing zostoga
+      acc_cp tsrefdata.nc           $nemo_tsrefdata
       # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
     if [[ $dada_run == 1 ]] ; then
       # get files prepared for DADA run (downscaled from a parent run)

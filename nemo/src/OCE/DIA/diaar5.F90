@@ -5,6 +5,8 @@ MODULE diaar5
    !!======================================================================
    !! History :  3.2  !  2009-11  (S. Masson)  Original code
    !!            3.3  !  2010-10  (C. Ethe, G. Madec) reorganisation of initialisation phase + merge TRC-TRA
+   !!            4.2  !  2025-11  (D. Yang) Revision of total ocean volume and thermosteric sea level change
+   !!            4.2  !  2025-12  (G. Stanley) Correction of bottom pressure, reorganisation
    !!----------------------------------------------------------------------
    !!   dia_ar5       : AR5 diagnostics
    !!   dia_ar5_init  : initialisation of AR5 diagnostics
@@ -31,8 +33,8 @@ MODULE diaar5
 
    REAL(wp)                         ::   vol0         ! ocean volume (interior domain)
    REAL(wp)                         ::   area_tot     ! total ocean surface (interior domain)
-   REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:  ) ::   thick0       ! ocean thickness (interior domain)
-   REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   sn0          ! initial salinity
+   REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:  ) ::   thick        ! ocean thickness (if ln_linssh, then just interior domain)
+   REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:,:,:) :: tsn0         ! initial temperature & salinity
 
    LOGICAL  :: l_ar5
 
@@ -54,7 +56,7 @@ CONTAINS
       INTEGER :: dia_ar5_alloc
       !!----------------------------------------------------------------------
       !
-      ALLOCATE( thick0(jpi,jpj) , sn0(jpi,jpj,jpk), STAT=dia_ar5_alloc )
+      ALLOCATE( thick(jpi,jpj), tsn0(jpi,jpj,jpk,jpts), STAT=dia_ar5_alloc )
       !
       CALL mpp_sum ( 'diaar5', dia_ar5_alloc )
       IF( dia_ar5_alloc /= 0 )   CALL ctl_stop( 'STOP', 'dia_ar5_alloc: failed to allocate arrays' )
@@ -73,13 +75,13 @@ CONTAINS
       INTEGER, INTENT( in ) ::   Kmm  ! ocean time level index
       !
       INTEGER  ::   ji, jj, jk, iks, ikb                      ! dummy loop arguments
-      REAL(wp) ::   zvolssh, zvol, zssh_steric, zztmp, zarho, ztemp, zsal, zmass, zsst, zsss
+      REAL(wp) ::   zvolssh, zvol, zssh_steric, zztmp, zarho, ztemp, zsal, zmass, zsst, zsss, zarhon0
       REAL(wp) ::   zaw, zbw, zrw
       !
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: zarea_ssh , zbotpres       ! 2D workspace
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: z2d, zpe                   ! 2D workspace
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:)   :: z3d, zrhd, ztpot, zgdept   ! 3D workspace (zgdept: needed to use the substitute)
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:,:) :: ztsn                       ! 4D workspace
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: zarea_ssh, zbotpres, vol, zbotpresn0   ! 2D workspace
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: z2d, zpe                               ! 2D workspace
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:)   :: z3d, zrhd, ztpot, zgdept, zrhdn0       ! 3D workspace (zgdept: needed to use the substitute)
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:,:) :: ztsn                                   ! 4D workspace
       !!--------------------------------------------------------------------
       IF( ln_timing )   CALL timing_start('dia_ar5')
 
@@ -97,18 +99,54 @@ CONTAINS
       CALL iom_put( 'areacello', e1e2t(:,:) )
       CALL iom_put( 'sftof'    , tmask(:,:,1)*100. )
       !
-      IF( iom_use( 'volcello' ) .OR. iom_use( 'masscello' )  ) THEN
-         zrhd(:,:,jpk) = 0._wp        ! ocean volume ; rhd is used as workspace
-         DO jk = 1, jpkm1
-            zrhd(:,:,jk) = e1e2t(:,:) * e3t(:,:,jk,Kmm) * tmask(:,:,jk)
-         END DO
-         DO jk = 1, jpk
-            z3d(:,:,jk) =  rho0 * e3t(:,:,jk,Kmm) * tmask(:,:,jk)
-         END DO
-         CALL iom_put( 'volcello'  , zrhd(:,:,:)  )  ! WARNING not consistent with CMIP DR where volcello is at ca. 2000
-         CALL iom_put( 'masscello' , z3d (:,:,:) )   ! ocean mass
+
+      IF( iom_use( 'voltot' ) .OR. iom_use( 'masstot' ) .OR. iom_use( 'sshthster' ) .OR. &
+          iom_use( 'temptot' ) .OR. iom_use( 'saltot' ) .OR. iom_use( 'temptot_pot' ) ) THEN
+         zvol = 1._wp  ! zvol == voltot is needed
+      ELSE
+         zvol = 0._wp  ! zvol == voltot not needed
       ENDIF
-      !
+
+      ! Compute sshtot & sshdyn
+      IF( iom_use('sshtot') .OR. iom_use('sshdyn') .OR. (ln_linssh .AND. zvol == 1._wp ) ) THEN
+         zvolssh = glob_sum( 'diaar5', CASTDP(zarea_ssh(:,:)) )
+         CALL iom_put( 'sshtot', zvolssh / area_tot )
+         CALL iom_put( 'sshdyn', ssh(:,:,Kmm) - (zvolssh / area_tot) )
+      ENDIF
+
+      ! Compute total thickness and total volume
+      IF( ln_linssh ) THEN     ! linear free surface
+         IF( zvol == 1._wp ) THEN
+            zvol = vol0 + zvolssh
+         ENDIF
+      ELSEIF( zvol == 1._wp .OR. iom_use( 'botpres' ) ) THEN
+         thick(:,:) = 0._wp         ! total ocean thickness
+         DO jk = 1, jpkm1
+            thick(:,:) = thick(:,:) + e3t(:,:,jk,Kmm) * tmask(:,:,jk)
+         END DO
+         IF( zvol == 1._wp ) THEN
+            ! total volume of liquid seawater
+            zvol = glob_sum( 'diaar5', CASTDP(e1e2t(:,:) * thick(:,:)) )
+         ENDIF
+      ENDIF
+      CALL iom_put( 'voltot', zvol )
+
+      IF( iom_use( 'masscello' ) ) THEN
+         z3d(:,:,jpk) = 0._wp        ! ocean mass per unit area
+         DO jk = 1, jpkm1
+            z3d(:,:,jk) = rho0 * e3t(:,:,jk,Kmm) * tmask(:,:,jk)
+         END DO
+         CALL iom_put( 'masscello' , z3d(:,:,:) )   ! ocean mass per unit area
+      ENDIF
+
+      IF( iom_use( 'volcello' ) ) THEN
+         z3d(:,:,jpk) = 0._wp        ! ocean volume
+         DO jk = 1, jpkm1
+            z3d(:,:,jk) = e1e2t(:,:) * e3t(:,:,jk,Kmm) * tmask(:,:,jk)
+         END DO
+         CALL iom_put( 'volcello'  , z3d(:,:,:)  )  ! WARNING not consistent with CMIP DR where volcello is at ca. 2000. GJS: seems consistent with CMIP7 DR.
+      ENDIF   
+      
       IF( iom_use( 'e3tb' ) )  THEN    ! bottom layer thickness
          DO_2D( 1, 1, 1, 1 )
             ikb = mbkt(ji,jj)
@@ -117,55 +155,64 @@ CONTAINS
          CALL iom_put( 'e3tb', z2d )
       ENDIF
       !
-      IF( iom_use( 'voltot' ) .OR. iom_use( 'sshtot' )  .OR. iom_use( 'sshdyn' )  ) THEN
-         !                                         ! total volume of liquid seawater
-         zvolssh =glob_sum( 'diaar5', CASTDP(zarea_ssh(:,:)) )
-         zvol    = vol0 + zvolssh
 
-         CALL iom_put( 'voltot', zvol               )
-         CALL iom_put( 'sshtot', zvolssh / area_tot )
-         CALL iom_put( 'sshdyn', ssh(:,:,Kmm) - (zvolssh / area_tot) )
+      IF( iom_use( 'sshthster' ) ) THEN
          !
-      ENDIF
-
-      IF( iom_use( 'botpres' ) .OR. iom_use( 'sshthster' )  .OR. iom_use( 'sshsteric' ) .OR. &
-          iom_use( 'masstot' ) .OR. iom_use( 'temptot' )  .OR. iom_use( 'saltot' )  ) THEN
-         !
-         ztsn(:,:,:,jp_tem) = ts(:,:,:,jp_tem,Kmm)                    ! thermosteric ssh
-         ztsn(:,:,:,jp_sal) = ts(:,:,:,jp_tem,Kmm) ! TODO: verify the CMIP7 convention for thermosteric ssh
-         ALLOCATE( zgdept(jpi,jpj,jpk) )
+         ! thermosteric sea level change (zostoga), reformulated as
+         ! -(V/A)(sum((zrhd-zrhd0)*dV)/(sum(zrhd0*dV)+V)
+         ! following Griffies et al (2016).
+         ! V: total ocean volume; A: total ocean surface area
+         ! zrhd: in situ density anomaly with reference salinity and depth
+         ! zrhd0: in situ reference density anomaly
+         ALLOCATE( zgdept(jpi,jpj,jpk), zrhdn0(jpi,jpj,jpk) )
+         ALLOCATE( zbotpresn0(jpi,jpj) )
+         ztsn(:,:,:,jp_tem) = ts(:,:,:,jp_tem,Kmm)                    
+         ztsn(:,:,:,jp_sal) = tsn0(:,:,:,jp_sal)
          DO jk = 1, jpk
             zgdept(:,:,jk) = gdept(:,:,jk,Kmm)
          END DO
-         CALL eos( CASTDP(ztsn), zrhd, zgdept)                       ! now in situ density using initial salinity
+         CALL eos( CASTDP(ztsn), zrhd, zgdept)                       
+         CALL eos( CASTDP(tsn0), zrhdn0, zgdept)  ! GJS: Should use reference state's depth, but we ignore that
          !
          zbotpres(:,:) = 0._wp                        ! no atmospheric surface pressure, levitating sea-ice
+         zbotpresn0(:,:) = 0._wp
+
          DO jk = 1, jpkm1
-            zbotpres(:,:) = zbotpres(:,:) + e3t(:,:,jk,Kmm) * zrhd(:,:,jk)
+            zbotpres(:,:) = zbotpres(:,:) + e3t(:,:,jk,Kmm) * ( zrhd(:,:,jk) - zrhdn0(:,:,jk) )  ! sum((zrhd-zrhd0)*dz)
+            zbotpresn0(:,:) = zbotpresn0(:,:) + e3t(:,:,jk,Kmm)  * zrhdn0(:,:,jk)                ! sum(zrhd0*dz)
          END DO
-         IF( ln_linssh ) THEN
+         ! linear free surface case
+         ! GJS & DY: Please verify correctness when ln_linssh & ln_isfcav are activated.
+         IF( ln_linssh ) THEN                         
             IF( ln_isfcav ) THEN
                DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
                   iks = mikt(ji,jj)
-                  zbotpres(ji,jj) = zbotpres(ji,jj) + ssh(ji,jj,Kmm) * zrhd(ji,jj,iks) + riceload(ji,jj)
+                  zbotpres(ji,jj) = zbotpres(ji,jj) + ssh(ji,jj,Kmm) * ( zrhd(ji,jj,iks) - zrhdn0(ji,jj,iks) )
+                  zbotpresn0(ji,jj) = zbotpresn0(ji,jj) + ssh(ji,jj,Kmm) * zrhdn0(ji,jj,iks)
                END_2D
             ELSE
-               zbotpres(:,:) = zbotpres(:,:) + ssh(:,:,Kmm) * zrhd(:,:,1)
+               zbotpres(:,:) = zbotpres(:,:) + ssh(:,:,Kmm) * ( zrhd(:,:,1) - zrhdn0(:,:,1) )
+               zbotpresn0(:,:) = zbotpresn0(:,:) + ssh(:,:,Kmm) * zrhdn0(:,:,1)       
             END IF
 !!gm
 !!gm   riceload should be added in both ln_linssh=T or F, no?
 !!gm
          END IF
          !
-         zarho = glob_sum( 'diaar5', e1e2t(:,:) * zbotpres(:,:) )
-         zssh_steric = - zarho / area_tot
+         zarho = glob_sum( 'diaar5', e1e2t(:,:) * zbotpres(:,:) )                     !sum((zrhd-zrhd0)*dV)
+         zarhon0 = glob_sum( 'diaar5', e1e2t(:,:) * zbotpresn0(:,:) )                 !sum(zrhd0*dV)
+         zssh_steric = - zarho * zvol / (zarhon0 + zvol) / area_tot
          CALL iom_put( 'sshthster', zssh_steric )
+         DEALLOCATE( zgdept, zrhdn0, zbotpresn0 )
+      ENDIF
 
+      IF( iom_use( 'botpres' ) .OR. iom_use( 'sshsteric' ) ) THEN
          !                                         ! steric sea surface height
          zbotpres(:,:) = 0._wp                        ! no atmospheric surface pressure, levitating sea-ice
          DO jk = 1, jpkm1
             zbotpres(:,:) = zbotpres(:,:) + e3t(:,:,jk,Kmm) * rhd(:,:,jk)
          END DO
+         ! The following with ln_linssh or ln_isfcav may be incorrect. Verify when these options are activated.
          IF( ln_linssh ) THEN
             IF ( ln_isfcav ) THEN
                DO ji = 1,jpi
@@ -177,30 +224,49 @@ CONTAINS
             ELSE
                zbotpres(:,:) = zbotpres(:,:) + ssh(:,:,Kmm) * rhd(:,:,1)
             END IF
+         ELSEIF( ln_isfcav ) THEN
+            zbotpres(:,:) = zbotpres(:,:) + riceload(:,:)
          END IF
          !
-         zarho = glob_sum( 'diaar5', e1e2t(:,:) * zbotpres(:,:) )
-         zssh_steric = - zarho / area_tot
-         CALL iom_put( 'sshsteric', zssh_steric )
-         !                                         ! ocean bottom pressure
-         zztmp = rho0 * grav * 1.e-4_wp               ! recover pressure from pressure anomaly and cover to dbar = 1.e4 Pa
-         zbotpres(:,:) = zztmp * ( zbotpres(:,:) + ssh(:,:,Kmm) + thick0(:,:) )
-         CALL iom_put( 'botpres', zbotpres )
-         !
-         DEALLOCATE( zgdept )
-         !
+         IF( iom_use( 'sshsteric' ) ) THEN
+           ! GJS: sshsteric is computed differently than sshthster, which was updated to follow Griffies et al. (2016)
+           ! sshsteric is (-1/A) int((rho^n - rho0) / rho0) dV), and it does not use a reference state, or rather,
+           ! it's reference state is a globally uniform density of rho0, the Boussinesq reference density.
+           zarho = glob_sum( 'diaar5', e1e2t(:,:) * zbotpres(:,:) )  ! sum((rho^n - rho0) / rho0) dV)
+           zssh_steric = - zarho / area_tot
+           CALL iom_put( 'sshsteric', zssh_steric )
+         ENDIF
+
+         IF( iom_use( 'botpres' ) ) THEN
+            !                                         ! ocean bottom pressure
+            zztmp = rho0 * grav               ! recover pressure from pressure anomaly. Units are Pa.
+            IF( ln_linssh ) THEN
+               zbotpres(:,:) = zztmp * ( zbotpres(:,:) + thick(:,:) + ssh(:,:,Kmm) )
+            ELSE
+               zbotpres(:,:) = zztmp * ( zbotpres(:,:) + thick(:,:) )
+            ENDIF
+            CALL iom_put( 'botpres', zbotpres )
+         ENDIF
       ENDIF
 
-      IF( iom_use( 'masstot' ) .OR. iom_use( 'temptot' )  .OR. iom_use( 'saltot' )  ) THEN
-          !                                         ! Mean density anomalie, temperature and salinity
-          ztsn(:,:,:,:) = 0._wp                    ! ztsn(:,:,1,jp_tem/sal) is used here as 2D Workspace for temperature & salinity
-          DO_3D( 1, 1, 1, 1, 1, jpkm1 )
-             zztmp = e1e2t(ji,jj) * e3t(ji,jj,jk,Kmm)
-             ztsn(ji,jj,1,jp_tem) = ztsn(ji,jj,1,jp_tem) + zztmp * ts(ji,jj,jk,jp_tem,Kmm)
-             ztsn(ji,jj,1,jp_sal) = ztsn(ji,jj,1,jp_sal) + zztmp * ts(ji,jj,jk,jp_sal,Kmm)
-          END_3D
+      IF( iom_use( 'masstot' ) ) THEN
+         ! GJS: Following CMIP7, 'masstot' = 'masso' is the Boussinesq reference density times the total ocean volume.
+         !      If the actual total ocean mass is desired, use     zmass = rho0 * ( zarho + zvol )    where zarho
+         !      is computed for 'sshsteric'.
+         zmass = rho0 * zvol
+         CALL iom_put( 'masstot', zmass )
+      ENDIF
 
-          IF( ln_linssh ) THEN
+      IF( iom_use( 'temptot' ) .OR. iom_use( 'saltot' ) ) THEN
+         !                                         ! Mean density anomaly, temperature and salinity
+         ztsn(:,:,:,:) = 0._wp                    ! ztsn(:,:,1,jp_tem/sal) is used here as 2D Workspace for temperature & salinity
+         DO_3D( 1, 1, 1, 1, 1, jpkm1 )
+            zztmp = e1e2t(ji,jj) * e3t(ji,jj,jk,Kmm)
+            ztsn(ji,jj,1,jp_tem) = ztsn(ji,jj,1,jp_tem) + zztmp * ts(ji,jj,jk,jp_tem,Kmm)
+            ztsn(ji,jj,1,jp_sal) = ztsn(ji,jj,1,jp_sal) + zztmp * ts(ji,jj,jk,jp_sal,Kmm)
+         END_3D
+
+         IF( ln_linssh ) THEN
             IF( ln_isfcav ) THEN
                DO ji = 1, jpi
                   DO jj = 1, jpj
@@ -215,19 +281,16 @@ CONTAINS
             END IF
          ENDIF
          !
-         ztemp =glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_tem)) )
-         zsal  =glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_sal)) )
-         zmass = rho0 * ( zarho + zvol )
-         !
-         CALL iom_put( 'masstot', zmass )
-         CALL iom_put( 'temptot', ztemp / zvol )
-         CALL iom_put( 'saltot' , zsal  / zvol )
+         ztemp = glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_tem)) )
+         zsal  = glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_sal)) )
+         CALL iom_put( 'temptot', ztemp / zvol )  ! GJS: CMIP7 DR wants temptot = bigthetaoga to have dims (olevel, time)
+         CALL iom_put( 'saltot' , zsal  / zvol )  ! GJS: CMIP7 DR wants saltot = soga to have dims (olevel, time)
          !
       ENDIF
 
       IF( ln_teos10 ) THEN        ! ! potential temperature (TEOS-10 case)
          IF( iom_use( 'toce_pot') .OR. iom_use( 'temptot_pot' ) .OR. iom_use( 'sst_pot' )  &
-                                  .OR. iom_use( 'ssttot' ) .OR.  iom_use( 'tosmint_pot' ) ) THEN
+                                  .OR. iom_use( 'ssttot' ) .OR. iom_use( 'tosmint_pot' ) ) THEN
             !
             ALLOCATE( ztpot(jpi,jpj,jpk) )
             ztpot(:,:,jpk) = 0._wp
@@ -243,27 +306,28 @@ CONTAINS
                DO jk = 1, jpkm1
                  z2d(:,:) = z2d(:,:) + e1e2t(:,:) * e3t(:,:,jk,Kmm) * ztpot(:,:,jk)
                END DO
-               ztemp =glob_sum( 'diaar5', CASTDP(z2d(:,:))  )
-               CALL iom_put( 'temptot_pot', ztemp / zvol )
+               ztemp = glob_sum( 'diaar5', CASTDP(z2d(:,:))  )
+               CALL iom_put( 'temptot_pot', ztemp / zvol )  ! GJS: CMIP7 DR wants temptot_pot = thetaoga to have dims (olevel, time)
              ENDIF
              !
              IF( iom_use( 'ssttot' ) ) THEN   ! Output potential temperature in case we use TEOS-10
-               zsst = glob_sum( 'diaar5',  e1e2t(:,:) * ztpot(:,:,1)  )
+               zsst = glob_sum( 'diaar5', e1e2t(:,:) * ztpot(:,:,1)  )
                CALL iom_put( 'ssttot', zsst / area_tot )
              ENDIF
              ! Vertical integral of temperature
              IF( iom_use( 'tosmint_pot') ) THEN
                z2d(:,:) = 0._wp
                DO_3D( 1, 1, 1, 1, 1, jpkm1 )
-                  z2d(ji,jj) = z2d(ji,jj) + rho0 * e3t(ji,jj,jk,Kmm) *  ztpot(ji,jj,jk)
+                  z2d(ji,jj) = z2d(ji,jj) + rho0 * e3t(ji,jj,jk,Kmm) * ztpot(ji,jj,jk)
                END_3D
                CALL iom_put( 'tosmint_pot', z2d )
             ENDIF
             DEALLOCATE( ztpot )
         ENDIF
       ELSE
+         ! GJS: if EOS-80 is used, need to change xml files to use "sst" for "tos" and "toce" for "thetao".
          IF( iom_use('ssttot') ) THEN   ! Output sst in case we use EOS-80
-            zsst  = glob_sum( 'diaar5', e1e2t(:,:) * ts(:,:,1,jp_tem,Kmm) )
+            zsst = glob_sum( 'diaar5', e1e2t(:,:) * ts(:,:,1,jp_tem,Kmm) )
             CALL iom_put('ssttot', zsst / area_tot )
          ENDIF
       ENDIF
@@ -303,7 +367,7 @@ CONTAINS
 
       IF( l_ar5 ) THEN
         DEALLOCATE( zarea_ssh, zbotpres, z2d )
-        DEALLOCATE( z3d )
+        DEALLOCATE( z3d, zrhd )
         DEALLOCATE( ztsn )
       ENDIF
       !
@@ -365,9 +429,8 @@ CONTAINS
       !!----------------------------------------------------------------------
       INTEGER  ::   inum
       INTEGER  ::   ik
-      INTEGER  ::   ji, jj, jk  ! dummy loop indices
+      INTEGER  ::   ji, jj, jk, jn  ! dummy loop indices
       REAL(wp) ::   zztmp
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:,:,:) ::   zsaldta   ! Jan/Dec levitus salinity
       REAL(wp), ALLOCATABLE, DIMENSION(:,:)     ::   zvol0
       !
       !!----------------------------------------------------------------------
@@ -380,7 +443,7 @@ CONTAINS
          &  iom_use( 'uadv_salttr' ) .OR. iom_use( 'udiff_salttr' ) .OR. &
          &  iom_use( 'vadv_heattr' ) .OR. iom_use( 'vdiff_heattr' ) .OR. &
          &  iom_use( 'vadv_salttr' ) .OR. iom_use( 'vdiff_salttr' ) .OR. &
-         &  iom_use( 'rhop' )  ) L_ar5 = .TRUE.
+         &  iom_use( 'rhop' )  ) l_ar5 = .TRUE.
 
       IF( l_ar5 ) THEN
          !
@@ -389,37 +452,39 @@ CONTAINS
 
          area_tot  = glob_sum( 'diaar5', e1e2t(:,:) )
 
-         ALLOCATE( zvol0(jpi,jpj) )
-         zvol0 (:,:) = 0._wp
-         thick0(:,:) = 0._wp
-         DO_3D( 1, 1, 1, 1, 1, jpkm1 )   ! interpolation of salinity at the last ocean level (i.e. the partial step)
-            zztmp = tmask(ji,jj,jk) * e3t_0(ji,jj,jk)
-            zvol0 (ji,jj) = zvol0 (ji,jj) + zztmp * e1e2t(ji,jj)
-            thick0(ji,jj) = thick0(ji,jj) + zztmp
-         END_3D
-         vol0 =glob_sum( 'diaar5', CASTDP(zvol0) )
-         DEALLOCATE( zvol0 )
+         IF( ln_linssh ) THEN
+            ALLOCATE( zvol0(jpi,jpj) )
+            zvol0 (:,:) = 0._wp
+            thick(:,:) = 0._wp
+            DO_3D( 1, 1, 1, 1, 1, jpkm1 )
+               zztmp = tmask(ji,jj,jk) * e3t_0(ji,jj,jk)
+               zvol0 (ji,jj) = zvol0 (ji,jj) + zztmp * e1e2t(ji,jj)
+               thick(ji,jj) = thick(ji,jj) + zztmp
+            END_3D
+            vol0 = glob_sum( 'diaar5', CASTDP(zvol0) )
+            DEALLOCATE( zvol0 )
+         ENDIF
 
          IF( iom_use( 'sshthster' ) ) THEN
-            ALLOCATE( zsaldta(jpi,jpj,jpk,jpts) )
-            CALL iom_open ( 'sali_ref_clim_monthly', inum )
-            CALL iom_get  ( inum, jpdom_global, 'vosaline' , zsaldta(:,:,:,1), 1  )
-            CALL iom_get  ( inum, jpdom_global, 'vosaline' , zsaldta(:,:,:,2), 12 )
+            CALL iom_open ( 'tsrefdata.nc', inum )
+            CALL iom_get  ( inum, jpdom_global, 'thetao' , tsn0(:,:,:,jp_tem)  )
+            CALL iom_get  ( inum, jpdom_global, 'so' , tsn0(:,:,:,jp_sal)  )
             CALL iom_close( inum )
+           
+            DO jn = 1, jpts
+              tsn0(:,:,:,jn) = tsn0(:,:,:,jn) * tmask(:,:,:)
+            END DO
 
-            sn0(:,:,:) = 0.5_wp * ( zsaldta(:,:,:,1) + zsaldta(:,:,:,2) )
-            sn0(:,:,:) = sn0(:,:,:) * tmask(:,:,:)
             IF( ln_zps ) THEN               ! z-coord. partial steps
                DO_2D( 1, 1, 1, 1 )          ! interpolation of salinity at the last ocean level (i.e. the partial step)
                   ik = mbkt(ji,jj)
                   IF( ik > 1 ) THEN
                      zztmp = ( gdept_1d(ik) - gdept_0(ji,jj,ik) ) / ( gdept_1d(ik) - gdept_1d(ik-1) )
-                     sn0(ji,jj,ik) = ( 1._wp - zztmp ) * sn0(ji,jj,ik) + zztmp * sn0(ji,jj,ik-1)
+                     tsn0(ji,jj,ik,:) = ( 1._wp - zztmp ) * tsn0(ji,jj,ik,:) + zztmp * tsn0(ji,jj,ik-1,:)
                   ENDIF
                END_2D
             ENDIF
             !
-            DEALLOCATE( zsaldta )
          ENDIF
          !
       ENDIF
