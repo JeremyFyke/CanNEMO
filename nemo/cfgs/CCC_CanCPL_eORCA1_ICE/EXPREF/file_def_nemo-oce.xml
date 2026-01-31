@@ -91,6 +91,7 @@
         <file id="file15" name_suffix="_grid_T_ar6" description="ocean T grid variables">
           <field field_ref="apr"              name="pso"         level="1" /> <!-- (Omon*) -->
           <field field_ref="botpres_tot"      name="pbo"         level="1" /> <!-- (Omon*) -->
+          <field field_ref="tpt_dep"          name="zfullo"      level="1" /> <!-- (Omon*) Need to update with meanm2y to get as Eyr -->
           <field field_ref="sbt"              name="tob"         level="1" /> <!-- (Omon*) -->
           <field field_ref="sss"              name="sos"         level="0" /> <!-- (Omon*) -->
           <field field_ref="sbs"              name="sob"         level="1" /> <!-- (Omon*) -->
@@ -135,14 +136,14 @@
         </file>
 
         <file id="file19" name_suffix="_scalar_ar6" description="ocean scalar variables">
-          <field field_ref="sshtot"           name="zosga"       level="0" /> <!-- (Omon*) -->
+          <field field_ref="sshtot"           name="zosga"       level="9" /> <!-- (Omon*) not in CMIP7 -->
           <field field_ref="ssttot"           name="tosga"       level="1" /> <!-- (Omon*) -->
           <field field_ref="ssstot"           name="sosga"       level="1" /> <!-- (Omon*) -->
           <field field_ref="masstot"          name="masso"       level="1" /> <!-- (Omon*) -->
 	        <field field_ref="sshthster"        name="zostoga"     level="0" /> <!-- (Omon*) reference state needs to be updated -->
         </file>
 
-        <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE."  >
+        <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
           <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
           <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
           <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
@@ -202,7 +203,6 @@
 
       <file_group id="1y"  output_freq="1y"  enabled=".TRUE."> <!-- real yearly files -->
         <file id="file50" name_suffix="_grid_T_ar6" description="ocean T grid variables">
-          <field field_ref="tpt_dep"       name="zfullo"          level="1" /> <!-- (Eyr*) -->
           <field field_ref="ttrd_xad"      name="ttrd_xad"        level="3" /> <!-- (Oyr*)+diag -->
           <field field_ref="strd_xad"      name="strd_xad"        level="3" /> <!-- (Oyr*)+ diag -->
           <field field_ref="ttrd_yad"      name="ttrd_yad"        level="3" /> <!-- (Oyr*)+ diag -->
@@ -272,7 +272,7 @@
       </file_group>
 
 
-      <file_group id="Ofx" output_freq="1ts"  enabled=".TRUE." > <!-- fix variables files -->
+      <file_group id="Ofx" output_freq="1ts"  enabled=".TRUE."> <!-- fix variables files -->
         <file id="file65" name_suffix="_cfg" description="ocean T grid variables">
             <field field_ref="areacello"    name="areacello"       level="0" operation="once" /> <!-- (Ofx*) --> 
             <field field_ref="sftof"        name="sftof"           level="0" operation="once" /> <!-- (Ofx*) --> 
