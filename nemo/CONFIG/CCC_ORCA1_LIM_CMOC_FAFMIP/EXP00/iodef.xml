@@ -54,6 +54,7 @@
         <field id="botpres"      description="Pressure at sea floor"                     unit="dbar"                     />
         <field id="cellthc"      description="Cell thickness"                            unit="m"     axis_ref="deptht"  />
         <field id="area"         description="Cell area"                                 unit="m2"                       />
+        <field id="sftof"        description="Sea Area Percentage"                       unit="%"                        />
         <field id="sbt"          description="bottom temperaturea"                       unit="degC"                     />
         <field id="sbs"          description="bottom salinity"                           unit="psu"                      />
         <field id="mldcmip6"     description="Mixed Layer Depth for CMIP6"               unit="m"                        />
@@ -880,6 +881,7 @@
             <field ref="rsdoabsorb"    name="rsdoabsorb"     description="net_rate_of_absorption_of_shortwave_energy_in_ocean_layer"    level="3" />
             <field ref="cellthc"       name="thkcello"       description="cell_thickness"                              level="1" /> <!-- Ofx -->
             <field ref="area"          name="areacello"      description="cell_area"                                   level="1" /> <!-- Ofx -->
+            <field ref="sftof"         name="sftof"          description="sea_area_fraction"                           level="1" /> <!-- Ofx -->
           </file>
           </group>
 
