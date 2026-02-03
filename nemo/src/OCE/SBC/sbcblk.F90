@@ -1202,7 +1202,6 @@ CONTAINS
             qla_ice( ji,jj,jl) = zztmp1 * (zsq - q_zu_i(ji,jj))
             dqla_ice(ji,jj,jl) = zztmp1 * dq_sat_dt_ice(zst, pslp(ji,jj)) ! ==> Qlat sensitivity  (dQlat/dT)
 
-
             ! ----------------------------!
             !     III    Total FLUXES     !
             ! ----------------------------!
