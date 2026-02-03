@@ -153,7 +153,7 @@ CONTAINS
       END DO
 
       ! Print summmary of Boundary Conditions
-      IF( .NOT.ln_rnf .OR. .NOT.ln_linssh )   ln_rnf_ctl = .FALSE.
+      !IF( .NOT.ln_rnf .OR. .NOT.ln_linssh )   ln_rnf_ctl = .FALSE.
       IF( lwp ) THEN
          WRITE(numout,*)
          WRITE(numout,'(a,i3)') '   Total tracers to be initialized with SURFACE BCs data:', nb_trcsbc
@@ -387,7 +387,7 @@ CONTAINS
       DO jn = 1 , jptra
          !
          ! Remove river dilution for tracers with absent river load
-         IF( ln_rnf_ctl .AND. .NOT.ln_trc_cbc(jn) ) THEN
+         IF( ln_rnf_ctl .AND. .NOT.ln_trc_cbc(jn).and.jn.le.jp_bgc ) THEN
             DO_2D( 0, 0, 0, 1 )
                DO jk = 1, nk_rnf(ji,jj)
                   zrnf = (rnf(ji,jj) + rnf_b(ji,jj)) * 0.5_wp * r1_rho0 / h_rnf(ji,jj)

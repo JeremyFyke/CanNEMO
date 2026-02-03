@@ -52,9 +52,9 @@ CONTAINS
       INTEGER, INTENT(in) ::   kt       ! number of iteration
       !
       CHARACTER(len=20)   ::   clkt     ! ocean time-step define as a character
-      CHARACTER(len=50)   ::   clname   ! ice output restart file name
+      CHARACTER(len=100)   ::   clname   ! ice output restart file name
       CHARACTER(len=256)  ::   clpath   ! full path to ice output restart file
-      CHARACTER(LEN=52)   ::   clpname   ! ocean output restart file name including prefix for AGRIF
+      CHARACTER(LEN=102)   ::   clpname   ! ocean output restart file name including prefix for AGRIF
       !!----------------------------------------------------------------------
       !
       IF( kt == nit000 )   lrst_ice = .FALSE.   ! default definition

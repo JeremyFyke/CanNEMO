@@ -177,6 +177,7 @@ CONTAINS
            ln_trc_sbc(jn) =       cmoc_tracer(jp)%llsbc
            ln_trc_cbc(jn) =       cmoc_tracer(jp)%llcbc
            ln_trc_obc(jn) =       cmoc_tracer(jp)%llobc
+           ln_trc_ais(jn) =       cmoc_tracer(jn)%llais
         END DO
       END IF
       !
@@ -190,6 +191,7 @@ CONTAINS
            ln_trc_sbc(jn) =       canoe_tracer(jp)%llsbc
            ln_trc_cbc(jn) =       canoe_tracer(jp)%llcbc
            ln_trc_obc(jn) =       canoe_tracer(jp)%llobc
+           ln_trc_ais(jn) =       canoe_tracer(jn)%llais
         END DO
       END IF
       !      
@@ -228,7 +230,7 @@ CONTAINS
             WRITE(numout,9001) jn, TRIM(ctrcnm(jn)), ln_trc_ini(jn),ln_trc_sbc(jn),ln_trc_cbc(jn),ln_trc_obc(jn),ln_trc_ais(jn)
          END DO
       ENDIF
-      IF( lwp .AND. ln_trcbc .AND. lltrcbc ) THEN
+      IF( lwp .AND. ln_trcbc ) THEN
          WRITE(numout,*)
          WRITE(numout,*) ' Applying tracer boundary conditions '
       ENDIF
@@ -307,7 +309,7 @@ CONTAINS
       tr(:,:,:,:,Kaa) = 0._wp
       !
       IF( ln_bdy ) CALL trc_bdy_ini( jptra )
-      IF( ln_trcbc .AND. lltrcbc ) THEN
+      IF( ln_trcbc ) THEN
         CALL trc_bc_ini ( jptra, Kmm  )            ! set tracers Boundary Conditions
         CALL trc_bc     ( nit000, Kmm, tr, Kaa )   ! tracers: surface and lateral Boundary Conditions
       ENDIF

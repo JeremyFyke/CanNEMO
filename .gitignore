@@ -5,6 +5,7 @@ tmp/
 *.swp*
 *.sw?
 *.bak
+*.exe
 deploy.git/
 core.git.*
 #.gitignore
@@ -24,5 +25,3 @@ rtd/build/*
 !nemo/TOOLS/REBUILD_NEMO/src/build/compile.*
 
 nemo/arch/CCCMA/arch-nemo-imsi.fcm
-nemo/xios-2.6/arch/arch-xios-imsi.fcm
-nemo/xios-2.6/arch/arch-xios-imsi.path

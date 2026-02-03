@@ -18,7 +18,7 @@
           <field field_ref="sst"              name="tos"            level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
           <field field_ref="e3t"              name="e3t"            level="0" /> <!-- only rtd -->
           <field field_ref="ssh"              name="zos"            level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
-          <field field_ref="empmr"            name="wfo"            level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
+          <field field_ref="wfo"              name="wfo"            level="0" /> <!-- (Omon*) level = 1 in CMIP6 -->
 	  <field field_ref="runoffs"          name="friver"         level="0" />	  
         </file>
         <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
