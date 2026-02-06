@@ -641,7 +641,7 @@ PROGRAM nemo_ocean_diag
 !       Diagnostic variables
         if (exists) then 
 !           PH
-            CALL putvars ('PH', iou, ntrec2, phglo(l), 1., 0.)
+            CALL putvars ('PH', iou, ntrec2, phvol(l), 1., 0.)
             CALL putvara ('PHz', iou, km, (/1, ntrec2/), (/km, 1/), ph_z(:,l), 1., 0.)
 
 !           PHY
