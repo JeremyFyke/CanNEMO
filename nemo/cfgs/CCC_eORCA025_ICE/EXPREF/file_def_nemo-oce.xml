@@ -177,10 +177,10 @@
           <field field_ref="empmr"            name="wfo"            level="1" /> <!-- (3hr*) -->
           <field field_ref="qsr"              name="rsntds"         level="1" /> <!-- (3hr*) -->
         </file>
-        <file id="file31" name_suffix="_grid_U_ar6" description="ocean U grid variables">
+        <file id="file38" name_suffix="_grid_U_ar6" description="ocean U grid variables">
           <field field_ref="utau"             name="tauuo"          level="1" /> <!-- (3hr*) -->
         </file>
-        <file id="file32" name_suffix="_grid_V_ar6" description="ocean V grid variables">
+        <file id="file39" name_suffix="_grid_V_ar6" description="ocean V grid variables">
           <field field_ref="vtau"             name="tauvo"          level="1" /> <!-- (3hr*) -->
         </file>
       </file_group>
