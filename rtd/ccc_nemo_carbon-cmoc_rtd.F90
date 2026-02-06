@@ -357,7 +357,7 @@ PROGRAM nemo_ocean_diag
              zoo_z(k, l)   = zooz
          
              if (exists) then
-                 !ph_z(k, l)    = phz  
+                 ph_z(k, l)    = phz  
                  ppphy_z(k, l) = ppphyz
              endif 
 

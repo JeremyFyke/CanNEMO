@@ -395,6 +395,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
              caco3vol(l)  = caco3vol(l)  + caco3z*dvol  
              talvol(l)  = talvol(l)  + talz*dvol  
              oxyvol(l)  = oxyvol(l)  + oxyz*dvol  
+             phvol(l)  = phvol(l)  + phz*dvol  
 
     !        POC, GOC
              pocvol(l)  = pocvol(l)  + pocz*dvol  
@@ -439,7 +440,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
              caco3vol(l)  = caco3vol(l) /vol 
              talvol(l)  = talvol(l) /vol 
              oxyvol(l)  = oxyvol(l) /vol  
-             phvol(l)  = phvol(l) /dvol
+             phvol(l)  = phvol(l) /vol
     !        POC, GOC  
              pocvol(l)  = pocvol(l) /vol  
              gocvol(l)  = gocvol(l) /vol  
