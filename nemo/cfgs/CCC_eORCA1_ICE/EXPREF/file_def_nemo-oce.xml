@@ -13,10 +13,11 @@
       <file_group id="1m" output_freq="1mo"  enabled=".TRUE."> <!-- real monthly files -->
       
         <file id="file10" name_suffix="_scalar" description="ocean scalar variables">
-          <field field_ref="voltot"           name="volo"          level="1" /> <!-- (Omon*) -->
+          <field field_ref="voltot"           name="volo"          level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="temptot_pot"      name="thetaoga"      level="1" /> <!-- (Omon*) -->
-          <field field_ref="temptot"          name="bigthetaoga"   level="1" /> <!-- (Omon*) -->
-          <field field_ref="saltot"           name="soga"          level="1" /> <!-- (Omon*) -->
+          <field field_ref="temptot"          name="bigthetaoga"   level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
+          <field field_ref="saltot"           name="soga"          level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
+          <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) not in CMIP7, but in RTD -->
         </file>
 
         <file id="file11" name_suffix="_grid_T" description="ocean T grid variables">
@@ -134,7 +135,6 @@
         </file>
 
         <file id="file19" name_suffix="_scalar_ar6" description="ocean scalar variables">
-          <field field_ref="sshtot"           name="zosga"       level="9" /> <!-- (Omon*) not in CMIP7 -->
           <field field_ref="ssttot"           name="tosga"       level="1" /> <!-- (Omon*) -->
           <field field_ref="ssstot"           name="sosga"       level="1" /> <!-- (Omon*) -->
           <field field_ref="masstot"          name="masso"       level="1" /> <!-- (Omon*) -->
