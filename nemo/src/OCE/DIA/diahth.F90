@@ -321,9 +321,9 @@ CONTAINS
             zzdep = 300.
             IF( ln_linssh ) THEN
                ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
-               zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
+               zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep + ssh(:,:,Kmm) )
             ELSE
-               zr1_wch(:,:) = MIN( ht(:,:), zzdep )
+               zr1_wch(:,:) = MIN( ht(:,:), zzdep + ssh(:,:,Kmm) )
             ENDIF
             zr1_wch(:,:) = ssmask (:,:) / ( zr1_wch(:,:) + 1._wp -  ssmask (:,:) )
          ENDIF
