@@ -211,7 +211,7 @@
             <!-- <field field_ref="ttrd_qsr_li"   name="rsdoabsorb"      level="3" /> <!-- (Oyr*) in field* but not in NEMO4 -->
             <!-- <field field_ref="eketrd_eiv"    name="tnkebto"       level="3" /> <!-- (Oyr*) in field* but not in NEMO4 --> 
         </file>
-        <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables">
+        <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables" enabled=".FALSE." >
           <field field_ref="areacello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="volcello"   operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="masscello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
@@ -241,7 +241,7 @@
           <field field_ref="qemp_oce"                            level="0" /> <!-- (Omon) -->
           <field field_ref="qemp_ice"                            level="0" /> <!-- (Omon) -->
         </file>
-        <file id="file63" name_suffix="_mass_budget" description="ocean heat budget variables">
+        <file id="file63" name_suffix="_mass_budget" description="ocean heat budget variables" enabled=".FALSE." >
           <field field_ref="areacello" operation="instant"     level="0" /> <!-- instant => last occurence -->
           <field field_ref="volcello"  operation="instant"     level="0" /> <!-- instant => last occurence -->
           <field field_ref="masscello" operation="instant"     level="0" /> <!-- instant => last occurence -->
