@@ -105,7 +105,7 @@ CONTAINS
       END DO
       ! updated by K. Rutherford: starting jn (year index) set to 1 for more generic starting year of cfc.dat file
       ! Read file till the end
-      jn = 1 ! -- updated by KR
+      jn = 1 ! -- updated by KR 
       DO 
         READ(inum,*, IOSTAT=io) zyy, p_cfc(jn,1:2,1), p_cfc(jn,1:2,2), p_cfc(jn,1:2,3)
         IF( io < 0 ) exit

@@ -297,11 +297,11 @@ if [[ $config != "AMIP" ]]; then
   # CanBGC IC and forcing files additional section defined in canesm.cfg.
   if [ "$nemo_trc" = "on" ] && [[ $nemo_carbon == "on" ]] ; then
 
-      is_defined $nemo_presatm || bail "The variable nemo_presatm must be defined in canesm.cfg"
-      acc_cp presatm.nc           $nemo_presatm
+      #is_defined $nemo_presatm || bail "The variable nemo_presatm must be defined in canesm.cfg"
+      #acc_cp presatm.nc           $nemo_presatm
       
-      is_defined $nemo_bathy_orca || bail "The variable nemo_bathy_orca must be defined in canesm.cfg"
-      acc_cp bathy.orca.nc        $nemo_bathy_orca
+      #is_defined $nemo_bathy_orca || bail "The variable nemo_bathy_orca must be defined in canesm.cfg"
+      #acc_cp bathy.orca.nc        $nemo_bathy_orca
 
       is_defined $nemo_chlorophyll || bail "The variable nemo_chlorophyll must be defined in canesm.cfg"
       acc_cp chlorophyll.nc       $nemo_chlorophyll  na 
@@ -309,20 +309,20 @@ if [[ $config != "AMIP" ]]; then
       is_defined $nemo_dust_orca || bail "The variable nemo_dust_orca must be defined in canesm.cfg"
       acc_cp dust.orca.nc         $nemo_dust_orca
       
-      is_defined $nemo_river_orca || bail "The variable nemo_river_orca must be defined in canesm.cfg"
-      acc_cp river.orca.nc        $nemo_river_orca
+      #is_defined $nemo_river_orca || bail "The variable nemo_river_orca must be defined in canesm.cfg"
+      #acc_cp river.orca.nc        $nemo_river_orca
       
-      is_defined $nemo_par_orca || bail "The variable nemo_par_orca must be defined in canesm.cfg"      
-      acc_cp par.orca.nc          $nemo_par_orca
+      #is_defined $nemo_par_orca || bail "The variable nemo_par_orca must be defined in canesm.cfg"      
+      #acc_cp par.orca.nc          $nemo_par_orca
       
-      is_defined $nemo_solubility_orca || bail "The variable nemo_solubility_orca must be defined in canesm.cfg"      
-      acc_cp solubility.orca.nc   $nemo_solubility_orca
+      #is_defined $nemo_solubility_orca || bail "The variable nemo_solubility_orca must be defined in canesm.cfg"      
+      #acc_cp solubility.orca.nc   $nemo_solubility_orca
       
-      is_defined $nemo_hydrofe_orca || bail "The variable nemo_hydrofe_orca must be defined in canesm.cfg"      
-      acc_cp hydrofe.orca.nc      $nemo_hydrofe_orca
+      #is_defined $nemo_hydrofe_orca || bail "The variable nemo_hydrofe_orca must be defined in canesm.cfg"      
+      #acc_cp hydrofe.orca.nc      $nemo_hydrofe_orca
 
-      is_defined $nemo_ndeposition_orca || bail "The variable nemo_ndeposition_orca must be defined in canesm.cfg"      
-      acc_cp ndeposition.orca.nc  $nemo_ndeposition_orca
+      #is_defined $nemo_ndeposition_orca || bail "The variable nemo_ndeposition_orca must be defined in canesm.cfg"      
+      #acc_cp ndeposition.orca.nc  $nemo_ndeposition_orca
       
       is_defined $nemo_data_dic_nomask || bail "The variable nemo_data_dic_nomask must be defined in canesm.cfg"      
       acc_cp data_DIC_nomask.nc        $nemo_data_dic_nomask
@@ -333,17 +333,17 @@ if [[ $config != "AMIP" ]]; then
       is_defined $nemo_data_o2_nomask || bail "The variable nemo_data_o2_nomask must be defined in canesm.cfg"      
       acc_cp data_O2_nomask.nc         $nemo_data_o2_nomask
       
-      is_defined $nemo_data_po4_nomask || bail "The variable nemo_data_po4_nomask must be defined in canesm.cfg"      
-      acc_cp data_PO4_nomask.nc        $nemo_data_po4_nomask
+      #is_defined $nemo_data_po4_nomask || bail "The variable nemo_data_po4_nomask must be defined in canesm.cfg"      
+      #acc_cp data_PO4_nomask.nc        $nemo_data_po4_nomask
       
       is_defined $nemo_data_si_nomask || bail "The variable nemo_data_si_nomask must be defined in canesm.cfg"      
       acc_cp data_Si_nomask.nc        $nemo_data_si_nomask
       
-      is_defined $nemo_data_doc_nomask || bail "The variable nemo_data_doc_nomask must be defined in canesm.cfg"      
-      acc_cp data_DOC_nomask.nc        $nemo_data_doc_nomask
+      #is_defined $nemo_data_doc_nomask || bail "The variable nemo_data_doc_nomask must be defined in canesm.cfg"      
+      #acc_cp data_DOC_nomask.nc        $nemo_data_doc_nomask
       
-      is_defined $nemo_data_fer_nomask || bail "The variable nemo_data_fer_nomask must be defined in canesm.cfg"      
-      acc_cp data_Fer_nomask.nc        $nemo_data_fer_nomask
+      #is_defined $nemo_data_fer_nomask || bail "The variable nemo_data_fer_nomask must be defined in canesm.cfg"      
+      #acc_cp data_Fer_nomask.nc        $nemo_data_fer_nomask
       # trcsrc_canbgc.F90 use this file too.
       is_defined $nemo_fermask_orca    || bail "The variable nemo_fermask_orca must be defined in canesm.cfg"      
       acc_cp femask.nc                 $nemo_fermask_orca

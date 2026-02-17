@@ -75,32 +75,26 @@ CONTAINS
       !!
       !! ** Method  : - forward time integration (Euler or Leapfrog)
       !!---------------------------------------------------------------------
-      ! O Riche Feb 8th 2023
       USE lib_mpp, ONLY   : ctl_stop
-      ! O Riche Feb 8th 2023
       INTEGER, INTENT(in) ::   kt, jnt ! ocean time step
       INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
       !!---------------------------------------------------------------------
       INTEGER  :: ji, jj, jk                                      ! loop indices 
       REAL(wp) :: zcompaph , ztortp , zrespp , zmortp , zfactch
       REAL(wp) :: zrfact2
-      ! O Riche Feb 8th 2023
       INTEGER  :: ierr    ! allocate error integer flag
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: rnresult         ! diag array
-      ! O Riche Feb 8th 2023
       CHARACTER (len=25) :: charout
       !!---------------------------------------------------------------------
       !
       IF( ln_timing )  CALL timing_start('cmoc_rem')     
       !
-      ! O Riche Feb 8th 2023      
       ALLOCATE( rnresult(jpi,jpj,jpk), STAT=ierr )
       IF( ierr /= 0 ) CALL ctl_stop('STOP', 'cmoc_mort: mpresult mem allocate failed.')
       rnresult(:,:,:) = 0._wp
-      ! O Riche Feb 8th 2023      
       !
       !
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*), 'cmoc_rem: compute organic remineralization'
         WRITE(numout,*), '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -138,7 +132,6 @@ CONTAINS
          ! tr(:,:,jk,jqdnt, Krhs) = tr(:,:,jk,jqdnt, Krhs) + redet(:,:,jk) 
       END DO
 
-      ! O Riche Feb 8th 2023      
       ! Remineralization diagnostics
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
@@ -146,7 +139,6 @@ CONTAINS
           CALL iom_put( "REMNO3", rnresult(:,:,:) * zrfact2 * tmask_bgc_closea(:,:,:) )
        ENDIF
       ENDIF
-      ! O Riche Feb 8th 2023      
       !
       ! print mean trends (used for debugging)
       IF( sn_cfctl%l_prttrc )   THEN
@@ -155,26 +147,23 @@ CONTAINS
        CALL prt_ctl(tab4d_1=tr(:,:,:,:,Krhs), mask1=tmask_bgc_closea, clinfo=ctrcnm)
       ENDIF
       !
-      ! O Riche Feb 8th 2023
       DEALLOCATE( rnresult )
-      ! O Riche Feb 8th 2023
       !
       IF( ln_timing )  CALL timing_stop('cmoc_rem')
       !  
   END SUBROUTINE cmoc_rem
 
   
-  SUBROUTINE cmoc_rem_denit( Kmm ) 
+  SUBROUTINE cmoc_rem_denit( kt, Kmm ) 
       !
-      INTEGER, INTENT(in) ::  Kmm  ! time level indices
+      INTEGER, INTENT(in) ::  kt, Kmm  ! time level indices
       INTEGER  :: ji, jj, jk         
       !!!
-      ! O Riche Oct 27th 2022
       ! This is a block for denitrification, using the rem. rate as a proxy
       ! The code also requires jk_eud_cmoc the z-level for the bottom of
       ! euphotic layer
       !
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*), 'cmoc_rem_denit: compute  denitrication rate'
         WRITE(numout,*), '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -284,25 +273,21 @@ CONTAINS
       REAL(wp) :: zrfact2
       CHARACTER (len=25) :: charout
       !
-      ! O Riche Feb 9th 2023
       REAL(wp) :: zfact2
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: zgrapoc0, zgrazpcmoc0
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: mzn_cmoc0, mzd_cmoc0, mz2_cmoc0
-      ! O Riche Feb 9th 2023
       !!---------------------------------------------------------------------
       !
       IF( ln_timing )  CALL timing_start('cmoc_zoo')
       !
-      ! O Riche Feb 9th 2023
       ALLOCATE( zgrapoc0 (jpi, jpj, jpk), zgrazpcmoc0(jpi, jpj, jpk)                            )
       ALLOCATE( mzn_cmoc0(jpi, jpj, jpk), mzd_cmoc0  (jpi, jpj, jpk), mz2_cmoc0(jpi, jpj, jpk ) )
-      ! O Riche Feb 9th 2023      
       zgrapoc0(:,:,:)    = 0._wp
       zgrazpcmoc0(:,:,:) = 0._wp
       mzn_cmoc0(:,:,:)   = 0._wp
       mzd_cmoc0(:,:,:)   = 0._wp
       mz2_cmoc0(:,:,:)   = 0._wp
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*), 'cmoc_zoo: compute zooplankton grazing'
         WRITE(numout,*), '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -356,19 +341,16 @@ CONTAINS
                ! O Riche Oct 28th 2022 ! This is not yet implemented.
                ! tr(ji,jj,jk,jqdnt, Krhs) = tr(ji,jj,jk,jqdnt, Krhs) + mzn_cmoc * xstepb * tr(ji,jj,jk,jqzoo, Kbb)
                !
-               ! O Riche Feb9th 2023
                zgrapoc0(ji,jj,jk)    = zgrazpcmoc                                   ! Grazing
                zgrazpcmoc0(ji,jj,jk) = zgrapoc                                      ! Unassimilated (detritus) fraction 
                mzn_cmoc0(ji,jj,jk)   = mzn_cmoc  * xstepb * tr(ji,jj,jk,jqzoo, Kbb)      ! excretion (nitrogen)
                mzd_cmoc0(ji,jj,jk)   = mzd_cmoc  * xstepb * tr(ji,jj,jk,jqzoo, Kbb)      ! Linear mortality and below is quadratic mort.
                mz2_cmoc0(ji,jj,jk)   = ncrr_cmoc * xstepb * 1e3_wp * mz2_cmoc * tr(ji,jj,jk,jqzoo, Kbb) * tr(ji,jj,jk,jqzoo, Kbb)
-               ! O Riche Feb9th 2023
                !
             END DO
          END DO
       END DO
       !
-      ! O Riche Feb 9th 2023      
       ! Zooplanton diagnostics
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
@@ -452,38 +434,31 @@ CONTAINS
       !!
       !! ** Method  : - forward time integration (Euler or Leapfrog)
       !!---------------------------------------------------------------------
-      ! O Riche Feb 8th 2023
       USE lib_mpp, ONLY   : ctl_stop
-      ! O Riche Feb 8th 2023      
       INTEGER, INTENT(in) ::   kt, jnt ! ocean time step
       INTEGER, INTENT(in) ::   Kbb, Kmm, Krhs  ! time level indices
       !!---------------------------------------------------------------------
       INTEGER  :: ji, jj, jk                                      ! loop indices
       REAL(wp) :: zcompaph, ztortp, zrespp, zmortp, zfactch   ! working variables
       REAL(wp) :: zrfact2
-      ! O Riche Feb 8th 2023
       INTEGER  :: ierr    ! allocate error integer flag
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: mpresult         ! diag array
-      ! O Riche Feb 8th 2023
       CHARACTER (len=25) :: charout
       !
       IF( ln_timing )  CALL timing_start('cmoc_mort')
       !
-      ! O Riche Feb 8th 2023      
       ALLOCATE( mpresult(jpi,jpj,jpk), STAT=ierr )
       IF( ierr /= 0 ) CALL ctl_stop('STOP', 'cmoc_mort: mpresult mem allocate failed.')
       mpresult(:,:,:) = 0._wp
-      ! O Riche Feb 8th 2023      
       !
       !
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*), 'cmoc_mort: compute phytoplankton mortality terms'
         WRITE(numout,*), '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
         WRITE(numout,*)
         CALL FLUSH(numout)
       END IF      ! <CMOC code OR 10/19/2015> Note: replacing zstep (and removing facvol/key_grad instances) by xstep time step in days
-      ! O Riche Oct 27th 2022, xstep is xstepb in TOP/CANBGC
       DO jk = 1, jpkm1
          DO jj = 1, jpj
             DO ji = 1, jpi
@@ -509,13 +484,10 @@ CONTAINS
                tr(ji,jj,jk,jqphy, Krhs) = tr(ji,jj,jk,jqphy, Krhs) - zmortp
                tr(ji,jj,jk,jqnch, Krhs) = tr(ji,jj,jk,jqnch, Krhs) - zmortp * zfactch
                tr(ji,jj,jk,jqpoc, Krhs) = tr(ji,jj,jk,jqpoc, Krhs) + zmortp      
-      ! O Riche Feb 8th 2023               
                mpresult(ji,jj,jk)  = zmortp
-      ! O Riche Feb 8th 2023               
             END DO
          END DO
       END DO      
-      ! O Riche Feb 8th 2023      
       ! Mortality diagnostics
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
@@ -523,7 +495,6 @@ CONTAINS
           CALL iom_put( "MORTP" , mpresult(:,:,:) * zrfact2 * tmask_bgc_closea(:,:,:) )
        ENDIF
       ENDIF
-      ! O Riche Feb 8th 2023      
       !
       ! print mean trends (used for debugging)
       IF( sn_cfctl%l_prttrc )   THEN
@@ -532,9 +503,7 @@ CONTAINS
        CALL prt_ctl(tab4d_1=tr(:,:,:,:,Krhs), mask1=tmask_bgc_closea, clinfo=ctrcnm)
       ENDIF
       !
-      ! O Riche Feb 8th 2023
       DEALLOCATE( mpresult )
-      ! O Riche Feb 8th 2023
       !
       IF( ln_timing )  CALL timing_stop('cmoc_mort')
       !
@@ -555,9 +524,7 @@ CONTAINS
       !!
       !!----------------------------------------------------------------------
       INTEGER ::   ios       ! Local integer
-      ! <CMOC code OR 10/19/2015> CMOC namelist
       NAMELIST/namcmocmor/ mpd_cmoc, mpd2_cmoc
-      ! <CMOC code OR 10/19/2015> CMOC namelist end 
       !!----------------------------------------------------------------------
 
       REWIND( numnatp_refb )              ! Namelist namcmocmor in reference namelist : Passive tracer variables
