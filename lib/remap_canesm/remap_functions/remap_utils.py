@@ -115,6 +115,27 @@ def parseArgYears(args: Namespace) -> List[int]:
         years=np.array(args.years)
     return years
 
+def offsetYear(year: int, run_start_year: int, year_offset: int, loop_year: int ) -> int:
+    """
+    Calculate the year given the appropriate offset and loop.
+
+    Inputs:
+        year - desired year
+        run_start_year - start year of the entire run
+        loop_year - year at which to loop (i.e., iaf_loop_year)
+        year_offset - offset for calculations (i.e., iaf_year_offset)
+    Outputs:
+        fyl - the equivalent year with appropriate loop and offset
+    """
+    # if the desired year is within the forcing range, then this will simply be the desired year
+    # if it is outside the desired range, then it will loop
+    # Note: integer conversion may or may not be necessary...but doesn't hurt to ensure correct
+    yearca=int(year)-int(year_offset)
+    yd=int(loop_year)-int(year_offset)
+    fyl=int(year_offset) + 1 + np.mod(yd+yearca-1,yd)
+
+    return int(fyl)
+
 def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tuple[Optional[List[str]], Optional[str], bool]:
     """
     Match the desired year to the file.
@@ -149,20 +170,21 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
         fdates=file[0].split('_')[-1].split('-')[0]+'-'+file[-1].split('_')[-1].split('-')[1]
     else:
         for tryYear in range(year-1,-1,-1):
-            # check for a file that starts before the desired year and ends on or after the desired year
-            for fle in flist:
-                if f'_{tryYear:04}' in fle:
-                    # check that a later year is also in the file name (or year at the end)
-                    for tryYear2 in range(year,year+201):
-                        if f'-{tryYear2:04}' in fle:
-                            file=[fle]
-                            fdates=os.path.basename(fle).split('_')[-1]
-                            foundFile=True
-                            break
+            if not foundFile:
+                # check for a file that starts in/before the desired year and ends on or after the desired year
+                for fle in flist:
+                    if f'_{tryYear:04}' in fle:
+                        # check that a later year is also in the file name (or year at the end)
+                        for tryYear2 in range(year,year+501):
+                            if f'-{tryYear2:04}' in fle:
+                                file=[fle]
+                                fdates=os.path.basename(fle).split('_')[-1]
+                                foundFile=True
+                                break
                     if foundFile:
                         break
     if foundFile:
-        sameFile=file0==file
+        sameFile=file0==file[0]
         return file,fdates,sameFile
     else:
         # let user know no files were found and give and indication of available years
@@ -171,12 +193,15 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
             fyears=[]
             for fle in flist:
                 # get dates from file name
-                fyears.append([int(yy[0:-2]) for yy in re.search("([0-9]{6}\-[0-9]{6})", fle)[0].split('-')])
-            print(fyears)
-            print(f"  The closest year appears to be {fyears[np.argmin(np.array(fyears)-year)]}")
-            print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}")
+                ble=os.path.basename(fle)
+                yr1=ble.split('_')[-1].split('-')[0][0:4]
+                yr2=ble.split('_')[-1].split('-')[1][0:4]
+                fyears.append([int(yr1),int(yr2)])
+            fyears=np.array(fyears)
+            print(f"  The closest year appears to be {fyears[np.argmin(np.abs(np.array(fyears[:,0])-year))]}")
+            print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}\n")
         else:
-            print('No files available.')
+            print(f'No files available.\n\{pathPattern}\n')
         return None,None,False
 
 def checkMeshFile(meshFile: str) -> Tuple[float, float]:
@@ -193,14 +218,33 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
     with xr.open_dataset(meshFile) as ds0:   
         # find the coordinate variables
         foundLon=False ; foundLat=False
-        for vV in ds0.keys():
-            if not foundLon and (vV=='x' or ('lon' in vV.lower() and 'bound' not in vV.lower() and 'bnd' not in vV.lower())):
-                lon=vV
-                foundLon=True
-            if not foundLat and (vV=='y' or ('lat' in vV.lower() and 'bound' not in vV.lower() and 'bnd' not in vV.lower())):
-                lat=vV
-                foundLat=True
-            if foundLon and foundLat: break
+        for vlon in ['longitude','nav_lon','Longitude','Lon','x']:
+            try:
+                vlon2=ds0[vlon].values
+                if np.logical_and(np.nanmin(vlon2) >= -180,np.nanmax(vlon2)<=360):
+                    lon=vlon
+                    foundLon=True
+                    break
+            except:
+                pass
+        for vlat in ['latitude','nav_lat','Latitude','Lat','y']:
+            try:
+                vlat2=ds0[vlat].values
+                if np.logical_and(np.nanmin(vlat2) >= -90,np.nanmax(vlat2)<=90):
+                  lat=vlat
+                  foundLat=True
+                  break
+            except:
+                pass
+        # Doesn't work with all files, so instead search explicitly...
+        #for vV in ds0.keys():
+        #    if not foundLon and (vV=='x' or ('lon' in vV.lower() and 'bound' not in vV.lower() and 'bnd' not in vV.lower())):
+        #        lon=vV
+        #        foundLon=True
+        #    if not foundLat and (vV=='y' or ('lat' in vV.lower() and 'bound' not in vV.lower() and 'bnd' not in vV.lower())):
+        #        lat=vV
+        #        foundLat=True
+        #    if foundLon and foundLat: break
 
         # Exit with error if not found
         if not foundLon or not foundLat:
@@ -230,6 +274,48 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
         bS=np.nanmin(ds0['nav_lat'])
     return bN,bS
 
+def checkFullYear(frcFile: str) -> None:
+    """
+    Some CMORized files don't contain a full year of data (e.g., missing one time step).
+    Rectify that by duplicating time steps.
+
+    Input:
+        frcFile - file name to check and modify if necessary
+    Output:
+        Saves frcFile with appended data.
+    """
+    with xr.open_dataset(frcFile) as yrchk:
+        # times in the file
+        time=yrchk['time'].values
+        # identify time step in the file
+        tstep=np.nanmean(np.diff(time))
+        dstep=tstep.seconds/(60*60*24)+tstep.days
+        # get total number of times available in the file
+        ninf=len(time)
+        # get total number of times that should be in the annual file
+        nexp=int(np.floor(365./dstep))
+        # fix missing time step
+        if ninf == nexp-1:
+            print("  Not enough data in file.")
+            print("  Timestep  Days  N in File  N Expected  First Time Last Time")
+            print(f"  {tstep} {dstep} {ninf} {nexp} {time[0]} {time[-1]}")
+            if time[0].hour < tstep.seconds/(60*60):
+                print("  -> Repeating final step at end.")
+                subproc(f"ncks -d time,-1 {frcFile} -O {frcFile}.end\n")
+            else:
+                print("  -> Repeating initial time step at beginning.\n")
+                subproc(f"ncks -d time,0 {frcFile} -O {frcFile}.beg")
+        else:
+            print("  -> no adjustment")
+    # append as necessary
+    if os.path.isfile(f"{frcFile}.end"):
+        subproc(f"ncrcat {frcFile} {frcFile}.end -O {frcFile}")
+        subproc(f"rm -f  {frcFile}.end")
+    if os.path.isfile(f"{frcFile}.beg"):
+        subproc(f"ncrcat {frcFile}.beg {frcFile} -O {frcFile}")
+        subproc(f"rm -f  {frcFile}.beg")
+    return
+
 def getZ(meshFile: str, outFile: str) -> None:
     """
     Get a file with just z coordinates.
@@ -241,16 +327,15 @@ def getZ(meshFile: str, outFile: str) -> None:
         Writes outFile with only vertical coordinate variables
     """
     if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
+        # look for a 3D variable that could include depth
+        dVrs=['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']
         with xr.open_dataset(meshFile) as mF:
-            foundVar=False
-            vars=['e3t_0','tmask','gdept_0','votemper','temperature','vosaline','salinity']
-            for vV in vars:
-                if vV in mF.keys():
-                    err=subproc(f"ncks -h -v {vV} {meshFile} -O {outFile}.onlyz.tmp.nc")
-                    foundVar=True
-                    break
-            if not foundVar:
-                sys.exit(f"Error: getZ. Cannot find any of {vars} in {meshFile}")
+            for dV in dVrs:
+              if dV in mF.keys():
+                err=subproc(f"ncks -h -v {dV} {meshFile} -O {outFile}.onlyz.tmp.nc")
+                break
+              elif dV==dVrs[-1]:
+                sys.exit('Error: cannot find depth coordinate.')
     return
 
 def intZ(inFile: str, outFile: str, zFile: str) -> None:
@@ -448,19 +533,38 @@ def fillMiss2(inFile: str, outFile: str) -> None:
 
     return
 
-def remap(grdFile: str, inFile: str, outFile: str) -> None:
+def setMiss2nn(inFile: str, outFile: str) -> None:
     """
-    Use cdo remapdis to remap from input file to a new grid.
+    Use cdo setmisstonn to fill any gaps in file.
+
+    Inputs:
+        inFile - path to input file
+        outFile - path for writing new filled file
+    Output:
+        writes filled file to outFile
+    """
+
+    err=subproc(f"cdo -w --no_history setmisstonn {inFile} {outFile}")
+
+    return
+
+def remap(grdFile: str, inFile: str, outFile: str, remapBil: Optional[bool] = False) -> None:
+    """
+    Use cdo remapdis or remapbil to remap from input file to a new grid.
 
     Inputs:
         grdFile - path grid file to which you want to remap
         inFile - path to original file on original grid
         outFile - path for writing new file remapped to grdFile
+        remapBil - if True, use remapbil; otherwise remapdis (default)
     Output:
         Writes remapped field to outFile.
     """
 
-    err=subproc(f"cdo -w --no_history remapdis,{grdFile} {inFile} {outFile}")
+    if remapBil:
+        err=subproc(f"cdo -w --no_history remapbil,{grdFile} {inFile} {outFile}")
+    else:
+        err=subproc(f"cdo -w --no_history remapdis,{grdFile} {inFile} {outFile}")
 
     return
 

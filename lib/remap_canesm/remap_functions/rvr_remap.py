@@ -18,7 +18,7 @@ import os
 import sys
 import xarray as xr
 
-from remap_functions.remap_utils import cellAreas, cleanTmp, matchFileYear, parseArgYears, selYear, subproc
+from remap_functions.remap_utils import cellAreas, cleanTmp, matchFileYear, offsetYear, parseArgYears, selYear, subproc
 
 def rvr_remap(args: Namespace) -> None:
     """
@@ -51,9 +51,7 @@ def rvr_remap(args: Namespace) -> None:
 
     for year in years:
         if args.iaf_year_offset is not None and args.iaf_loop_year is not None:
-            fy=year + int(args.iaf_year_offset)
-            yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-            yr=fy-int((year-1)/yd)*yd
+            yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
         else:
             yr=year
         file0=matchFileYear(yr,fPattern)[0]
@@ -84,7 +82,11 @@ def rvr_remap(args: Namespace) -> None:
                     print(args.rvr)
                     print('No files for remapping rivers!')
                 else:
-                    file1=matchFileYear(yr,args.rvr)[0]
+                    try:
+                        file1=matchFileYear(yr,args.rvr)[0]
+                    except:
+                        # Files may not align with same years (e.g., if rescaling)
+                        file1=None
                     exact=True
                     if file1 is None:
                         print('No exact file found for remapping. Instead, taking first file found.')
@@ -116,11 +118,23 @@ def rvr_remap(args: Namespace) -> None:
                                 rr1=rvr1.friver
                                 fr1=True
                             except:
-                                try:
-                                    rr1=rvr1.runoff[:,0:-1,1:-1]
-                                except:
-                                    rr1=rvr1.runoff[0:-1,1:-1]
+                                rr1=rvr1.runoff
                                 fr1=False
+                            # rr1 and area1 may be different sizes (depending on the grid)
+                            # adjust size if necessary
+                            shpR1=np.shape(rr1); shpA1=np.shape(area1)
+                            if len(shpR1) == 3:
+                                # there is a time dimension
+                                if shpR1[1] > shpA1[0]:
+                                    rr1=rr1[:,0:-1,:]
+                                if shpR1[2] > shpA1[1]:
+                                    rr1=rr1[:,:,1:-1]
+                            else:
+                                # no time dimension
+                                if shpR1[0] > shpA1[0]:
+                                    rr1=rr1[0:-1,:]
+                                if shpR1[1] > shpA1[1]:
+                                    rr1=rr1[:,1:-1]
                             if len(rr0)==12 and len(rr1)==12:
                                 # both files are monthly, can simply sum
                                 sum0=np.nansum(rr0*area0)
@@ -195,4 +209,5 @@ def rvr_remap(args: Namespace) -> None:
             err=subproc(f"cdo --no_history merge {outFile.replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc {outFile.replace('yYYYY',f'y{year:04}')}.masked.nc")
             # delete temporary file
             cleanTmp(f"{outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc")
+    cleanTmp(f"*.tmp.nc")
     return

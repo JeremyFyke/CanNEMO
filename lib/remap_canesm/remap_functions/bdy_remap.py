@@ -19,7 +19,7 @@ import time
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, parseArgYears, remap, selYear, subproc
+from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selYear, subproc
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -105,9 +105,7 @@ def bdy_remap(args: Namespace) -> int:
             # get max and min years in forcing range
             mnY=np.inf; mxY=-np.inf
             for year in years:
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 mnY=np.nanmin([mnY,yr])
                 mxY=np.nanmax([mxY,yr])
         else:
@@ -117,15 +115,13 @@ def bdy_remap(args: Namespace) -> int:
         for year in years:
             print(f'{vV} - {year:04}')
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 if int(args.his2cmor)==1:
                     file=his2cmor(vV,yr,outFile.replace('YYYY',f'{yr:04}'),args)
                     fdates=f'{yr}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
@@ -133,7 +129,7 @@ def bdy_remap(args: Namespace) -> int:
                     fdates=f'{year}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
                 yr=int(year)
 
             if (file is not None) and (not sameFile):
@@ -347,9 +343,7 @@ def bdy_slc(args: Namespace) -> int:
             # get max and min years in forcing range
             mnY=np.inf; mxY=-np.inf
             for year in years:
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 mnY=np.nanmin([mnY,yr])
                 mxY=np.nanmax([mxY,yr])
         else:
@@ -359,15 +353,13 @@ def bdy_slc(args: Namespace) -> int:
         for year in years:
             print(f'{vV} - {year:04}')
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 if int(args.his2cmor)==1:
                     file=his2cmor(vV,yr,outFile.replace('YYYY',f'{yr:04}'),args)
                     fdates=f'{yr}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
@@ -375,7 +367,7 @@ def bdy_slc(args: Namespace) -> int:
                     fdates=f'{year}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
                 yr=int(year)
 
             if (file is not None) and (not sameFile):
