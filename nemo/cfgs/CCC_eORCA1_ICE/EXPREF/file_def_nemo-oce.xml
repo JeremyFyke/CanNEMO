@@ -173,7 +173,7 @@
           <field field_ref="sopstvtr"    name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
           <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW-->
           <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="9"  /> <!-- Not in CMIP7 -->
-          <field field_ref="zomsf"       name="msftyz"        grid_ref="grid_ptr_W_3D"  level="1"  /> <!-- (Omon*) REVIEW -->
+          <field field_ref="zomsf"       name="msftyz"        grid_ref="grid_ptr_W_3D"  level="1"  /> <!-- (Omon*) -->
           <field field_ref="zotem"       name="znltem"        grid_ref="grid_ptr_T_3D"  level="9"  /> <!-- Not in CMIP7 -->
           <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="9"  /> <!-- Not in CMIP7 -->
           <field field_ref="zosrf"       name="znlsrf"        grid_ref="grid_ptr_T_3D"  level="9"  /> <!-- Not in CMIP7 -->
