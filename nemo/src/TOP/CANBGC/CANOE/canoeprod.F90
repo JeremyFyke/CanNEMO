@@ -130,7 +130,7 @@ CONTAINS
       IF( ln_timing )  CALL timing_start('canoe_prod')
       !
       !
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*), 'canoe_prod: compute phytoplankton and chlorophyl production'
         WRITE(numout,*), '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -472,9 +472,6 @@ CONTAINS
             END DO
          END DO
       END DO
-
-      ! area-weighted total in TgN/y (note that this is the total for current tile only)
-      WRITE(numout,*) 'DNF sum:', SUM(zn2fixtot(:,:)*e1t(:,:)*e2t(:,:))*365.*14.*1.e-15
 
       IF( lk_iomput ) THEN
          IF( jnt == qnrdttrc ) THEN
