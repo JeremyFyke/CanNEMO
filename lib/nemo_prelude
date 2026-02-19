@@ -55,7 +55,7 @@
     else
       # Otherwise look for a configuration specific file in the config/namelists directory
       rm -f $1
-      cp ${WRK_DIR}/config/namelists/$1 .
+      cp ${nemo_repo}/nemo/cfgs/$CanNEMO_CONFIG/EXPREF/$1 .
       [ -s $1 ] || bail "find_nemo_config_EXP00: Unable to copy $1 from ${WRK_DIR}/config/namelists/"
     fi
   }
@@ -98,7 +98,9 @@ echo "#################### Start NEMO pre-processing #################"
   # Interannual forcing consideration
   if [[ $config == "ESM" ]]; then
     echo config == "ESM" : no forcing files needed, fields from CanCPL
+    acc_cp tsrefdata.nc        $nemo_tsrefdata
   elif [[ $config == "OMIP" ]] && [[ $runmode == "CORE-NY" ]]; then
+    acc_cp tsrefdata.nc        $nemo_tsrefdata
     acc_cp tair10m.nc          ${nemo_t}
     acc_cp uwnd10m.nc          ${nemo_u}
     acc_cp vwnd10m.nc          ${nemo_v}
@@ -166,6 +168,7 @@ echo "#################### Start NEMO pre-processing #################"
 
   elif [[ $config == "OMIP" ]]; then  # all the other OMIP runmode (e.g. omip1 ) 
       # loop the forching for yyyy-1  to  yyyy+1  to do the interpolation with dec 31st of yyyy-1 and Jan 1st yyyy+1
+    acc_cp tsrefdata.nc           $nemo_tsrefdata
     if [[ $dada_run == 1 ]] ; then
       # get files prepared for DADA run (downscaled from a parent run)
       cp_dada
