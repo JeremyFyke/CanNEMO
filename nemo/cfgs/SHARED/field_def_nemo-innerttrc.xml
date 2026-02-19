@@ -52,8 +52,13 @@
 
     <!-- AGE : variables available with ln_age -->
     <field id="Age"          long_name="Sea water age since surface contact"      unit="yr"        grid_ref="grid_T_3D"  />
-    <field id="Age_e3t"      long_name="Age * e3t"                                unit="yr * m"   grid_ref="grid_T_3D"    > Age * e3t </field >
+    <field id="Age_e3t"      long_name="Age * e3t"                                unit="yr * m"    grid_ref="grid_T_3D"   > Age * e3t </field >
 
+    <!-- CMIP -->
+    <field id="cfc11"        field_ref="CFC11"                                                     grid_ref="grid_T_3D"/> <!-- optional deck: None -->
+    <field id="cfc12"        field_ref="CFC12"                                                     grid_ref="grid_T_3D"/> <!-- optional deck: None -->
+    <field id="sf6"          field_ref="SF6"                                                       grid_ref="grid_T_3D"/> <!-- optional deck: None -->
+    <field id="agessc"       field_ref="Age"                                                       grid_ref="grid_T_3D"/> <!-- optional deck: None -->
   </field_group>
 
 </field_definition>

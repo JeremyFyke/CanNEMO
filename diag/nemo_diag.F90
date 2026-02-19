@@ -197,14 +197,34 @@ PROGRAM nemo_diag
    CALL getvara ('deptht', iou4, km, (/1/), (/km/), deptht, 1., 0.)
    ! ssh
    CALL getvara ('zos', iou4, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ssh, 1., 0.)
-   ! tn from last time step of previous year
-   CALL getvara ('tn', iou5, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), tnp, 1., 0.)
-   ! sn from last time step of previous year
-   CALL getvara ('sn', iou6, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), snp, 1., 0.)
-   ! tn from last time step of current year
-   CALL getvara ('tn', iou7, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), tnc, 1., 0.)
-   ! sn from last time step of current year
-   CALL getvara ('sn', iou8, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), snc, 1., 0.)
+   ! WRITE(*,*) 'zos'
+   ! ssh(144,45,1,1)=-1.77589 m
+   ! WRITE(*,*) ssh(144,45,1)
+   IF (tnsn_flag .eq. 1) THEN
+     ! tn from last time step of previous year
+     CALL getvara ('tn', iou5, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), tnp, 1., 0.)
+     !WRITE(*,*) 'tnp'
+     ! tnp(144,45,1)=-0.0207554732464
+     !WRITE(*,*) tnp(144,45,1)
+     ! sn from last time step of previous year
+     CALL getvara ('sn', iou6, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), snp, 1., 0.)
+     !WRITE(*,*) 'snp'
+     ! snp(144,45,1)=34.0309282726
+     !WRITE(*,*) snp(144,45,1)
+     ! tn from last time step of current year
+     CALL getvara ('tn', iou7, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), tnc, 1., 0.)
+     !WRITE(*,*) 'tnc'
+     ! tnc(144,45,1)=2.14057999538
+     !WRITE(*,*) tnc(144,45,1)
+     ! sn from last time step of current year
+     CALL getvara ('sn', iou8, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), snc, 1., 0.)
+     !WRITE(*,*) 'snc'
+     ! snc(144,45,1)=34.1197096452
+     !WRITE(*,*) snc(144,45,1)
+   ELSE
+     tnp = 0.0; snp = 0.0; tnc = 0.0; snc = 0.0
+   ENDIF
+
    print*, '-------------------'
    print*, 'Input data read OK!'
    print*, '-------------------'
