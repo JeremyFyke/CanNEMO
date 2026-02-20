@@ -656,7 +656,7 @@ that are available in the tidal-forcing implementation (see
     <field id="uoces"        long_name="ocean transport along i-axis times salinity (CRS)"                                                  unit="1e-3*m/s"   grid_ref="grid_U_3D" />
     <field id="ssuww"        long_name="ocean surface wind work along i-axis"                   standard_name="surface_x_wind_work"         unit="N/m*s"                            > utau * ssu </field>
 
-    <field id="umo"          field_ref="uocetr_eff"     long_name="Ocean Mass X Transport"      standard_name="ocean_mass_x_transport"      unit="kg s-1"     grid_ref="grid_V_3D" > this * $rau0 </field> <!-- Y-ward mass transport from residual mean (resolved plus parameterized) advective transport. -->
+    <field id="umo"          field_ref="uocetr_eff"     long_name="Ocean Mass X Transport"      standard_name="ocean_mass_x_transport"      unit="kg s-1"     grid_ref="grid_U_3D" > this * $rau0 </field> <!-- Y-ward mass transport from residual mean (resolved plus parameterized) advective transport. -->
 
     <!-- AGRIF sponge -->
     <field id="agrif_spu"    long_name=" AGRIF u-sponge coefficient"   unit=" " />
