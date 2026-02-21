@@ -91,7 +91,8 @@
           <field field_ref="apr"              name="pso"         level="1" /> <!-- (Omon*) -->
           <field field_ref="botpres_tot"      name="pbo"         level="1" /> <!-- (Omon*) -->
           <field field_ref="tpt_dep"          name="zfullo"      level="1" /> <!-- (Omon*) Need to update with meanm2y to get as Eyr -->
-          <field field_ref="sbt"              name="tob"         level="1" /> <!-- (Omon*) -->
+          <!-- <field field_ref="sbt"              name="bigthetaob"         level="1" /> --> <!-- (Omon*) Conservative Temperature at bottom, to use after CMIP7 -->
+          <field field_ref="sbt_pot"          name="tob"         level="1" /> <!-- (Omon*) potential temperature at bottom, for CMIP7 -->
           <field field_ref="sss"              name="sos"         level="0" /> <!-- (Omon*) -->
           <field field_ref="sbs"              name="sob"         level="1" /> <!-- (Omon*) -->
           <field field_ref="mldr10_3min"      name="mlotstmin"   level="1" /> <!-- (Omon*) -->

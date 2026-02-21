@@ -290,7 +290,7 @@ CONTAINS
 
       IF( ln_teos10 ) THEN        ! ! potential temperature (TEOS-10 case)
          IF( iom_use( 'toce_pot') .OR. iom_use( 'temptot_pot' ) .OR. iom_use( 'sst_pot' )  &
-                                  .OR. iom_use( 'ssttot' ) .OR. iom_use( 'tosmint_pot' ) ) THEN
+               .OR. iom_use( 'sbt_pot' ) .OR. iom_use( 'ssttot' ) .OR. iom_use( 'tosmint_pot' ) ) THEN
             !
             ALLOCATE( ztpot(jpi,jpj,jpk) )
             ztpot(:,:,jpk) = 0._wp
@@ -300,6 +300,14 @@ CONTAINS
             !
             CALL iom_put( 'toce_pot', ztpot(:,:,:) )  ! potential temperature (TEOS-10 case)
             CALL iom_put( 'sst_pot' , ztpot(:,:,1) )  ! surface temperature
+            !
+            IF ( iom_use("sbt_pot") ) THEN
+               DO_2D( 0, 0, 0, 0 )
+                  ikb = mbkt(ji,jj)
+                  z2d(ji,jj) = ztpot(ji,jj,ikb)
+               END_2D
+               CALL iom_put( "sbt_pot", z2d )         ! bottom potential temperature
+            ENDIF
             !
             IF( iom_use( 'temptot_pot' ) ) THEN   ! Output potential temperature in case we use TEOS-10
                z2d(:,:) = 0._wp
