@@ -152,7 +152,7 @@ that are available in the tidal-forcing implementation (see
     <field id="sstgrad"      long_name="module of sst gradient"                                                                                 unit="degC/m"   grid_ref="grid_T_2D_inner" />
     <field id="sstgrad2"     long_name="square of module of sst gradient"                                                                       unit="degC2/m2" grid_ref="grid_T_2D_inner" />
     <field id="sbt"          long_name="sea bottom temperature"                                                                                 unit="degC"     grid_ref="grid_T_2D_inner" />
-    <field id="sbt_pot"      long_name="sea bottom potential temperature"                                                                       unit="degC"     grid_ref="grid_T_2D_inner" />
+    <field id="sbt_pot"      long_name="sea bottom potential temperature"                                                                       unit="degC"     grid_ref="grid_T_2D" />
     <field id="tosmint"      long_name="vertical integral of temperature times density"     standard_name="integral_wrt_depth_of_product_of_density_and_potential_temperature"  unit="(kg m2) degree_C" grid_ref="grid_T_2D_inner" />
     <field id="sst_wl"       long_name="Delta SST of warm layer"                                                                                unit="degC"     />
     <field id="sst_cs"       long_name="Delta SST of cool skin"                                                                                 unit="degC"     />
