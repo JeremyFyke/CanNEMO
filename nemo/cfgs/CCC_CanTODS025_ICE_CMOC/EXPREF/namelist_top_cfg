@@ -174,16 +174,16 @@
 !  By default, variable names of BDY inputfiles are the same as in &namtrc, but using
 !  cn_tronam it is possible to specify alternative variable names to match with inputfiles.
 !               !    file name             ! freq ! variable ! time interp. ! clim   !'yearly' ! weights  ! rotation | land/sea
-   sn_trcobc(1) = 'bdy_dta_trc_north'      ,  -1  , 'dummy'  ,  .true.      , .true. ,'yearly' ,  '',  '',  ''
-   sn_trcobc(2) = 'bdy_dta_trc_south'      ,  -1  , 'dummy'  ,  .true.      , .true. ,'yearly' ,  '',  '',  ''
-   rn_trofac(1)   =   1.0e-06  ! DIC to mol/L
-   rn_trofac(2)   =   1.0e-06  ! Alk to mol/L
-   rn_trofac(3)   =  44.6e-06  ! O2 to mmol/m3
-   rn_trofac(4)   =  6.625e-06 ! NO3 to mmol/m3? or carbon? check...
-   rn_trofac(5)   =   1.0e-06 ! ? 
-   rn_trofac(6)   =   1.0e-06 ! ?
-   rn_trofac(7)   =   1.0     ! ?
-   rn_trofac(8)   =   1.0     ! ?
+   sn_trcobc(1) = 'bdy_dta_trc_pac'      ,  -1  , 'dummy'  ,  .true.      , .true. ,'yearly' ,  '',  '',  ''
+   sn_trcobc(2) = 'bdy_dta_trc_atl'      ,  -1  , 'dummy'  ,  .true.      , .true. ,'yearly' ,  '',  '',  ''
+   rn_trofac(1)   =   1.0  ! DIC to mol C/L
+   rn_trofac(2)   =   1.0  ! Alk to mol eq/L
+   rn_trofac(3)   =   1.0  ! O2 mol O2/L = mol C/L in CMOC
+   rn_trofac(4)   =   1.0  ! NO3 mol C/L
+   rn_trofac(5)   =   1.0  ! POC mol C/L
+   rn_trofac(6)   =   1.0  ! PHY mol C/L
+   rn_trofac(7)   =   1.0  ! ZOO mol C/L
+   rn_trofac(8)   =   1.0  ! NCHL g Chl/L
    cn_dir_sbc    =  './'     !  root directory for the location of SURFACE data files
    cn_dir_cbc    =  './'     !  root directory for the location of COASTAL data files
    cn_dir_obc    =  './'     !  root directory for the location of OPEN data files
