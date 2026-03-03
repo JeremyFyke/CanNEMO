@@ -7,27 +7,35 @@ MODULE ifield_attr
   USE, INTRINSIC :: ISO_C_BINDING
   USE ifield
   USE field_interface_attr
+  USE LOGICAL_BOOL_CONVERSION
 
 CONTAINS
 
   SUBROUTINE xios(set_field_attr)  &
-    ( field_id, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-    , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-    , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-    , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-    , valid_max, valid_min )
+    ( field_id, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+    , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+    , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+    , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+    , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+     )
 
     IMPLICIT NONE
       TYPE(txios(field))  :: field_hdl
       CHARACTER(LEN=*), INTENT(IN) ::field_id
       REAL (KIND=8) , OPTIONAL, INTENT(IN) :: add_offset
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: axis_ref
+      LOGICAL  , OPTIONAL, INTENT(IN) :: build_workflow_graph
+      LOGICAL (KIND=C_BOOL) :: build_workflow_graph_tmp
+      TYPE(txios(duration))  , OPTIONAL, INTENT(IN) :: build_workflow_graph_end
+      TYPE(txios(duration))  , OPTIONAL, INTENT(IN) :: build_workflow_graph_start
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: cell_methods
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: cell_methods_mode
       LOGICAL  , OPTIONAL, INTENT(IN) :: check_if_active
       LOGICAL (KIND=C_BOOL) :: check_if_active_tmp
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: comment
       INTEGER  , OPTIONAL, INTENT(IN) :: compression_level
+      LOGICAL  , OPTIONAL, INTENT(IN) :: conversion_by_netcdf
+      LOGICAL (KIND=C_BOOL) :: conversion_by_netcdf_tmp
       REAL (KIND=8) , OPTIONAL, INTENT(IN) :: default_value
       LOGICAL  , OPTIONAL, INTENT(IN) :: detect_missing_value
       LOGICAL (KIND=C_BOOL) :: detect_missing_value_tmp
@@ -62,31 +70,39 @@ CONTAINS
       CALL xios(get_field_handle) &
       (field_id,field_hdl)
       CALL xios(set_field_attr_hdl_)   &
-      ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-      , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-      , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-      , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-      , valid_max, valid_min )
+      ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+      , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+      , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+      , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+      , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+       )
 
   END SUBROUTINE xios(set_field_attr)
 
   SUBROUTINE xios(set_field_attr_hdl)  &
-    ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-    , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-    , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-    , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-    , valid_max, valid_min )
+    ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+    , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+    , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+    , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+    , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+     )
 
     IMPLICIT NONE
       TYPE(txios(field)) , INTENT(IN) :: field_hdl
       REAL (KIND=8) , OPTIONAL, INTENT(IN) :: add_offset
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: axis_ref
+      LOGICAL  , OPTIONAL, INTENT(IN) :: build_workflow_graph
+      LOGICAL (KIND=C_BOOL) :: build_workflow_graph_tmp
+      TYPE(txios(duration))  , OPTIONAL, INTENT(IN) :: build_workflow_graph_end
+      TYPE(txios(duration))  , OPTIONAL, INTENT(IN) :: build_workflow_graph_start
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: cell_methods
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: cell_methods_mode
       LOGICAL  , OPTIONAL, INTENT(IN) :: check_if_active
       LOGICAL (KIND=C_BOOL) :: check_if_active_tmp
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: comment
       INTEGER  , OPTIONAL, INTENT(IN) :: compression_level
+      LOGICAL  , OPTIONAL, INTENT(IN) :: conversion_by_netcdf
+      LOGICAL (KIND=C_BOOL) :: conversion_by_netcdf_tmp
       REAL (KIND=8) , OPTIONAL, INTENT(IN) :: default_value
       LOGICAL  , OPTIONAL, INTENT(IN) :: detect_missing_value
       LOGICAL (KIND=C_BOOL) :: detect_missing_value_tmp
@@ -119,31 +135,39 @@ CONTAINS
       REAL (KIND=8) , OPTIONAL, INTENT(IN) :: valid_min
 
       CALL xios(set_field_attr_hdl_)  &
-      ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-      , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-      , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-      , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-      , valid_max, valid_min )
+      ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+      , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+      , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+      , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+      , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+       )
 
   END SUBROUTINE xios(set_field_attr_hdl)
 
   SUBROUTINE xios(set_field_attr_hdl_)   &
-    ( field_hdl, add_offset_, axis_ref_, cell_methods_, cell_methods_mode_, check_if_active_, comment_  &
-    , compression_level_, default_value_, detect_missing_value_, domain_ref_, enabled_, expr_, field_ref_  &
-    , freq_offset_, freq_op_, grid_path_, grid_ref_, indexed_output_, level_, long_name_, name_  &
-    , operation_, prec_, read_access_, scalar_ref_, scale_factor_, standard_name_, ts_enabled_, ts_split_freq_  &
-    , unit_, valid_max_, valid_min_ )
+    ( field_hdl, add_offset_, axis_ref_, build_workflow_graph_, build_workflow_graph_end_, build_workflow_graph_start_  &
+    , cell_methods_, cell_methods_mode_, check_if_active_, comment_, compression_level_, conversion_by_netcdf_  &
+    , default_value_, detect_missing_value_, domain_ref_, enabled_, expr_, field_ref_, freq_offset_  &
+    , freq_op_, grid_path_, grid_ref_, indexed_output_, level_, long_name_, name_, operation_, prec_  &
+    , read_access_, scalar_ref_, scale_factor_, standard_name_, ts_enabled_, ts_split_freq_, unit_  &
+    , valid_max_, valid_min_ )
 
     IMPLICIT NONE
       TYPE(txios(field)) , INTENT(IN) :: field_hdl
       REAL (KIND=8) , OPTIONAL, INTENT(IN) :: add_offset_
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: axis_ref_
+      LOGICAL  , OPTIONAL, INTENT(IN) :: build_workflow_graph_
+      LOGICAL (KIND=C_BOOL) :: build_workflow_graph__tmp
+      TYPE(txios(duration))  , OPTIONAL, INTENT(IN) :: build_workflow_graph_end_
+      TYPE(txios(duration))  , OPTIONAL, INTENT(IN) :: build_workflow_graph_start_
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: cell_methods_
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: cell_methods_mode_
       LOGICAL  , OPTIONAL, INTENT(IN) :: check_if_active_
       LOGICAL (KIND=C_BOOL) :: check_if_active__tmp
       CHARACTER(len = *) , OPTIONAL, INTENT(IN) :: comment_
       INTEGER  , OPTIONAL, INTENT(IN) :: compression_level_
+      LOGICAL  , OPTIONAL, INTENT(IN) :: conversion_by_netcdf_
+      LOGICAL (KIND=C_BOOL) :: conversion_by_netcdf__tmp
       REAL (KIND=8) , OPTIONAL, INTENT(IN) :: default_value_
       LOGICAL  , OPTIONAL, INTENT(IN) :: detect_missing_value_
       LOGICAL (KIND=C_BOOL) :: detect_missing_value__tmp
@@ -185,6 +209,23 @@ CONTAINS
       (field_hdl%daddr, axis_ref_, len(axis_ref_))
       ENDIF
 
+      IF (PRESENT(build_workflow_graph_)) THEN
+        build_workflow_graph__tmp = build_workflow_graph_
+        CALL xios_logical_to_bool_0d(build_workflow_graph__tmp)
+        CALL cxios_set_field_build_workflow_graph &
+      (field_hdl%daddr, build_workflow_graph__tmp)
+      ENDIF
+
+      IF (PRESENT(build_workflow_graph_end_)) THEN
+        CALL cxios_set_field_build_workflow_graph_end &
+      (field_hdl%daddr, build_workflow_graph_end_)
+      ENDIF
+
+      IF (PRESENT(build_workflow_graph_start_)) THEN
+        CALL cxios_set_field_build_workflow_graph_start &
+      (field_hdl%daddr, build_workflow_graph_start_)
+      ENDIF
+
       IF (PRESENT(cell_methods_)) THEN
         CALL cxios_set_field_cell_methods &
       (field_hdl%daddr, cell_methods_, len(cell_methods_))
@@ -197,6 +238,7 @@ CONTAINS
 
       IF (PRESENT(check_if_active_)) THEN
         check_if_active__tmp = check_if_active_
+        CALL xios_logical_to_bool_0d(check_if_active__tmp)
         CALL cxios_set_field_check_if_active &
       (field_hdl%daddr, check_if_active__tmp)
       ENDIF
@@ -211,6 +253,13 @@ CONTAINS
       (field_hdl%daddr, compression_level_)
       ENDIF
 
+      IF (PRESENT(conversion_by_netcdf_)) THEN
+        conversion_by_netcdf__tmp = conversion_by_netcdf_
+        CALL xios_logical_to_bool_0d(conversion_by_netcdf__tmp)
+        CALL cxios_set_field_conversion_by_netcdf &
+      (field_hdl%daddr, conversion_by_netcdf__tmp)
+      ENDIF
+
       IF (PRESENT(default_value_)) THEN
         CALL cxios_set_field_default_value &
       (field_hdl%daddr, default_value_)
@@ -218,6 +267,7 @@ CONTAINS
 
       IF (PRESENT(detect_missing_value_)) THEN
         detect_missing_value__tmp = detect_missing_value_
+        CALL xios_logical_to_bool_0d(detect_missing_value__tmp)
         CALL cxios_set_field_detect_missing_value &
       (field_hdl%daddr, detect_missing_value__tmp)
       ENDIF
@@ -229,6 +279,7 @@ CONTAINS
 
       IF (PRESENT(enabled_)) THEN
         enabled__tmp = enabled_
+        CALL xios_logical_to_bool_0d(enabled__tmp)
         CALL cxios_set_field_enabled &
       (field_hdl%daddr, enabled__tmp)
       ENDIF
@@ -265,6 +316,7 @@ CONTAINS
 
       IF (PRESENT(indexed_output_)) THEN
         indexed_output__tmp = indexed_output_
+        CALL xios_logical_to_bool_0d(indexed_output__tmp)
         CALL cxios_set_field_indexed_output &
       (field_hdl%daddr, indexed_output__tmp)
       ENDIF
@@ -296,6 +348,7 @@ CONTAINS
 
       IF (PRESENT(read_access_)) THEN
         read_access__tmp = read_access_
+        CALL xios_logical_to_bool_0d(read_access__tmp)
         CALL cxios_set_field_read_access &
       (field_hdl%daddr, read_access__tmp)
       ENDIF
@@ -317,6 +370,7 @@ CONTAINS
 
       IF (PRESENT(ts_enabled_)) THEN
         ts_enabled__tmp = ts_enabled_
+        CALL xios_logical_to_bool_0d(ts_enabled__tmp)
         CALL cxios_set_field_ts_enabled &
       (field_hdl%daddr, ts_enabled__tmp)
       ENDIF
@@ -344,23 +398,30 @@ CONTAINS
   END SUBROUTINE xios(set_field_attr_hdl_)
 
   SUBROUTINE xios(get_field_attr)  &
-    ( field_id, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-    , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-    , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-    , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-    , valid_max, valid_min )
+    ( field_id, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+    , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+    , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+    , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+    , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+     )
 
     IMPLICIT NONE
       TYPE(txios(field))  :: field_hdl
       CHARACTER(LEN=*), INTENT(IN) ::field_id
       REAL (KIND=8) , OPTIONAL, INTENT(OUT) :: add_offset
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: axis_ref
+      LOGICAL  , OPTIONAL, INTENT(OUT) :: build_workflow_graph
+      LOGICAL (KIND=C_BOOL) :: build_workflow_graph_tmp
+      TYPE(txios(duration))  , OPTIONAL, INTENT(OUT) :: build_workflow_graph_end
+      TYPE(txios(duration))  , OPTIONAL, INTENT(OUT) :: build_workflow_graph_start
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: cell_methods
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: cell_methods_mode
       LOGICAL  , OPTIONAL, INTENT(OUT) :: check_if_active
       LOGICAL (KIND=C_BOOL) :: check_if_active_tmp
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: comment
       INTEGER  , OPTIONAL, INTENT(OUT) :: compression_level
+      LOGICAL  , OPTIONAL, INTENT(OUT) :: conversion_by_netcdf
+      LOGICAL (KIND=C_BOOL) :: conversion_by_netcdf_tmp
       REAL (KIND=8) , OPTIONAL, INTENT(OUT) :: default_value
       LOGICAL  , OPTIONAL, INTENT(OUT) :: detect_missing_value
       LOGICAL (KIND=C_BOOL) :: detect_missing_value_tmp
@@ -395,31 +456,39 @@ CONTAINS
       CALL xios(get_field_handle) &
       (field_id,field_hdl)
       CALL xios(get_field_attr_hdl_)   &
-      ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-      , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-      , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-      , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-      , valid_max, valid_min )
+      ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+      , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+      , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+      , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+      , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+       )
 
   END SUBROUTINE xios(get_field_attr)
 
   SUBROUTINE xios(get_field_attr_hdl)  &
-    ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-    , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-    , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-    , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-    , valid_max, valid_min )
+    ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+    , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+    , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+    , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+    , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+     )
 
     IMPLICIT NONE
       TYPE(txios(field)) , INTENT(IN) :: field_hdl
       REAL (KIND=8) , OPTIONAL, INTENT(OUT) :: add_offset
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: axis_ref
+      LOGICAL  , OPTIONAL, INTENT(OUT) :: build_workflow_graph
+      LOGICAL (KIND=C_BOOL) :: build_workflow_graph_tmp
+      TYPE(txios(duration))  , OPTIONAL, INTENT(OUT) :: build_workflow_graph_end
+      TYPE(txios(duration))  , OPTIONAL, INTENT(OUT) :: build_workflow_graph_start
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: cell_methods
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: cell_methods_mode
       LOGICAL  , OPTIONAL, INTENT(OUT) :: check_if_active
       LOGICAL (KIND=C_BOOL) :: check_if_active_tmp
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: comment
       INTEGER  , OPTIONAL, INTENT(OUT) :: compression_level
+      LOGICAL  , OPTIONAL, INTENT(OUT) :: conversion_by_netcdf
+      LOGICAL (KIND=C_BOOL) :: conversion_by_netcdf_tmp
       REAL (KIND=8) , OPTIONAL, INTENT(OUT) :: default_value
       LOGICAL  , OPTIONAL, INTENT(OUT) :: detect_missing_value
       LOGICAL (KIND=C_BOOL) :: detect_missing_value_tmp
@@ -452,31 +521,39 @@ CONTAINS
       REAL (KIND=8) , OPTIONAL, INTENT(OUT) :: valid_min
 
       CALL xios(get_field_attr_hdl_)  &
-      ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-      , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-      , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-      , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-      , valid_max, valid_min )
+      ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+      , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+      , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+      , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+      , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+       )
 
   END SUBROUTINE xios(get_field_attr_hdl)
 
   SUBROUTINE xios(get_field_attr_hdl_)   &
-    ( field_hdl, add_offset_, axis_ref_, cell_methods_, cell_methods_mode_, check_if_active_, comment_  &
-    , compression_level_, default_value_, detect_missing_value_, domain_ref_, enabled_, expr_, field_ref_  &
-    , freq_offset_, freq_op_, grid_path_, grid_ref_, indexed_output_, level_, long_name_, name_  &
-    , operation_, prec_, read_access_, scalar_ref_, scale_factor_, standard_name_, ts_enabled_, ts_split_freq_  &
-    , unit_, valid_max_, valid_min_ )
+    ( field_hdl, add_offset_, axis_ref_, build_workflow_graph_, build_workflow_graph_end_, build_workflow_graph_start_  &
+    , cell_methods_, cell_methods_mode_, check_if_active_, comment_, compression_level_, conversion_by_netcdf_  &
+    , default_value_, detect_missing_value_, domain_ref_, enabled_, expr_, field_ref_, freq_offset_  &
+    , freq_op_, grid_path_, grid_ref_, indexed_output_, level_, long_name_, name_, operation_, prec_  &
+    , read_access_, scalar_ref_, scale_factor_, standard_name_, ts_enabled_, ts_split_freq_, unit_  &
+    , valid_max_, valid_min_ )
 
     IMPLICIT NONE
       TYPE(txios(field)) , INTENT(IN) :: field_hdl
       REAL (KIND=8) , OPTIONAL, INTENT(OUT) :: add_offset_
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: axis_ref_
+      LOGICAL  , OPTIONAL, INTENT(OUT) :: build_workflow_graph_
+      LOGICAL (KIND=C_BOOL) :: build_workflow_graph__tmp
+      TYPE(txios(duration))  , OPTIONAL, INTENT(OUT) :: build_workflow_graph_end_
+      TYPE(txios(duration))  , OPTIONAL, INTENT(OUT) :: build_workflow_graph_start_
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: cell_methods_
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: cell_methods_mode_
       LOGICAL  , OPTIONAL, INTENT(OUT) :: check_if_active_
       LOGICAL (KIND=C_BOOL) :: check_if_active__tmp
       CHARACTER(len = *) , OPTIONAL, INTENT(OUT) :: comment_
       INTEGER  , OPTIONAL, INTENT(OUT) :: compression_level_
+      LOGICAL  , OPTIONAL, INTENT(OUT) :: conversion_by_netcdf_
+      LOGICAL (KIND=C_BOOL) :: conversion_by_netcdf__tmp
       REAL (KIND=8) , OPTIONAL, INTENT(OUT) :: default_value_
       LOGICAL  , OPTIONAL, INTENT(OUT) :: detect_missing_value_
       LOGICAL (KIND=C_BOOL) :: detect_missing_value__tmp
@@ -518,6 +595,23 @@ CONTAINS
       (field_hdl%daddr, axis_ref_, len(axis_ref_))
       ENDIF
 
+      IF (PRESENT(build_workflow_graph_)) THEN
+        CALL cxios_get_field_build_workflow_graph &
+      (field_hdl%daddr, build_workflow_graph__tmp)
+        CALL xios_bool_to_logical_0d(build_workflow_graph__tmp)
+        build_workflow_graph_ = build_workflow_graph__tmp
+      ENDIF
+
+      IF (PRESENT(build_workflow_graph_end_)) THEN
+        CALL cxios_get_field_build_workflow_graph_end &
+      (field_hdl%daddr, build_workflow_graph_end_)
+      ENDIF
+
+      IF (PRESENT(build_workflow_graph_start_)) THEN
+        CALL cxios_get_field_build_workflow_graph_start &
+      (field_hdl%daddr, build_workflow_graph_start_)
+      ENDIF
+
       IF (PRESENT(cell_methods_)) THEN
         CALL cxios_get_field_cell_methods &
       (field_hdl%daddr, cell_methods_, len(cell_methods_))
@@ -531,6 +625,7 @@ CONTAINS
       IF (PRESENT(check_if_active_)) THEN
         CALL cxios_get_field_check_if_active &
       (field_hdl%daddr, check_if_active__tmp)
+        CALL xios_bool_to_logical_0d(check_if_active__tmp)
         check_if_active_ = check_if_active__tmp
       ENDIF
 
@@ -544,6 +639,13 @@ CONTAINS
       (field_hdl%daddr, compression_level_)
       ENDIF
 
+      IF (PRESENT(conversion_by_netcdf_)) THEN
+        CALL cxios_get_field_conversion_by_netcdf &
+      (field_hdl%daddr, conversion_by_netcdf__tmp)
+        CALL xios_bool_to_logical_0d(conversion_by_netcdf__tmp)
+        conversion_by_netcdf_ = conversion_by_netcdf__tmp
+      ENDIF
+
       IF (PRESENT(default_value_)) THEN
         CALL cxios_get_field_default_value &
       (field_hdl%daddr, default_value_)
@@ -552,6 +654,7 @@ CONTAINS
       IF (PRESENT(detect_missing_value_)) THEN
         CALL cxios_get_field_detect_missing_value &
       (field_hdl%daddr, detect_missing_value__tmp)
+        CALL xios_bool_to_logical_0d(detect_missing_value__tmp)
         detect_missing_value_ = detect_missing_value__tmp
       ENDIF
 
@@ -563,6 +666,7 @@ CONTAINS
       IF (PRESENT(enabled_)) THEN
         CALL cxios_get_field_enabled &
       (field_hdl%daddr, enabled__tmp)
+        CALL xios_bool_to_logical_0d(enabled__tmp)
         enabled_ = enabled__tmp
       ENDIF
 
@@ -599,6 +703,7 @@ CONTAINS
       IF (PRESENT(indexed_output_)) THEN
         CALL cxios_get_field_indexed_output &
       (field_hdl%daddr, indexed_output__tmp)
+        CALL xios_bool_to_logical_0d(indexed_output__tmp)
         indexed_output_ = indexed_output__tmp
       ENDIF
 
@@ -630,6 +735,7 @@ CONTAINS
       IF (PRESENT(read_access_)) THEN
         CALL cxios_get_field_read_access &
       (field_hdl%daddr, read_access__tmp)
+        CALL xios_bool_to_logical_0d(read_access__tmp)
         read_access_ = read_access__tmp
       ENDIF
 
@@ -651,6 +757,7 @@ CONTAINS
       IF (PRESENT(ts_enabled_)) THEN
         CALL cxios_get_field_ts_enabled &
       (field_hdl%daddr, ts_enabled__tmp)
+        CALL xios_bool_to_logical_0d(ts_enabled__tmp)
         ts_enabled_ = ts_enabled__tmp
       ENDIF
 
@@ -677,11 +784,12 @@ CONTAINS
   END SUBROUTINE xios(get_field_attr_hdl_)
 
   SUBROUTINE xios(is_defined_field_attr)  &
-    ( field_id, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-    , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-    , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-    , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-    , valid_max, valid_min )
+    ( field_id, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+    , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+    , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+    , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+    , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+     )
 
     IMPLICIT NONE
       TYPE(txios(field))  :: field_hdl
@@ -690,6 +798,12 @@ CONTAINS
       LOGICAL(KIND=C_BOOL) :: add_offset_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: axis_ref
       LOGICAL(KIND=C_BOOL) :: axis_ref_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph_end
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_end_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph_start
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_start_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: cell_methods
       LOGICAL(KIND=C_BOOL) :: cell_methods_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: cell_methods_mode
@@ -700,6 +814,8 @@ CONTAINS
       LOGICAL(KIND=C_BOOL) :: comment_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: compression_level
       LOGICAL(KIND=C_BOOL) :: compression_level_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: conversion_by_netcdf
+      LOGICAL(KIND=C_BOOL) :: conversion_by_netcdf_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: default_value
       LOGICAL(KIND=C_BOOL) :: default_value_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: detect_missing_value
@@ -754,20 +870,22 @@ CONTAINS
       CALL xios(get_field_handle) &
       (field_id,field_hdl)
       CALL xios(is_defined_field_attr_hdl_)   &
-      ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-      , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-      , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-      , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-      , valid_max, valid_min )
+      ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+      , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+      , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+      , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+      , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+       )
 
   END SUBROUTINE xios(is_defined_field_attr)
 
   SUBROUTINE xios(is_defined_field_attr_hdl)  &
-    ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-    , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-    , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-    , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-    , valid_max, valid_min )
+    ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+    , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+    , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+    , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+    , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+     )
 
     IMPLICIT NONE
       TYPE(txios(field)) , INTENT(IN) :: field_hdl
@@ -775,6 +893,12 @@ CONTAINS
       LOGICAL(KIND=C_BOOL) :: add_offset_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: axis_ref
       LOGICAL(KIND=C_BOOL) :: axis_ref_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph_end
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_end_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph_start
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_start_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: cell_methods
       LOGICAL(KIND=C_BOOL) :: cell_methods_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: cell_methods_mode
@@ -785,6 +909,8 @@ CONTAINS
       LOGICAL(KIND=C_BOOL) :: comment_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: compression_level
       LOGICAL(KIND=C_BOOL) :: compression_level_tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: conversion_by_netcdf
+      LOGICAL(KIND=C_BOOL) :: conversion_by_netcdf_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: default_value
       LOGICAL(KIND=C_BOOL) :: default_value_tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: detect_missing_value
@@ -837,20 +963,22 @@ CONTAINS
       LOGICAL(KIND=C_BOOL) :: valid_min_tmp
 
       CALL xios(is_defined_field_attr_hdl_)  &
-      ( field_hdl, add_offset, axis_ref, cell_methods, cell_methods_mode, check_if_active, comment  &
-      , compression_level, default_value, detect_missing_value, domain_ref, enabled, expr, field_ref  &
-      , freq_offset, freq_op, grid_path, grid_ref, indexed_output, level, long_name, name, operation  &
-      , prec, read_access, scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit  &
-      , valid_max, valid_min )
+      ( field_hdl, add_offset, axis_ref, build_workflow_graph, build_workflow_graph_end, build_workflow_graph_start  &
+      , cell_methods, cell_methods_mode, check_if_active, comment, compression_level, conversion_by_netcdf  &
+      , default_value, detect_missing_value, domain_ref, enabled, expr, field_ref, freq_offset, freq_op  &
+      , grid_path, grid_ref, indexed_output, level, long_name, name, operation, prec, read_access  &
+      , scalar_ref, scale_factor, standard_name, ts_enabled, ts_split_freq, unit, valid_max, valid_min  &
+       )
 
   END SUBROUTINE xios(is_defined_field_attr_hdl)
 
   SUBROUTINE xios(is_defined_field_attr_hdl_)   &
-    ( field_hdl, add_offset_, axis_ref_, cell_methods_, cell_methods_mode_, check_if_active_, comment_  &
-    , compression_level_, default_value_, detect_missing_value_, domain_ref_, enabled_, expr_, field_ref_  &
-    , freq_offset_, freq_op_, grid_path_, grid_ref_, indexed_output_, level_, long_name_, name_  &
-    , operation_, prec_, read_access_, scalar_ref_, scale_factor_, standard_name_, ts_enabled_, ts_split_freq_  &
-    , unit_, valid_max_, valid_min_ )
+    ( field_hdl, add_offset_, axis_ref_, build_workflow_graph_, build_workflow_graph_end_, build_workflow_graph_start_  &
+    , cell_methods_, cell_methods_mode_, check_if_active_, comment_, compression_level_, conversion_by_netcdf_  &
+    , default_value_, detect_missing_value_, domain_ref_, enabled_, expr_, field_ref_, freq_offset_  &
+    , freq_op_, grid_path_, grid_ref_, indexed_output_, level_, long_name_, name_, operation_, prec_  &
+    , read_access_, scalar_ref_, scale_factor_, standard_name_, ts_enabled_, ts_split_freq_, unit_  &
+    , valid_max_, valid_min_ )
 
     IMPLICIT NONE
       TYPE(txios(field)) , INTENT(IN) :: field_hdl
@@ -858,6 +986,12 @@ CONTAINS
       LOGICAL(KIND=C_BOOL) :: add_offset__tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: axis_ref_
       LOGICAL(KIND=C_BOOL) :: axis_ref__tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph_
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph__tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph_end_
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_end__tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: build_workflow_graph_start_
+      LOGICAL(KIND=C_BOOL) :: build_workflow_graph_start__tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: cell_methods_
       LOGICAL(KIND=C_BOOL) :: cell_methods__tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: cell_methods_mode_
@@ -868,6 +1002,8 @@ CONTAINS
       LOGICAL(KIND=C_BOOL) :: comment__tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: compression_level_
       LOGICAL(KIND=C_BOOL) :: compression_level__tmp
+      LOGICAL, OPTIONAL, INTENT(OUT) :: conversion_by_netcdf_
+      LOGICAL(KIND=C_BOOL) :: conversion_by_netcdf__tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: default_value_
       LOGICAL(KIND=C_BOOL) :: default_value__tmp
       LOGICAL, OPTIONAL, INTENT(OUT) :: detect_missing_value_
@@ -931,6 +1067,24 @@ CONTAINS
         axis_ref_ = axis_ref__tmp
       ENDIF
 
+      IF (PRESENT(build_workflow_graph_)) THEN
+        build_workflow_graph__tmp = cxios_is_defined_field_build_workflow_graph &
+      (field_hdl%daddr)
+        build_workflow_graph_ = build_workflow_graph__tmp
+      ENDIF
+
+      IF (PRESENT(build_workflow_graph_end_)) THEN
+        build_workflow_graph_end__tmp = cxios_is_defined_field_build_workflow_graph_end &
+      (field_hdl%daddr)
+        build_workflow_graph_end_ = build_workflow_graph_end__tmp
+      ENDIF
+
+      IF (PRESENT(build_workflow_graph_start_)) THEN
+        build_workflow_graph_start__tmp = cxios_is_defined_field_build_workflow_graph_start &
+      (field_hdl%daddr)
+        build_workflow_graph_start_ = build_workflow_graph_start__tmp
+      ENDIF
+
       IF (PRESENT(cell_methods_)) THEN
         cell_methods__tmp = cxios_is_defined_field_cell_methods &
       (field_hdl%daddr)
@@ -959,6 +1113,12 @@ CONTAINS
         compression_level__tmp = cxios_is_defined_field_compression_level &
       (field_hdl%daddr)
         compression_level_ = compression_level__tmp
+      ENDIF
+
+      IF (PRESENT(conversion_by_netcdf_)) THEN
+        conversion_by_netcdf__tmp = cxios_is_defined_field_conversion_by_netcdf &
+      (field_hdl%daddr)
+        conversion_by_netcdf_ = conversion_by_netcdf__tmp
       ENDIF
 
       IF (PRESENT(default_value_)) THEN

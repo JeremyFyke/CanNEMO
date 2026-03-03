@@ -78,7 +78,6 @@
    !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
    sn_tem = 'data_1m_temperature'        ,     -12.         ,'temperature',   .true.   , .true. , 'yearly'  ,    ''            ,    ''    ,    ''
    sn_sal = 'data_1m_salinity'           ,     -12.         ,'salinity'   ,   .true.   , .true. , 'yearly'  ,    ''            ,    ''    ,    ''
-
 /
 !!======================================================================
 !!            ***  Surface Boundary Condition namelists  ***          !!
@@ -206,15 +205,15 @@ sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,       
 !-----------------------------------------------------------------------
 &namsbc_rnf    !   runoffs                                              (ln_rnf =T)
 !-----------------------------------------------------------------------
-   ln_rnf_depth = .true.   !  read in depth information for runoff
+   ln_rnf_depth = .true.     !  read in depth information for runoff
    ln_rnf_mouth = .false.    !  specific treatment at rivers mouths
 
    cn_dir = './'  !  root directory for the location of the runoff files
    !___________!_____________!___________________!___________!_____________!_________!___________!__________!__________!_______________!
    !           !  file name  ! frequency (hours) ! variable  ! time interp. !  clim  ! 'yearly'/ ! weights  ! rotation ! land/sea mask !
    !           !             !  (if <0  months)  !   name    !   (logical)  !  (T/F) ! 'monthly' ! filename ! pairing  ! filename      !
-   sn_rnf      = 'runoffs'   ,        -1         , 'sorunoff' ,   .true.    , .true. , 'yearly'  , ''       , ''       , '' 
-   sn_cnf      = 'runoffs'   ,         0         , 'riv_mask' ,   .false.    , .true. , 'yearly'  , ''       , ''       , '' 
+   sn_rnf      = 'runoffs'   ,        -1         , 'sorunoff',   .true.     , .true. , 'yearly'  , ''       , ''       , ''
+   sn_cnf      = 'runoffs'   ,         0         , 'riv_mask',   .false.    , .true. , 'yearly'  , ''       , ''       , ''
    sn_dep_rnf  = 'runoffs'   ,         0.        , 'rodepth' ,   .false.    , .true. , 'yearly'  , ''       , ''       , ''
 /
 !-----------------------------------------------------------------------
@@ -234,7 +233,17 @@ sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,       
 &namberg       !   iceberg parameters                                   (default: OFF)
 !-----------------------------------------------------------------------
    ln_icebergs = .false.   ! activate iceberg floats (force =F with "key_agrif")
-   ln_use_calving= .false. ! Use calving data even when nn_test_icebergs > 0
+   !                          ! restart
+   cn_icbrst_in     = "restart_icb_in" !  suffix of iceberg restart name (input)
+   cn_icbrst_out    = "restart_icb"    !  suffix of ocean restart name (output)
+   !
+   ln_use_calving= .false.  ! Use calving data even when nn_test_icebergs > 0
+   nn_test_icebergs = -1    ! Create test icebergs of this class (-1 = no)
+   nn_verbose_level  = 4             ! Turn on more verbose output if level > 0
+   !
+   ! nn_verbose_write and nn_sample_rate need to be a multiple of nn_fsbc
+   nn_verbose_write  = 16            ! Timesteps between verbose messages
+   nn_sample_rate    = 16            ! Timesteps between sampling for trajectory storage
 
    cn_dir = './'  !  root directory for the location of drag coefficient files
    !______!___________!___________________!______________!______________!_________!___________!__________!__________!_______________!

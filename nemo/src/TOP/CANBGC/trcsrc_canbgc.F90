@@ -284,7 +284,7 @@ CONTAINS
 
       IF( ln_timing )   CALL timing_start('trc_src3d')
       !
-      IF (lwp) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*) 'trc_src3d, reading data: ', sf_src3d(jn)%clvar
         WRITE(numout,*)
@@ -315,7 +315,7 @@ CONTAINS
       !
       IF( ln_timing )   CALL timing_start('trc_src2d')
       !
-      IF (lwp) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*) 'trc_src2d, reading data: ', sf_src2d(jn)%clvar
         WRITE(numout,*)
@@ -344,7 +344,7 @@ CONTAINS
       !
       IF( ln_timing )   CALL timing_start('trc_src_fedep')
       !
-      IF (lwp) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*) 'trc_src: calling trc_src_fedep'
         WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -354,13 +354,11 @@ CONTAINS
       ALLOCATE( zirondep(jpi,jpj,jpk), zafe(jpi,jpj,jpk), STAT=ierr )
       IF( ierr /= 0 )   CALL ctl_stop( 'STOP', 'trc_src_fedep: failed to allocate 3d arrays for trc_src_fedep' )
       !
-      IF(lwp) WRITE(numout,*) 'computation of iron aeolian depostion'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-      IF(lwp) WRITE(numout,*)
-      IF(lwp) CALL FLUSH(numout) 
+      IF( lwp .AND. kt == nittrc000 ) THEN       
+         WRITE(numout,*) 'computation of iron aeolian depostion'
+         WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+         WRITE(numout,*)
       !
-      !
-      IF(lwp) THEN
          WRITE(numout,*) 'Namelist : namtrcsrcfe '
          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~'
          WRITE(numout,*) '   coastal iron release sedfeinput0 = ', sedfeinput0
@@ -401,10 +399,10 @@ CONTAINS
   
   END SUBROUTINE trc_src_fedep
 
-  SUBROUTINE trc_src_fesed ( Kbb, Kmm, Krhs ) 
+  SUBROUTINE trc_src_fesed ( kt,Kbb, Kmm, Krhs ) 
       ! compute iron sources: bottom flux from sediments
       !                       based on CanESM5/CanOE code.
-      INTEGER, INTENT(in) :: Kbb, Kmm, Krhs
+      INTEGER, INTENT(in) :: kt, Kbb, Kmm, Krhs
       INTEGER  :: ji, jj, jk                  !: loop variables
       INTEGER  :: ierr, inum, ios             !: working variables
       !
@@ -414,7 +412,7 @@ CONTAINS
       ! 
       IF( ln_timing )   CALL timing_start('trc_src_fesed')
       !
-      IF (lwp) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*) 'trc_src: calling trc_src_fesed'
         WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -428,12 +426,10 @@ CONTAINS
       ! -------------------------
       ! coastal and island masks
       ! ------------------------
-      IF(lwp) WRITE(numout,*) 'computation of an island mask to enhance coastal supply of iron'
-      IF(lwp) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
-      IF(lwp) WRITE(numout,*)
-      IF(lwp) CALL FLUSH(numout)
-      !
-      IF(lwp) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
+         WRITE(numout,*) 'computation of an island mask to enhance coastal supply of iron'
+         WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
+         WRITE(numout,*)
          WRITE(numout,*) 'Namelist : namtrcsrcfe '
          WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~'
          WRITE(numout,*) '   coastal iron release sedfeinput0 = ', sedfeinput0
@@ -442,24 +438,6 @@ CONTAINS
          WRITE(numout,*)
          CALL FLUSH(numout)
       ENDIF
-      !     
-!      CALL iom_open('bathy.orca.nc', inum)
-!      CALL iom_get(inum, jpdom_data,'bathy',zcmask(:,:,:), lrowattr=ln_use_jattr)
-!      CALL iom_close(inum)
-      !
-!      DO jk = 1, 5
-!        DO jj = 2, jpjm1
-!           DO ji = fs_2, fs_jpim1     ! These if required are added with the include statement just above the CONTAINS statement
-!              IF( tmask_bgc_closea(ji,jj,jk) /= 0. ) THEN
-!                 zmaskt = tmask_bgc_closea(ji+1,jj,jk) * tmask_bgc_closea(ji-1,jj,jk) & 
-!                    &   * tmask_bgc_closea(ji,jj+1,jk) * tmask_bgc_closea(ji,jj-1,jk) &
-!                    &   * tmask_bgc_closea(ji,jj,jk+1)
-!                 IF( zmaskt == 0. )  zcmask(ji,jj,jk ) = MAX( 0.1, zcmask(ji,jj,jk) ) 
-!              END IF
-!           END DO
-!        END DO
-!      END DO
-!      CALL lbc_lnk('trc_src_fesed', zcmask(:,:,:) , 'T', 1. )      ! lateral boundary conditions on cmask   (sign unchanged)
       zcmask(:,:,:) = 1.
       DO jk = 1, jpk
         DO jj = 1, jpj
@@ -557,11 +535,11 @@ CONTAINS
       !    
   END SUBROUTINE trc_src_criver
 
-  SUBROUTINE trc_bott_cmoc( Kmm, Krhs, write_rhs_flag )
+  SUBROUTINE trc_bott_cmoc( kt, Kmm, Krhs, write_rhs_flag )
       ! Fate of POC reaching the ocean floor: complete remineralization
       ! into DIC, DIN and sink of O2 and TALK 
       !
-      INTEGER, INTENT(in) ::    Kmm, Krhs  ! time level indices
+      INTEGER, INTENT(in) ::    kt, Kmm, Krhs  ! time level indices
       LOGICAL, OPTIONAL, INTENT(in) :: write_rhs_flag   ! 
       LOGICAL                       :: write_rhs_flag0  ! 
       !      
@@ -573,7 +551,7 @@ CONTAINS
       !
       IF( ln_timing )   CALL timing_start('trc_bott_cmoc')
       !
-      IF (lwp) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*) 'trc_src: calling trc_bott_cmoc'
         WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -708,8 +686,6 @@ CONTAINS
       ! Store 3D denitrication rate
       denit_cmoc(:,:,:) = zJNd(:,:,:) - n2fix_cmoc(:,:,:)
       !
-       WRITE(numout,*) 'DNF sum:', SUM(zn2fixtot(:,:)) , SUM(zdenittot(:,:))
-
       !     --------------------------------------------------------------------
       !     Update the arrays TRA which contain the biological sources and sinks
       !     --------------------------------------------------------------------

@@ -851,7 +851,6 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (10) definition in server.R
     !---------------------------------------------------
-                
           ! hflx_qns_tot_ave is treated in server.R as if it does not include melt(PCPN) in the ocean. 
           ! So melt(PCPN) is removed and hflx_snow_ice is added with the rest of [P-E+R]
           hflx_qns_tot_ave(l)=hflx_qns_tot_ave(l)+hflx_rain(l)-hflx_evap(l)+hflx_rnf(l)

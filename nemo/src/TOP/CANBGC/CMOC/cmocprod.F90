@@ -87,7 +87,7 @@ CONTAINS
       IF( ln_timing )  CALL timing_start('cmoc_prod')
       !
       !
-      IF( lwp ) THEN
+      IF( lwp .AND. kt == nittrc000 ) THEN       
         WRITE(numout,*)
         WRITE(numout,*), 'cmoc_prod: compute phytoplankton and chlorophyl production'
         WRITE(numout,*), '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
@@ -99,7 +99,6 @@ CONTAINS
       ALLOCATE( zprorca(jpi, jpj, jpk), zprochln(jpi, jpj, jpk) )
       ALLOCATE( zlimn(jpi, jpj, jpk), zliml(jpi, jpj, jpk)      )
       !
-      ! <CMOC code OR 10/30/2015> etot is replaced by zetot = qsr * 0.43 and CMOC light attenuation
       ALLOCATE( zetot(jpi, jpj, jpk) )
       !
       zetot   (:,:,:) = 0._wp
@@ -116,21 +115,10 @@ CONTAINS
         DO jj = 1, jpj
         !
            DO ji = 1, jpi
-            ! <CMOC code OR 10/30/2015> etot is replaced by zetot = qsr * 0.43 and CMOC light attenuation
-            ! zetot(ji,jj,jk) = qsr(ji,jj) * 0.43_wp & 
-            ! !
-            ! &               * exp ( - ( (0.04 + 0.03 * tr(ji,jj,1,jqnch,Kbb) * 1e6_wp) * gdept(ji,jj,jk,Kmm) ) )
-            !
-            ! O Riche Sept 13th 2022
-            ! use trc_opt_1band
             zetot(ji,jj,jk) = par_1band(ji,jj,jk)
               !
               !
-              ! <CMOC code OR 10/20/2015>
-              ! photosynthetic phytoplankton growth rate
               ! -------------------------
-              ! 
-              ! original CMOC condition for PAR
               IF( zetot(ji,jj,jk) > 1.E-3 ) THEN
                 ztn    = ts(ji,jj,jk,jp_tem,Kmm) + 273.15_wp
                 ! ep_cmoc is in kJ mol^-1 and 8.31 is the ideal gas constant in J mol^-1 K^-1
