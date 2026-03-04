@@ -211,8 +211,8 @@
 
       <field id="snwthic_iceconcm"                              standard_name="snwthic ice area masked"        unit="m" > snwthic * iceconcm </field>
       <field id="icethic_iceconcm"                              standard_name="icethic ice area masked"        unit="m" > icethic * iceconcm </field>
-      <field id="utau_ai_iceconcm"                              standard_name="utau_ai ice area masked"                 > utau_ai * iceconcm </field>
-      <field id="vtau_ai_iceconcm"                              standard_name="vtau_ai ice area masked"                 > vtau_ai * iceconcm </field>
+      <field id="utau_ai_icemask"                               standard_name="utau_ai masked"                          > utau_ai * icemask </field>
+      <field id="vtau_ai_icemask"                               standard_name="vtau_ai masked"                          > vtau_ai * icemask </field>
       <field id="icettop_iceconcm"                              standard_name="icettop ice area masked"        unit="K" > (icettop + 273.15) * iceconcm </field>
       <field id="uice_iceconcm"                                 standard_name="uice ice area masked"                    > uice * iceconcm </field>
       <field id="vice_iceconcm"                                 standard_name="vice ice area masked"                    > vice * iceconcm </field>
@@ -226,21 +226,21 @@
       <field id="icehlid_iceconcm"                              standard_name="icelid ice area masked"        unit="m"  > icehlid * iceconcm * $rhow / $rhoic </field>
       <field id="sirdgthick_iceconcm"                           standard_name="sirdgthick ice area masked"              > sirdgthick * iceconcm </field> rjs000: I cannot find it as iom output in SI3 -->
       <!-- end of unvalidated intensive variables -->
-      <field id="vfxice_iceconcm"                               standard_name="vfxice ice area masked"                  > vfxice * iceconcm </field>
-      <field id="vfxsum_iceconcm"                               standard_name="vfxsum ice area masked"                  > vfxsum * iceconcm </field>
-      <field id="hfxsensib_iceconcm"                            standard_name="hfxsensib ice area masked"               > hfxsensib * iceconcm </field>
-      <field id="hfxcndtop_iceconcm"                            standard_name="hfxcndtop ice area masked"               > hfxcndtop * iceconcm </field>
-      <field id="hfxcndbot_iceconcm"                            standard_name="hfxcndbot ice area masked"               > hfxcndbot * iceconcm </field>
-      <field id="sfxice_iceconcm"                               standard_name="sfxice ice area masked"                  > sfxice * iceconcm </field>
-      <field id="utau_oi_iceconcm"                              standard_name="utau_oi ice area masked"                 > utau_oi * iceconcm </field>
-      <field id="vtau_oi_iceconcm"                              standard_name="vtau_oi ice area masked"                 > vtau_oi * iceconcm </field>
+      <field id="vfxice_icemask"                                standard_name="vfxice masked"                           > vfxice * icemask </field>
+      <field id="vfxsum_icemask"                                standard_name="vfxsum masked"                           > vfxsum * icemask </field>
+      <field id="hfxsensib_icemask"                             standard_name="hfxsensib masked"                        > hfxsensib * icemask </field>
+      <field id="hfxcndtop_icemask"                             standard_name="hfxcndtop masked"                        > hfxcndtop * icemask </field>
+      <field id="hfxcndbot_icemask"                             standard_name="hfxcndbot masked"                        > hfxcndbot * icemask </field>
+      <field id="sfxice_icemask"                                standard_name="sfxice masked"                           > sfxice * icemask </field>
+      <field id="utau_oi_icemask"                               standard_name="utau_oi masked"                          > utau_oi * icemask </field>
+      <field id="vtau_oi_icemask"                               standard_name="vtau_oi masked"                          > vtau_oi * icemask </field>
       <field id="icestr_iceconcm"                               standard_name="icestr ice area masked"                  > icestr * iceconcm </field>
-      <field id="dssh_dx_iceconcm"                              standard_name="dssh_dx ice area masked"                 > dssh_dx * iceconcm </field>
-      <field id="dssh_dy_iceconcm"                              standard_name="dssh_dy ice area masked"                 > dssh_dy * iceconcm </field>
-      <field id="corstrx_iceconcm"                              standard_name="corstrx ice area masked"                 > corstrx * iceconcm </field>
-      <field id="corstry_iceconcm"                              standard_name="corstry ice area masked"                 > corstry * iceconcm </field>
-      <field id="intstrx_iceconcm"                              standard_name="intstrx ice area masked"                 > intstrx * iceconcm </field>
-      <field id="intstry_iceconcm"                              standard_name="intstry ice area masked"                 > intstry * iceconcm </field>
+      <field id="dssh_dx_icemask"                               standard_name="dssh_dx masked"                          > dssh_dx * icemask </field>
+      <field id="dssh_dy_icemask"                               standard_name="dssh_dy masked"                          > dssh_dy * icemask </field>
+      <field id="corstrx_icemask"                               standard_name="corstrx masked"                          > corstrx * icemask </field>
+      <field id="corstry_icemask"                               standard_name="corstry masked"                          > corstry * icemask </field>
+      <field id="intstrx_icemask"                               standard_name="intstrx masked"                          > intstrx * icemask </field>
+      <field id="intstry_icemask"                               standard_name="intstry masked"                          > intstry * icemask </field>
       <field id="icevel_iceconcm"                               standard_name="icevel ice area masked"                  > icevel * iceconcm </field>
 
 
