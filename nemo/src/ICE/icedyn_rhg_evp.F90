@@ -867,6 +867,11 @@ CONTAINS
       ENDIF
 
       ! --- SIMIP --- !
+      IF(  iom_use('iceconcu') .OR. iom_use('iceconcv')  ) THEN
+         CALL iom_put( 'iceconcu' , zaU * zmsk00 )   ! Sea ice concentration at u-point
+         CALL iom_put( 'iceconcv' , zaV * zmsk00 )   ! Sea ice concentration at v-point
+      ENDIF
+
       IF(  iom_use('dssh_dx') .OR. iom_use('dssh_dy') .OR. &
          & iom_use('corstrx') .OR. iom_use('corstry') .OR. iom_use('intstrx') .OR. iom_use('intstry') ) THEN
          !

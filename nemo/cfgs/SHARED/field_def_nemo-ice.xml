@@ -203,19 +203,23 @@
       <!-- ================= -->
       <!-- Add-ons for SIMIP -->
       <!-- ================= -->
+      <field id="iceconcu"     long_name="Sea-ice area fraction at u-point"                                  standard_name="sea_ice_area_fraction_u_point"                    unit=""     />
+      <field id="iceconcv"     long_name="Sea-ice area fraction at v-point"                                  standard_name="sea_ice_area_fraction_v_point"                    unit=""     />
 
       <!-- intermediary variables for intensive sea ice variables -->
       <field id="iceconcm"                                      standard_name="iceconc_masked"                 unit=""  > iceconc * icemask   </field>
       <field id="iceconcm05"                                    standard_name="iceconc_masked_05pct"           unit=""  > iceconc * icemask05 </field>
       <field id="iceconcm15"                                    standard_name="iceconc_masked_15pct"           unit=""  > iceconc * icemask15 </field>
+      <field id="iceconcum"                                     standard_name="u-iceconc_masked"               unit=""  > iceconcu * icemask  </field>
+      <field id="iceconcvm"                                     standard_name="v-iceconc_masked"               unit=""  > iceconcv * icemask  </field>
 
       <field id="snwthic_iceconcm"                              standard_name="snwthic ice area masked"        unit="m" > snwthic * iceconcm </field>
       <field id="icethic_iceconcm"                              standard_name="icethic ice area masked"        unit="m" > icethic * iceconcm </field>
       <field id="utau_ai_icemask"                               standard_name="utau_ai masked"                          > utau_ai * icemask </field>
       <field id="vtau_ai_icemask"                               standard_name="vtau_ai masked"                          > vtau_ai * icemask </field>
       <field id="icettop_iceconcm"                              standard_name="icettop ice area masked"        unit="K" > (icettop + 273.15) * iceconcm </field>
-      <field id="uice_iceconcm"                                 standard_name="uice ice area masked"                    > uice * iceconcm </field>
-      <field id="vice_iceconcm"                                 standard_name="vice ice area masked"                    > vice * iceconcm </field>
+      <field id="uice_iceconcum"                                standard_name="uice ice area masked u-point"            > uice * iceconcum </field>
+      <field id="vice_iceconcvm"                                standard_name="vice ice area masked v-point"            > vice * iceconcvm </field>
       <field id="icetsni_iceconcm"                              standard_name="icetsni ice area masked"        unit="K" > (icetsni + 273.15) * iceconcm </field>
       <field id="icetbot_iceconcm"                              standard_name="icetbot ice area masked"        unit="K" > (icetbot + 273.15) * iceconcm </field>
       <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"                  > iceage * iceconcm15 </field>
