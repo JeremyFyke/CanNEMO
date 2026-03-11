@@ -159,6 +159,7 @@
        <field id="limfemisc"       field_ref="LNFe"         long_name="Iron Limitation of Other Phytoplankton"                                         grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
        <field id="limirrmisc"      field_ref="LNlight"      long_name="Irradiance Limitation of Other Phytoplankton"                                   grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
        <field id="limnmisc"        field_ref="LNnut"        long_name="Nitrogen Limitation of Other Phytoplankton"                 unit="1"            grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
+       <field id="o2min"           field_ref="O2"           long_name="Oxygen Minimum Concentration"                               unit="mol m-3"      operation="minimum"     axis_ref="depth_axis"/>
        <!-- <field id="o2sat"           field_ref="o2sol"        long_name="Dissolved Oxygen Concentration at Saturation"               unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None; TODO : check the unit and conversion-->
        <!-- <field id="o2satos"         field_ref="o2sol"        long_name="Surface o2sat"                                              unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1;  -->
        <!-- <field id="phabio"          field_ref="pHabio"       long_name="phabio"                                                                                                 /> --> <!-- optional deck: None;  -->
