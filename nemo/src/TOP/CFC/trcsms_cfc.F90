@@ -212,7 +212,7 @@ CONTAINS
       !!
       !! ** Purpose : sets constants for CFC model
       !!---------------------------------------------------------------------
-      INTEGER ::   jn, jl   !
+      INTEGER ::   jn, jl, id   !
       !!----------------------------------------------------------------------
       !
       jn = 0 
@@ -299,10 +299,11 @@ CONTAINS
          jl = 0
          DO jn = jp_cfc0, jp_cfc1
             jl = jl + 1
+            id=iom_varid( numrtr, 'qint_'//ctrcnm(jn), ldstop = .FALSE. )
             IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
-               & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
-               & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
-               & ( nyear <= nyear_res ) )  THEN
+                 & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+                 & (ln_sf6  .AND.trim(ctrcnm(jn)).EQ."SF6"  ) ) .AND. &
+                 & ( nyear <= nyear_res .OR. id < 0 ) )  THEN
                qint_cfc(:,:,jl) = cfcinit
                CYCLE ! to skip the reading of the restart file
             ENDIF

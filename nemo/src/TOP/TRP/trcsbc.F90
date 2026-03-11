@@ -69,7 +69,7 @@ CONTAINS
       INTEGER,                                    INTENT(in   ) :: Kmm, Krhs ! time level indices
       REAL(wp), DIMENSION(jpi,jpj,jpk,jptra,jpt), INTENT(inout) :: ptr       ! passive tracers and RHS of tracer equation
       !
-      INTEGER  ::   ji, jj, jn                      ! dummy loop indices
+      INTEGER  ::   ji, jj, jn, id                      ! dummy loop indices
       REAL(wp) ::   zse3t, zrtrn, zfact     ! local scalars
       REAL(wp) ::   zdtra          !   -      -
       CHARACTER (len=22) :: charout
@@ -93,10 +93,11 @@ CONTAINS
             IF(lwp) WRITE(numout,*) '          nittrc000-1 surface tracer content forcing fields read in the restart file'
             zfact = 0.5_wp
             DO jn = 1, jptra
+              id=iom_varid( numrtr, 'sbc_'//ctrcnm(jn), ldstop = .FALSE. )
                IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
-                  & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
-                  & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
-                  & ( nyear <= nyear_res ) )  THEN
+                    & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+                    & (ln_sf6  .AND.trim(ctrcnm(jn)).EQ."SF6"  ) ) .AND. &
+                    & ( nyear <= nyear_res .OR. id < 0 ) )  THEN
                   sbc_trc_b(:,:,jn) = cfcinit
                   CYCLE ! to skip the reading of the restart file
                ENDIF
