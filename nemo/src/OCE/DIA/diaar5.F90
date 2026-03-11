@@ -75,7 +75,7 @@ CONTAINS
       INTEGER, INTENT( in ) ::   Kmm  ! ocean time level index
       !
       INTEGER  ::   ji, jj, jk, iks, ikb                      ! dummy loop arguments
-      REAL(wp) ::   zvolssh, zvol, zssh_steric, zztmp, zarho, ztemp, zsal, zmass, zsst, zarhon0
+      REAL(wp) ::   zvolssh, zvol, zssh_steric, zztmp, zarho, ztemp, zsal, zmass, zsst, zsss, zarhon0
       REAL(wp) ::   zaw, zbw, zrw
       !
       REAL(wp), ALLOCATABLE, DIMENSION(:,:)     :: zarea_ssh, zbotpres, vol, zbotpresn0   ! 2D workspace
@@ -283,14 +283,14 @@ CONTAINS
          !
          ztemp = glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_tem)) )
          zsal  = glob_sum( 'diaar5', CASTDP(ztsn(:,:,1,jp_sal)) )
-         CALL iom_put( 'temptot', ztemp / zvol )  ! GJS: CMIP7 DR wants temptot = bigthetaoga to have dims (olevel, time)
-         CALL iom_put( 'saltot' , zsal  / zvol )  ! GJS: CMIP7 DR wants saltot = soga to have dims (olevel, time)
+         CALL iom_put( 'temptot', ztemp / zvol )
+         CALL iom_put( 'saltot' , zsal  / zvol )
          !
       ENDIF
 
       IF( ln_teos10 ) THEN        ! ! potential temperature (TEOS-10 case)
          IF( iom_use( 'toce_pot') .OR. iom_use( 'temptot_pot' ) .OR. iom_use( 'sst_pot' )  &
-                                  .OR. iom_use( 'ssttot' ) .OR. iom_use( 'tosmint_pot' ) ) THEN
+               .OR. iom_use( 'sbt_pot' ) .OR. iom_use( 'ssttot' ) .OR. iom_use( 'tosmint_pot' ) ) THEN
             !
             ALLOCATE( ztpot(jpi,jpj,jpk) )
             ztpot(:,:,jpk) = 0._wp
@@ -301,13 +301,21 @@ CONTAINS
             CALL iom_put( 'toce_pot', ztpot(:,:,:) )  ! potential temperature (TEOS-10 case)
             CALL iom_put( 'sst_pot' , ztpot(:,:,1) )  ! surface temperature
             !
+            IF ( iom_use("sbt_pot") ) THEN
+               DO_2D( 0, 0, 0, 0 )
+                  ikb = mbkt(ji,jj)
+                  z2d(ji,jj) = ztpot(ji,jj,ikb)
+               END_2D
+               CALL iom_put( "sbt_pot", z2d )         ! bottom potential temperature
+            ENDIF
+            !
             IF( iom_use( 'temptot_pot' ) ) THEN   ! Output potential temperature in case we use TEOS-10
                z2d(:,:) = 0._wp
                DO jk = 1, jpkm1
                  z2d(:,:) = z2d(:,:) + e1e2t(:,:) * e3t(:,:,jk,Kmm) * ztpot(:,:,jk)
                END DO
                ztemp = glob_sum( 'diaar5', CASTDP(z2d(:,:))  )
-               CALL iom_put( 'temptot_pot', ztemp / zvol )  ! GJS: CMIP7 DR wants temptot_pot = thetaoga to have dims (olevel, time)
+               CALL iom_put( 'temptot_pot', ztemp / zvol )
              ENDIF
              !
              IF( iom_use( 'ssttot' ) ) THEN   ! Output potential temperature in case we use TEOS-10
@@ -330,6 +338,11 @@ CONTAINS
             zsst = glob_sum( 'diaar5', e1e2t(:,:) * ts(:,:,1,jp_tem,Kmm) )
             CALL iom_put('ssttot', zsst / area_tot )
          ENDIF
+      ENDIF
+
+      IF( iom_use('ssstot') ) THEN   ! Output sss average
+         zsss  = glob_sum( 'diaar5', e1e2t(:,:) * ts(:,:,1,jp_sal,Kmm) )
+         CALL iom_put('ssstot', zsss / area_tot )
       ENDIF
 
       IF( iom_use( 'tnpeo' )) THEN
