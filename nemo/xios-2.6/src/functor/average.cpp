@@ -73,6 +73,8 @@ namespace xios
           int i, n = nbcalls.numElements() ;
           double* out= doutput.dataFirst();
           int* nc=nbcalls.dataFirst() ;
+          // Tell the Intel compiler NOT to vectorize this specific loop
+          #pragma novector
           for (i=0; i<n; ++i, ++out,++nc) 
             if (*nc!=0) 
             {

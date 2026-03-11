@@ -10,6 +10,7 @@
 
    <field_definition level="1" prec="4" operation="average" enabled=".TRUE." default_value="1.e20" >
 
+    <!--
 ============================================================================================================
                                      Biogeochemistry model variables + TOP tracers
 ============================================================================================================
@@ -34,6 +35,37 @@
        <!-- <field id="DICnat"       long_name="Natural DIC"                              unit="mmolC/m3"  /> -->
        <!-- <field id="DI14C"        long_name="Radiocarbon DIC"                          unit="mmolC/m3"  /> -->
        
+       <!-- CMIP -->
+       <field id="chl"              field_ref="NCHL"        long_name="Mass Concentration of Total Phytoplankton Expressed as Chlorophyll in Sea Water"         unit="kg m-3"                       > 1e-6 * this </field>  <!-- optional deck: mltby1em6 -->
+       <field id="chlos"            field_ref="NCHL"        long_name="Surface Mass Concentration of Total Phytoplankton Expressed as Chlorophyll in Sea Water" unit="kg m-3" grid_ref="grid_T_SFC" > 1e-6 * this </field>  <!-- optional deck: deptht_l1_mltby1em6 -->
+       <field id="detoc"            field_ref="POC"         long_name="Detrital Organic Carbon Concentration"                       unit="mol m-3"                              > 0.006625 * this </field>  <!-- optional deck: mltby0.006625 -->
+       <field id="detocos"          field_ref="POC"         long_name="Surface Detrital Organic Carbon Concentration"               unit="mol m-3"      grid_ref="grid_T_SFC"   > 0.006625 * this </field>  <!-- optional deck: deptht_l1_mltby0.006625 -->
+ <!--  <field id="dissi14cabio"     field_ref="DI14C"       long_name="Abiotic Dissolved Inorganic Carbon-14 Concentration"         unit="mol m-3"                              > 1e-3 * this </field> -->  <!-- optional deck: mltby1em3 -->
+ <!--  <field id="dissi14cabioos"   field_ref="DI14C"       long_name="Surface Abiotic Dissolved Inorganic Carbon-14 Concentration" unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field> -->  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="dissic"           field_ref="DIC"         long_name="Dissolved Inorganic Carbon Concentration"                    unit="mol m-3"                              > 1e-3 * this </field>  <!-- optional deck: mltby1em3 -->
+ <!--  <field id="dissicabio"       field_ref="DICabio"     long_name="Abiotic DIC"                                                 unit="mol m-3"                              > 1e-3 * this </field> -->  <!-- optional deck: mltby1em3 -->
+ <!--  <field id="dissicabioos"     field_ref="DICabio"     long_name="Surface Abiotic DIC"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field> -->  <!-- optional deck: deptht_l1_mltby1em3 -->
+ <!--  <field id="dissicnat"        field_ref="DICnat"      long_name="Natural DIC"                                                 unit="mol m-3"                              > 1e-3 * this </field> -->  <!-- optional deck: mltby1em3 -->
+ <!--  <field id="dissicnatos"      field_ref="DICnat"      long_name="Surface Natural DIC"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field> -->  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="dissicos"         field_ref="DIC"         long_name="Surface Dissolved Inorganic Carbon Concentration"            unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field>  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="DIC_e3t"          field_ref="DIC"         long_name="DIC (thickness weighted)"                                    unit="mmol m-3*m"   grid_ref="grid_T_3D"    > this * e3t </field>
+       <field id="intdic"           field_ref="DIC_e3t"     long_name="Dissolved Inorganic Carbon Content"                          unit="kg m-2"       grid_ref="grid_T_vsum" detect_missing_value="true"> 12e-6 * this </field>  <!-- optional deck: vertical_integral_times12em6 -->
+       <field id="POC_e3t"          field_ref="POC"         long_name="POC (thickness weighted)"                                    unit="mmol m-3*m"   grid_ref="grid_T_3D"    > this * e3t </field>
+       <field id="intpoc"           field_ref="POC_e3t"     long_name="Particulate Organic Carbon Content"                          unit="kg m-2"       grid_ref="grid_T_vsum" detect_missing_value="true"> 12e-6 * 6.625 * this </field>  <!-- optional deck: vertical_integral_times12em6 -->
+       <field id="no3"              field_ref="NO3"         long_name="Dissolved Nitrate Concentration"                             unit="mol m-3"                              > 1e-3 * this </field>  <!-- optional deck: mltby1em3 -->
+       <field id="no3os"            field_ref="NO3"         long_name="Surface Dissolved Nitrate Concentration"                     unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field>  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="o2"               field_ref="O2"          long_name="Dissolved Oxygen Concentration"                              unit="mol m-3"                              > 1e-3 * this </field>  <!-- optional deck: mltby1em3 -->
+       <field id="o2os"             field_ref="O2"          long_name="Surface Dissolved Oxygen Concentration"                      unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field>  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="phyc"             field_ref="PHY"         long_name="Phytoplankton Carbon Concentration"                          unit="mol m-3"                              > 0.006625 * this </field>  <!-- optional deck: mltby0.006625 -->
+       <field id="phycos"           field_ref="PHY"         long_name="Sea Surface Phytoplankton Carbon Concentration"              unit="mol m-3"      grid_ref="grid_T_SFC"   > 0.006625 * this </field>  <!-- optional deck: deptht_l1_mltby0.006625 -->
+       <field id="phyn"             field_ref="PHY"         long_name="Phytoplankton Concentration CMOC"                            unit="mol m-3"                              > 1e-3 * this </field>  <!-- optional deck: mltby1em3 -->
+       <field id="phynos"           field_ref="PHY"         long_name="Surface Phytoplankton Concentration CMOC"                    unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field>  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="pon"              field_ref="POC"         long_name="Detritus CMOC"                                               unit="mol m-3"                              > 1e-3 * this </field>  <!-- optional deck: mltby1em3 -->
+       <field id="ponos"            field_ref="POC"         long_name="Surface Detritus CMOC"                                       unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field>  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="talk"             field_ref="Alkalini"    long_name="Total Alkalinity"                                            unit="mol m-3"                              > 1e-3 * this </field>  <!-- optional deck: mltby1em3 -->
+       <field id="talkos"           field_ref="Alkalini"    long_name="Surface Total Alkalinity"                                    unit="mol m-3"      grid_ref="grid_T_SFC"   > 1e-3 * this </field>  <!-- optional deck: deptht_l1_mltby1em3 -->
+       <field id="zooc"             field_ref="ZOO"         long_name="Zooplankton Carbon Concentration"                            unit="mol m-3"                              > 0.006625 * this </field>  <!-- optional deck: mltby0.006625 -->
+       <field id="zoocos"           field_ref="ZOO"         long_name="Surface Zooplankton Carbon Concentration"                    unit="mol m-3"      grid_ref="grid_T_SFC"   > 0.006625 * this </field>  <!-- optional deck: deptht_l1_mltby0.006625 -->
      </field_group>
 
      <!-- Additional diagnostics on T grid --> 
@@ -95,9 +127,52 @@
        
        <!-- Temporary addition -->
        <!-- Ideal Age Tracer (IAT) from TOP -->
-       <!-- <field id="Age"         long_name="Seawater age since contact with surface"  unit="years"             grid_ref="grid_T_3D"  /> --> -->
+       <!-- <field id="Age"         long_name="Seawater age since contact with surface"  unit="years"             grid_ref="grid_T_3D"  /> -->
 
-
+       <!-- CMIP -->
+       <!-- <field id="co3"             field_ref="CO3"          long_name="Carbonate Ion Concentration"                                unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
+       <!-- <field id="co3abio"         field_ref="CO3abio"      long_name="co3abio"                                                    unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
+       <!-- <field id="co3abioos"       field_ref="CO3abio"      long_name="Surface co3abio"                                            unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
+       <!-- <field id="co3nat"          field_ref="CO3nat"       long_name="co3nat"                                                     unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
+       <!-- <field id="co3natos"        field_ref="CO3nat"       long_name="Surface co3nat"                                             unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
+       <!-- <field id="co3os"           field_ref="CO3"          long_name="Surface Carbonate Ion Concentration"                        unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
+       <!-- <field id="co3satarag"      field_ref="CO3_sata"     long_name="co3satarag"                                                 unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
+       <!-- <field id="co3sataragos"    field_ref="CO3_sata"     long_name="Surface co3satarag"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
+       <!-- <field id="co3satcalc"      field_ref="CO3_satc"     long_name="co3satcalc"                                                 unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
+       <!-- <field id="co3satcalcos"    field_ref="CO3_satc"     long_name="Surface co3satcalc"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
+       <field id="dpco2"           field_ref="DpCO2"        long_name="Delta CO2 Partial Pressure"                                 unit="Pa"           grid_ref="grid_T_2D"    > -0.101325 * this </field> <!-- optional deck: mltbym0.101325;  -->
+       <field id="epc100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Organic Carbon"                unit="mol m-2 s-1"  grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="epcalc100"       field_ref="EPCALC100"    long_name="Downward Flux of Calcite"                                   unit="mol m-2 s-1"  grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="epn100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Nitrogen"                      unit="mol m-2 s-1"  grid_ref="grid_T_2D"    > 16 / 106 * this </field>  <!-- optional deck: mltby16_div106 -->
+       <!-- <field id="fg14co2abio"     field_ref="Cflx_14C"     long_name="fg14co2abio"  unit="mol m-2 s-1"                                                                        > 0.012 * this </field> --> <!-- optional deck: mltby0.012;  -->
+       <!-- <field id="fgcfc11"         field_ref="cfc11qtr"     long_name="fgcfc11"                                                                                                /> --> <!-- optional deck: None;  -->
+       <!-- <field id="fgcfc12"         field_ref="cfc12qtr"     long_name="fgcfc12"                                                                                                /> --> <!-- optional deck: None;  -->
+       <field id="fgco2"           field_ref="Cflx"         long_name="Surface Downward Mass Flux of Carbon as CO2 [kgC m-2 s-1]"  unit="kgC m-2 s-1"  grid_ref="grid_T_2D"    > 0.012 * this </field>  <!-- optional deck: mltby0.012 -->
+       <!-- <field id="fgco2abio"       field_ref="Cflx_abio"    long_name="fgco2abio"                                                  unit="kgC m-2 s-1"                          > 0.012 * this </field> --> <!-- optional deck: mltby0.012;  -->
+       <!-- <field id="fgco2nat"        field_ref="Cflx_nat"     long_name="fgco2nat"                                                   unit="kgC m-2 s-1"                          > 0.012 * this </field> --> <!-- optional deck: mltby0.012;  -->
+       <field id="fgo2"            field_ref="Oflx"         long_name="O2 flux positive if ocean gain"                             unit="mol m-2 s-1"  grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <!-- <field id="fgsf6"           field_ref="sf6qtr"       long_name="fgsf6"                                                                                                  /> --> <!-- optional deck: None;  -->
+       <field id="intpn2"          field_ref="Nfix"         long_name="intpn2"                                                     unit="mol m-2 s-1"  grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="frn"             field_ref="Denit"        long_name="Nitrogen Loss to Sediments and Through Denitrification"     unit="mol m-2 s-1"  grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="PPPHY_e3t"       field_ref="PPPHY"        long_name="PPPHY (thickness weighted)"                                 unit="mol m-3 s-1 * m" grid_ref="grid_T_3D" > this * e3t </field>
+       <field id="intpp"           field_ref="PPPHY"        long_name="Nitrogen Fixation Rate in Ocean"                            unit="kg m-2"       grid_ref="grid_T_vsum" detect_missing_value="true" /> <!-- optional deck: vertical_integral_ocean -->
+       <field id="limfemisc"       field_ref="LNFe"         long_name="Iron Limitation of Other Phytoplankton"                                         grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="limirrmisc"      field_ref="LNlight"      long_name="Irradiance Limitation of Other Phytoplankton"                                   grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
+       <field id="limnmisc"        field_ref="LNnut"        long_name="Nitrogen Limitation of Other Phytoplankton"                 unit="1"            grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
+       <!-- <field id="o2sat"           field_ref="o2sol"        long_name="Dissolved Oxygen Concentration at Saturation"               unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None; TODO : check the unit and conversion-->
+       <!-- <field id="o2satos"         field_ref="o2sol"        long_name="Surface o2sat"                                              unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1;  -->
+       <!-- <field id="phabio"          field_ref="pHabio"       long_name="phabio"                                                                                                 /> --> <!-- optional deck: None;  -->
+       <!-- <field id="phabioos"        field_ref="pHabio"       long_name="Surface phabio"                                                                         grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1;  -->
+       <!-- <field id="phnat"           field_ref="pHnat"        long_name="phnat"                                                                                                  /> --> <!-- optional deck: None;  -->
+       <!-- <field id="phnatos"         field_ref="pHnat"        long_name="Surface phnat"                                                                          grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1;  -->
+       <field id="ph"              field_ref="pH"           long_name="pH"                                                         unit="1"            grid_ref="grid_T_2D"    /> <!-- XXX TODO does not make sense to me (Jean S.): ph should be a 3d variable but leave it since the RTDs need it. TODO XXX --> 
+       <!-- <field id="ph"              field_ref="pH"           long_name="pH"                                                         unit="1"            grid_ref="grid_T_3D"    /> --> 
+       <!-- <field id="phos"            field_ref="pH"           long_name="Surface pH"                                                 unit="1"            grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1;  -->
+       <field id="spco2"           field_ref="pCO2"         long_name="Surface Aqueous Partial Pressure of CO2"                    unit="Pa"           grid_ref="grid_T_2D"    > 0.101325 * this </field>  <!-- optional deck: mltby0.101325;   -->
+       <!-- <field id="spco2abio"       field_ref="spco2a"       long_name="spco2abio"                                                  unit="Pa"                                   > 0.101325 * this </field>  --> <!-- optional deck: mltby0.101325;   -->
+       <!-- <field id="spco2nat"        field_ref="spco2n"       long_name="spco2nat"                                                   unit="Pa"                                   > 0.101325 * this </field>  --> <!-- optional deck: mltby0.101325;   -->
+       <!-- <field id="zsatarag"        field_ref="Zsat_A"       long_name="zsatarag"                                                   unit="m"                                    /> --> <!-- optional deck: None;   -->
+       <!-- <field id="zsatcalc"        field_ref="Zsat_C"       long_name="zsatcalc"                                                   unit="m"                                    /> --> <!-- optional deck: None;  -->
      </field_group>
 
    </field_definition>

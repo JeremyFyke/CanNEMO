@@ -19,18 +19,20 @@ set -e
   nmon=`echo $nemo_rtd_mons | wc -w` # number of chunks in 12-month period
   if [ $fmon -eq 1 ] ; then
     fyear=$year
+    lyear=$year
     lmon=12
   else
     fyear=`echo $year | awk '{printf "%04d", $1 - 1}'`
+    lyear=$year
     lmon=`echo $fmon | awk '{printf "%02d", $1 - 1}'`
   fi
 
 # Previous year
-  if [[ $year == $run_start_year ]] && [[ $nemo_from_rest == 'on' ]]; then
+  if [[ $year == $run_start_time ]] && [[ $nemo_from_rest == 'on' ]]; then
     # use the current year because output.init.nc is used in that case (below)
     yearm1=`echo $year | awk '{printf "%04d", $1}'`
+    file_state="initial"
     mon1=`echo $fmon $months | awk '{printf "%02d", $1 - 1 + $2 }'` 
-    file_state="istate"
     t_state="votemper"
     s_state="vosaline"
   else
@@ -51,12 +53,11 @@ set -e
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info
 
 # Access file containing mfo line mask
-  [ -s mfo_line_mask ] || access mfo_line_mask mfo_line_mask
+  [ -s mfo_line_mask ] || access mfo_line_mask mfo_line_mask || bail "Failed to access $mfo_line_mask"
 
 ##########################################################################
 # 1. Access input files/variables                                        #
 # 2. Run the Fortran executable to compute the CMIP6 offline diagnostics #
-# 3. Process *diaptr* files                                              #
 ##########################################################################
 #
 # Execute the following lines when output_level -ge 1;
@@ -144,9 +145,10 @@ if [[ $output_level -ge 3 ]]; then
      # Append tstend.nc to 1y_grid_t_ar6_${fmon} if existing
      if [ -s tstend.nc ]; then
        access 1y_grid_t_ar6.nc mc_${runid}_${year}_m${fmon}_1y_grid_t_ar6.nc na
-       if [ -s 1y_grid_t_ar6.n ]; then
+       if [ -s 1y_grid_t_ar6.nc ]; then
          chmod u+w $(readlink -f 1y_grid_t_ar6.nc)
-         ncks -A tstend.nc $(readlink -f 1y_grid_t_ar6.nc)
+         ncks -A $(readlink -f 1y_grid_t_ar6.nc)  tstend.nc     # this order makes tstend.nc get the time from 1y_grid_t_ar6.nc
+         cp tstend.nc $(readlink -f 1y_grid_t_ar6.nc)
          chmod u-w $(readlink -f 1y_grid_t_ar6.nc)
          release 1y_grid_t_ar6.nc
        else # 1y_grid_t_ar6 does not exist if jobs shorter than 12mo
