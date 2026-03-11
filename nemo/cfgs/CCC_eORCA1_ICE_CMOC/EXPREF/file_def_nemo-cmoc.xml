@@ -96,6 +96,14 @@
           <field field_ref="SF6"     name="SF6"     level="0" />
         </file>
 
+        <file_group id="1d"  output_freq="1d"  enabled=".TRUE.">
+        <file id="file35" name_suffix="_btrc_T" description="CMOC sms variables + TOP tracers" enabled=".TRUE.">
+          <field field_ref="chlos"          name="chlos"            level="0" />
+          <field field_ref="intpp"          name="intpp"            level="0" />
+          !<!-- also do zo2min -->
+        </file>
+      </file_group>
+
       </file_group>
 
    </file_definition>
