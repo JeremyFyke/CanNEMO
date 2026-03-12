@@ -809,12 +809,12 @@ CONTAINS
          CALL lbc_lnk( 'icedyn_rhg_eap', ztaux_oi, 'U', -1.0_wp, ztauy_oi, 'V', -1.0_wp, ztaux_ai, 'U', -1.0_wp, &
             &                            ztauy_ai, 'V', -1.0_wp, ztaux_bi, 'U', -1.0_wp, ztauy_bi, 'V', -1.0_wp )
          !
-         CALL iom_put( 'utau_oi' , ztaux_oi * zmsk00 )
-         CALL iom_put( 'vtau_oi' , ztauy_oi * zmsk00 )
-         CALL iom_put( 'utau_ai' , ztaux_ai * zmsk00 )
-         CALL iom_put( 'vtau_ai' , ztauy_ai * zmsk00 )
-         CALL iom_put( 'utau_bi' , ztaux_bi * zmsk00 )
-         CALL iom_put( 'vtau_bi' , ztauy_bi * zmsk00 )
+         CALL iom_put( 'utau_oi' , ztaux_oi * zmsk00 * zmsk00x )
+         CALL iom_put( 'vtau_oi' , ztauy_oi * zmsk00 * zmsk00y )
+         CALL iom_put( 'utau_ai' , ztaux_ai * zmsk00 * zmsk00x  )
+         CALL iom_put( 'vtau_ai' , ztauy_ai * zmsk00 * zmsk00y  )
+         CALL iom_put( 'utau_bi' , ztaux_bi * zmsk00 * zmsk00x  )
+         CALL iom_put( 'vtau_bi' , ztauy_bi * zmsk00 * zmsk00y )
       ENDIF
 
       ! --- divergence, shear and strength --- !
@@ -907,8 +907,8 @@ CONTAINS
       ! --- SIMIP --- !
       IF(  iom_use('iceconcu') .OR. iom_use('iceconcv')  ) THEN
          !rjs: developped for EVP but not tested with AEVP
-         CALL iom_put( 'iceconcu' , zaU * zmsk00 )   ! Sea ice concentration at u-point
-         CALL iom_put( 'iceconcv' , zaV * zmsk00 )   ! Sea ice concentration at v-point
+         CALL iom_put( 'iceconcu' , zaU * zmsk00 * zmsk00x )   ! Sea ice concentration at u-point
+         CALL iom_put( 'iceconcv' , zaV * zmsk00 * zmsk00y )   ! Sea ice concentration at v-point
       ENDIF
 
       IF(  iom_use('dssh_dx') .OR. iom_use('dssh_dy') .OR. &
@@ -918,12 +918,12 @@ CONTAINS
             &                            zCorU, 'U', -1.0_wp, zCorV, 'V', -1.0_wp, &
             &                              zfU, 'U', -1.0_wp,   zfV, 'V', -1.0_wp )
 
-         CALL iom_put( 'dssh_dx' , zspgU * zmsk00 )   ! Sea-surface tilt term in force balance (x)
-         CALL iom_put( 'dssh_dy' , zspgV * zmsk00 )   ! Sea-surface tilt term in force balance (y)
-         CALL iom_put( 'corstrx' , zCorU * zmsk00 )   ! Coriolis force term in force balance (x)
-         CALL iom_put( 'corstry' , zCorV * zmsk00 )   ! Coriolis force term in force balance (y)
-         CALL iom_put( 'intstrx' , zfU   * zmsk00 )   ! Internal force term in force balance (x)
-         CALL iom_put( 'intstry' , zfV   * zmsk00 )   ! Internal force term in force balance (y)
+         CALL iom_put( 'dssh_dx' , zspgU * zmsk00 * zmsk00x )   ! Sea-surface tilt term in force balance (x)
+         CALL iom_put( 'dssh_dy' , zspgV * zmsk00 * zmsk00y  )   ! Sea-surface tilt term in force balance (y)
+         CALL iom_put( 'corstrx' , zCorU * zmsk00 * zmsk00x  )   ! Coriolis force term in force balance (x)
+         CALL iom_put( 'corstry' , zCorV * zmsk00 * zmsk00y )   ! Coriolis force term in force balance (y)
+         CALL iom_put( 'intstrx' , zfU   * zmsk00 * zmsk00x )   ! Internal force term in force balance (x)
+         CALL iom_put( 'intstry' , zfV   * zmsk00 * zmsk00y )   ! Internal force term in force balance (y)
       ENDIF
 
       IF(  iom_use('xmtrpice') .OR. iom_use('ymtrpice') .OR. &

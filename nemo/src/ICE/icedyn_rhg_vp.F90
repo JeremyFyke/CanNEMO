@@ -1172,12 +1172,12 @@ CONTAINS
          CALL lbc_lnk( 'icedyn_rhg_vp', ztaux_oi, 'U', -1._wp, ztauy_oi, 'V', -1._wp, ztaux_ai, 'U', -1._wp, ztauy_ai, 'V', -1._wp ) !, &
 !            &                          ztaux_bi, 'U', -1._wp, ztauy_bi, 'V', -1._wp )
          !
-         CALL iom_put( 'utau_oi' , ztaux_oi * zmsk00 )
-         CALL iom_put( 'vtau_oi' , ztauy_oi * zmsk00 )
-         CALL iom_put( 'utau_ai' , ztaux_ai * zmsk00 )
-         CALL iom_put( 'vtau_ai' , ztauy_ai * zmsk00 )
-!        CALL iom_put( 'utau_bi' , ztaux_bi * zmsk00 )
-!        CALL iom_put( 'vtau_bi' , ztauy_bi * zmsk00 )
+         CALL iom_put( 'utau_oi' , ztaux_oi * zmsk00 * zmsk00x )
+         CALL iom_put( 'vtau_oi' , ztauy_oi * zmsk00 * zmsk00y )
+         CALL iom_put( 'utau_ai' , ztaux_ai * zmsk00 * zmsk00x )
+         CALL iom_put( 'vtau_ai' , ztauy_ai * zmsk00 * zmsk00y )
+!        CALL iom_put( 'utau_bi' , ztaux_bi * zmsk00 * zmsk00x )
+!        CALL iom_put( 'vtau_bi' , ztauy_bi * zmsk00 * zmsk00y )
 
          DEALLOCATE( ztaux_oi , ztauy_oi )
 
@@ -1274,10 +1274,10 @@ CONTAINS
          CALL lbc_lnk( 'icedyn_rhg_vp', zspgU, 'U', -1._wp, zspgV, 'V', -1._wp, &
             &                           zCorU, 'U', -1._wp, zCorV, 'V', -1._wp )
          !
-         CALL iom_put( 'dssh_dx' , zspgU * zmsk00 )   ! Sea-surface tilt term in force balance (x)
-         CALL iom_put( 'dssh_dy' , zspgV * zmsk00 )   ! Sea-surface tilt term in force balance (y)
-         CALL iom_put( 'corstrx' , zCorU * zmsk00 )   ! Coriolis force term in force balance (x)
-         CALL iom_put( 'corstry' , zCorV * zmsk00 )   ! Coriolis force term in force balance (y)
+         CALL iom_put( 'dssh_dx' , zspgU * zmsk00 * zmsk00x )   ! Sea-surface tilt term in force balance (x)
+         CALL iom_put( 'dssh_dy' , zspgV * zmsk00 * zmsk00y )   ! Sea-surface tilt term in force balance (y)
+         CALL iom_put( 'corstrx' , zCorU * zmsk00 * zmsk00x )   ! Coriolis force term in force balance (x)
+         CALL iom_put( 'corstry' , zCorV * zmsk00 * zmsk00y )   ! Coriolis force term in force balance (y)
 
       ENDIF
       
@@ -1304,8 +1304,8 @@ CONTAINS
             
          CALL lbc_lnk( 'icedyn_rhg_vp', zfU, 'U', -1._wp, zfV, 'V', -1._wp )
          
-         CALL iom_put( 'intstrx' , zfU   * zmsk00 )   ! Internal force term in force balance (x)
-         CALL iom_put( 'intstry' , zfV   * zmsk00 )   ! Internal force term in force balance (y)
+         CALL iom_put( 'intstrx' , zfU   * zmsk00 * zmsk00x )   ! Internal force term in force balance (x)
+         CALL iom_put( 'intstry' , zfV   * zmsk00 * zmsk00y )   ! Internal force term in force balance (y)
          
       ENDIF
 
