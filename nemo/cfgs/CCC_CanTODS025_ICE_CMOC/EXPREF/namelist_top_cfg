@@ -49,33 +49,33 @@
    !
    jp_dia3d      = 0 ! 3 ! 5  !7 ! Number of 3D diagnostic variables
    jp_dia2d      = 0 ! 2 ! 10    ! Number of 2D diagnostic variables
-   !_____________!___________!_________________________________________!____________!________________!
-   !             !    name   !           title of the field            !   units    ! init from file ! 
-!  sn_tracer(1)  = 'tracer  ', 'Tracer  Concentration                 ',   ' - '    ,   .false.
-   sn_tracer(1)   = 'DIC     ' , 'Dissolved inorganic Concentration      ',  'mmol-C/L' ,  .true.
-   sn_tracer(2)   = 'Alkalini' , 'Total Alkalinity Concentration         ',  'mmoleq/L ',  .true.
-   sn_tracer(3)   = 'O2      ' , 'Dissolved Oxygen Concentration         ',  'mmol-O2/L',  .true.
-   sn_tracer(4)   = 'NO3     ' , 'Nitrate Concentration                  ',  'mmol-N/L' ,  .true.
+   !_____________!____________!__________________________________________!_______!________________!_________!_________!_________!________!
+   !             !    name    !           title of the field             ! units ! init from file ! sbc     !  cbc    !  obc    !  ais 
+!  sn_tracer(1)  = 'tracer  ' , 'Tracer  Concentration                 ' ,  ' - '     ,   .false. , .false. , .false. , .false. , .false.
+   sn_tracer(1)  = 'DIC     ' , 'Dissolved inorganic Concentration      ', 'mmol-C/L' ,  .true.   , .false. , .false. , .true.  , .false.
+   sn_tracer(2)  = 'Alkalini' , 'Total Alkalinity Concentration         ', 'mmoleq/L ',  .true.   , .false. , .false. , .true.  , .false.
+   sn_tracer(3)  = 'O2      ' , 'Dissolved Oxygen Concentration         ', 'mmol-O2/L',  .true.   , .false. , .false. , .true.  , .false.
+   sn_tracer(4)  = 'NO3     ' , 'Nitrate Concentration                  ', 'mmol-N/L' ,  .true.   , .false. , .false. , .true.  , .false.
    !_____________!___________!_________________________________________!____________!________________!
    !  CanOE-specific tracers   
    !_____________!___________!_________________________________________!____________!________________!
    !             !    name   !           title of the field            !   units    ! init from file !
    jp_canoe = 0
    ! canoe_tracer(1) =  = 'POC     ' , 'Particulate Organic Carbon             ',  'mmol-C/L' , .false.    
-   !_____________!___________!_________________________________________!____________!________________!
+   !_____________!_____________!__________________________________________!____________!________________!
    !  CMOC-specific tracers   
-   !_____________!___________!_________________________________________!____________!________________!
-   !             !    name   !           title of the field            !   units    ! init from file !
+   !_____________!_____________!__________________________________________!____________!________________!_________!_________!_________!_______!
+   !             !    name     !           title of the field             !   units    ! init from file ! sbc     !  cbc    !  obc    !  ais 
    jp_cmoc = 4   
-   cmoc_tracer(1) = 'POC     ' , 'Particulate Organic Carbon             ',  'mmol-C/L' , .false.    
-   cmoc_tracer(2) = 'PHY     ' , 'Phytoplankton Concentration CMOC       ',  'mmolN/m3' , .false.
-   cmoc_tracer(3) = 'ZOO     ' , 'Zooplankton Concentration CMOC         ',  'mmolN/m3' , .false.
-   cmoc_tracer(4) = 'NCHL    ' , 'Chlorophyll Concentration CMOC         ',  'mgChl/m3' , .false.
-   ! cmoc_tracer(5) = 'DICabio ' , 'Abiotic DIC                            ',  'mmolC/m3' , .false.
-   ! cmoc_tracer(6) = 'ALKabio ' , 'Abiotic Alkalinity                     ',  'mmoleq/m3', .false.
-   ! cmoc_tracer(7) = 'O2abio  ' , 'Abiotic Oxygen                         ',  'umolO2/L' , .false.
-   ! cmoc_tracer(8) = 'DICnat  ' , 'Natural DIC                            ',  'mmolC/m3' , .false.
-   ! cmoc_tracer(9) = 'DI14C   ' , 'Radiocarbon DIC                        ',  'mmolC/m3' , .false.
+   cmoc_tracer(1) = 'POC     ' , 'Particulate Organic Carbon             ', 'mmol-C/L' , .false.        , .false. , .false. , .false. , .false. 
+   cmoc_tracer(2) = 'PHY     ' , 'Phytoplankton Concentration CMOC       ', 'mmolN/m3' , .false.        , .false. , .false. , .false. , .false.
+   cmoc_tracer(3) = 'ZOO     ' , 'Zooplankton Concentration CMOC         ', 'mmolN/m3' , .false.        , .false. , .false. , .false. , .false.
+   cmoc_tracer(4) = 'NCHL    ' , 'Chlorophyll Concentration CMOC         ', 'mgChl/m3' , .false.        , .false. , .false. , .false. , .false.
+   ! cmoc_tracer(5) = 'DICabio ' , 'Abiotic DIC                            ', 'mmolC/m3' , .false.
+   ! cmoc_tracer(6) = 'ALKabio ' , 'Abiotic Alkalinity                     ', 'mmoleq/m3', .false.
+   ! cmoc_tracer(7) = 'O2abio  ' , 'Abiotic Oxygen                         ', 'umolO2/L' , .false.
+   ! cmoc_tracer(8) = 'DICnat  ' , 'Natural DIC                            ', 'mmolC/m3' , .false.
+   ! cmoc_tracer(9) = 'DI14C   ' , 'Radiocarbon DIC                        ', 'mmolC/m3' , .false.
 /
 !-----------------------------------------------------------------------
 &namage          !   AGE 
@@ -193,7 +193,7 @@
 &namtrc_bdy      !   Setup of tracer boundary conditions
 !-----------------------------------------------------------------------
    cn_trc_dflt   = 'neumann','neumann' !  OBC applied by default to all tracers
-   cn_trc        = 'orlanski_npo','orlanski_npo' !  Boundary conditions used for tracers with data files (selected in namtrc)
+   cn_trc        = 'frs','frs' !  Boundary conditions used for tracers with data files (selected in namtrc)
 
    nn_trcdmp_bdy = 0, 0      !  Use damping timescales defined in nambdy of namelist
                              !  = 0 NO damping of tracers at open boudaries
