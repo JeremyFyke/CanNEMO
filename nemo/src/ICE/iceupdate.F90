@@ -304,6 +304,8 @@ CONTAINS
       IF( iom_use('hfxldmelt'  ) )   CALL iom_put( 'hfxldmelt'  ,      fhld        * at_i_b         )   ! Heat in lead for ice melting 
       IF( iom_use('hfxldgrow'  ) )   CALL iom_put( 'hfxldgrow'  ,      qlead       * r1_Dt_ice      )   ! Heat in lead for ice growth
 
+      IF( iom_use('iceconcb'   ) )   CALL iom_put( 'iceconcb'   ,      at_i_b                       )   ! Ice concentration "before"
+
       ! controls
       !---------
 #if ! defined key_agrif

@@ -203,6 +203,7 @@
       <!-- ================= -->
       <!-- Add-ons for SIMIP -->
       <!-- ================= -->
+      <field id="iceconcb"     long_name="Sea-ice area fraction in ice_update_flx"                           standard_name="sea_ice_area_fraction_ice_update_flx"             unit=""     />
       <field id="iceconcu"     long_name="Sea-ice area fraction at u-point"                                  standard_name="sea_ice_area_fraction_u_point"                    unit=""     />
       <field id="iceconcv"     long_name="Sea-ice area fraction at v-point"                                  standard_name="sea_ice_area_fraction_v_point"                    unit=""     />
 
