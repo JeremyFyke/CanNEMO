@@ -153,8 +153,9 @@ access in_${inrs} $inrs nocp=off
 cd in_${inrs}
 ln -s ../rebuild_nemo.exe .
 # Figure out the last time step, which is needed for the rs tile names.
-nn_itend=$(cat rs_time.step)
-end_step=$(echo $nn_itend | awk '{printf "%8.8d",$1}')
+namelist_file=$(find . -name *namelist) #for compatibility with config-canesm system
+end_step=$(grep -m 1 -w nn_itend  ${namelist_file} | awk '{printf "%8.8d",$3}' )
+start_step=$(grep -m 1 -w nn_it000  ${namelist_file} | awk '{printf "%8.8d",$3}' )
 
 # The physics rs file
 pfx=${runid}_${end_step}_restart
