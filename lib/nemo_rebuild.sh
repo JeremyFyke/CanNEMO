@@ -149,8 +149,8 @@ if (( with_rbld_nemo == 1 )) ; then
                     ncks -h -O -x -v gphit,glamt  $ncsave.nc  $ncsave.nc )
         fi
         chmod u-w $(readlink -f "$ncsave.nc")
-        release $ncsave.nc
       fi
+      release $ncsave.nc
 
    done
 fi
@@ -166,10 +166,12 @@ ln -s ../rebuild_nemo.exe .
 rebuild_nemo_tiles
 ncsave=${model1}_${pfx}.nc
 # Replace the global lat/lon to remove the hold made by the land processors elimination
-ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc 
-ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc  
-ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc 
-ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc  
+if [[ ${CanNEMO_CONFIG,,} == *"eorca1"*  ]]; then
+  ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc 
+  ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc  
+  ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc 
+  ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc  
+fi
 save ${pfx}.nc $ncsave
 # cleanup
 cd $wrkdir
