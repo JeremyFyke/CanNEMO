@@ -115,21 +115,19 @@ fi
 # Rebuild the mesh_mask file created by the model, if present
 # Access the directory, if it is successfull, cd into it
 indir=${model1}_mesh_mask
-access $indir $indir nocp=off na
-if [ -s "$indir" ] ; then
-   cd $indir
+access $indir $indir nocp=off
+cd $indir
 
-   # Define the pattern and do the rebld
-   pfx=mesh_mask
-   ln -s ../rebuild_nemo.exe .
-   rebuild_nemo_tiles
-   ncsave=${model1}_${pfx}.nc
-   save ${pfx}.nc $ncsave
+# Define the pattern and do the rebld
+pfx=mesh_mask
+ln -s ../rebuild_nemo.exe .
+rebuild_nemo_tiles
+ncsave=${model1}_${pfx}.nc
+save ${pfx}.nc $ncsave
 
-   # cleanup
-   cd $wrkdir
-   rm -rf $indir
-fi
+# cleanup
+cd $wrkdir
+rm -rf $indir
 
 # Rebuild the restart files. These will be tarred below and saved alltogether, as
 # is custom for NEMO rs' historically.
