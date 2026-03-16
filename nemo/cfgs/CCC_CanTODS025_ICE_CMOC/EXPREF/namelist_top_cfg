@@ -67,10 +67,10 @@
    !_____________!_____________!__________________________________________!____________!________________!_________!_________!_________!_______!
    !             !    name     !           title of the field             !   units    ! init from file ! sbc     !  cbc    !  obc    !  ais 
    jp_cmoc = 4   
-   cmoc_tracer(1) = 'POC     ' , 'Particulate Organic Carbon             ', 'mmol-C/L' , .false.        , .false. , .false. , .false. , .false. 
-   cmoc_tracer(2) = 'PHY     ' , 'Phytoplankton Concentration CMOC       ', 'mmolN/m3' , .false.        , .false. , .false. , .false. , .false.
-   cmoc_tracer(3) = 'ZOO     ' , 'Zooplankton Concentration CMOC         ', 'mmolN/m3' , .false.        , .false. , .false. , .false. , .false.
-   cmoc_tracer(4) = 'NCHL    ' , 'Chlorophyll Concentration CMOC         ', 'mgChl/m3' , .false.        , .false. , .false. , .false. , .false.
+   cmoc_tracer(1) = 'POC     ' , 'Particulate Organic Carbon             ', 'mmol-C/L' , .false.        , .false. , .false. , .true.  , .false. 
+   cmoc_tracer(2) = 'PHY     ' , 'Phytoplankton Concentration CMOC       ', 'mmolN/m3' , .false.        , .false. , .false. , .true.  , .false.
+   cmoc_tracer(3) = 'ZOO     ' , 'Zooplankton Concentration CMOC         ', 'mmolN/m3' , .false.        , .false. , .false. , .true.  , .false.
+   cmoc_tracer(4) = 'NCHL    ' , 'Chlorophyll Concentration CMOC         ', 'mgChl/m3' , .false.        , .false. , .false. , .true.  , .false.
    ! cmoc_tracer(5) = 'DICabio ' , 'Abiotic DIC                            ', 'mmolC/m3' , .false.
    ! cmoc_tracer(6) = 'ALKabio ' , 'Abiotic Alkalinity                     ', 'mmoleq/m3', .false.
    ! cmoc_tracer(7) = 'O2abio  ' , 'Abiotic Oxygen                         ', 'umolO2/L' , .false.
@@ -174,8 +174,8 @@
 !  By default, variable names of BDY inputfiles are the same as in &namtrc, but using
 !  cn_tronam it is possible to specify alternative variable names to match with inputfiles.
 !               !    file name             ! freq ! variable ! time interp. ! clim   !'yearly' ! weights  ! rotation | land/sea
-   sn_trcobc(1) = 'bdy_dta_trc_pac'      ,  -1  , 'dummy'  ,  .true.      , .true. ,'yearly' ,  '',  '',  ''
-   sn_trcobc(2) = 'bdy_dta_trc_atl'      ,  -1  , 'dummy'  ,  .true.      , .true. ,'yearly' ,  '',  '',  ''
+   sn_trcobc(1) = 'bdy_dta_trc_pac'      ,  -1  , 'dummy'  ,  .true.      , .false.  ,'yearly' ,  '',  '',  ''
+   sn_trcobc(2) = 'bdy_dta_trc_atl'      ,  -1  , 'dummy'  ,  .true.      , .false.  ,'yearly' ,  '',  '',  ''
    rn_trofac(1)   =   1.0  ! DIC to mol C/L
    rn_trofac(2)   =   1.0  ! Alk to mol eq/L
    rn_trofac(3)   =   1.0  ! O2 mol O2/L = mol C/L in CMOC
