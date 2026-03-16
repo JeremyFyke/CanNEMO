@@ -15,6 +15,7 @@
        <variable id="convSpsu"  type="float" > 0.99530670233846  </variable>
        <variable id="rhoic"     type="float" > 917.0 </variable>
        <variable id="rhosn"     type="float" > 330.0 </variable>
+       <variable id="rhow"      type="float" > 1000.0 </variable>
        <variable id="missval"   type="float" > 1.e20 </variable>
     </variable_definition>
 
@@ -23,15 +24,15 @@
     <field_definition src="./field_def_nemo-ice.xml"/>    <!--  NEMO sea-ice model      -->
     <field_definition src="./field_def_nemo-cmoc.xml"/> <!--  NEMO ocean biology       -->
     <field_definition src="./field_def_nemo-innerttrc.xml"/> <!-- NEMO CFCs-->
-    <!-- <field_definition src="./field_def_nemo-canoe.xml"/> <!--  NEMO ocean biology       -->  -->
-    <!-- <field_definition src="./field_def_nemo-pisces.xml"/> <!--  NEMO ocean biology      --> -->
+    <!-- <field_definition src="./field_def_nemo-canoe.xml"/>  --> <!--  NEMO ocean biology       -->
+    <!-- <field_definition src="./field_def_nemo-pisces.xml"/> --> <!--  NEMO ocean biology      -->
 
 <!-- Files definition -->
     <file_definition src="./file_def_nemo-oce.xml"  output_level="0" />     <!--  NEMO ocean dynamics      -->
     <file_definition src="./file_def_nemo-ice.xml" output_level="0" />     <!--  NEMO sea-ice model       -->
     <file_definition src="./file_def_nemo-cmoc.xml" output_level="0" />   <!--  NEMO ocean biology       -->
-    <!-- <file_definition src="./file_def_nemo-canoe.xml"/>   <!--  NEMO ocean biology       --> -->
-    <!-- <file_definition src="./file_def_nemo-pisces.xml"/>  <!--  NEMO ocean biology       --> -->
+    <!-- <file_definition src="./file_def_nemo-canoe.xml"/>  --> <!--  NEMO ocean biology       -->
+    <!-- <file_definition src="./file_def_nemo-pisces.xml"/> --> <!--  NEMO ocean biology       -->
 
 <!-- Axis definition -->
     <axis_definition src="./axis_def_nemo.xml"/>

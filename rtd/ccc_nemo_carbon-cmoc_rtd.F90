@@ -4,10 +4,11 @@ PROGRAM nemo_ocean_diag
 !  Obsolete purpose: Run-time diagnostics for NEMO (ORCA2) 
 !
 ! HISTORY:
-! -------
 ! K. Rutherford Dec  2025   Updated to only open variables one month at a time, as in 
 !                           physical ocean rtd calculations.
 !
+! J. Sterlin  Nov    2025   CMORize input variable names, with the expection of PPPHY
+! 
 ! E. Olson    Dec    2024   PHY, ZOO, POC are in units of C not N: switch conversions
 ! 
 ! N. Lambert  July   2023   Include the time variation of e3t
@@ -243,37 +244,31 @@ PROGRAM nemo_ocean_diag
       inquire (file=trim(fname07), exist=exists)                          
       if (exists) then         
           CALL openfile (fname07,iou6)
-      endif 
-
-! ********** Do some basic calculations ************
-
-!---------------------------------------------------
-! (1) Global annual mean T(z) and S(z)  
-!---------------------------------------------------
+      endif
 
 !  DIC, TA, PH, O2 
-      dicvol(:)   = 0.0_dp
-      caco3vol(:) = 0.0_dp
-      talvol(:)   = 0.0_dp
-      !phvol(:)    = 0.0_dp
-      oxyvol(:)   = 0.0_dp
+         dicvol(:)   = 0.0_dp
+         caco3vol(:) = 0.0_dp
+         talvol(:)   = 0.0_dp
+         !phvol(:)    = 0.0_dp
+         oxyvol(:)   = 0.0_dp
 !  POC, GOC, DOC
-      pocvol(:)   = 0.0_dp
-      gocvol(:)   = 0.0_dp
-      docvol(:)   = 0.0_dp
+         pocvol(:)   = 0.0_dp
+         gocvol(:)   = 0.0_dp
+         docvol(:)   = 0.0_dp
 !  NO3, NH4, PO4, Si 
-      no3vol(:)   = 0.0_dp
-      nh4vol(:)   = 0.0_dp  
-      po4vol(:)   = 0.0_dp  
-      sivol(:)    = 0.0_dp 
+         no3vol(:)   = 0.0_dp
+         nh4vol(:)   = 0.0_dp  
+         po4vol(:)   = 0.0_dp  
+         sivol(:)    = 0.0_dp 
 !  PHY, PHY2, ZOO, ZOO2
-      phyvol(:)   = 0.0_dp 
-      phy2vol(:)  = 0.0_dp 
-      zoovol(:)   = 0.0_dp 
-      zoo2vol(:)  = 0.0_dp 
+         phyvol(:)   = 0.0_dp 
+         phy2vol(:)  = 0.0_dp 
+         zoovol(:)   = 0.0_dp 
+         zoo2vol(:)  = 0.0_dp 
 !  PPPHY, PPPHY2      
-      ppphyvol(:) = 0.0_dp
-      ppphy2vol(:) = 0.0_dp
+         ppphyvol(:) = 0.0_dp
+         ppphy2vol(:) = 0.0_dp
                        
       do l = 1, lm
          print*,'Reading monhtly data...' 
@@ -282,21 +277,21 @@ PROGRAM nemo_ocean_diag
       !---------------------------------------------------
       !!! K Rutherford Dec 5 2025: looping through monthly data as in ccc_nemo_physical_rtd.F90
       !  DIC, TA, O2 
-         CALL getvara('DIC', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), dic, 1., 0.)                                 
-         CALL getvara('Alkalini', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), tal, 1., 0.)   
+         CALL getvara('dissic', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), dic, 1., 0.)                                 
+         CALL getvara('talk', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), tal, 1., 0.)   
          print*,'read in DIC and TA '
       !  PH moved below for reading with other diat_t input
-         CALL getvara('O2', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), oxy, 1., 0.)   
+         CALL getvara('o2', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), oxy, 1., 0.)   
          
       ! POC, GOC, DOC
-         CALL getvara('POC', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), poc, 1., 0.)   
+         CALL getvara('pon', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), poc, 1., 0.)   
 
       !  NO3, NH4, PO4, Si 
-         CALL getvara('NO3', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), no3, 1., 0.)
+         CALL getvara('no3', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), no3, 1., 0.)
 
       !  PHY, PHY2, ZOO, ZOO2
-         CALL getvara('PHY',  iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phy, 1., 0.)  
-         CALL getvara('ZOO' , iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), zoo, 1., 0.)    
+         CALL getvara('phyn',  iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phy, 1., 0.)  
+         CALL getvara('zooc' , iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), zoo, 1., 0.)    
          print*,'Read in Phy and zoo'
 !        Diagnostic variables
          if (exists) then 
@@ -305,15 +300,27 @@ PROGRAM nemo_ocean_diag
             CALL getvara('PPPHY',    iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), ppphy, 1., 0.)   
             print*,'Reading 2d fields'
 !           2-D :  PH, EPCAL100, DIC flux, Oflux, Nfix, Irondep
-            CALL getvara('pH',       iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),       ph, 1., 0.)   
-            CALL getvara('EPC100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
-            CALL getvara('EPCALC100',iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
-            CALL getvara('Cflx',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
-            CALL getvara('Oflx',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
-            CALL getvara('Nfix',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),     nfix, 1., 0.)    
-            CALL getvara('Denit',    iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    denit, 1., 0.)     !<CMOC code OR 15/01/2016> denitrification
+            CALL getvara('ph',       iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),       ph, 1., 0.)   
+            CALL getvara('epc100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
+            CALL getvara('epcalc100',iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
+            CALL getvara('fgco2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
+            CALL getvara('fgo2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
+            CALL getvara('intpn2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),     nfix, 1., 0.)    
+            CALL getvara('frn',    iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    denit, 1., 0.)     !<CMOC code OR 15/01/2016> denitrification
             print*,'loaded in!'
          endif 
+
+         ! Unit conversions
+         dic(:,:,:) = dic(:,:,:) * 1e3         ! mol/m3 to mmol/m3
+         tal(:,:,:) = tal(:,:,:) * 1e3         ! mol/m3 to mmol/m3
+         oxy(:,:,:) = oxy(:,:,:) * 1e3         ! mol/m3 to mmol/m3
+         poc(:,:,:) = poc(:,:,:) * 1e3         ! mol/m3 to mmol/m3
+         no3(:,:,:) = no3(:,:,:) * 1e3         ! mol/m3 to mmol/m3
+         phy(:,:,:) = phy(:,:,:) * 1e3         ! mol/m3 to mmol/m3
+         zoo(:,:,:) = zoo(:,:,:) / 0.006625    ! molC/m3 to mmolN/m3
+         !ppphy(:,:,:) = ppphy(:,:,:)          ! 
+         cflux(:,:) = cflux(:,:) / 0.012       ! kgC/m2/s1 to mol/m2/s
+
 
          vol = 0.0_dp
          do k = 1, km   
