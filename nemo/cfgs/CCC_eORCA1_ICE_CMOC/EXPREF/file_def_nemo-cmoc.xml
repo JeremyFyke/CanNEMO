@@ -163,9 +163,9 @@
 
         <file id="file34" name_suffix="_cfc_T" description="CFC variables" enabled=".TRUE.">
           <!-- <field field_ref="Age"     name="Age"     level="0" /> -->
-          <field field_ref="CFC11"   name="CFC11"   level="0" />
+          <!--<field field_ref="CFC11"   name="CFC11"   level="0" />
           <field field_ref="CFC12"   name="CFC12"   level="0" />
-          <field field_ref="SF6"     name="SF6"     level="0" />
+          <field field_ref="SF6"     name="SF6"     level="0" />-->
    
           <!-- CMIP -->
           <field field_ref="cfc11"   name="cfc11"   level="0" />
@@ -173,15 +173,15 @@
           <field field_ref="sf6"     name="sf6"     level="0" />
         </file>
 
-        <file_group id="1d"  output_freq="1d"  enabled=".TRUE.">
-        <file id="file35" name_suffix="_btrc_T" description="CMOC sms variables + TOP tracers" enabled=".TRUE.">
+      </file_group>
+
+      <file_group id="1d"  output_freq="1d"  enabled=".TRUE.">
+        <file id="file35" name_suffix="_diad_T" description="CMOC daily variables" enabled=".TRUE." sync_freq="1d">
           <field field_ref="chlos"          name="chlos"            level="0" />
           <field field_ref="intpp"          name="intpp"            level="0" />
           <field filed_ref="o2min"          name="o2min"            level="0" />
           !<!-- also do zo2min -->
         </file>
-      </file_group>
-
       </file_group>
 
    </file_definition>
