@@ -28,7 +28,7 @@ set -e
   fi
 
 # Previous year
-  if [[ $year == $run_start_time ]] && [[ $nemo_from_rest == 'on' ]]; then
+  if [[ $year == $run_start_year ]] && [[ $ocean_from_initialization == 'on' ]]; then
     # use the current year because output.init.nc is used in that case (below)
     yearm1=`echo $year | awk '{printf "%04d", $1}'`
     file_state="initial"
