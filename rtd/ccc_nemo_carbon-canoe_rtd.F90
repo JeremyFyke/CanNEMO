@@ -307,13 +307,12 @@ SUBROUTINE calc (imt, jmt, km, lm)
             CALL getvara('PPPHY2',   iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  ppphy2, 1., 0.)   
             CALL getvara('Nfix',     iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    nfix, 1., 0.)   
             CALL getvara('Irondep',  iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), irondep, 1., 0.)   
-            CALL getvara('pH',       iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),      ph, 1., 0.)   
+            CALL getvara('ph',       iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),      ph, 1., 0.)   
       !     2-D: PH, EPCAL100, DIC flux, Oflux
             CALL getvara('epc100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
             CALL getvara('epcalc100',iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
             CALL getvara('fgc02',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
             CALL getvara('fgo2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
-            CALL getvara('ph',       iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),       ph, 1., 0.)   
          endif    
 
          ! Unit conversions

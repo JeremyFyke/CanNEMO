@@ -297,10 +297,9 @@ PROGRAM nemo_ocean_diag
             print*,'Reading primary production'
 !           3-D: PPPHY, PPPHY2, EPC100,
             CALL getvara('PPPHY',    iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), ppphy, 1., 0.)   
-            CALL getvara('pH',       iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    ph, 1., 0.)   
+            CALL getvara('ph',       iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    ph, 1., 0.)   
             print*,'Reading 2d fields'
 !           2-D :  PH, EPCAL100, DIC flux, Oflux, Nfix, Irondep
-            CALL getvara('ph',       iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),       ph, 1., 0.)   
             CALL getvara('epc100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
             CALL getvara('epcalc100',iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
             CALL getvara('fgco2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
