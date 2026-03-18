@@ -14,26 +14,71 @@
 
         <file id="file32" name_suffix="_btrc_T" description="CanOE sms variables + TOP tracers" >
           <!-- BGCM standard : variables available with TOP activated alone  -->
-          <field field_ref="DIC"      level="0" />
+    <!--  <field field_ref="DIC"      level="0" />
           <field field_ref="Alkalini" level="0" />
           <field field_ref="O2"       level="0" />
-          <field field_ref="NO3"      level="0" /> 
+          <field field_ref="NO3"      level="0" />  -->
           <!-- CanOE specific -->
           <field field_ref="POC"      level="0" />
-          <field field_ref="ZOO"      level="0" />
+     <!-- <field field_ref="ZOO"      level="0" /> -->
           <field field_ref="NCHL"     level="0" />
-          <field field_ref="CaCO3"    level="0" /> 
-          <field field_ref="PHYC"     level="0" />
+     <!-- <field field_ref="CaCO3"    level="0" />
+          <field field_ref="PHYC"     level="1" /> -->
           <field field_ref="PHYN"     level="0" />
           <field field_ref="PHYFe"    level="0" />
           <field field_ref="PHY2C"    level="0" /> 
           <field field_ref="PHY2N"    level="0" />
           <field field_ref="PHY2Fe"   level="0" />
           <field field_ref="DCHL"     level="0" />
-          <field field_ref="ZOO2"     level="0" /> 
-          <field field_ref="Fer"      level="0" />
+     <!-- <field field_ref="ZOO2"     level="0" />
+          <field field_ref="Fer"      level="0" /> -->
           <field field_ref="GOC"      level="0" />
-          <field field_ref="NH4"      level="0" />
+     <!-- <field field_ref="NH4"      level="0" /> -->
+
+          <!-- CMIP -->
+          <field field_ref="bfe"        name="bfe"          level="0" />
+          <field field_ref="bfeos"      name="bfeos"        level="0" />
+          <field field_ref="calc"       name="calc"         level="0" />
+          <field field_ref="calcos"     name="calcos"       level="0" />
+          <field field_ref="chl"        name="chl"          level="0" />
+          <field field_ref="chldiat"    name="chldiat"      level="0" />
+          <field field_ref="chldiatos"  name="chldiatos"    level="0" />
+          <field field_ref="chlmisc"    name="chlmisc"      level="0" />
+          <field field_ref="chlmiscos"  name="chlmiscos"    level="0" />
+          <field field_ref="chlos"      name="chlos"        level="0" />
+          <field field_ref="detoc"      name="detoc"        level="0" />
+          <field field_ref="detocos"    name="detocos"      level="0" />
+          <field field_ref="dfe"        name="dfe"          level="0" />
+          <field field_ref="dfeos"      name="dfeos"        level="0" />
+          <field field_ref="dissic"     name="dissic"       level="0" />
+          <field field_ref="dissicos"   name="dissicos"     level="0" />
+          <field field_ref="intdic"     name="intdic"       level="0" />
+          <field field_ref="intpoc"     name="intpoc"       level="0" />
+          <field field_ref="nh4"        name="nh4"          level="0" />
+          <field field_ref="nh4os"      name="nh4os"        level="0" />
+          <field field_ref="no3"        name="no3"          level="0" />
+          <field field_ref="no3os"      name="no3os"        level="0" />
+          <field field_ref="o2"         name="o2"           level="0" />
+          <field field_ref="o2os"       name="o2os"         level="0" />
+          <field field_ref="phyc"       name="phyc"         level="0" />
+          <field field_ref="phycos"     name="phycos"       level="0" />
+          <field field_ref="phydiat"    name="phydiat"      level="0" />
+          <field field_ref="phydiatos"  name="phydiatos"    level="0" />
+          <field field_ref="phyfe"      name="phyfe"        level="0" />
+          <field field_ref="phyfeos"    name="phyfeos"      level="0" />
+          <field field_ref="phymisc"    name="phymisc"      level="0" />
+          <field field_ref="phymiscos"  name="phymiscos"    level="0" />
+          <field field_ref="phyn"       name="phyn"         level="0" />
+          <field field_ref="phynos"     name="phynos"       level="0" />
+          <field field_ref="pon"        name="pon"          level="0" />
+          <field field_ref="talk"       name="talk"         level="0" />
+          <field field_ref="talkos"     name="talkos"       level="0" />
+          <field field_ref="zmeso"      name="zmeso"        level="0" />
+          <field field_ref="zmesoos"    name="zmesoos"      level="0" />
+          <field field_ref="zmicro"     name="zmicro"       level="0" />
+          <field field_ref="zmicroos"   name="zmicroos"     level="0" />
+          <field field_ref="zooc"       name="zooc"         level="0" />
+          <field field_ref="zoocos"     name="zoocos"       level="0" />
         </file>                       
 
         <file id="file33" name_suffix="_diad_T" description="additional CanOE diagnostics" >
@@ -53,8 +98,8 @@
           <field field_ref="Ironsed"     level="0" />   
 
          <!-- 2D fields here -->
-          <field field_ref="Cflx"        level="0" />
-          <field field_ref="Oflx"        level="0" />
+     <!-- <field field_ref="Cflx"        level="0" />
+          <field field_ref="Oflx"        level="0" /> -->
           
           <field field_ref="KgCO2"       level="0" />
           <field field_ref="KgO2"        level="0" />
@@ -81,15 +126,47 @@
           <field field_ref="Nfix"        level="0" />
           <field field_ref="Denitr"      level="0" />
           <field field_ref="Nitrif"      level="0" />
-          <field field_ref="EPC100"      level="0" />
-          <field field_ref="EPCALC100"   level="0" />
+     <!-- <field field_ref="EPC100"      level="0" />
+          <field field_ref="EPCALC100"   level="0" /> -->
           <field field_ref="PCAL"        level="0" />
           
           <!-- Temporary addition -->
           <!-- Ideal Age Tracer (IAT) from TOP -->
           <!-- <field field_ref="Age"     /> -->
 
-      
+          <!-- CMIP -->
+     <!-- <field field_ref="co3"            name="co3"          level="0" />
+          <field field_ref="co3os"          name="co3os"        level="0" />
+          <field field_ref="co3satarag"     name="co3satarag"   level="0" />
+          <field field_ref="co3sataragos"   name="co3sataragos" level="0" />
+          <field field_ref="co3satcalc"     name="co3satcalc"   level="0" />
+          <field field_ref="co3satcalcos"   name="co3satcalcos" level="0" /> -->
+          <field field_ref="dpco2"          name="dpco2"        level="0" />
+          <field field_ref="epc100"         name="epc100"       level="0" />
+          <field field_ref="epcalc100"      name="epcalc100"    level="0" />
+          <field field_ref="epn100"         name="epn100"       level="0" />
+    <!--  <field field_ref="fgcfc11"        name="fgcfc11"      level="0" />
+          <field field_ref="fgcfc12"        name="fgcfc12"      level="0" /> -->
+          <field field_ref="fgco2"          name="fgco2"        level="0" />
+          <field field_ref="fgo2"           name="fgo2"         level="0" />
+    <!--  <field field_ref="fgsf6"          name="fgsf6"        level="0" />
+          <field field_ref="graz"           name="graz"         level="0" /> -->
+          <field field_ref="intpbfe"        name="intpbfe"      level="0" />
+          <field field_ref="intpcalcite"    name="intpcalcite"  level="0" />
+          <field field_ref="intpn2"         name="intpn2"       level="0" />
+          <field field_ref="intpp"          name="intpp"        level="0" />
+          <field field_ref="intppdiat"      name="intppdiat"    level="0" />
+          <field field_ref="intppmisc"      name="intppmisc"    level="0" />
+          <field field_ref="limfediat"      name="limfediat"    level="0" />
+          <field field_ref="limfemisc"      name="limfemisc"    level="0" />
+          <field field_ref="limndiat"       name="limndiat"     level="0" />
+          <field field_ref="limnmisc"       name="limnmisc"     level="0" />
+    <!--  <field field_ref="o2sat"          name="o2sat"        level="0" /> -->
+          <field field_ref="ph"             name="ph"           level="0" /> <!-- XXX TODO rjs000: ph is a 2d variable in this context, making phos dimensions ambiguous. I left "ph" uncommented  for the RTDs -->
+    <!--  <field field_ref="phos"           name="phos"         level="0" /> -->
+          <field field_ref="spco2"          name="spco2"        level="0" />
+    <!--  <field field_ref="zsatarag"       name="zsatarag"     level="0" />
+          <field field_ref="zsatcalc"       name="zsatcalc"     level="0" /> -->
         </file>
 
         <file id="file34" name_suffix="_cfc_T" description="CFC variables" enabled=".TRUE.">
@@ -97,6 +174,10 @@
           <field field_ref="CFC11"   name="CFC11"   level="0" />
           <field field_ref="CFC12"   name="CFC12"   level="0" />
           <field field_ref="SF6"     name="SF6"     level="0" />
+          <!-- CMIP -->
+          <field field_ref="cfc11"  name="cfc11"    level="0" />
+          <field field_ref="cfc12"  name="cfc12"    level="0" />
+          <field field_ref="sf6"    name="sf6"      level="0" />
         </file>
 
       </file_group>
