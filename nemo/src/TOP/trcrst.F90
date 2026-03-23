@@ -123,7 +123,7 @@ CONTAINS
       !! ** purpose  :   read passive tracer fields in restart files
       !!----------------------------------------------------------------------
       INTEGER, INTENT( in ) ::   Kbb, Kmm  ! time level indices
-      INTEGER  ::  jn     
+      INTEGER  ::  jn, id
 
       !!----------------------------------------------------------------------
       !
@@ -133,10 +133,12 @@ CONTAINS
 
       ! READ prognostic variables and computes diagnostic variable
       DO jn = 1, jptra
+         id=iom_varid( numrtr, 'TRN'//ctrcnm(jn), ldstop = .FALSE. )
          IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
-            & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
-            & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
-            & ( nyear <= nyear_res ) )  THEN
+              & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+              & (ln_sf6  .AND.trim(ctrcnm(jn)).EQ."SF6"  ) ) .AND. &
+              & ( nyear <= nyear_res .OR. id < 0 ) )  THEN
+            IF(lwp) WRITE(numout,*) '          trc_rst_read : ', trim(ctrcnm(jn)), ' initialized to ',cfcinit
             tr(:,:,:,jn,Kmm) = cfcinit
             CYCLE ! to skip the reading of the restart file
          ENDIF 
@@ -148,10 +150,11 @@ CONTAINS
          tr(:,:,:,1:jptra,Kbb) = tr(:,:,:,1:jptra,Kmm)
       ELSE
          DO jn = 1, jptra
+            id=iom_varid( numrtr, 'TRB'//ctrcnm(jn), ldstop = .FALSE. )
             IF ( ( (ln_cfc11.AND.trim(ctrcnm(jn)).EQ."CFC11") .OR. &
-               & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
-               & (ln_sf6.AND.trim(ctrcnm(jn)).EQ."SF6" ) ) .AND. &
-               & ( nyear <= nyear_res ) )  THEN
+                 & (ln_cfc12.AND.trim(ctrcnm(jn)).EQ."CFC12") .OR. &
+                 & (ln_sf6  .AND.trim(ctrcnm(jn)).EQ."SF6"  ) ) .AND. &
+                 & ( nyear <= nyear_res .OR. id < 0 ) )  THEN
                tr(:,:,:,jn,Kbb) = cfcinit
                CYCLE ! to skip the reading of the restart file
             ENDIF
