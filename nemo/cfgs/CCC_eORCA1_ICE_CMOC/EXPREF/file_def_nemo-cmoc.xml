@@ -62,11 +62,6 @@
         <file id="file33" name_suffix="_diad_T" description="additional CMOC diagnostics" >
 
           <!-- 3D fields here -->
-          <!-- <field field_ref="pH"      name="pH"        level="0" /> -->
-          <!-- <field field_ref="CO3satA" name="CO3satA"   level="0" /> -->
-          <!-- <field field_ref="CO3satC" name="CO3satC"   level="0" /> -->
-          <!-- <field field_ref="O2sat"   name="O2sat"     level="0" /> -->
-          <!-- <field field_ref="CO3"     name="CO3"       level="0" /> -->
           <!-- <field field_ref="CO3sat"  name="CO3sat"    level="0" /> -->
           <!-- <field field_ref="HCO3"    name="HCO3"      level="0" /> -->
 
@@ -78,13 +73,10 @@
      <!-- <field field_ref="Cflx"     name="Cflx"   level="0" />
           <field field_ref="Oflx"     name="Oflx"   level="0" /> -->
                                            
-          <field field_ref="KgCO2"    name="KgCO2"   level="0" />
           <field field_ref="KgO2"     name="KgO2"   level="0" />
                                            
-          <field field_ref="DpCO2"    name="DpCO2"  level="0" />
           <field field_ref="DpO2"     name="DpO2"   level="0" />
                                                  
-          <field field_ref="pCO2"     name="pCO2"   level="0" />
           <field field_ref="pO2"      name="pO2"    level="0" />
 
 
@@ -116,9 +108,6 @@
           <field field_ref="ZMORT"     name="ZMORT"      level="0" />         
           <field field_ref="ZMORT2"    name="ZMORT2"     level="0" />         
                                         
-          <!-- Ideal Age Tracer (IAT) from TOP -->
-          <!-- <field field_ref="Age"     level="0" /> -->
-
           <!-- CMIP -->
           <field field_ref="co3"            name="co3"              level="0" />
      <!-- <field field_ref="co3abio"        name="co3abio"          level="0" />
@@ -164,11 +153,6 @@
         </file>
 
         <file id="file34" name_suffix="_cfc_T" description="CFC variables" enabled=".TRUE.">
-          <!-- <field field_ref="Age"     name="Age"     level="0" /> -->
-          <field field_ref="CFC11"   name="CFC11"   level="0" />
-          <field field_ref="CFC12"   name="CFC12"   level="0" />
-          <field field_ref="SF6"     name="SF6"     level="0" />
-   
           <!-- CMIP -->
           <field field_ref="cfc11"   name="cfc11"   level="0" />
           <field field_ref="cfc12"   name="cfc12"   level="0" />
