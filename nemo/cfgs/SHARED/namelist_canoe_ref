@@ -19,6 +19,8 @@
    ws_canoe   =  2.       ! POC sinking speed
    ws_canoe2  =  30.      ! Big particles sinking speed
    ws_canoec  =  20.      ! CaCO3 sinking speed
+   jk100_canoe      =  24       ! z level index for 100 m
+   jk1000_canoe     =  46       ! z level index for 1000 m
 /
 !'''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''''
 &namcanoetf     !   parameters for temperature-dependence of various rates

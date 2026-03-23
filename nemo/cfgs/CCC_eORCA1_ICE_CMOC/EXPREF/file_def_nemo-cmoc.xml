@@ -122,6 +122,8 @@
           <field field_ref="dpco2"          name="dpco2"            level="0" />
           <field field_ref="epc100"         name="epc100"           level="0" />
           <field field_ref="epcalc100"      name="epcalc100"        level="0" />
+          <field field_ref="epc1000"        name="epc1000"          level="0" />
+          <field field_ref="epcalc1000"     name="epcalc1000"       level="0" />
           <field field_ref="epn100"         name="epn100"           level="0" />
     <!--  <field field_ref="fg14co2abio"    name="fg14co2abio"      level="0" />
           <field field_ref="fgcfc11"        name="fgcfc11"          level="0" />

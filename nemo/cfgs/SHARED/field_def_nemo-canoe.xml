@@ -103,6 +103,7 @@
        <field id="PAR"         long_name="Photosynthetically Available Radiation" unit="W/m2"                grid_ref="grid_T_3D" />
        <!-- PAR that we want to use in CanOE or CMOC production (1 or 3 bands) -->
                                                                                   
+       <field id="tmask"       long_name="tmask, from ocean physics"              unit="-"                   grid_ref="grid_T_3D" />
        <field id="closea"      long_name="BGCM closed sea masks"                  unit="-"                   grid_ref="grid_T_3D" />
                                                                                   
        <field id="Irondep"     long_name="Aeolian iron flux"                      unit="mol/m3/s"            grid_ref="grid_T_3D" />
@@ -110,12 +111,13 @@
 
        <!-- 2D fields here -->
        <!-- Air-sea exchanges -->
-
        <field id="Cflx"        long_name="CO2 flux (positive if ocean gains CO2)" unit="mol/m2/s"            grid_ref="grid_T_2D" />
        <field id="Oflx"        long_name="O2 flux (positive if ocean gains O2)"   unit="mol/m2/s"            grid_ref="grid_T_2D" />
        
        <field id="EPC100"      long_name="Export of organic carbon at 100 m"      unit="mol/m2/s"            grid_ref="grid_T_2D" />
        <field id="EPCALC100"   long_name="Export of calcite carbon at 100 m"      unit="mol/m2/s"            grid_ref="grid_T_2D" />
+       <field id="EPC1000"     long_name="Export of organic carbon at 1000 m"     unit="mol/m2/s"            grid_ref="grid_T_2D" />
+       <field id="EPCALC1000"  long_name="Export of calcite carbon at 1000 m"     unit="mol/m2/s"            grid_ref="grid_T_2D" />
        
        <field id="KgCO2"       long_name="CO2 piston velocity"                    unit="m/s"                 grid_ref="grid_T_2D" />
        <field id="KgO2"        long_name="O2 piston velocity"                     unit="m/s"                 grid_ref="grid_T_2D" />
@@ -151,9 +153,11 @@
        <field id="co3satcalc"      field_ref="CO3satC"      long_name="co3satcalc"                                                 unit="mol m-3"          grid_ref="grid_T_3D"     /> <!-- optional deck: None -->
        <field id="co3satcalcos"    field_ref="CO3satC"      long_name="Surface co3satcalcos"                                       unit="mol m-3"          grid_ref="grid_T_SFC"    /> <!-- optional deck: deptht_l1 -->
        <field id="dpco2"           field_ref="DpCO2"        long_name="Delta CO2 Partial Pressure"                                 unit="Pa"                                      > 0.101325 * this </field>  <!-- optional deck: mltby0.101325 -->
-       <field id="epc100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Organic Carbon"                unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
-       <field id="epcalc100"       field_ref="EPCALC100"    long_name="Downward Flux of Calcite"                                   unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
-       <field id="epn100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Nitrogen"                      unit="mol m-2 s-1"       grid_ref="grid_T_2D"    > 16 / 106 * this </field>  <!-- optional deck: mltby16_div106 -->
+       <field id="epc100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Organic Carbon at 100 m"       unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="epc1000"         field_ref="EPC1000"      long_name="Downward Flux of Particulate Organic Carbon at 1000 m"      unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="epcalc100"       field_ref="EPCALC100"    long_name="Downward Flux of Calcite at 100 m"                          unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="epcalc1000"      field_ref="EPCALC1000"   long_name="Downward Flux of Calcite at 1000 m"                         unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
+       <field id="epn100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Nitrogen at 100 m"             unit="mol m-2 s-1"       grid_ref="grid_T_2D"    > 16 / 106 * this </field>  <!-- optional deck: mltby16_div106 -->
        <!-- <field id="fgcfc11"         field_ref="cfc11qtr"     long_name="fgcfc11"                                                                                                     /> --> <!-- optional deck: None -->
        <!-- <field id="fgcfc12"         field_ref="cfc12qtr"     long_name="fgcfc12"                                                                                                     /> --> <!-- optional deck: None -->
        <field id="fgco2"           field_ref="Cflx"         long_name="Surface Downward Mass Flux of Carbon as CO2 [kgC m-2 s-1]"  unit="mol m-2 s-1"       grid_ref="grid_T_2D"    > 0.012 * this </field>  <!-- optional deck: mltby0.012 -->
