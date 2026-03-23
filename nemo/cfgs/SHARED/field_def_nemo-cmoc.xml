@@ -73,14 +73,13 @@
      <field_group id="diad_T">
 
        <!-- 3D fields here -->         
-       <!-- <field id="CO3"         long_name="Carbonate"                             unit="mmol/m3"             grid_ref="grid_T_3D" /> -->
        <!-- <field id="CO3sat "     long_name="Carbonate saturation"                  unit="mmol/m3"             grid_ref="grid_T_3D" /> -->
        <!-- <field id="HCO3"        long_name="Bicarbonate"                           unit="mmol/m3"             grid_ref="grid_T_3D" /> -->
-                                                                                  
+
        <!-- PAR that we want to use in CanOE or CMOC production (1 or 3 bands) -->
-                                                                                  
+
        <field id="closea"      long_name="BGCM closed sea masks"                  unit="-"                   grid_ref="grid_T_3D" />
-                                                                                  
+
        <!-- 2D fields here -->
        <field id="Cflx"        long_name="CO2 flux positive if ocean gain"        unit="mol/m2/s"            grid_ref="grid_T_2D" />
        <field id="Oflx"        long_name="O2 flux positive if ocean gain"         unit="mol/m2/s"            grid_ref="grid_T_2D" />
@@ -128,22 +127,22 @@
        <field id="ZEXCR"       long_name="Zooplankton excretion of DIN"           unit="mol/m3/s"            grid_ref="grid_T_3D" />
        <field id="ZMORT"       long_name="Zooplankton mortality (linear)"         unit="mol/m3/s"            grid_ref="grid_T_3D" />
        <field id="ZMORT2"      long_name="Zooplankton mortality (quadratic)"      unit="mol/m3/s"            grid_ref="grid_T_3D" />
-       
+
        <!-- Temporary addition -->
        <!-- Ideal Age Tracer (IAT) from TOP -->
        <!-- <field id="Age"         long_name="Seawater age since contact with surface"  unit="years"             grid_ref="grid_T_3D"  /> -->
 
        <!-- CMIP -->
-       <!-- <field id="co3"             field_ref="CO3"          long_name="Carbonate Ion Concentration"                                unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
+       <field id="co3"             field_ref="CO3"          long_name="Carbonate Ion Concentration"                                unit="mol m-3"      grid_ref="grid_T_3D"    /> <!-- optional deck: None -->
        <!-- <field id="co3abio"         field_ref="CO3abio"      long_name="co3abio"                                                    unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
        <!-- <field id="co3abioos"       field_ref="CO3abio"      long_name="Surface co3abio"                                            unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
        <!-- <field id="co3nat"          field_ref="CO3nat"       long_name="co3nat"                                                     unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
        <!-- <field id="co3natos"        field_ref="CO3nat"       long_name="Surface co3nat"                                             unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
-       <!-- <field id="co3os"           field_ref="CO3"          long_name="Surface Carbonate Ion Concentration"                        unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
-       <!-- <field id="co3satarag"      field_ref="CO3_sata"     long_name="co3satarag"                                                 unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
-       <!-- <field id="co3sataragos"    field_ref="CO3_sata"     long_name="Surface co3satarag"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
-       <!-- <field id="co3satcalc"      field_ref="CO3_satc"     long_name="co3satcalc"                                                 unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None -->
-       <!-- <field id="co3satcalcos"    field_ref="CO3_satc"     long_name="Surface co3satcalc"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1 -->
+       <field id="co3os"           field_ref="CO3"          long_name="Surface Carbonate Ion Concentration"                        unit="mol m-3"      grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
+       <field id="co3satarag"      field_ref="CO3satA"      long_name="co3satarag"                                                 unit="mol m-3"      grid_ref="grid_T_3D"    /> <!-- optional deck: None -->
+       <field id="co3sataragos"    field_ref="CO3satA"      long_name="Surface co3satarag"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
+       <field id="co3satcalc"      field_ref="CO3satC"      long_name="co3satcalc"                                                 unit="mol m-3"      grid_ref="grid_T_3D"    /> <!-- optional deck: None -->
+       <field id="co3satcalcos"    field_ref="CO3satC"      long_name="Surface co3satcalc"                                         unit="mol m-3"      grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
        <field id="dpco2"           field_ref="DpCO2"        long_name="Delta CO2 Partial Pressure"                                 unit="Pa"           grid_ref="grid_T_2D"    > -0.101325 * this </field> <!-- optional deck: mltbym0.101325;  -->
        <field id="epc100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Organic Carbon"                unit="mol m-2 s-1"  grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
        <field id="epcalc100"       field_ref="EPCALC100"    long_name="Downward Flux of Calcite"                                   unit="mol m-2 s-1"  grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
@@ -163,8 +162,8 @@
        <field id="limfemisc"       field_ref="LNFe"         long_name="Iron Limitation of Other Phytoplankton"                                         grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
        <field id="limirrmisc"      field_ref="LNlight"      long_name="Irradiance Limitation of Other Phytoplankton"                                   grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
        <field id="limnmisc"        field_ref="LNnut"        long_name="Nitrogen Limitation of Other Phytoplankton"                 unit="1"            grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
-       <!-- <field id="o2sat"           field_ref="o2sol"        long_name="Dissolved Oxygen Concentration at Saturation"               unit="mol m-3"      grid_ref="grid_T_3D"    /> --> <!-- optional deck: None; TODO : check the unit and conversion-->
-       <!-- <field id="o2satos"         field_ref="o2sol"        long_name="Surface o2sat"                                              unit="mol m-3"      grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1;  -->
+       <field id="o2sat"           field_ref="O2sat"        long_name="Dissolved Oxygen Concentration at Saturation"               unit="mol m-3"      grid_ref="grid_T_3D"    /> <!-- optional deck: None -->
+       <field id="o2satos"         field_ref="o2sat"        long_name="Surface o2sat"                                              unit="mol m-3"      grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1;  -->
        <!-- <field id="phabio"          field_ref="pHabio"       long_name="phabio"                                                                                                 /> --> <!-- optional deck: None;  -->
        <!-- <field id="phabioos"        field_ref="pHabio"       long_name="Surface phabio"                                                                         grid_ref="grid_T_SFC"   /> --> <!-- optional deck: deptht_l1;  -->
        <!-- <field id="phnat"           field_ref="pHnat"        long_name="phnat"                                                                                                  /> --> <!-- optional deck: None;  -->

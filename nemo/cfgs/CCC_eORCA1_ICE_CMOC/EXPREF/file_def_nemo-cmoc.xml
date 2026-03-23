@@ -62,11 +62,10 @@
         <file id="file33" name_suffix="_diad_T" description="additional CMOC diagnostics" >
 
           <!-- 3D fields here -->
-          <field field_ref="pH"       name="pH"        level="0" />
-	  <field field_ref="CO3"      name="CO3"       level="0" />
-          <field field_ref="CO3satA"  name="CO3satA"   level="0" />
-          <field field_ref="CO3satC"  name="CO3satC"   level="0" />
-          <field field_ref="O2sat"    name="O2sat"     level="0" />
+          <!-- <field field_ref="pH"      name="pH"        level="0" /> -->
+          <!-- <field field_ref="CO3satA" name="CO3satA"   level="0" /> -->
+          <!-- <field field_ref="CO3satC" name="CO3satC"   level="0" /> -->
+          <!-- <field field_ref="O2sat"   name="O2sat"     level="0" /> -->
           <!-- <field field_ref="CO3"     name="CO3"       level="0" /> -->
           <!-- <field field_ref="CO3sat"  name="CO3sat"    level="0" /> -->
           <!-- <field field_ref="HCO3"    name="HCO3"      level="0" /> -->
@@ -121,16 +120,16 @@
           <!-- <field field_ref="Age"     level="0" /> -->
 
           <!-- CMIP -->
-     <!-- <field field_ref="co3"            name="co3"              level="0" />
-          <field field_ref="co3abio"        name="co3abio"          level="0" />
+          <field field_ref="co3"            name="co3"              level="0" />
+     <!-- <field field_ref="co3abio"        name="co3abio"          level="0" />
           <field field_ref="co3abioos"      name="co3abioos"        level="0" />
           <field field_ref="co3nat"         name="co3nat"           level="0" />
-          <field field_ref="co3natos"       name="co3natos"         level="0" />
+          <field field_ref="co3natos"       name="co3natos"         level="0" /> -->
           <field field_ref="co3os"          name="co3os"            level="0" />
           <field field_ref="co3satarag"     name="co3satarag"       level="0" />
           <field field_ref="co3sataragos"   name="co3sataragos"     level="0" />
           <field field_ref="co3satcalc"     name="co3satcalc"       level="0" />
-          <field field_ref="co3satcalcos"   name="co3satcalcos"     level="0" /> -->
+          <field field_ref="co3satcalcos"   name="co3satcalcos"     level="0" />
           <field field_ref="dpco2"          name="dpco2"            level="0" />
           <field field_ref="epc100"         name="epc100"           level="0" />
           <field field_ref="epcalc100"      name="epcalc100"        level="0" />
@@ -149,14 +148,14 @@
           <field field_ref="limfemisc"      name="limfemisc"        level="0" />
           <field field_ref="limirrmisc"     name="limirrmisc"       level="0" />
           <field field_ref="limnmisc"       name="limnmisc"         level="0" />
-     <!-- <field field_ref="o2sat"          name="o2sat"            level="0" />
+          <field field_ref="o2sat"          name="o2sat"            level="0" />
           <field field_ref="o2satos"        name="o2satos"          level="0" />
-          <field field_ref="phabio"         name="phabio"           level="0" />
+     <!-- <field field_ref="phabio"         name="phabio"           level="0" />
           <field field_ref="phabioos"       name="phabioos"         level="0" />
           <field field_ref="phnat"          name="phnat"            level="0" />
           <field field_ref="phnatos"        name="phnatos"          level="0" /> -->
           <field field_ref="ph"             name="ph"               level="0" />
-     <!-- <field field_ref="phos"           name="phos"             level="0" /> -->
+          <field field_ref="phos"           name="phos"             level="0" />
           <field field_ref="spco2"          name="spco2"            level="0" />
      <!-- <field field_ref="spco2abio"      name="spco2abio"        level="0" />
           <field field_ref="spco2nat"       name="spco2nat"         level="0" />

@@ -144,10 +144,12 @@
        <field id="PCAL"        long_name="Production of calcite carbon"           unit="mol/m3/s"            grid_ref="grid_T_3D" />
 
        <!-- CMIP -->
-       <!-- <field id="co3"             field_ref="CO3"          long_name="co3"                                                        unit="mol m-3"          grid_ref="grid_T_3D"     /> --> <!-- optional deck: None -->
-       <!-- <field id="co3os"           field_ref="CO3"          long_name="Surface co3os"                                              unit="mol m-3"          grid_ref="grid_T_SFC"    /> --> <!-- optional deck: deptht_l1 -->
-       <!-- <field id="co3satcalc"      field_ref="CO3satc"      long_name="co3satcalc"                                                 unit="mol m-3"          grid_ref="grid_T_3D"     /> --> <!-- optional deck: None -->
-       <!-- <field id="co3satcalcos"    field_ref="CO3satc"      long_name="Surface co3satcalcos"                                       unit="mol m-3"          grid_ref="grid_T_SFC"    /> --> <!-- optional deck: deptht_l1 -->
+       <field id="co3"             field_ref="CO3"          long_name="co3"                                                        unit="mol m-3"          grid_ref="grid_T_3D"     /> <!-- optional deck: None -->
+       <field id="co3os"           field_ref="CO3"          long_name="Surface co3os"                                              unit="mol m-3"          grid_ref="grid_T_SFC"    /> <!-- optional deck: deptht_l1 -->
+       <field id="co3satarag"      field_ref="CO3satA"      long_name="co3satarag"                                                 unit="mol m-3"          grid_ref="grid_T_3D"     /> <!-- optional deck: None -->
+       <field id="co3sataragos"    field_ref="CO3satA"      long_name="Surface co3satarag"                                         unit="mol m-3"          grid_ref="grid_T_SFC"    /> <!-- optional deck: deptht_l1 -->
+       <field id="co3satcalc"      field_ref="CO3satC"      long_name="co3satcalc"                                                 unit="mol m-3"          grid_ref="grid_T_3D"     /> <!-- optional deck: None -->
+       <field id="co3satcalcos"    field_ref="CO3satC"      long_name="Surface co3satcalcos"                                       unit="mol m-3"          grid_ref="grid_T_SFC"    /> <!-- optional deck: deptht_l1 -->
        <field id="dpco2"           field_ref="DpCO2"        long_name="Delta CO2 Partial Pressure"                                 unit="Pa"                                      > 0.101325 * this </field>  <!-- optional deck: mltby0.101325 -->
        <field id="epc100"          field_ref="EPC100"       long_name="Downward Flux of Particulate Organic Carbon"                unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
        <field id="epcalc100"       field_ref="EPCALC100"    long_name="Downward Flux of Calcite"                                   unit="mol m-2 s-1"       grid_ref="grid_T_2D"    /> <!-- optional deck: None -->
@@ -175,7 +177,8 @@
        <field id="limfemisc"       field_ref="LNFe"         long_name="Iron Limitation of Other Phytoplankton"                                              grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
        <field id="limndiat"        field_ref="LDN"          long_name="Nitrogen Limitation of Diatoms"                                                      grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
        <field id="limnmisc"        field_ref="LNN"          long_name="Nitrogen Limitation of Other Phytoplankton"                 unit="1"                 grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
-       <!-- <field id="o2sat"           field_ref="o2sol"        long_name="Dissolved Oxygen Concentration at Saturation"               unit="mol m-3"                                   /> --> <!-- optional deck: None -->
+       <field id="o2sat"           field_ref="o2sat"        long_name="Dissolved Oxygen Concentration at Saturation"               unit="mol m-3"                                   /> <!-- optional deck: None -->
+       <field id="o2satos"         field_ref="o2sat"        long_name="Surface o2sat"                                              unit="mol m-3"           grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1;  -->
        <field id="ph"              field_ref="pH"           long_name="pH"                                                         unit="1"                                         /> <!-- optional deck: None -->
        <field id="phos"            field_ref="pH"           long_name="Surface pH"                                                 unit="1"                 grid_ref="grid_T_SFC"   /> <!-- optional deck: deptht_l1 -->
        <field id="spco2"           field_ref="pCO2"         long_name="Surface Aqueous Partial Pressure of CO2"                    unit="pa"                                        > 0.101325 * this </field>  <!-- optional deck: mltby0.101325 -->

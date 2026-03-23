@@ -135,12 +135,12 @@
           <!-- <field field_ref="Age"     /> -->
 
           <!-- CMIP -->
-     <!-- <field field_ref="co3"            name="co3"          level="0" />
+          <field field_ref="co3"            name="co3"          level="0" />
           <field field_ref="co3os"          name="co3os"        level="0" />
           <field field_ref="co3satarag"     name="co3satarag"   level="0" />
           <field field_ref="co3sataragos"   name="co3sataragos" level="0" />
           <field field_ref="co3satcalc"     name="co3satcalc"   level="0" />
-          <field field_ref="co3satcalcos"   name="co3satcalcos" level="0" /> -->
+          <field field_ref="co3satcalcos"   name="co3satcalcos" level="0" />
           <field field_ref="dpco2"          name="dpco2"        level="0" />
           <field field_ref="epc100"         name="epc100"       level="0" />
           <field field_ref="epcalc100"      name="epcalc100"    level="0" />
@@ -161,9 +161,10 @@
           <field field_ref="limfemisc"      name="limfemisc"    level="0" />
           <field field_ref="limndiat"       name="limndiat"     level="0" />
           <field field_ref="limnmisc"       name="limnmisc"     level="0" />
-    <!--  <field field_ref="o2sat"          name="o2sat"        level="0" /> -->
-          <field field_ref="ph"             name="ph"           level="0" /> <!-- XXX TODO rjs000: ph is a 2d variable in this context, making phos dimensions ambiguous. I left "ph" uncommented  for the RTDs -->
-    <!--  <field field_ref="phos"           name="phos"         level="0" /> -->
+          <field field_ref="o2sat"          name="o2sat"        level="0" />
+          <field field_ref="o2satos"        name="o2satos"      level="0" />
+          <field field_ref="ph"             name="ph"           level="0" />
+          <field field_ref="phos"           name="phos"         level="0" />
           <field field_ref="spco2"          name="spco2"        level="0" />
     <!--  <field field_ref="zsatarag"       name="zsatarag"     level="0" />
           <field field_ref="zsatcalc"       name="zsatcalc"     level="0" /> -->
