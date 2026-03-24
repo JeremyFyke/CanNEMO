@@ -17,6 +17,13 @@
     <!--  <field field_ref="DIC"      level="0" />
           <field field_ref="Alkalini" level="0" />
      -->
+          <!-- CanOE RTDs -->
+          <field field_ref="POC"        name="POC"          level="0" />
+          <field field_ref="GOC"        name="GOC"          level="0" />
+          <field field_ref="PHY2C"      name="PHY2C"        level="0" />
+          <field field_ref="PHYN"       name="PHYN"         level="0" />
+          <field field_ref="PHY2N"      name="PHY2N"        level="0" />
+
           <!-- CanOE specific -->
      <!-- <field field_ref="ZOO"      level="0" /> -->
      <!-- <field field_ref="CaCO3"    level="0" />
@@ -64,7 +71,7 @@
           <field field_ref="talkos"     name="talkos"       level="3" />
           <field field_ref="zmeso"      name="zmeso"        level="0" />
           <field field_ref="zmesoos"    name="zmesoos"      level="1" />
-          <field field_ref="zmicro"     name="zmicro"       level="1" />
+          <field field_ref="zmicro"     name="zmicro"       level="0" />
           <field field_ref="zmicroos"   name="zmicroos"     level="1" />
           <field field_ref="zooc"       name="zooc"         level="1" />
           <field field_ref="zoocos"     name="zoocos"       level="1" />
@@ -122,8 +129,8 @@
           <field field_ref="epn100"         name="epn100"       level="2" />
     <!--  <field field_ref="fgcfc11"        name="fgcfc11"      level="0" />
           <field field_ref="fgcfc12"        name="fgcfc12"      level="0" /> -->
-          <field field_ref="fgco2"          name="fgco2"        level="1" />
-          <field field_ref="fgo2"           name="fgo2"         level="3" />
+          <field field_ref="fgco2"          name="fgco2"        level="0" />
+          <field field_ref="fgo2"           name="fgo2"         level="0" />
     <!--  <field field_ref="fgsf6"          name="fgsf6"        level="0" />
           <field field_ref="graz"           name="graz"         level="0" /> -->
           <field field_ref="intpbfe"        name="intpbfe"      level="1" />
