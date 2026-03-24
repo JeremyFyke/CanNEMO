@@ -5,19 +5,6 @@ set -e
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
   stamp=$(date "+%j%H%M%S"$$)
 
-  # this_host will simply be the output from uname
-  this_host=$(uname -n|awk -F. '{print $1}' -)
-
-  # this_mach will be a known alias (or possibly the actual machine name)
-  this_mach=$this_host
-  ROUTE_SSH=''
-  case $this_mach in
-             xc3*) this_mach=banting; ROUTE_SSH='ssh banting';;
-             xc4*) this_mach=daley;   ROUTE_SSH='ssh daley'  ;;
-      hpcr3*|cs3*|ppp3*|eccc*-ppp3*) this_mach=ppp3;   ROUTE_SSH='ssh ppp3'  ;;
-      hpcr4*|cs4*|ppp4*|eccc*-ppp4*) this_mach=ppp4;   ROUTE_SSH='ssh ppp4'  ;;
-  esac
-
   function rtd_staging() {
     # Copy a single rtd file to a local staging directory
     # Usage: rtd_staging local_rtd_file remote_rtd_file
@@ -173,12 +160,12 @@ set -e
                      # Physical run time diagnostics
 
         # Attempt to access the "physical" history files
-        rtd_hist1="mc_${runid}_${yearm}_m${mon}_1m_grid_t.nc"
-        rtd_hist2="mc_${runid}_${yearm}_m${mon}_1m_grid_u.nc"
-        rtd_hist3="mc_${runid}_${yearm}_m${mon}_1m_grid_v.nc"
-        rtd_hist4="mc_${runid}_${yearm}_m${mon}_1m_grid_w.nc"
-        rtd_hist5="mc_${runid}_${yearm}_m${mon}_mesh_mask.nc"
-        rtd_hist6="mc_${runid}_${yearm}_m${mon}_1m_scalar.nc"
+        rtd_hist1="${model}1m_grid_t.nc"
+        rtd_hist2="${model}1m_grid_u.nc"
+        rtd_hist3="${model}1m_grid_v.nc"
+        rtd_hist4="${model}1m_grid_w.nc"
+        rtd_hist5="${model}mesh_mask.nc"
+        rtd_hist6="${model}1m_scalar.nc"
 
         access grid_t $rtd_hist1 na #|| bail "NEMO rdt cannot access $rtd_hist1"
         access grid_u $rtd_hist2 na #|| bail "NEMO rdt cannot access $rtd_hist2"
@@ -188,7 +175,7 @@ set -e
         access scalar $rtd_hist6 na
 
         # Access additional annual history files containing ICE related variables (needed for qsr_ice anbd qns_ice)
-        rtd_hist7="mc_${runid}_${yearm}_m${mon}_1m_icemod.nc"
+        rtd_hist7="${model}1m_icemod.nc"
         access icemod $rtd_hist7 na
 
         # Create run time diagnostics for physical ocean variables
@@ -202,8 +189,8 @@ set -e
         if [ "$nemo_carbon" = "on" ]; then
                      # Carbon run time diagnostics
           # Access additional annual history files containing PISCES related variables
-          rtd_hist8="mc_${runid}_${yearm}_m${mon}_1m_btrc_t.nc"
-          rtd_hist9="mc_${runid}_${yearm}_m${mon}_1m_diad_t.nc"
+          rtd_hist8="${model}1m_btrc_t.nc"
+          rtd_hist9="${model}1m_diad_t.nc"
           access ptrc_t $rtd_hist8 na
           access diad_t $rtd_hist9 na
 

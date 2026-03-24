@@ -198,12 +198,13 @@ fi
 #       but at the beginning of a run, we may have a restart that has tiled files
 #       but is still using the nemors suffix
 produced_restart_prefix=$(printf "mc_%s_%04d_m%02d" $runid $job_stop_YYYY $job_stop_MM)
-if fdb exists ${produced_restart_prefix}_tiled_nemors; then
-    inrs=${produced_restart_prefix}_tiled_nemors
+produced_restart_prefix=$(echo "${model_rs_ocn}tiled_nemors" | tr '[:upper:]' '[:lower:]')
+if fdb exists ${produced_restart_prefix}; then
+    inrs=${produced_restart_prefix}
 else
-    inrs=${produced_restart_prefix}_nemors
+    inrs=$(echo "${model_rs_ocn}nemors" | tr '[:upper:]' '[:lower:]')
 fi
-outrs=${produced_restart_prefix}_nemors
+outrs=${model_rs_ocn}nemors
 
 # Access the restart directory, and cd into it.
 #   - we add "in_*" to the input directory to differentiate

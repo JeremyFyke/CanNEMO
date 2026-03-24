@@ -45,18 +45,18 @@ set -e
 
 # Access file containing grid information
   mask_mon=$(echo $nemo_rtd_mons | awk '{printf "%02d", $1}')  # get first element of nemo_rtd_mons, printed as 2 digit number
-  orca_grid_info=mc_${runid}_${fyear}_m${mask_mon}_mesh_mask.nc
+  orca_grid_info=${model}mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info
 
 # Access fiels for BGCM diag 
   sfx='1m_grid_t'
-  diag_hist="mc_${runid}_${fyear}_m${mask_mon}_${sfx}.nc"
+  diag_hist="${model}${sfx}.nc"
   access ${sfx}_${mask_mon} $diag_hist na
   sfx='1m_diad_t'
-  diag_hist="mc_${runid}_${fyear}_m${mask_mon}_${sfx}.nc"
+  diag_hist="${model}${sfx}.nc"
   access ${sfx}_${mask_mon} $diag_hist na
   sfx='1m_btrc_t'
-  diag_hist="mc_${runid}_${fyear}_m${mask_mon}_${sfx}.nc"
+  diag_hist="${model}${sfx}.nc"
   access ${sfx}_${mask_mon} $diag_hist na
 
 
@@ -99,9 +99,11 @@ set -e
       # Access the nemo restart files
       if [ $lmon -eq 12 ]; then
         # previous year
-        diag_rs1="mc_${runid}_${yearm1}_m${lmon}_nemors" # previous year
+        model_without_date=$(echo "${model_rs_ocn%_}")
+        model_rs_prev=$(echo "${model_without_date%_*}")${job_restart_YYYY}${job_restart_MM}${job_restart_DD}
+        diag_rs1="${model_rs_prev}_nemors" # previous year
       else
-        diag_rs1="mc_${runid}_${year}_m${lmon}_nemors" # previous year
+        diag_rs1="${model_rs_ocn}nemors" # previous year
       fi	      
       access rsp $diag_rs1 || ( echo "$diag_rs1 does not exist" ; exit 1 )
     fi

@@ -27,7 +27,7 @@ set -e
 
 # Access file containing grid information
   mask_mon=$(echo $nemo_rtd_mons | awk '{printf "%02d", $1}')  # get last element of nemo_rtd_mons, printed as 2 digit number
-  orca_grid_info=mc_${runid}_${fyear}_m${mask_mon}_mesh_mask.nc
+  orca_grid_info=${model}mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info || bail "Failed to access $orca_grid_info"
 
 ##################################################
@@ -41,7 +41,7 @@ set -e
         # increment year by 1 if the current month is smaller than the previous month
         yr=`echo $yr | awk '{printf "%04d", $1 + 1}'`;
       fi
-      diag_hist="mc_${runid}_${yr}_m${mm}_${sfx}.nc"
+      diag_hist="${model}${sfx}.nc"
       # Access the history files
       access ${sfx}_${mm} $diag_hist 
       mp=$mm
