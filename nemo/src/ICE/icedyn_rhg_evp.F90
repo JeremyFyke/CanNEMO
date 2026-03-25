@@ -872,6 +872,11 @@ CONTAINS
          CALL iom_put( 'iceconcv' , zaV * zmsk00 * zmsk00y )   ! Sea ice concentration at v-point masked where iceconc < 1e-6 and zmassV < 0
       ENDIF
 
+      IF(  iom_use('icemasku') .OR. iom_use('icemaskv')  ) THEN
+         CALL iom_put( 'icemasku' , MAX( 0._wp , SIGN( 1._wp , zaU * zmsk00 * zmsk00x - epsi03  ) ))   ! icemask u-point
+         CALL iom_put( 'icemaskv' , MAX( 0._wp , SIGN( 1._wp , zaV * zmsk00 * zmsk00y - epsi03  ) ))   ! icemask v-point
+      ENDIF
+
       IF(  iom_use('dssh_dx') .OR. iom_use('dssh_dy') .OR. &
          & iom_use('corstrx') .OR. iom_use('corstry') .OR. iom_use('intstrx') .OR. iom_use('intstry') ) THEN
          !

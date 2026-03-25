@@ -304,7 +304,8 @@ CONTAINS
       IF( iom_use('hfxldmelt'  ) )   CALL iom_put( 'hfxldmelt'  ,      fhld        * at_i_b         )   ! Heat in lead for ice melting 
       IF( iom_use('hfxldgrow'  ) )   CALL iom_put( 'hfxldgrow'  ,      qlead       * r1_Dt_ice      )   ! Heat in lead for ice growth
 
-      IF( iom_use('iceconcb'   ) )   CALL iom_put( 'iceconcb'   ,      at_i_b                       )   ! Ice concentration "before"
+      IF( iom_use('iceconcb'   ) )   CALL iom_put( 'iceconcb'   ,      at_i_b * tmask(:,:,1)        )   ! Ice concentration "before"
+      IF( iom_use('icemaskb'   ) )   CALL iom_put( 'icemaskb'   , MAX( 0._wp , SIGN( 1._wp , at_i_b - epsi03  ) * tmask(:,:,1)) ) ! icemask "before"
 
       ! controls
       !---------
