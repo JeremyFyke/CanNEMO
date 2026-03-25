@@ -110,7 +110,7 @@
           <field field_ref="volcello"                            level="1" /> <!-- (Omon*) -->
           <field field_ref="masscello"       name="masscello"    level="1" /> <!-- (Omon*) --> 
           <!-- <field field_ref=""             name="evs"           level="1" />  <!--(Omon*)  not avaialble in NEMO4(need to code it?) -->
-          <field field_ref="saltflx"           name="sfdsi"         level="1" />
+          <field field_ref="saltflx"          name="sfdsi"       level="1" /> <!-- (Omon*) -->
           <!-- <field field_ref=""             name="vsf"           level="1" />  <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
           <!-- <field field_ref=""             name="msftbarot"     level="1" />  --> <!-- (Omon*) in diag (but could be done with XIOS) -->
           <!-- <field field_ref=""             name="mfo"           level="2" />  --> <!-- (Omon*) in diag (but could be done with XIOS) -->
