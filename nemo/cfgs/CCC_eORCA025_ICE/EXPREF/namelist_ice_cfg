@@ -78,6 +78,9 @@
 !------------------------------------------------------------------------------
 &namini         !   Ice initialization  (if ln_rstart = .false.)
 !------------------------------------------------------------------------------
+   rn_thres_sst     =   1.0           !  max temp. above Tfreeze with initial ice = (sst - tfreeze)
+   rn_hti_ini_n     =   2.0           !  initial ice thickness       (m), North
+   rn_hti_ini_s     =   1.0           !        "            "             South
 /
 !------------------------------------------------------------------------------
 &namalb         !   albedo parameters

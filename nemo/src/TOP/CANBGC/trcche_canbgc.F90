@@ -21,7 +21,7 @@ MODULE trcche_canbgc
    USE lib_mpp           !  MPP library
 
    USE in_out_manager    ! in_out_manager grants access to numout file ID
-   !USE iom                       ! to access iom_put for diagnostics
+   USE iom                       ! to access iom_put for diagnostics
    
    USE trc_closea_canbgc ! bgc-specific closea mask
    USE trcsrc_canbgc     ! external sources module
@@ -41,7 +41,13 @@ MODULE trcche_canbgc
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:)   ::   qh2co3
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qco3
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qomegac
+   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qcksp
+   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qco3satc
+   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qomegaa
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qaksp
+   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qco3sata
+   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qph0
+   REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) ::   qo2sat
 
 ! Constants and conversion factors
    REAL(wp), PUBLIC ::     xconv0   = 0.01_wp / 3600._wp !: coefficients for conversion 
@@ -51,23 +57,33 @@ MODULE trcche_canbgc
    REAL(wp) ::   salchl = 1. / 1.80655    ! conversion factor for salinity --> chlorinity (Wooster et al. 1969)
    REAL(wp) ::   o2atm  = 1. / ( 1000. * 0.20946 )  
 
-   REAL(wp) ::   akcc1  = -171.9065       ! coeff. for apparent solubility equilibrium
-   REAL(wp) ::   akcc2  =   -0.077993     ! Millero et al. 1995 from Mucci 1983
-   REAL(wp) ::   akcc3  = 2839.319        
-   REAL(wp) ::   akcc4  =   71.595        
-   REAL(wp) ::   akcc5  =   -0.77712      
-   REAL(wp) ::   akcc6  =    0.00284263   
-   REAL(wp) ::   akcc7  =  178.34        
-   REAL(wp) ::   akcc8  =   -0.07711     
-   REAL(wp) ::   akcc9  =    0.0041249   
+   REAL(wp) ::   ckcc1  = -171.9065       ! coeff. for apparent solubility product for calcite (Mucci 1983)
+   REAL(wp) ::   ckcc2  =   -0.077993 
+   REAL(wp) ::   ckcc3  = 2839.319        
+   REAL(wp) ::   ckcc4  =   71.595        
+   REAL(wp) ::   ckcc5  =   -0.77712      
+   REAL(wp) ::   ckcc6  =    0.00284263   
+   REAL(wp) ::   ckcc7  =  178.34        
+   REAL(wp) ::   ckcc8  =   -0.07711     
+   REAL(wp) ::   ckcc9  =    0.0041249   
 
-   REAL(wp) ::   rgas   = 83.143         ! universal gas constants
+   REAL(wp) ::   akcc1  = -171.945        ! coeff. for apparent solubility product for aragonite (Mucci 1983)
+   REAL(wp) ::   akcc2  =   -0.077993 
+   REAL(wp) ::   akcc3  = 2903.293
+   REAL(wp) ::   akcc4  =   71.595        
+   REAL(wp) ::   akcc5  =   -0.068393
+   REAL(wp) ::   akcc6  =    0.0017276
+   REAL(wp) ::   akcc7  =   88.135
+   REAL(wp) ::   akcc8  =   -0.10018    
+   REAL(wp) ::   akcc9  =    0.0059415
+
+   REAL(wp) ::   rgas   = 83.14472       ! universal gas constant (BPG value in cm^3 bar mol^-1 K^-1; see Zeebe App A.11)
    REAL(wp) ::   oxyco  = 1. / 22.4144   ! converts from liters of an ideal gas to moles
 
    REAL(wp) ::   bor1   = 0.000232       ! constants for calculating borate concentration
    REAL(wp) ::   bor2   = 1. / 10.811
 
-   REAL(wp) ::   calcium = 1.03e-2       ! calcium fraction of sea salt
+   REAL(wp) ::   calcium = 1.028e-2       ! calcium fraction of sea salt
 
    REAL(wp) ::   ca0    = -160.7333   ! WEISS & PRICE 1980, units mol/(kg atm)
    REAL(wp) ::   ca1    =  215.4152
@@ -89,7 +105,7 @@ MODULE trcche_canbgc
    REAL(wp) ::   c23    =     0.01781
    REAL(wp) ::   c24    =    -0.0001122
 
-   REAL(wp) ::   cb0    = -8966.90      ! Coeff. for 1. dissoc. of boric acid 
+   REAL(wp) ::   cb0    = -8966.90      ! Coeff. for dissoc. of boric acid 
    REAL(wp) ::   cb1    = -2890.53      ! (Dickson and Goyet, 1994)
    REAL(wp) ::   cb2    =   -77.942
    REAL(wp) ::   cb3    =     1.728
@@ -162,8 +178,8 @@ MODULE trcche_canbgc
    REAL(wp) :: devk12  = -29.48         ! 2 = KB
    REAL(wp) :: devk13  = -20.02         ! 3 = Kw
    REAL(wp) :: devk14  = -18.03         ! 4 = K_SO4 (not used)
-   REAL(wp) :: devk15  = -9.78          ! 5 = K_F (not used)
-   REAL(wp) :: devk16  = -48.76         ! 6 = Ksp
+   REAL(wp) :: devk15  = -46.00         ! 5 = Ksp(A)
+   REAL(wp) :: devk16  = -48.76         ! 6 = Ksp(C)
    REAL(wp) :: devk17  = -14.51         ! 7 = K_P1
    REAL(wp) :: devk18  = -23.12         ! 8 = K_P2
    REAL(wp) :: devk19  = -26.57         ! 9 = K_P3
@@ -174,7 +190,7 @@ MODULE trcche_canbgc
    REAL(wp) :: devk22  = 0.1622
    REAL(wp) :: devk23  = 0.1119
    REAL(wp) :: devk24  = 0.0466
-   REAL(wp) :: devk25  = -0.0090
+   REAL(wp) :: devk25  = 0.5304
    REAL(wp) :: devk26  = 0.5304
    REAL(wp) :: devk27  = 0.1211
    REAL(wp) :: devk28  = 0.1758
@@ -183,10 +199,10 @@ MODULE trcche_canbgc
 
    REAL(wp) :: devk30  = 0.
    REAL(wp) :: devk31  = 0.
-   REAL(wp) :: devk32  = 2.608E-3
+   REAL(wp) :: devk32  = -2.608E-3
    REAL(wp) :: devk33  = -1.409e-3
    REAL(wp) :: devk34  = 0.316e-3
-   REAL(wp) :: devk35  = -0.942e-3
+   REAL(wp) :: devk35  = 0.
    REAL(wp) :: devk36  = 0.
    REAL(wp) :: devk37  = -0.321e-3
    REAL(wp) :: devk38  = -2.647e-3
@@ -198,7 +214,7 @@ MODULE trcche_canbgc
    REAL(wp) :: devk42  = -2.84E-3
    REAL(wp) :: devk43  = -5.13E-3
    REAL(wp) :: devk44  = -4.53e-3
-   REAL(wp) :: devk45  = -3.91e-3
+   REAL(wp) :: devk45  = -11.76e-3
    REAL(wp) :: devk46  = -11.76e-3
    REAL(wp) :: devk47  = -2.67e-3
    REAL(wp) :: devk48  = -5.15e-3
@@ -210,7 +226,7 @@ MODULE trcche_canbgc
    REAL(wp) :: devk52  = 0.
    REAL(wp) :: devk53  = 0.0794E-3      
    REAL(wp) :: devk54  = 0.09e-3
-   REAL(wp) :: devk55  = 0.054e-3
+   REAL(wp) :: devk55  = 0.3692E-3
    REAL(wp) :: devk56  = 0.3692E-3
    REAL(wp) :: devk57  = 0.0427e-3
    REAL(wp) :: devk58  = 0.09e-3
@@ -235,12 +251,11 @@ CONTAINS
       REAL(wp) ::   ztkel, zt, zt2, zsal, zsal2
       REAL(wp) ::   ztgg, ztgg2, ztgg3, ztgg4, ztgg5
       REAL(wp) ::   zoxy, zlogt, zcek1
-      REAL(wp) ::   zph, zah2, zbot, zdic, zcalk, ztalk, zfact
+      REAL(wp) ::   zph, zah2, zbot, zdic, zcalk, ztalk, zfact, zfactr
       REAL(wp) ::   zpo4, zsi
       REAL(wp) ::   zak1, zak2, zakb, zakw, zakp1, zakp2, zakp3, zaksi
       REAL(wp) ::   ztmas, ztmas1
       REAL(wp), ALLOCATABLE, DIMENSION(:,:) :: hi
-      !REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: zph0
       REAL(wp), DIMENSION(2) :: hion_CA
       !!---------------------------------------------------------------------
 
@@ -266,6 +281,7 @@ CONTAINS
             zt2   = zt * zt
             !
             zsal  = ts(ji,jj,1,jp_sal,Kmm)*ztmas + ztmas1*35.
+            zsal  = MAX(zsal,4.)
             zsal2 = zsal * zsal
             zlogt = LOG( zt )
             !                             ! LN(K0) OF SOLUBILITY OF CO2 (EQ. 12, WEISS, 1980)
@@ -299,15 +315,16 @@ CONTAINS
                ztmas = tmask_bgc_closea(ji,jj,1)
                ztmas1 = 1. - tmask_bgc_closea(ji,jj,1)
                zfact = rhop(ji,jj,1) / 1000. + rtrn
+               zfactr = 1000. / (rhop(ji,jj,1) + rtrn) * ztmas + ztmas1
                zbot = qborat2(ji,jj) * ztmas + 0.000416 * ztmas1 
-               zdic = tr(ji,jj,1,jqdic, Kmm) / zfact * ztmas + 0.002 * ztmas1
-               ztalk = tr(ji,jj,1,jqtal, Kmm) / zfact * ztmas + 0.0024 * ztmas1
+               zdic = tr(ji,jj,1,jqdic, Kmm) * zfactr * ztmas + 0.002 * ztmas1
+               ztalk = tr(ji,jj,1,jqtal, Kmm) * zfactr * ztmas + 0.0024 * ztmas1
                ! add 400 uM "guardrail" to prevent extreme pCO2 in runoff-dominated environments
                zdic = MAX(zdic,0.0004)
                ztalk = MAX(ztalk,0.0004)
 
-               zpo4 = tr(ji,jj,1,jqno3, Kmm) * no3_sf / 16. / zfact                        ! needs to include NH4 for CanOE when available
-               zsi = qasi3(ji,jj,1) * 0.000001 / zfact                        ! silica is a static array based on initialization file, not a carried tracer
+               zpo4 = tr(ji,jj,1,jqno3, Kmm) * no3_sf / 16. * zfactr                        ! needs to include NH4 for CanOE when available
+               zsi = qasi3(ji,jj,1) * 0.000001 * zfactr                        ! silica is a static array based on initialization file, not a carried tracer
 
                ! initialize local scalar variables so that calculations are identical in 2D and 3D SRs
                zakp1=qakp12(ji,jj)
@@ -321,7 +338,7 @@ CONTAINS
 
                ! C chemistry calculations have been placed in a FUNCTION to prevent divergence between trc_che_2D and trc_che_3D
                ! this function returns the [H+] (1) and the carbonate alkalinity (2)
-               zph = MAX( hi(ji,jj), 1.e-10 ) / zfact * ztmas + 1.e-9 * ztmas1
+               zph = MAX( hi(ji,jj), 1.e-10 ) * zfactr * ztmas + 1.e-9 * ztmas1
                hion_CA=hplus(zdic,ztalk,zph,zbot,zpo4,zsi,zak1,zak2,zakb,zakw,zakp1,zakp2,zakp3,zaksi)
                zah2=hion_CA(1)
                zcalk=hion_CA(2)
@@ -334,20 +351,6 @@ CONTAINS
          END DO
       END DO
       !
-      ! OR Jan 24th 2023
-      ! Moving pH diagnostics here
-!      IF ( ln_cmoc ) THEN
-!       ALLOCATE( zph0(jpi,jpj,jpk) )
-!       zph0(:,:,:) = 0. 
-!       DO jj= 1, jpj
-!        DO ji= 1, jpi
-!          zph0(ji,jj,1) = -1. * LOG10( MAX( qhi(ji,jj,1) + rtrn , rtrn ) ) 
-!        END DO
-!       END DO
-!       CALL iom_put("pH", zph0(:,:,:) * tmask_bgc_closea(:,:,:))
-!       DEALLOCATE( zph0 )
-!      END IF
-      ! 
       DEALLOCATE( hi )
       !
       IF( ln_timing )  CALL timing_stop('trc_che_2D')
@@ -365,12 +368,14 @@ CONTAINS
       INTEGER, INTENT( in ) ::   kt      ! ocean time-step index
       INTEGER, INTENT(in) ::   Kmm  ! time level indices
       INTEGER  ::   ji, jj, jk, jm
-      REAL(wp) ::   zph, zah2, zbot, zdic, zcalk, ztalk, zfact, zcalcon
+      REAL(wp) ::   zph, zah2, zbot, zdic, zcalk, ztalk, zfact, zfactr, zcalcon
       REAL(wp) ::   zpo4, zsi
       REAL(wp) ::   zak1, zak2, zakb, zakw, zakp1, zakp2, zakp3, zaksi
       REAL(wp) ::   ztmas, ztmas1
+      REAL(wp) ::   ztkel, zsal, zsal2
+      REAL(wp) ::   ztgg, ztgg2, ztgg3, ztgg4, ztgg5
+      REAL(wp) ::   zoxy
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: hi
-      !REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) :: zph0
       REAL(wp), DIMENSION(2) :: hion_CA
       !!---------------------------------------------------------------------
       !
@@ -394,13 +399,14 @@ CONTAINS
                   ztmas = tmask_bgc_closea(ji,jj,jk)
                   ztmas1 = 1. - tmask_bgc_closea(ji,jj,jk)
                   zfact = rhop(ji,jj,jk) / 1000. + rtrn
+                  zfactr = 1000. / (rhop(ji,jj,1) + rtrn) * ztmas + ztmas1
                   zbot = qborat3(ji,jj,jk) * ztmas + 0.000416 * ztmas1 
-                  zdic = tr(ji,jj,jk,jqdic, Kmm) / zfact * ztmas + 0.002 * ztmas1
-                  ztalk = tr(ji,jj,jk,jqtal, Kmm) / zfact * ztmas + 0.0024 * ztmas1
+                  zdic = tr(ji,jj,jk,jqdic, Kmm) * zfactr * ztmas + 0.002 * ztmas1
+                  ztalk = tr(ji,jj,jk,jqtal, Kmm) * zfactr * ztmas + 0.0024 * ztmas1
                   zdic = MAX(zdic,0.0004)
                   ztalk = MAX(ztalk,0.0004)
-                  zpo4 = tr(ji,jj,jk,jqno3, Kmm) * no3_sf / 16. / zfact               ! needs to include NH4 for CanOE when available
-                  zsi = qasi3(ji,jj,jk) * 0.000001 / zfact                        ! silica is a static array based on initialization file, not a carried tracer
+                  zpo4 = tr(ji,jj,jk,jqno3, Kmm) * no3_sf / 16. * zfactr               ! needs to include NH4 for CanOE when available
+                  zsi = qasi3(ji,jj,jk) * 0.000001 * zfactr                        ! silica is a static array based on initialization file, not a carried tracer
 
                ! initialize local scalar variables so that calculations are identical in 2D and 3D SRs
                   zakp1=qakp13(ji,jj,jk)
@@ -414,7 +420,7 @@ CONTAINS
 
                ! C chemistry calculations have been placed in a FUNCTION to prevent divergence between trc_che_2D and trc_che_3D
                ! this function returns the [H+] (1) and the carbonate alkalinity (2)
-                  zph = MAX( hi(ji,jj,jk), 1.e-10 ) / zfact * ztmas + 1.e-9 * ztmas1
+                  zph = MAX( hi(ji,jj,jk), 1.e-10 ) * zfactr * ztmas + 1.e-9 * ztmas1
                   hion_CA=hplus(zdic,ztalk,zph,zbot,zpo4,zsi,zak1,zak2,zakb,zakw,zakp1,zakp2,zakp3,zaksi)
                   zah2=hion_CA(1)
                   zcalk=hion_CA(2)
@@ -422,10 +428,16 @@ CONTAINS
                   hi(ji,jj,jk) = zah2 * zfact
                ! calculate [CO3--] and [H+] for export to other SR's
                   qco3(ji,jj,jk) = zcalk / ( 2. + zah2 / zak2 )     ! no conversion to mol L^-1 as it is not applied to Ksp
-                  zcalcon  = calcium * ( ts(ji,jj,jk,jp_sal,Kmm) / 35._wp )
-                  zfact    = rhop(ji,jj,jk) / 1000._wp
-                  qomegac(ji,jj,jk) = ( zcalcon * qco3(ji,jj,jk) * zfact ) / qaksp(ji,jj,jk)
-                  qhi(ji,jj,jk) = hi(ji,jj,jk)     ! OR Jan 19th 2023
+                  zcalcon  = calcium * ( MAX(ts(ji,jj,jk,jp_sal,Kmm),17.5) / 35._wp )
+                  ! calculate saturation state assuming that Ksp is in mol^2/kg^2 (Zeebe Appendix A.10)
+                  ! at this point qco3 and zcalcon should be in mol/kg (Zeebe Table a.12.3)
+                  qomegac(ji,jj,jk) = ( zcalcon * qco3(ji,jj,jk) ) / qcksp(ji,jj,jk)
+                  qomegaa(ji,jj,jk) = ( zcalcon * qco3(ji,jj,jk) ) / qaksp(ji,jj,jk)
+                  ! calculate concentration of CO3-- at saturation (in mol/L)
+                  qco3satc(ji,jj,jk) = qcksp(ji,jj,jk) / zcalcon * zfact
+                  qco3sata(ji,jj,jk) = qaksp(ji,jj,jk) / zcalcon * zfact
+                  qhi(ji,jj,jk) = hi(ji,jj,jk)
+                  qco3(ji,jj,jk) = qco3(ji,jj,jk) * zfact      ! convert to mol/L
 
                END DO
             END DO
@@ -433,17 +445,43 @@ CONTAINS
          !
       END DO 
       !
-!      ALLOCATE( zph0(jpi,jpj,jpk) )
-!      zph0(:,:,:) = rtrn 
-!      DO jk= 1, jpk
-!        DO jj= 1, jpj
-!          DO ji= 1, jpi
-!          zph0(ji,jj,jk) = -1. * LOG10( MAX( qhi(ji,jj,jk) + rtrn , rtrn ) ) 
-!          END DO
-!        END DO
-!      END DO
-!      CALL iom_put("pH", zph0(:,:,:) * tmask_bgc_closea(:,:,:))
-!      DEALLOCATE( zph0 )      
+      qph0(:,:,:) = rtrn 
+      DO jk= 1, jpk
+        DO jj= 1, jpj
+          DO ji= 1, jpi
+          qph0(ji,jj,jk) = -1. * LOG10( MAX( qhi(ji,jj,jk) + rtrn , rtrn ) ) 
+          END DO
+        END DO
+      END DO
+      !
+! solubility of O2 in seawater (3D, diagnostic only)
+      DO jk = 1, jpk
+       DO jj = 1, jpj
+        DO ji = 1, jpi
+
+            ztmas   = tmask_bgc_closea(ji,jj,jk)
+            ztmas1  = 1. - tmask_bgc_closea(ji,jj,jk)
+            !                             ! SET ABSOLUTE TEMPERATURE
+            ztkel = ts(ji,jj,jk,jp_tem,Kmm) + 273.15
+            !
+            zsal  = ts(ji,jj,jk,jp_sal,Kmm)*ztmas + ztmas1*35.
+            zsal  = MAX(zsal,4.)
+            zsal2 = zsal * zsal
+            !                             ! LN(K0) OF SOLUBILITY OF O2 and N2 in ml/L (EQ. 8, GARCIA AND GORDON, 1992)
+            ztgg  = LOG( ( 298.15 - ts(ji,jj,jk,jp_tem,Kmm) ) / ztkel )  ! Set the GORDON & GARCIA scaled temperature
+            ztgg2 = ztgg  * ztgg
+            ztgg3 = ztgg2 * ztgg
+            ztgg4 = ztgg3 * ztgg
+            ztgg5 = ztgg4 * ztgg
+            zoxy  = ox0 + ox1 * ztgg + ox2 * ztgg2 + ox3 * ztgg3 + ox4 * ztgg4 + ox5 * ztgg5   &
+                   + zsal * ( ox6 + ox7 * ztgg + ox8 * ztgg2 + ox9 * ztgg3 ) +  ox10 * zsal2
+
+            ! SOLUBILITY OF O2 (diagnostic, in mol m^-3)
+            qo2sat(ji,jj,jk) = EXP( zoxy  ) * oxyco 
+            !
+        END DO
+       END DO
+      END DO
       !
       DEALLOCATE( hi )
       !
@@ -481,6 +519,7 @@ CONTAINS
                 ! SET ABSOLUTE TEMPERATURE
                 ztkel   = ts(ji,jj,1,jp_tem,Kmm) + 273.15
                 zsal  = ts(ji,jj,1,jp_sal,Kmm)*ztmas + ztmas1*35.
+                zsal  = MAX(zsal,4.)
                 zsqrt  = SQRT( zsal )
                 zsal15  = zsqrt * zsal
                 zlogt  = LOG( ztkel )
@@ -558,6 +597,7 @@ CONTAINS
       REAL(wp) ::   zak1, zak2, zakb, zakw, zakp1, zakp2, zakp3, zaksi
       REAL(wp) ::   zck1, zck2, zckw, zckb, zckp1, zckp2, zckp3, zcksi
       REAL(wp) ::   zaksp0, zaksp1
+      REAL(wp) ::   zcksp0, zcksp1
       REAL(wp) ::   ztmas, ztmas1
       !!---------------------------------------------------------------------
 
@@ -576,7 +616,8 @@ CONTAINS
 
                 ! ABSOLUTE TEMPERATURE
                 ztkel   = ts(ji,jj,jk,jp_tem,Kmm) + 273.15
-                zsal  = ts(ji,jj,1,jp_sal,Kmm)*ztmas + ztmas1*35.
+                zsal  = ts(ji,jj,jk,jp_sal,Kmm)*ztmas + ztmas1*35.
+                zsal  = MAX(zsal,4.)
                 zsqrt  = SQRT( zsal )
                 zsal15  = zsqrt * zsal
                 zlogt  = LOG( ztkel )
@@ -607,10 +648,13 @@ CONTAINS
                 zcksi = csi0 * ztr + csi1 + csi2 * zlogt + (csi3 * ztr + csi4) * zisqrt + (csi5 * ztr + csi6) * zis &
                    & + (csi7 * ztr + csi8) * zis2 + LOG(1. + csi9 * zsal)
 
-                ! APPARENT SOLUBILITY PRODUCT K'SP OF CALCITE IN SEAWATER
-                !       (S=27-43, T=2-25 DEG C) at pres =0 (atmos. pressure) (MUCCI 1983)
+                ! APPARENT SOLUBILITY PRODUCT K'SP OF ARAGONITE IN SEAWATER
                 zaksp0  = akcc1 + akcc2 * ztkel + akcc3 * ztr + akcc4 * LOG10( ztkel )   &
                    & + ( akcc5 + akcc6 * ztkel + akcc7 * ztr ) * zsqrt + akcc8 * zsal + akcc9 * zsal15
+ 
+                ! APPARENT SOLUBILITY PRODUCT K'SP OF CALCITE IN SEAWATER
+                zcksp0  = ckcc1 + ckcc2 * ztkel + ckcc3 * ztr + ckcc4 * LOG10( ztkel )   &
+                   & + ( ckcc5 + ckcc6 * ztkel + ckcc7 * ztr ) * zsqrt + ckcc8 * zsal + ckcc9 * zsal15
  
                 zak1    = 10.**(zck1)
                 zak2    = 10.**(zck2)
@@ -621,6 +665,7 @@ CONTAINS
                 zakp3    = EXP( zckp3 )
                 zaksi    = EXP( zcksi )
                 zaksp1  = 10**(zaksp0)
+                zcksp1  = 10**(zcksp0)
 
                 ! FORMULA FOR CPEXP AFTER EDMOND & GIESKES (1970)
                 zcpexp  = zpres / (rgas*ztkel)
@@ -659,9 +704,13 @@ CONTAINS
                 zbuf2  = 0.5 * ( devk410 + devk510 * ztc )
                 qaksi3(ji,jj,jk) = zaksi * EXP( zbuf1 * zcpexp + zbuf2 * zcpexp2 )
 
+                zbuf1  =     - ( devk15 + devk25 * ztc + devk35 * ztc * ztc )
+                zbuf2  = 0.5 * ( devk45 + devk55 * ztc )
+                qaksp(ji,jj,jk) = zaksp1 * EXP( zbuf1 * zcpexp + zbuf2 * zcpexp2 )
+ 
                 zbuf1  =     - ( devk16 + devk26 * ztc + devk36 * ztc * ztc )
                 zbuf2  = 0.5 * ( devk46 + devk56 * ztc )
-                qaksp(ji,jj,jk) = zaksp1 * EXP( zbuf1 * zcpexp + zbuf2 * zcpexp2 )
+                qcksp(ji,jj,jk) = zcksp1 * EXP( zbuf1 * zcpexp + zbuf2 * zcpexp2 )
  
                 ! TOTAL BORATE CONCENTR. (mol kg^-1)
                 qborat3(ji,jj,jk) = bor1 * zcl * bor2
@@ -708,14 +757,17 @@ CONTAINS
       !!----------------------------------------------------------------------
       !!                     ***  ROUTINE trc_che_alloc  ***
       !!----------------------------------------------------------------------
-      INTEGER ::   ierr(6)        ! Local variables
+      INTEGER ::   ierr(11)        ! Local variables
       !!----------------------------------------------------------------------
 
       ierr(:)=0
 
       ALLOCATE( K0CO2 (jpi,jpj),    K0O2 (jpi,jpj),    & 
               & qh2co3(jpi,jpj),    qco3(jpi,jpj,jpk), & 
-              & qaksp(jpi,jpj,jpk), qomegac(jpi,jpj,jpk),    STAT=ierr(1) )
+              & qco3sata(jpi,jpj,jpk), qco3satc(jpi,jpj,jpk), &
+              & qaksp(jpi,jpj,jpk), qomegaa(jpi,jpj,jpk), &
+              & qcksp(jpi,jpj,jpk), qomegac(jpi,jpj,jpk), &
+              & qph0(jpi,jpj,jpk), qo2sat(jpi,jpj,jpk), STAT=ierr(1) )
       !
       trc_che_alloc = MAXVAL( ierr )
 

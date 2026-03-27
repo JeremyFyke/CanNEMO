@@ -84,10 +84,11 @@
         <file id="file33" name_suffix="_diad_T" description="additional CanOE diagnostics" >
 
           <!-- 3D fields here -->
-          <!-- <field field_ref="pH"         level="0" /> -->
-          <!-- <field field_ref="CO3"         /> -->
-          <!-- <field field_ref="CO3sat"      /> -->
-          <!-- <field field_ref="HCO3"        /> -->
+          <field field_ref="pH"         level="0" />
+          <field field_ref="CO3"        level="0" />
+          <field field_ref="CO3satA"    level="0" />
+          <field field_ref="CO3satC"    level="0" />
+          <field field_ref="O2sat"      level="0" />
 
           <field field_ref="PAR"         level="0" />
 
