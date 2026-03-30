@@ -131,51 +131,51 @@ if (( with_rbld_nemo == 1 )) ; then
         # detect the grid (U/V/F/T) with the suffix
         if [[ ${sfx,,} == *"grid_u"*  ]];then
                   ( ncks -A -h -v glamu,gphiu coor.nc $ncsave.nc && 
-                    ncap2 -h -O -s "nav_lon=glamu;nav_lat=gphiu"  $ncsave.nc  $ncsave.nc )
+                    ncap2 -h -O -s "nav_lon=glamu;nav_lat=gphiu"  $ncsave.nc  $ncsave.nc &&
+                    ncks -h -O -x -v gphiu,glamu  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"grid_v"*  ]];then
                   ( ncks -A -h -v glamv,gphiv coor.nc $ncsave.nc && 
-                    ncap2 -h -O -s "nav_lon=glamv;nav_lat=gphiv"  $ncsave.nc  $ncsave.nc )
+                    ncap2 -h -O -s "nav_lon=glamv;nav_lat=gphiv"  $ncsave.nc  $ncsave.nc &&
+                    ncks -h -O -x -v gphiv,glamv  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"grid_f"*  ]];then
                   ( ncks -A -h -v glamf,gphif coor.nc $ncsave.nc && 
-                    ncap2 -h -O -s "nav_lon=glamf;nav_lat=gphif"  $ncsave.nc  $ncsave.nc )
-        elif [[ ${sfx,,} == *"diaptr"*  ]];then
-                  (  release $ncsave.nc &&
-                   continue )
+                    ncap2 -h -O -s "nav_lon=glamf;nav_lat=gphif"  $ncsave.nc  $ncsave.nc &&
+                    ncks -h -O -x -v gphif,glamf  $ncsave.nc  $ncsave.nc )
+        elif [[ ${sfx,,} == *"diaptr"*  ]];then 
+                  true
         else # grid T is the default 
                   ( ncks -A -h -v glamt,gphit coor.nc $ncsave.nc && 
-                    ncap2 -h -O -s "nav_lon=glamt;nav_lat=gphit"  $ncsave.nc  $ncsave.nc )
+                    ncap2 -h -O -s "nav_lon=glamt;nav_lat=gphit"  $ncsave.nc  $ncsave.nc && 
+                    ncks -h -O -x -v gphit,glamt  $ncsave.nc  $ncsave.nc )
         fi
-        ncks -h -O -x -v gphi.,glam.  $ncsave.nc  $ncsave.nc
         chmod u-w $(readlink -f "$ncsave.nc")
-        release $ncsave.nc
       fi
+      release $ncsave.nc
 
    done
 fi
 
-# Rebuild the mesh_mask file created by the model, if present
-# Access the directory, if it is successfull, cd into it
+# Rebuild the mesh_mask file created by the model
 indir=${model1}_mesh_mask
-access $indir $indir nocp=off na
-if [ -s "$indir" ] ; then
-   cd $indir
+access $indir $indir nocp=off
+cd $indir
 
-   # Define the pattern and do the rebld
-   pfx=mesh_mask
-   ln -s ../rebuild_nemo.exe .
-   rebuild_nemo_tiles
-   ncsave=${model1}_${pfx}.nc
-        # Replace the global lat/lon to remove the hold made by the land processors elimination
-   ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc 
-   ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc  
-   ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc 
-   ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc  
-   save ${pfx}.nc $ncsave
-
-   # cleanup
-   cd $wrkdir
-   rm -rf $indir
+# Define the pattern and do the rebld
+pfx=mesh_mask
+ln -s ../rebuild_nemo.exe .
+rebuild_nemo_tiles
+ncsave=${model1}_${pfx}.nc
+# Replace the global lat/lon to remove the hold made by the land processors elimination
+if [[ ${CanNEMO_CONFIG,,} == *"eorca1"*  ]]; then
+  ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc 
+  ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc  
+  ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc 
+  ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc  
 fi
+save ${pfx}.nc $ncsave
+# cleanup
+cd $wrkdir
+rm -rf $indir
 
 # Rebuild the restart files. These will be tarred below and saved alltogether, as
 # is custom for NEMO rs' historically.
