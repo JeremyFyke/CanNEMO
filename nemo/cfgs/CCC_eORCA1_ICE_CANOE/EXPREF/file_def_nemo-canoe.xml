@@ -23,6 +23,8 @@
           <field field_ref="PHY2C"      name="PHY2C"        level="0" />
           <field field_ref="PHYN"       name="PHYN"         level="0" />
           <field field_ref="PHY2N"      name="PHY2N"        level="0" />
+          <field field_ref="DCHL"       name="DCHL"         level="0" /> <!-- needed to prevent array index error in CANOE -->
+          <field field_ref="NCHL"       name="NCHL"         level="0" /> <!-- needed to prevent array index error in CANOE -->
 
           <!-- CanOE specific -->
      <!-- <field field_ref="ZOO"      level="0" /> -->
