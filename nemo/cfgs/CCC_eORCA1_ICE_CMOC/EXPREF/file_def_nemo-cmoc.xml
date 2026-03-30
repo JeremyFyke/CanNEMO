@@ -57,6 +57,11 @@
           <field field_ref="talkos"         name="talkos"           level="3" />
           <field field_ref="zooc"           name="zooc"             level="0" />
           <field field_ref="zoocos"         name="zoocos"           level="1" />
+
+          <!-- CFCs -->
+          <field field_ref="cfc11"   name="cfc11"   level="3" />
+          <field field_ref="cfc12"   name="cfc12"   level="3" />
+          <field field_ref="sf6"     name="sf6"     level="3" />
         </file>
         
         <file id="file33" name_suffix="_diad_T" description="additional CMOC diagnostics" >
@@ -148,13 +153,6 @@
           <field field_ref="spco2nat"       name="spco2nat"         level="0" />
           <field field_ref="zsatarag"       name="zsatarag"         level="0" />
           <field field_ref="zsatcalc"       name="zsatcalc"         level="0" /> -->
-        </file>
-
-        <file id="file34" name_suffix="_cfc_T" description="CFC variables" enabled=".TRUE.">
-          <!-- CMIP -->
-          <field field_ref="cfc11"   name="cfc11"   level="3" />
-          <field field_ref="cfc12"   name="cfc12"   level="3" />
-          <field field_ref="sf6"     name="sf6"     level="3" />
         </file>
 
       </file_group>
