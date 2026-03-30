@@ -161,5 +161,13 @@
 
       </file_group>
 
+      <file_group id="1d"  output_freq="1d"  enabled=".TRUE.">
+        <file id="file35" name_suffix="_diad_T" description="CanOE daily variables" enabled=".TRUE." sync_freq="1d">
+          <field field_ref="chlos"          name="chlos"            level="1" />
+          <field field_ref="intpp"          name="intpp"            level="1" />
+          <field field_ref="o2min"          name="o2min"            level="3" />
+        </file>
+      </file_group>
+
    </file_definition>
     
