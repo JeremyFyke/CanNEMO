@@ -169,6 +169,14 @@
           <!-- <field field_ref="masstr_strait"    name="mfo"         level="1" /> --> <!-- (Omon)  maskMFO_* does not exist in field_def_neo-oce -->
         </file>
 
+        <file id="file44" name_suffix="_oplayer4" description="Hydrostatic Pressure Layers variables" >
+          <!-- <field field_ref="absscint" name="absscint"     level="1" /> --> <!-- (Omon) -->
+          <field field_ref="chcint"   name="chcint"       level="1" /> <!-- (Omon) -->
+          <field field_ref="pfscint"  name="pfscint"      level="1" /> <!-- (Omon) -->
+          <field field_ref="phcint"   name="phcint"       level="1" /> <!-- (Omon) -->
+          <!-- <field field_ref="scint"    name="scint"        level="1" /> --> <!-- (Omon) -->
+        </file>
+
       </file_group>
 
 

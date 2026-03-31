@@ -27,6 +27,7 @@
   <axis id="ghw_abl" long_name="ABL Vertical W levels" unit="m" positive="up"   />
   <axis id="section"     n_glo="16" />
   <axis id="section_ice" n_glo="4" />
+  <axis id="oplayer4"    long_name="Hydrostatic Pressure Layers" unit="bar" positive="down" />
   <axis id="gau" />
   <!-- PISCES Sediment vertical axis definition -->
   <axis id="profsed" long_name="Vertical S levels" unit="cm" positive="down"/>

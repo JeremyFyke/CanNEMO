@@ -315,6 +315,11 @@
     <axis axis_ref="section_ice"/>
   </grid>
 
+  <grid id="grid_T_oplayer4">
+    <domain domain_ref="grid_T" />
+    <axis axis_ref="oplayer4" />
+  </grid>
+
   <!-- scalars -->
   <grid id="grid_scalar" >
     <scalar/>

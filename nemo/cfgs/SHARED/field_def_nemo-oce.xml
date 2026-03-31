@@ -911,6 +911,15 @@ that are available in the tidal-forcing implementation (see
     <field id="masstr_strait"        long_name="Sea water transport across line"                                                  grid_ref="grid_4strait"  > u_masstr_strait + v_masstr_strait </field>
   </field_group>
 
+  <!-- Hydrostatic Pressure Layers -->
+  <field_group id="pressure_layers">
+    <field id="absscint"     long_name="Integral wrt depth of seawater absolute salinity expressed as salt mass content"  standard_name="integral_wrt_depth_of_sea_water_absolute_salinity_expressed_as_salt_mass_content"    unit="kg m-2" />
+    <field id="chcint"       long_name="Depth Integrated Seawater Conservative Temperature Expressed As Heat Content"     standard_name="integral_wrt_depth_of_sea_water_conservative_temperature_expressed_as_heat_content"  unit="J m-2" />
+    <field id="phcint"       long_name="Integrated Ocean Heat Content from Potential Temperature"                         standard_name="integral_wrt_depth_of_sea_water_potential_temperature_expressed_as_heat_content"     unit="J m-2" />
+    <field id="pfscint"      long_name="Integral wrt depth of seawater preformed salinity expressed as salt mass content" standard_name="integral_wrt_depth_of_sea_water_preformed_salinity_expressed_as_salt_mass_content"   unit="kg m-2" />
+    <field id="scint"        long_name="Integral wrt depth of seawater practical salinity expressed as salt mass content" standard_name="integral_wrt_depth_of_sea_water_practical_salinity_expressed_as_salt_mass_content"   unit="kg m-2" />
+  </field_group>
+
   <!-- variables available with ln_floats -->
 
   <field_group id="floatvar" grid_ref="grid_T_nfloat"  operation="instant" >
