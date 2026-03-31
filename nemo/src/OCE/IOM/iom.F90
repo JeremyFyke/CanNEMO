@@ -129,8 +129,8 @@ CONTAINS
       REAL(wp), DIMENSION(2,jpkam1)         :: za_bnds   ! ABL vertical boundaries
       LOGICAL ::   ll_closedef
       LOGICAL ::   ll_exist
-      REAL(wp), ALLOCATABLE, DIMENSION(4)   ::   zopl4      ! pressure at centre of pressure layers (bar)
-      REAL(wp), ALLOCATABLE, DIMENSION(2,4) ::   zopl4_bnds ! pressure bounds of pressure layers (bar)
+      REAL(wp), DIMENSION(4)   ::   zopl4      ! pressure at centre of pressure layers (bar)
+      REAL(wp), DIMENSION(2,4) ::   zopl4_bnds ! pressure bounds of pressure layers (bar)
       !!----------------------------------------------------------------------
       !
       ll_closedef = .TRUE.
@@ -230,7 +230,7 @@ CONTAINS
          CALL iom_set_axis_attr(  "depthv", paxis = gdept_1d )
          CALL iom_set_axis_attr(  "depthw", paxis = gdepw_1d )
           CALL iom_set_axis_attr(  "depthf", paxis = gdept_1d )
-         zopl4(:) = (/0.0 30.3 70.7 202.5/)
+         zopl4(:) = (/0.0, 30.3, 70.7, 202.5/)
          CALL iom_set_axis_attr(  "oplayer4", paxis = zopl4 )
 
           ! ABL
@@ -249,8 +249,8 @@ CONTAINS
          zw_bnds(1,:      ) = gdepw_1d(:)
          zw_bnds(2,1:jpkm1) = gdepw_1d(2:jpk)
          zw_bnds(2,jpk:   ) = gdepw_1d(jpk) + e3t_1d(jpk)
-         zopl4_bnds(1,:   ) = (/0.0 30.3 70.7 202.5/)
-         zopl4_bnds(2,:   ) = (/30.3 70.7 202.5 10000.0/)
+         zopl4_bnds(1,:   ) = (/0.0, 30.3, 70.7, 202.5/)
+         zopl4_bnds(2,:   ) = (/30.3, 70.7, 202.5, 10000.0/)
          CALL iom_set_axis_attr(  "deptht", bounds=zw_bnds )
          CALL iom_set_axis_attr(  "depthu", bounds=zw_bnds )
          CALL iom_set_axis_attr(  "depthv", bounds=zw_bnds )
