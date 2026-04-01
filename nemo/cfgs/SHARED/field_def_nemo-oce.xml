@@ -912,7 +912,7 @@ that are available in the tidal-forcing implementation (see
   </field_group>
 
   <!-- Hydrostatic Pressure Layers -->
-  <field_group id="pressure_layers">
+  <field_group id="pressure_layers" grid_ref="grid_T_oplayer4">
     <field id="absscint"     long_name="Integral wrt depth of seawater absolute salinity expressed as salt mass content"  standard_name="integral_wrt_depth_of_sea_water_absolute_salinity_expressed_as_salt_mass_content"    unit="kg m-2" />
     <field id="chcint"       long_name="Depth Integrated Seawater Conservative Temperature Expressed As Heat Content"     standard_name="integral_wrt_depth_of_sea_water_conservative_temperature_expressed_as_heat_content"  unit="J m-2" />
     <field id="phcint"       long_name="Integrated Ocean Heat Content from Potential Temperature"                         standard_name="integral_wrt_depth_of_sea_water_potential_temperature_expressed_as_heat_content"     unit="J m-2" />

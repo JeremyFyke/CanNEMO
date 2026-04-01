@@ -97,7 +97,7 @@ CONTAINS
       REAL(wp), DIMENSION(jpi,jpj) ::   zrho0_1    ! MLD rho = rho(surf) = 0.01
       REAL(wp), DIMENSION(jpi,jpj) ::   zmaxdzT    ! max of dT/dz
       REAL(wp), DIMENSION(jpi,jpj) ::   zdelr      ! delta rho equivalent to deltaT = 0.2
-      REAL(wp), DIMENSION(jpi,jpj) ::   zr1_wch    ! inverse of water column height (m-1)
+      REAL(wp), DIMENSION(jpi,jpj) ::   zr1_wch    ! inverse of water column height [m-1]
       REAL(wp), DIMENSION(jpi,jpj,jpk) :: ztpot    ! potential temperature
       REAL(wp), DIMENSION(jpi,jpj) ::   zvar       ! temporary 2d variable
       REAL(wp), DIMENSION(jpi,jpj,4) :: zvar4      ! temporary 3d variable with 4 vertical levels
@@ -317,28 +317,14 @@ CONTAINS
  
          ENDIF
          !
-         ! --------------------------------------------- !
-         ! Inverse of water column height for upper 300m !
-         ! --------------------------------------------- !
-         IF( iom_use ('t300') .OR. iom_use ('s300') .OR. iom_use ('t300_pot') ) THEN
-            zzdep = 300.
-            IF( ln_linssh ) THEN
-               ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
-               zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
-            ELSE
-               zr1_wch(:,:) = MIN( ht(:,:), zzdep )
-            ENDIF
-            zr1_wch(:,:) = ssmask (:,:) / ( zr1_wch(:,:) + 1._wp -  ssmask (:,:) )
-         ENDIF
-
+         !
          ! ------------------------------------ !
          !  Average temperature of first 300 m  !
          ! ------------------------------------ !
          IF( iom_use ('t300') ) THEN
             zzdep = 300.
-            ! zvar(:,:) = 0._wp
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
-            CALL iom_put( 't300', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar, zr1_wch )
+            CALL iom_put( 't300', zvar * zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
          !
          ! ---------------------------------------------- !
@@ -346,9 +332,8 @@ CONTAINS
          ! ---------------------------------------------- !
          IF( iom_use ('t300_pot') ) THEN
             zzdep = 300.
-            zvar(:,:)  = 0._wp
-            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar )
-            CALL iom_put( 't300_pot', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
+            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar, zr1_wch )
+            CALL iom_put( 't300_pot', zvar * zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
          !
          ! ------------------------------------ !
@@ -356,9 +341,8 @@ CONTAINS
          ! ------------------------------------ !
          IF( iom_use ('s300') ) THEN
             zzdep = 300.
-            ! zvar(:,:) = 0._wp
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar )
-            CALL iom_put( 's300', zvar*zr1_wch )  ! vertically integrated salinity divided by depth
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar, zr1_wch )
+            CALL iom_put( 's300', zvar * zr1_wch )  ! vertically integrated salinity divided by depth
          ENDIF
          !
          ! ----------------------------- !
@@ -366,8 +350,7 @@ CONTAINS
          ! ----------------------------- !
          IF( iom_use ('hc300') ) THEN  
             zzdep = 300.
-            ! zvar(:,:) = 0._wp
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar, zr1_wch )
             CALL iom_put( 'hc300', rho0_rcp * zvar )  ! vertically integrated heat content (J/m2)
          ENDIF
          !
@@ -376,17 +359,8 @@ CONTAINS
          ! ---------------------------------------------- !
          IF( iom_use ('t700_pot') ) THEN
             zzdep = 700.
-            zvar(:,:)  = 0._wp
-            IF( ln_linssh ) THEN
-               ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
-               zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
-            ELSE
-               zr1_wch(:,:) = MIN( ht(:,:), zzdep )
-            ENDIF
-            zr1_wch(:,:) = ssmask (:,:) / ( zr1_wch(:,:) + 1._wp -  ssmask (:,:) )
-
-            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar )
-            CALL iom_put( 't700_pot', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
+            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar, zr1_wch )
+            CALL iom_put( 't700_pot', zvar * zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
          !
          ! ----------------------------- !
@@ -394,8 +368,7 @@ CONTAINS
          ! ----------------------------- !
          IF( iom_use ('hc700') ) THEN  
             zzdep = 700.
-            ! zvar(:,:) = 0._wp
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar, zr1_wch )
             CALL iom_put( 'hc700', rho0_rcp * zvar )  ! vertically integrated heat content (J/m2)
          ENDIF
          !
@@ -404,17 +377,8 @@ CONTAINS
          ! ---------------------------------------------- !
          IF( iom_use ('t2000_pot') ) THEN
             zzdep = 2000.
-            ! zvar(:,:) = 0._wp
-            IF( ln_linssh ) THEN
-               ! rjs000: this scenario has not been tested. Check that ht(:,:) is not null
-               zr1_wch(:,:) = MIN( ht(:,:) + ssh(:,:,Kmm), zzdep )
-            ELSE
-               zr1_wch(:,:) = MIN( ht(:,:), zzdep )
-            ENDIF
-            zr1_wch(:,:) = ssmask (:,:) / ( zr1_wch(:,:) + 1._wp -  ssmask (:,:) )
-
-            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar )
-            CALL iom_put( 't2000_pot', zvar*zr1_wch )  ! vertically integrated temperature divided by depth
+            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar, zr1_wch )
+            CALL iom_put( 't2000_pot', zvar * zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
          !
          ! ----------------------------- !
@@ -422,8 +386,7 @@ CONTAINS
          ! ----------------------------- !
          IF( iom_use ('hc2000') ) THEN  
             zzdep = 2000.
-            ! zvar(:,:) = 0._wp
-            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar, zr1_wch )
             CALL iom_put( 'hc2000', rho0_rcp * zvar )  ! vertically integrated heat content (J/m2)
          ENDIF
          !
@@ -431,7 +394,6 @@ CONTAINS
          !  oplayer4 variables !
          ! ------------------- !
          IF( iom_use('chcint') .OR. iom_use('pfscint') .OR. iom_use('phcint') .OR. iom_use('scint') ) THEN
-            ! zvar(:,:) = 0._wp
             IF( ln_teos10 ) THEN
                zname = 'chcint'
             ELSE
@@ -439,13 +401,13 @@ CONTAINS
             ENDIF
             IF( iom_use(zname) ) THEN
                zzdep = 303.0_wp * grav * rho0 * 1.0e-4_wp  ! depth of integration for oplayer4 variables (303 dbar) converted to pressure (m)
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,1) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,1), zr1_wch )
                zzdep = 707.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,2) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,2), zr1_wch )
                zzdep = 2025.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,3) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,3), zr1_wch )
                zzdep = 10000.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,4) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar4(:,:,4), zr1_wch )
                zvar4(:,:,4) = zvar4(:,:,4) - zvar4(:,:,3)  ! Integral between 2025 and bottom
                zvar4(:,:,3) = zvar4(:,:,3) - zvar4(:,:,2)  ! Integral between 707 and 2025 dbar
                zvar4(:,:,2) = zvar4(:,:,2) - zvar4(:,:,1)  ! Integral between 303 and 707 dbar
@@ -459,13 +421,13 @@ CONTAINS
             ENDIF
             IF( iom_use(zname) ) THEN
                zzdep = 303.0_wp * grav * rho0 * 1.0e-4_wp  ! depth of integration for oplayer4 variables (303 dbar) converted to pressure (m)
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,1) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,1), zr1_wch )
                zzdep = 707.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,2) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,2), zr1_wch )
                zzdep = 2025.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,3) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,3), zr1_wch )
                zzdep = 10000.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,4) )
+               CALL dia_hth_htc( Kmm, zzdep, ts(:,:,:,jp_sal,Kmm), zvar4(:,:,4), zr1_wch )
                zvar4(:,:,4) = zvar4(:,:,4) - zvar4(:,:,3)  ! Integral between 2025 and bottom
                zvar4(:,:,3) = zvar4(:,:,3) - zvar4(:,:,2)  ! Integral between 707 and 2025 dbar
                zvar4(:,:,2) = zvar4(:,:,2) - zvar4(:,:,1)  ! Integral between 303 and 707 dbar
@@ -474,13 +436,13 @@ CONTAINS
             
             IF( ln_teos10 .AND. iom_use('phcint') ) THEN
                zzdep = 303.0_wp * grav * rho0 * 1.0e-4_wp  ! depth of integration for oplayer4 variables (303 dbar) converted to pressure (m)
-               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,1) )
+               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,1), zr1_wch )
                zzdep = 707.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,2) )
+               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,2), zr1_wch )
                zzdep = 2025.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,3) )
+               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,3), zr1_wch )
                zzdep = 10000.0_wp * grav * rho0 * 1.0e-4_wp
-               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,4) )
+               CALL dia_hth_htc( Kmm, zzdep, ztpot, zvar4(:,:,4), zr1_wch )
                zvar4(:,:,4) = zvar4(:,:,4) - zvar4(:,:,3)  ! Integral between 2025 and bottom
                zvar4(:,:,3) = zvar4(:,:,3) - zvar4(:,:,2)  ! Integral between 707 and 2025 dbar
                zvar4(:,:,2) = zvar4(:,:,2) - zvar4(:,:,1)  ! Integral between 303 and 707 dbar
@@ -488,7 +450,7 @@ CONTAINS
             ENDIF
 
          ENDIF
-
+      ENDIF
       !
       IF( ln_timing )   CALL timing_stop('dia_hth')
       !
@@ -536,30 +498,36 @@ CONTAINS
    END SUBROUTINE dia_hth_dep
 
 
-   SUBROUTINE dia_hth_htc( Kmm, pdep, pt, phtc )
-      ! Integrate a tracer pt from the sea surface over a depth range of pdep.
+   SUBROUTINE dia_hth_htc( Kmm, pdep, pt, phtc, pthick )
+      ! Integrate a tracer pt from the sea surface over a depth range of pdep (when ln_linssh = FALSE)
+      ! or from the sea surface down to a depth of pdep (when ln_linssh = TRUE).
       !
       INTEGER , INTENT(in) ::   Kmm      ! ocean time level index
       REAL(wp), INTENT(in) ::   pdep     ! depth range of integration
-      REAL(dp), DIMENSION(jpi,jpj,jpk), INTENT(in)    ::   pt
-      REAL(wp), DIMENSION(jpi,jpj),     INTENT(inout) ::   phtc  
+      REAL(dp), DIMENSION(jpi,jpj,jpk), INTENT(in   ) :: pt
+      REAL(wp), DIMENSION(jpi,jpj),     INTENT(inout) :: phtc  
+      REAL(wp), DIMENSION(jpi,jpj),     INTENT(  out) :: pthick
       !
       INTEGER  ::   ji, jj, jk, ik
-      REAL(wp), DIMENSION(jpi,jpj) ::   zthick
       INTEGER , DIMENSION(jpi,jpj) ::   ilevel
+      REAL(wp) :: ztmp
 
 
       ! surface boundary condition
       
-      IF( .NOT. ln_linssh ) THEN   ;   zthick(:,:) = 0._wp          ;   phtc(:,:) = 0._wp                                   
-      ELSE                         ;   zthick(:,:) = ssh(:,:,Kmm)   ;   phtc(:,:) = pt(:,:,1) * ssh(:,:,Kmm) * tmask(:,:,1)   
+      IF( .NOT. ln_linssh ) THEN
+         pthick(:,:) = 0._wp
+         phtc(:,:) = 0._wp                                   
+      ELSE
+         pthick(:,:) = ssh(:,:,Kmm)
+         phtc(:,:) = pt(:,:,1) * ssh(:,:,Kmm) * tmask(:,:,1)   
       ENDIF
       !
       ilevel(:,:) = 1
       DO_3D( 1, 1, 1, 1, 1, jpkm1 )
          IF( ( gdepw(ji,jj,jk+1,Kmm) < pdep ) .AND. ( tmask(ji,jj,jk) == 1 ) ) THEN
              ilevel(ji,jj) = jk+1
-             zthick(ji,jj) = zthick(ji,jj) + e3t(ji,jj,jk,Kmm)
+            pthick(ji,jj) = pthick(ji,jj) + e3t(ji,jj,jk,Kmm)
              phtc  (ji,jj) = phtc  (ji,jj) + e3t(ji,jj,jk,Kmm) * pt(ji,jj,jk)
          ENDIF
       END_3D
@@ -567,9 +535,12 @@ CONTAINS
       DO_2D( 1, 1, 1, 1 )
          ik = ilevel(ji,jj)
          IF( tmask(ji,jj,ik) == 1 ) THEN
-            zthick(ji,jj) = MIN ( gdepw(ji,jj,ik+1,Kmm), pdep ) - zthick(ji,jj)   ! remaining thickness to reach dephw pdep
-            phtc(ji,jj)   = phtc(ji,jj) + pt(ji,jj,ik) * zthick(ji,jj)
+            ztmp = MIN ( gdepw(ji,jj,ik+1,Kmm), pdep ) - pthick(ji,jj)   ! remaining thickness to reach depth pdep
+            phtc(ji,jj)   = phtc(ji,jj) + pt(ji,jj,ik) * ztmp
+            pthick(ji,jj) = pthick(ji,jj) + ztmp   ! total thickness
          ENDIF
+         ! Store the inverse of the total water column height
+         pthick(ji,jj) = ssmask(ji,jj) / ( pthick(ji,jj) + 1._wp - ssmask(ji,jj) )
       END_2D
       !
    END SUBROUTINE dia_hth_htc
