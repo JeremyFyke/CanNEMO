@@ -111,6 +111,7 @@ CONTAINS
             &    iom_use( '20d'      ) .OR. iom_use( '26d'      ) .OR. iom_use( '28d'      )    .OR.  &    
             &    iom_use( '14d'      ) .OR. iom_use( '17d'      ) .OR. iom_use( 't300'     )    .OR. iom_use( 's300' ) .OR.  &    
             &    iom_use( '17d_pot'  ) .OR. iom_use( '20d_pot'  )                               .OR.  & 
+            &    iom_use( 'tAt200_pot').OR. iom_use( 'tAt200'   )                               .OR.  &
             &    iom_use( 't300_pot' ) .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' )   .OR.  & 
             &    iom_use( 'hc300'    ) .OR. iom_use( 'hc700'    ) .OR. iom_use( 'hc2000'   )    .OR.  &    
             &    iom_use( 'pycndep'  ) .OR. iom_use( 'tinv'     ) .OR. iom_use( 'depti'    )
@@ -250,6 +251,7 @@ CONTAINS
          ! ---------------------- !
          IF( ln_teos10 ) THEN        ! ! potential temperature (TEOS-10 case)
             IF(  iom_use( '17d_pot') .OR. iom_use( '20d_pot')  .OR.   &
+               & iom_use( 'tAt200_pot') .OR.                          &
                & iom_use( 't300_pot') .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' ) ) THEN 
                DO jk = 1, jpkm1
                   ztpot(:,:,jk) = eos_pt_from_ct( CASTSP(ts(:,:,jk,jp_tem,Kmm)), CASTSP(ts(:,:,jk,jp_sal,Kmm)) )
@@ -328,6 +330,25 @@ CONTAINS
             zr1_wch(:,:) = ssmask (:,:) / ( zr1_wch(:,:) + 1._wp -  ssmask (:,:) )
          ENDIF
 
+         ! --------------------------------------------- !
+         ! Temperature at 200m                           !
+         ! --------------------------------------------- !
+         IF( iom_use ('tAt200') ) THEN
+            zzdep = 200.
+            zvar(:,:) = 1.e+20_wp
+            CALL dia_hth_tem( Kmm, zzdep, ts(:,:,:,jp_tem,Kmm), zvar )
+            CALL iom_put( 'tAt200', zvar )
+         ENDIF
+         !
+         ! --------------------------------------------- !
+         ! Potential temperature at 200m                 !
+         ! --------------------------------------------- !
+         IF( iom_use ('tAt200_pot') ) THEN
+            zzdep = 200.
+            zvar(:,:) = 1.e+20_wp
+            CALL dia_hth_tem( Kmm, zzdep, ztpot(:,:,:), zvar )
+            CALL iom_put( 'tAt200_pot', zvar )
+         ENDIF
          ! ------------------------------------ !
          !  Average temperature of first 300 m  !
          ! ------------------------------------ !
@@ -472,6 +493,43 @@ CONTAINS
       !
    END SUBROUTINE dia_hth_dep
 
+   SUBROUTINE dia_hth_tem( Kmm, pdep, pt, ptemt )
+      !
+      ! Ocean temperature at pdept
+      !
+      INTEGER , INTENT(in) :: Kmm      ! ocean time level index
+      REAL(wp), INTENT(in) :: pdep     ! depth
+      REAL(dp), DIMENSION(jpi,jpj,jpk), INTENT(in)  :: pt       ! potential or conservative temperature
+      REAL(wp), DIMENSION(jpi,jpj),     INTENT(out) :: ptemt    ! interpolated temperature at pdep
+      !
+      INTEGER  :: ji, jj, jk, iid
+      REAL(wp) :: zztmp
+      INTEGER, DIMENSION(jpi,jpj)                   :: ikdep
+
+      ! ------------------------------------------- !
+      ! search vertical level shallower than pdep   !
+      ! ------------------------------------------- !
+      ikdep(:,:) = 1
+      DO_3D( 1, 1, 1, 1, 1, jpkm1 )
+         zztmp = gdept(ji,jj,jk,Kmm)
+         IF ( zztmp <= pdep )   ikdep(ji,jj) = jk
+      END_3D
+
+      ! ------------------- !
+      ! temperature at pdep !
+      ! ------------------- !
+      DO_2D( 1, 1, 1, 1 )
+         iid = ikdep(ji,jj)
+         !
+         ! linear interpolation of ptempt at zdep
+         zztmp =   pt(ji,jj,iid  )                                          &       ! linear interpolation
+            &  + ( pt(ji,jj,iid+1) - pt(ji,jj,iid) )                        &
+            &  * ( pdep                   - gdept(ji,jj,iid,Kmm) )          &
+            &  / ( gdept(ji,jj,iid+1,Kmm) - gdept(ji,jj,iid,Kmm) + (1 - tmask(ji,jj,iid+1)) )
+         ptemt(ji,jj) = zztmp *  tmask(ji,jj,iid+1) + (1 - tmask(ji,jj,iid+1)) * 1e20
+      END_2D
+      !
+   END SUBROUTINE dia_hth_tem
 
    SUBROUTINE dia_hth_htc( Kmm, pdep, pt, phtc )
       !
