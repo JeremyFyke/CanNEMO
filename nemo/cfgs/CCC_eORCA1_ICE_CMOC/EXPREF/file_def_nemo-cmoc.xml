@@ -62,7 +62,11 @@
         <file id="file33" name_suffix="_diad_T" description="additional CMOC diagnostics" >
 
           <!-- 3D fields here -->
-          <!-- <field field_ref="pH"       name="pH"   level="0" /> -->
+          <field field_ref="pH"       name="pH"        level="0" />
+	  <field field_ref="CO3"      name="CO3"       level="0" />
+          <field field_ref="CO3satA"  name="CO3satA"   level="0" />
+          <field field_ref="CO3satC"  name="CO3satC"   level="0" />
+          <field field_ref="O2sat"    name="O2sat"     level="0" />
           <!-- <field field_ref="CO3"     name="CO3"       level="0" /> -->
           <!-- <field field_ref="CO3sat"  name="CO3sat"    level="0" /> -->
           <!-- <field field_ref="HCO3"    name="HCO3"      level="0" /> -->
