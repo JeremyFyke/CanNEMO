@@ -525,8 +525,8 @@ CONTAINS
          zztmp =   pt(ji,jj,iid  )                                          &       ! linear interpolation
             &  + ( pt(ji,jj,iid+1) - pt(ji,jj,iid) )                        &
             &  * ( pdep                   - gdept(ji,jj,iid,Kmm) )          &
-            &  / ( gdept(ji,jj,iid+1,Kmm) - gdept(ji,jj,iid,Kmm) + (1 - tmask(ji,jj,iid+1)) )
-         ptemt(ji,jj) = zztmp *  tmask(ji,jj,iid+1) + (1 - tmask(ji,jj,iid+1)) * 1e20
+            &  / ( gdept(ji,jj,iid+1,Kmm) - gdept(ji,jj,iid,Kmm) + (1.0_wp - tmask(ji,jj,iid)) )
+         ptemt(ji,jj) = zztmp * tmask(ji,jj,iid) + (1.0_wp - tmask(ji,jj,iid)) * 1.e+20_wp
       END_2D
       !
    END SUBROUTINE dia_hth_tem
