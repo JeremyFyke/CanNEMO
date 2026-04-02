@@ -19,7 +19,7 @@ import time
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selYear, subproc
+from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -44,7 +44,7 @@ def bdy_remap(args: Namespace) -> int:
         outFile=args.outfile
 
     # get boundaries from meshfile
-    bN,bS=checkMeshFile(args.meshfile)
+    bN,bS=checkMeshFile(args.bdyFile)
     # extract boundaries
     if args.bdyFile is not None:
         # boundary from defined file
@@ -117,7 +117,7 @@ def bdy_remap(args: Namespace) -> int:
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 if int(args.his2cmor)==1:
-                    file=his2cmor(vV,yr,outFile.replace('YYYY',f'{yr:04}'),args)
+                    file=his2cmor(vV,yr,outFile.replace('YYYY',f'{yr:04}'),args,bN=bN+args.Xdeg,bS=bS-args.Xdeg)
                     fdates=f'{yr}'
                     sameFile=False
                 else:
@@ -125,7 +125,7 @@ def bdy_remap(args: Namespace) -> int:
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
-                    file=his2cmor(vV,year,outFile.replace('YYYY',f'{year:04}'),args)
+                    file=his2cmor(vV,year,outFile.replace('YYYY',f'{year:04}'),args,bN=bN+args.Xdeg,bS=bS-args.Xdeg)
                     fdates=f'{year}'
                     sameFile=False
                 else:
@@ -143,68 +143,28 @@ def bdy_remap(args: Namespace) -> int:
                     err=subproc(f"ncrcat -h {fstr} -O {outFile}.{vV}.concat.tmp.nc")
                 else:
                     err=subproc(f"ln -sf {file[0]} {outFile}.{vV}.concat.tmp.nc")
-                with xr.open_dataset(file[0]) as src:
-                    # find indices of region north and south of the boundary
-                    try:
-                        ilat=np.where(np.sum(np.logical_and(src['latitude']>=bS-args.Xdeg,src['latitude']<=bN+args.Xdeg),axis=1))[0]
-                        latLen=len(src['latitude'].isel(i=0))
-                    except:
-                        ilat=np.where(np.logical_and(src['latitude']>=bS-args.Xdeg,src['latitude']<=bN+args.Xdeg))[0]
-                        latLen=len(src['latitude'])
-                    if bW is not None and bE is not None:
-                        # get longitude limits as well
-                        sln=np.mod(src['longitude'],360.)
-                        if bE > bW:
-                            # use positive longitudes
-                            ilon=np.where(np.logical_and(sln>=bW-args.Xdeg,sln<=bE+args.Xdeg))[0]
-                        else:
-                            # use negative longitudes
-                            sln[sln>180]=sln[sln>180]-360.
-                            ilon=np.where(np.logical_and(sln>=bW-args.Xdeg,sln<=bE+args.Xdeg))[0]
-                    else:
-                        ilon=range(np.shape(src['longitude'])[1])
-                    
-                    if bW is not None and bE is not None:
-                        # create index arrays in x and y
-                        glt=src['latitude'].values; gln=np.mod(src['longitude'].values,360.)
-                        if bW > bE:
-                            gln[gln>180]=gln-360.
-                        y,x=np.shape(glt)
-                        Y=np.transpose(np.tile(range(y),(x,1)))
-                        X=np.tile(range(x),(y,1))
-                        # select only those values within the identified bounds
-                        Y=Y[np.nanmin(ilat):np.nanmax(ilat)+1,:] ; X=X[np.nanmin(ilat):np.nanmax(ilat)+1,:]
-                        glt=glt[np.nanmin(ilat):np.nanmax(ilat)+1,:] ; gln=gln[np.nanmin(ilat):np.nanmax(ilat)+1,:]
-                        Y=Y[:,np.nanmin(ilon):np.nanmax(ilon)+1]; X=X[:,np.nanmin(ilon):np.nanmax(ilon)+1]
-                        glt=glt[:,np.nanmin(ilon):np.nanmax(ilon)+1]; gln=gln[:,np.nanmin(ilon):np.nanmax(ilon)+1]
-                        # interpolate the indices to the boundary coordinates
-                        with xr.open_dataset(args.bdyFile) as grd:
-                            # get coordinates
-                            blt=grd['nav_lat'].values; bln=np.mod(grd['nav_lon'].values,360.)
-                            if bW > bE:
-                                bln[bln>180]=bln-360.
-                            # create interpolants
-                            yLin=LinearNDInterpolator(list(zip(gln.ravel(),glt.ravel())),Y.ravel())
-                            xLin=LinearNDInterpolator(list(zip(gln.ravel(),glt.ravel())),X.ravel())
-                            # interpolate to boundary coordinates
-                            Yint=yLin(bln,blt)
-                            Xint=xLin(bln,blt)
-                            # round down from smallest and up from largest
-                            ilat=[int(np.floor(np.nanmin(Yint))),int(np.ceil(np.nanmax(Yint)))]
-                            ilon=[int(np.floor(np.nanmin(Xint))),int(np.ceil(np.nanmax(Xint)))]
-                # add some extra latitude points if min and max the same, or only one point
-                if (np.nanmax(ilat)-np.nanmin(ilat)) <= 1:
-                    ilat=[np.nanmax([0,np.nanmin(ilat)-1]),np.nanmin([np.nanmax(ilat)+1,latLen])]
-                if bW is not None and bE is not None:
-                    err=subproc(f"ncks -h -d i,{np.nanmin(ilon)},{np.nanmax(ilon)} -d j,{np.nanmin(ilat)}.,{np.nanmax(ilat)}. {outFile}.{vV}.concat.tmp.nc -O {outFile}.{vV}.sliced.tmp.nc")
-                else:
-                    err=subproc(f"ncks -h -d j,{np.nanmin(ilat)}.,{np.nanmax(ilat)}. {outFile}.{vV}.concat.tmp.nc -O {outFile}.{vV}.sliced.tmp.nc")
+                # restrict to desired lat and lon bounds
+                if (bW is not None) or (bE is not None) or (bS is not None) or (bN is not None):
+                    if bW is None: bW=-180
+                    if bE is None: bE=180
+                    if bS is None: bS=-90
+                    if bN is None: bN=90
+                    if (bW > -180) or (bE < 180) or (bS > -90) or (bN < 90):
+                        selBox(max([bW-args.Xdeg,-180]), min([bE-args.Xdeg,180]), max([bS-args.Xdeg,-90]), min([bN+args.Xdeg,90]), f"{outFile}.{vV}.concat.tmp.nc", f"{outFile}.{vV}.sliced.tmp.nc")
 
                 # subsample file to only include desired years
                 selYear(mnY,mxY,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced2.tmp.nc")
+                # smooth inputs
+                if args.parent_name.lower()=='glorys':
+                  # Glorys is 1/12-deg resolutionl don't want to smooth too much
+                  smoothField(f"{outFile}.{vV}.sliced2.tmp.nc", f"{outFile}.{vV}.smoothed.tmp.nc",radius=0.1)
+                else:
+                  # smooth default 1 degree for other inputs [to be revisited??]
+                  smoothField(f"{outFile}.{vV}.sliced2.tmp.nc", f"{outFile}.{vV}.smoothed.tmp.nc")
                 
                 # fill any gaps in the sliced srcFile (two iterations)
-                fillMiss2(f"{outFile}.{vV}.sliced2.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
+                setMiss2nn(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
+                #setMiss2nn(f"{outFile}.{vV}.sliced2.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
 
                 # interpolate vertically (if not SSH)
                 if vV == 'zos':
@@ -275,6 +235,7 @@ def bdy_remap(args: Namespace) -> int:
 
     # remove sliced meshfiles and intermediate files
     err=subproc(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
+    err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
     cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc")
     for bdy in blist:
         err=subproc(f"rm -f bdy.{bdy}.nc")

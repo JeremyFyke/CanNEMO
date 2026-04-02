@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, changeCoords, checkMeshFile, cleanTmp, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript
+from remap_functions.remap_utils import addCoords, changeCoords, checkMeshFile, cleanTmp, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -52,7 +52,7 @@ def ic_remap(args: Namespace) -> None:
             varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
             # find all files that match format in Omon
             # identify file based on desired year
-            file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'))
+            file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_Omon_*.nc'))
         if file is not None:
             # extract desired year from file
             if len(file) > 1:
@@ -73,7 +73,9 @@ def ic_remap(args: Namespace) -> None:
             
             # fill any gaps in the sliced srcFile (two iterations)
             #fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
-            setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
+            smoothField(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc")
+            setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
+            #smoothField(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed2.tmp.nc")
 
             # remap to child grid
             remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.remapped.tmp.nc")
@@ -120,7 +122,7 @@ def rs_remap(args: Namespace) -> None:
     if os.path.islink("./nemors") or os.path.isdir("./nemors"):
       filePath=np.array(["./nemors"])
     else:
-      filePath=np.array(sorted(glob.glob(f'${RUNPATH}/mc_{args.runid}_*_nemors*')))
+      filePath=np.array(sorted(glob.glob(f'${args.parent_path}/mc_{args.runid}_*_nemors*')))
       if len(filePath) > 1:
           # do not want tiled files
           iP = np.array(['tiled' not in fP for fP in filePath])
@@ -157,13 +159,18 @@ def rs_remap(args: Namespace) -> None:
         for gV in geoVars:
             # add coordinates to each variable
             addCoords(gV,f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
+        err=subproc(f"cp {outFile.replace('TYPE',tT)}.atts.tmp.nc {outFile.replace('TYPE',tT)}.sclr.tmp.nc")
+        for sS in scalars:
+            # give scalars a dimension
+            err=subscript(f"ncap2 -s 'defdim(\"sclr\", 1); {sS}[sclr]={sS}' {outFile.replace('TYPE',tT)}.sclr.tmp.nc -O {outFile.replace('TYPE',tT)}.sclr.tmp.nc")
 
         # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
-        selBox(-180,180,np.nanmax([-90,bS-args.Xdeg]),np.nanmin([90,bN+args.Xdeg]),f"{outFile.replace('TYPE',tT)}.atts.tmp.nc",f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc")
+        selBox(-180,180,np.nanmax([-90,bS-args.Xdeg]),np.nanmin([90,bN+args.Xdeg]),f"{outFile.replace('TYPE',tT)}.sclr.tmp.nc",f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc")
         
         # fill any gaps in the sliced srcFile (two iterations)
         #fillMiss2(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
-        setMiss2nn(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
+        smoothField(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.smoothed.tmp.nc", radius=1.1)
+        setMiss2nn(f"{outFile.replace('TYPE',tT)}.smoothed.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
 
         # remap to child grid
         remap("grd.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc", f"{outFile.replace('TYPE',tT)}.remapped.tmp.nc")
@@ -179,10 +186,12 @@ def rs_remap(args: Namespace) -> None:
         #     getZ(args.meshfile,outFile)
         #     err=subproc(f"cdo -w --no_history intlevelx$(cdo -s showlevel {outFile}.onlyz.tmp.nc | tr ' ' ',') {outFile.replace('TYPE',tT)}.remapped.tmp.nc {outFile.replace('TYPE',tT)}.tmp.zmap.nc")
 
+        # remove scalar dimension
+        err=subproc(f"ncwa -a sclr {outFile.replace('TYPE',tT)}.remapped.tmp.nc -O {outFile.replace('TYPE',tT)}.nc")
         # add scalars back to file (they get dropped in cdo commands)
-        err=subproc(f"cp {outFile.replace('TYPE',tT)}.remapped.tmp.nc {outFile.replace('TYPE',tT)}.nc")
-        for sS in scalars:
-            err=subproc(f"ncks -h -v {sS} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}.nc")
+        #err=subproc(f"cp {outFile.replace('TYPE',tT)}.remapped.tmp.nc {outFile.replace('TYPE',tT)}.nc")
+        #for sS in scalars:
+        #    err=subproc(f"ncks -h -v {sS} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}.nc")
 
         if tT == 'restart' and int(args.flip_vel)==1:
             fixVelocities(f"{outFile.replace('TYPE',tT)}.nc",f"{outFile.replace('TYPE',tT)}.nc.velflip.nc")
