@@ -218,24 +218,27 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
     with xr.open_dataset(meshFile) as ds0:   
         # find the coordinate variables
         foundLon=False ; foundLat=False
-        for vlon in ['longitude','nav_lon','Longitude','Lon','x']:
-            try:
-                vlon2=ds0[vlon].values
-                if np.logical_and(np.nanmin(vlon2) >= -180,np.nanmax(vlon2)<=360):
-                    lon=vlon
-                    foundLon=True
-                    break
-            except:
-                pass
-        for vlat in ['latitude','nav_lat','Latitude','Lat','y']:
-            try:
-                vlat2=ds0[vlat].values
-                if np.logical_and(np.nanmin(vlat2) >= -90,np.nanmax(vlat2)<=90):
-                  lat=vlat
-                  foundLat=True
-                  break
-            except:
-                pass
+        for vlon in ['longitude','nav_lon','Longitude','Lon','x','gphit']:
+            if vlon in ds0.keys():
+                try:
+                    vlon2=ds0[vlon].values
+                    if np.logical_and(np.nanmin(vlon2) >= -180,np.nanmax(vlon2)<=360):
+                        lon=vlon
+                        foundLon=True
+                        break
+                except:
+                    pass
+        if foundLon:
+            for vlat in ['latitude','nav_lat','Latitude','Lat','y','glamt']:
+                if vlat in ds0.keys():
+                    try:
+                        vlat2=ds0[vlat].values
+                        if np.logical_and(np.nanmin(vlat2) >= -90,np.nanmax(vlat2)<=90):
+                          lat=vlat
+                          foundLat=True
+                          break
+                    except:
+                        pass
         # Doesn't work with all files, so instead search explicitly...
         #for vV in ds0.keys():
         #    if not foundLon and (vV=='x' or ('lon' in vV.lower() and 'bound' not in vV.lower() and 'bnd' not in vV.lower())):
@@ -249,6 +252,8 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
         # Exit with error if not found
         if not foundLon or not foundLat:
             sys.exit(f"Could not find coordinates in {ds0.keys()}")
+        else:
+            print(f"Found:\n  lon <- {lon}\n  lat <- {lat}")
 
         # get size of coordinate variables
         try:
