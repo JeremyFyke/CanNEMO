@@ -118,6 +118,11 @@
           <!-- <field field_ref=""             name="vsf"           level="1" /> --> <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
           <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (but could be done with XIOS) -->
           <!-- <field field_ref=""             name="mfo"           level="2" /> --> <!-- (Omon*) in diag (but could be done with XIOS) -->
+          <!-- <field field_ref="absscint" name="absscint"     level="1" /> --> <!-- (Omon) -->
+          <field field_ref="chcint"   name="chcint"       level="1" /> <!-- (Omon) -->
+          <field field_ref="pfscint"  name="pfscint"      level="1" /> <!-- (Omon) -->
+          <field field_ref="phcint"   name="phcint"       level="1" /> <!-- (Omon) -->
+          <!-- <field field_ref="scint"    name="scint"        level="1" /> --> <!-- (Omon) -->
         </file>
 
         <file id="file16" name_suffix="_grid_U_ar6" description="ocean U grid variables">
@@ -167,14 +172,6 @@
 
         <file id="file42" name_suffix="_strait_oce" description="transport variables through straits" >
           <!-- <field field_ref="masstr_strait"    name="mfo"         level="1" /> --> <!-- (Omon)  maskMFO_* does not exist in field_def_neo-oce -->
-        </file>
-
-        <file id="file44" name_suffix="_oplayer4" description="Hydrostatic Pressure Layers variables" >
-          <!-- <field field_ref="absscint" name="absscint"     level="1" /> --> <!-- (Omon) -->
-          <field field_ref="chcint"   name="chcint"       level="1" /> <!-- (Omon) -->
-          <field field_ref="pfscint"  name="pfscint"      level="1" /> <!-- (Omon) -->
-          <field field_ref="phcint"   name="phcint"       level="1" /> <!-- (Omon) -->
-          <!-- <field field_ref="scint"    name="scint"        level="1" /> --> <!-- (Omon) -->
         </file>
 
       </file_group>
