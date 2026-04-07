@@ -205,6 +205,12 @@
             <field field_ref="qsr3d"         name="rsdo"            level="3" /> <!-- (Oday*) -->
             <field field_ref="mldkz5"        name="omldamax"        level="9" operation="maximum" /> <!-- Not in CMIP7 -->
         </file>
+        <file id="file27" name_suffix="_grid_U" description="ocean U grid variables">
+          <field field_ref="ssu"             name="uos"          level="1" /> <!-- (Oday*) -->
+        </file>
+        <file id="file28" name_suffix="_grid_V" description="ocean V grid variables">
+          <field field_ref="ssv"             name="vos"          level="1" /> <!-- (Oday*) -->
+        </file>
       </file_group>
 
       <file_group id="1y"  output_freq="1y"  enabled=".TRUE."> <!-- real yearly files -->
