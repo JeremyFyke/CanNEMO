@@ -63,7 +63,7 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
         else:
             varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'{args.mor}/{vV}/gn/v20190429/')
             # find all files that match format
-            fPattern=os.path.join(varPath,f'{vV}_{args.mor}_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc')
+            fPattern=os.path.join(varPath,f'{vV}_{args.mor}_*.nc')
 
         # identify file based on desired year
         for year in years:
@@ -150,7 +150,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             omip=False
             varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'{args.mor}/{vV}/gn/v20190429/')
             # find all files that match format
-            fPattern=os.path.join(varPath,f'{vV}_{args.mor}_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc')
+            fPattern=os.path.join(varPath,f'{vV}_{args.mor}_*.nc')
 
             # identify file based on desired year
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
@@ -227,7 +227,7 @@ def sos_remap(args: Namespace) -> None:
     vV='so'
     varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
     # find all files that match format
-    fPattern=os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc')
+    fPattern=os.path.join(varPath,f'{vV}_Omon_*.nc')
 
     # identify file based on desired year
     for year in years:
