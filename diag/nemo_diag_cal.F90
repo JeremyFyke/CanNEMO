@@ -261,31 +261,16 @@ CONTAINS
       IF (MAXVAL(ierr) /=0) THEN
          STOP 'Memory allocation error in msftbarot_cmip6'
       ENDIF
-      !!---------------------------------------------------------
-      !! uzint = vertical integal of u from free srface to bottom
-      !!--------------------------------------------------------- 
+      !!--------------------------------------------
+      !! meridional integral of u_masstr_vint (kg/s)
+      !!--------------------------------------------
+      ! northward cumulative sum of u_masstr_vint along j-direction
       DO l=1,lm
-         DO j=1,jmt
-            DO i=1,imt
-               uzint(i,j) = 0. 
-               msftbarot(i,j,l) = 0.
-               ztmp = 0. 
-               DO k=1,km
-                 if (umask(i,j,k).eq.0) cycle
-                 ztmp = ztmp+u(i,j,k,l)*e3u(i,j,k,l)*umask(i,j,k)
-               ENDDO
-               if (ztmp.eq.0.) cycle
-               uzint(i,j) = ztmp + ssh(i,j,l)*u(i,j,1,l)*umask(i,j,1)
+         DO i=1,imt
+            DO j=2,jmt
+               msftbarot(i,j,l) = msftbarot(i,j-1,l)-u_masstr_vint(i,j,l)*umask(i,j,1)
             ENDDO
          ENDDO
-      !!-----------------------------------------
-      !! meridional integal of uzint * e2u * rho0
-      !!-----------------------------------------
-         DO i=1,imt
-            DO j=2,jmt 
-               msftbarot(i,j,l) = (msftbarot(i,j-1,l)-uzint(i,j)*e2u(i,j)*rho0)
-            ENDDO
-         ENDDO 
       ENDDO
 
    END SUBROUTINE cmip6_msftbarot

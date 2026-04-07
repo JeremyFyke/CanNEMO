@@ -61,6 +61,7 @@
 	      <field field_ref="e3u"         name="e3u"      level="0" /> <!-- only rtd -->
 	      <!-- field field_ref="aeiu_2d"     name="aeiu2d"   level="0" -->
           <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="0" operation="once" />
+          <field field_ref="u_masstr_vint"    name="u_masstr_vint" level="1"  /> <!-- (SImon*) needed by diag for msftbarot -->
           <!-- <field field_ref="xatrp"            name="xatrp"         level="2"  /> <!-- (SImon*) <!-- Used for siareaacrossline in diag -->
           <!-- <field field_ref="xmtrpice"         name="xmtrpice"      level="2"  /> <!-- (SImon*) <!-- Used for simassacrossline in diag (i-direction not needed)-->
           <!-- <field field_ref="xmtrpsnw"         name="xmtrpsnw"      level="2"  /> <!-- (SImon*) <!-- Used for snmassacrossline in diag (i-direction not needed)-->
@@ -114,7 +115,7 @@
           <!-- <field field_ref=""             name="evs"           level="1" />  <!--(Omon*)  not avaialble in NEMO4(need to code it?) -->
           <field field_ref="sfdsi"             name="sfdsi"         level="1" />
           <!-- <field field_ref=""             name="vsf"           level="1" />  <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
-          <!-- <field field_ref=""             name="msftbarot"     level="1" />  --> <!-- (Omon*) in diag (but could be done with XIOS) -->
+          <!-- <field field_ref=""             name="msftbarot"     level="1" />  --> <!-- (Omon*) in diag (cannot be done with XIOS when land processors are masked ) -->
           <!-- <field field_ref=""             name="mfo"           level="2" />  --> <!-- (Omon*) in diag (but could be done with XIOS) -->
         </file>
 
