@@ -230,7 +230,7 @@ CONTAINS
          CALL iom_set_axis_attr(  "depthv", paxis = gdept_1d )
          CALL iom_set_axis_attr(  "depthw", paxis = gdepw_1d )
           CALL iom_set_axis_attr(  "depthf", paxis = gdept_1d )
-         zopl4(:) = (/0.0, 30.3, 70.7, 202.5/)
+         zopl4(:) = (/15.0, 50.0, 136.0, 1000.0/)
          CALL iom_set_axis_attr(  "oplayer4", paxis = zopl4 )
 
           ! ABL
