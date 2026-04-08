@@ -698,16 +698,22 @@ that are available in the tidal-forcing implementation (see
     <field id="utbl"         long_name="zonal current in the Losh tbl"     unit="m/s" />
 
     <!-- variables available with diaar5 -->
-    <field id="u_masstr"      long_name="Ocean Mass X Transport"                                          standard_name="ocean_mass_x_transport"                         unit="kg/s"   grid_ref="grid_U_3D" />
-    <field id="u_masstr_vint" long_name="vertical integral of ocean eulerian mass transport along i-axis" standard_name="vertical_integral_of_ocean_mass_x_transport"    unit="kg/s"   grid_ref="grid_U_2D_inner" />
-    <field id="u_heattr"      long_name="ocean eulerian heat transport along i-axis"                      standard_name="ocean_heat_x_transport"                         unit="W"      grid_ref="grid_U_2D_inner" />
-    <field id="u_salttr"      long_name="ocean eulerian salt transport along i-axis"                      standard_name="ocean_salt_x_transport"                         unit="1e-3*kg/s" grid_ref="grid_U_2D_inner" />
-    <field id="uadv_heattr"   long_name="ocean advective heat transport along i-axis"                     standard_name="advectice_ocean_heat_x_transport"               unit="W"                         />
-    <field id="uadv_salttr"   long_name="ocean advective salt transport along i-axis"                     standard_name="advectice_ocean_salt_x_transport"               unit="1e-3*kg/s"                 />
-    <field id="udiff_heattr"  long_name="ocean diffusion heat transport along i-axis"                     standard_name="ocean_heat_x_transport_due_to_diffusion"        unit="W"                         />
-    <field id="udiff_salttr"  long_name="ocean diffusion salt transport along i-axis"                     standard_name="ocean_salt_x_transport_due_to_diffusion"        unit="1e-3*kg/s"                 />
-    <field id="uad_heattr"    long_name="ocean advective and diffusive heat transport along i-axis"       standard_name="ocean_heat_x_transport"                         unit="W" > uadv_heattr + udiff_heattr </field>
-    <field id="uad_salttr"    long_name="ocean advective and diffusive salt transport along i-axis"       standard_name="ocean_salt_x_transport"                         unit="W" > uadv_salttr + udiff_salttr </field>
+    <field id="u_masstr"        long_name="Ocean Mass X Transport"                                            standard_name="ocean_mass_x_transport"                      unit="kg/s" grid_ref="grid_U_3D" />
+    <field id="u_masstr_vint"   long_name="vertical integral of ocean eulerian mass transport along i-axis"   standard_name="vertical_integral_of_ocean_mass_x_transport" unit="kg/s" grid_ref="grid_U_2D_inner" />
+    <field id="u_heattr"        long_name="ocean eulerian heat transport along i-axis"                        standard_name="ocean_heat_x_transport"                      unit="W"    grid_ref="grid_U_2D_inner" />
+    <field id="u_salttr"        long_name="ocean eulerian salt transport along i-axis"                        standard_name="ocean_salt_x_transport"                      unit="kg/s" grid_ref="grid_U_2D_inner" />
+    <field id="uadv_heattr"     long_name="vertically integrated ocean advective heat transport along i-axis" standard_name="advective_ocean_heat_x_transport"            unit="W"                         />
+    <field id="uadv_salttr"     long_name="vertically integrated ocean advective salt transport along i-axis" standard_name="advective_ocean_salt_x_transport"            unit="kg/s"                      />
+    <field id="udiff_heattr"    long_name="vertically integrated ocean diffusion heat transport along i-axis" standard_name="ocean_heat_x_transport_due_to_diffusion"     unit="W"                         />
+    <field id="udiff_salttr"    long_name="vertically integrated ocean diffusion salt transport along i-axis" standard_name="ocean_salt_x_transport_due_to_diffusion"     unit="kg/s"                      />
+    <field id="uadv_heattr_3d"  long_name="ocean advective heat transport along i-axis"                       standard_name="advective_ocean_heat_x_transport"            unit="W"    grid_ref="grid_U_3D" />
+    <field id="uadv_salttr_3d"  long_name="ocean advective salt transport along i-axis"                       standard_name="advective_ocean_salt_x_transport"            unit="kg/s" grid_ref="grid_U_3D" />
+    <field id="udiff_heattr_3d" long_name="ocean diffusion heat transport along i-axis"                       standard_name="ocean_heat_x_transport_due_to_diffusion"     unit="W"    grid_ref="grid_U_3D" />
+    <field id="udiff_salttr_3d" long_name="ocean diffusion salt transport along i-axis"                       standard_name="ocean_salt_x_transport_due_to_diffusion"     unit="kg/s" grid_ref="grid_U_3D" />
+    <field id="hfxint"          long_name="Vertically Integrated Ocean Heat X Transport"                      standard_name="ocean_heat_x_transport"                      unit="W"                         > uadv_heattr    + udiff_heattr    </field>
+    <field id="sfxint"          long_name="Vertically Integrated Ocean Salt X Transport"                      standard_name="ocean_salt_x_transport"                      unit="kg/s"                      > uadv_salttr    + udiff_salttr    </field>
+    <field id="hfx"             long_name="3D Ocean Heat X Transport"                                         standard_name="ocean_heat_x_transport"                      unit="W"    grid_ref="grid_U_3D" > uadv_heattr_3d + udiff_heattr_3d </field>
+    <field id="sfx"             long_name="3D Ocean Salt X Transport"                                         standard_name="ocean_salt_x_transport"                      unit="kg/s" grid_ref="grid_U_3D" > uadv_salttr_3d + udiff_salttr_3d </field>
   </field_group>
 
   <!-- V grid -->
@@ -770,15 +776,21 @@ that are available in the tidal-forcing implementation (see
     <field id="vtbl"         long_name="meridional current in the Losh tbl"   unit="m/s" />
 
     <!-- variables available with diaar5 -->
-    <field id="v_masstr"      long_name="ocean eulerian mass transport along j-axis"    standard_name="ocean_mass_y_transport"                          unit="kg/s" grid_ref="grid_V_3D" />
-    <field id="v_heattr"      long_name="ocean eulerian heat transport along j-axis"    standard_name="ocean_heat_y_transport"                          unit="W"          grid_ref="grid_V_2D_inner" />
-    <field id="v_salttr"      long_name="ocean eulerian salt transport along i-axis"    standard_name="ocean_salt_y_transport"                          unit="1e-3*kg/s"  grid_ref="grid_V_2D_inner" />
-    <field id="vadv_heattr"   long_name="ocean advective heat transport along j-axis"   standard_name="advectice_ocean_heat_y_transport"                unit="W"                         />
-    <field id="vadv_salttr"   long_name="ocean advective salt transport along j-axis"   standard_name="advectice_ocean_salt_y_transport"                unit="1e-3*kg/s"                 />
-    <field id="vdiff_heattr"  long_name="ocean diffusion heat transport along j-axis"   standard_name="ocean_heat_y_transport_due_to_diffusion"         unit="W"                         />
-    <field id="vdiff_salttr"  long_name="ocean diffusion salt transport along j-axis"   standard_name="ocean_salt_y_transport_due_to_diffusion"         unit="1e-3*kg/s"                 />
-    <field id="vad_heattr"    long_name="ocean advective and diffusive heat transport along j-axis"       standard_name="ocean_heat_y_transport"                         unit="W" > vadv_heattr + vdiff_heattr </field>
-    <field id="vad_salttr"    long_name="ocean advective and diffusive salt transport along j-axis"       standard_name="ocean_salt_y_transport"                         unit="W" > vadv_salttr + vdiff_salttr </field>
+    <field id="v_masstr"        long_name="ocean eulerian mass transport along j-axis"                        standard_name="ocean_mass_y_transport"                  unit="kg/s" grid_ref="grid_V_3D" />
+    <field id="v_heattr"        long_name="ocean eulerian heat transport along j-axis"                        standard_name="ocean_heat_y_transport"                  unit="W"    grid_ref="grid_V_2D_inner" />
+    <field id="v_salttr"        long_name="ocean eulerian salt transport along j-axis"                        standard_name="ocean_salt_y_transport"                  unit="kg/s" grid_ref="grid_V_2D_inner" />
+    <field id="vadv_heattr"     long_name="vertically integrated ocean advective heat transport along j-axis" standard_name="advective_ocean_heat_y_transport"        unit="W"                         />
+    <field id="vadv_salttr"     long_name="vertically integrated ocean advective salt transport along j-axis" standard_name="advective_ocean_salt_y_transport"        unit="kg/s"                      />
+    <field id="vdiff_heattr"    long_name="vertically integrated ocean diffusion heat transport along j-axis" standard_name="ocean_heat_y_transport_due_to_diffusion" unit="W"                         />
+    <field id="vdiff_salttr"    long_name="vertically integrated ocean diffusion salt transport along j-axis" standard_name="ocean_salt_y_transport_due_to_diffusion" unit="kg/s"                      />
+    <field id="vadv_heattr_3d"  long_name="ocean advective heat transport along j-axis"                       standard_name="advective_ocean_heat_y_transport"        unit="W"    grid_ref="grid_V_3D" />
+    <field id="vadv_salttr_3d"  long_name="ocean advective salt transport along j-axis"                       standard_name="advective_ocean_salt_y_transport"        unit="kg/s" grid_ref="grid_V_3D" />
+    <field id="vdiff_heattr_3d" long_name="ocean diffusion heat transport along j-axis"                       standard_name="ocean_heat_y_transport_due_to_diffusion" unit="W"    grid_ref="grid_V_3D" />
+    <field id="vdiff_salttr_3d" long_name="ocean diffusion salt transport along j-axis"                       standard_name="ocean_salt_y_transport_due_to_diffusion" unit="kg/s" grid_ref="grid_V_3D" />
+    <field id="hfyint"          long_name="Vertically Integrated Ocean Heat Y Transport"                      standard_name="ocean_heat_y_transport"                  unit="W"                         > vadv_heattr    + vdiff_heattr    </field>
+    <field id="sfyint"          long_name="Vertically Integrated Ocean Salt Y Transport"                      standard_name="ocean_salt_y_transport"                  unit="kg/s"                      > vadv_salttr    + vdiff_salttr    </field>
+    <field id="hfy"             long_name="3D Ocean Heat Y Transport"                                         standard_name="ocean_heat_y_transport"                  unit="W"    grid_ref="grid_V_3D" > vadv_heattr_3d + vdiff_heattr_3d </field>
+    <field id="sfy"             long_name="3D Ocean Salt Y Transport"                                         standard_name="ocean_salt_y_transport"                  unit="kg/s" grid_ref="grid_V_3D" > vadv_salttr_3d + vdiff_salttr_3d </field>
   </field_group>
 
   <!-- W grid -->

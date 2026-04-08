@@ -406,11 +406,24 @@ CONTAINS
       END_3D
 
       IF( cptr == 'adv' ) THEN
-         IF( ktra == jp_tem ) CALL iom_put( 'uadv_heattr' , rho0_rcp * z2d(:,:) )  ! advective heat transport in i-direction
-         IF( ktra == jp_sal ) CALL iom_put( 'uadv_salttr' , rho0     * z2d(:,:) )  ! advective salt transport in i-direction
+         ! Note, these advective transports include EIV and MLE effects (see traadv.F90)
+         IF( ktra == jp_tem ) THEN
+            CALL iom_put( 'uadv_heattr'    , rho0_rcp * z2d(:,:) )      ! advective heat transport in i-direction, vertically integrated
+            CALL iom_put( 'uadv_heattr_3d' , rho0_rcp * puflx(:,:,:) )  ! advective heat transport in i-direction, 3d
+         ENDIF
+         IF( ktra == jp_sal ) THEN
+            CALL iom_put( 'uadv_salttr'    , rho0 * 1.0e-3_wp * z2d(:,:) )      ! advective salt transport in i-direction, vertically integrated
+            CALL iom_put( 'uadv_salttr_3d' , rho0 * 1.0e-3_wp * puflx(:,:,:) )  ! advective salt transport in i-direction, 3d
+         ENDIF
       ELSE IF( cptr == 'ldf' ) THEN
-         IF( ktra == jp_tem ) CALL iom_put( 'udiff_heattr' , rho0_rcp * z2d(:,:) ) ! diffusive heat transport in i-direction
-         IF( ktra == jp_sal ) CALL iom_put( 'udiff_salttr' , rho0     * z2d(:,:) ) ! diffusive salt transport in i-direction
+         IF( ktra == jp_tem ) THEN
+            CALL iom_put( 'udiff_heattr'    , rho0_rcp * z2d(:,:) )     ! diffusive heat transport in i-direction, vertically integrated
+            CALL iom_put( 'udiff_heattr_3d' , rho0_rcp * puflx(:,:,:) ) ! diffusive heat transport in i-direction, 3d
+         ENDIF
+         IF( ktra == jp_sal ) THEN
+            CALL iom_put( 'udiff_salttr'    , rho0 * 1.0e-3_wp * z2d(:,:) )     ! diffusive salt transport in i-direction, vertically integrated
+            CALL iom_put( 'udiff_salttr_3d' , rho0 * 1.0e-3_wp * puflx(:,:,:) ) ! diffusive salt transport in i-direction, 3d
+         ENDIF
       ENDIF
       !
       z2d(:,:) = pvflx(:,:,1)
@@ -419,11 +432,24 @@ CONTAINS
       END_3D
 
       IF( cptr == 'adv' ) THEN
-         IF( ktra == jp_tem ) CALL iom_put( 'vadv_heattr' , rho0_rcp * z2d(:,:) )  ! advective heat transport in j-direction
-         IF( ktra == jp_sal ) CALL iom_put( 'vadv_salttr' , rho0     * z2d(:,:) )  ! advective salt transport in j-direction
+         ! Note, these advective transports include EIV and MLE effects (see traadv.F90)
+         IF( ktra == jp_tem ) THEN
+            CALL iom_put( 'vadv_heattr'    , rho0_rcp * z2d(:,:) )      ! advective heat transport in j-direction, vertically integrated
+            CALL iom_put( 'vadv_heattr_3d' , rho0_rcp * pvflx(:,:,:) )  ! advective heat transport in j-direction, 3d
+         ENDIF
+         IF( ktra == jp_sal ) THEN
+            CALL iom_put( 'vadv_salttr'    , rho0 * 1.0e-3_wp * z2d(:,:) )      ! advective salt transport in j-direction, vertically integrated
+            CALL iom_put( 'vadv_salttr_3d' , rho0 * 1.0e-3_wp * pvflx(:,:,:) )  ! advective salt transport in j-direction, 3d
+         ENDIF
       ELSE IF( cptr == 'ldf' ) THEN
-         IF( ktra == jp_tem ) CALL iom_put( 'vdiff_heattr' , rho0_rcp * z2d(:,:) ) ! diffusive heat transport in j-direction
-         IF( ktra == jp_sal ) CALL iom_put( 'vdiff_salttr' , rho0     * z2d(:,:) ) ! diffusive salt transport in j-direction
+         IF( ktra == jp_tem ) THEN
+            CALL iom_put( 'vdiff_heattr'    , rho0_rcp * z2d(:,:) )     ! diffusive heat transport in j-direction, vertically integrated
+            CALL iom_put( 'vdiff_heattr_3d' , rho0_rcp * pvflx(:,:,:) ) ! diffusive heat transport in j-direction, 3d
+         ENDIF
+         IF( ktra == jp_sal ) THEN
+            CALL iom_put( 'vdiff_salttr'    , rho0 * 1.0e-3_wp * z2d(:,:) )     ! diffusive salt transport in j-direction, vertically integrated
+            CALL iom_put( 'vdiff_salttr_3d' , rho0 * 1.0e-3_wp * pvflx(:,:,:) ) ! diffusive salt transport in j-direction, 3d
+         ENDIF
       ENDIF
 
    END SUBROUTINE dia_ar5_hst

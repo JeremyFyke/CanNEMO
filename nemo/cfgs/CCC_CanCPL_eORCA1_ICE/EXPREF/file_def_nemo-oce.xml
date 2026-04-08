@@ -63,12 +63,14 @@
           <!-- <field field_ref="xatrp"            name="xatrp"         level="2" /> --> <!-- (SImon*) Used for siareaacrossline in diag -->
           <!-- <field field_ref="xmtrpice"         name="xmtrpice"      level="2" /> --> <!-- (SImon*) Used for simassacrossline in diag (i-direction not needed)-->
           <!-- <field field_ref="xmtrpsnw"         name="xmtrpsnw"      level="2" /> --> <!-- (SImon*) Used for snmassacrossline in diag (i-direction not needed)-->
-          <field field_ref="uadv_heattr"  name="hfxint_adv"   level="1" /> <!-- (Omon*) -->
-          <field field_ref="udiff_heattr" name="hfxint_diff"  level="1" /> <!-- (Omon*) -->
-          <field field_ref="uad_heattr"   name="hfxint"       level="1" /> <!-- (Omon*) -->
-          <field field_ref="uadv_salttr"  name="sfxint_adv"   level="1" /> <!-- (Omon*) -->
-          <field field_ref="udiff_salttr" name="sfxint_diff"  level="1" /> <!-- (Omon*) -->
-          <field field_ref="uad_salttr"   name="sfxint"       level="1" /> <!-- (Omon*) -->
+          <field field_ref="uadv_heattr"  name="hfxint_adv"   level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="udiff_heattr" name="hfxint_diff"  level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="uadv_salttr"  name="sfxint_adv"   level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="udiff_salttr" name="sfxint_diff"  level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="hfxint"       name="hfxint"       level="1" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and hfx. Change to 9 later. -->
+          <field field_ref="sfxint"       name="sfxint"       level="1" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and sfx. Change to 9 later. -->
+          <field field_ref="hfx"          name="hfx"          level="1" /> <!-- (Omon*) -->
+          <field field_ref="sfx"          name="sfx"          level="1" /> <!-- (Omon*) -->
         </file>
 
         <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
@@ -81,12 +83,14 @@
           <field field_ref="yatrp"            name="yatrp"         level="2"  /> <!-- (SImon*) Used for siareaacrossline in diag -->
           <field field_ref="ymtrpice"         name="ymtrpice"      level="2"  /> <!-- (SImon*) Used for simassacrossline in diag -->
           <field field_ref="ymtrpsnw"         name="ymtrpsnw"      level="2"  /> <!-- (SImon*) Used for snmassacrossline in diag -->
-          <field field_ref="vadv_heattr"  name="hfyint_adv"   level="1" /> <!-- (Omon*) -->
-          <field field_ref="vdiff_heattr" name="hfyint_diff"  level="1" /> <!-- (Omon*) -->
-          <field field_ref="vad_heattr"   name="hfyint"       level="1" /> <!-- (Omon*) -->
-          <field field_ref="vadv_salttr"  name="sfyint_adv"   level="1" /> <!-- (Omon*) -->
-          <field field_ref="vdiff_salttr" name="sfyint_diff"  level="1" /> <!-- (Omon*) -->
-          <field field_ref="vad_salttr"   name="sfyint"       level="1" /> <!-- (Omon*) -->
+          <field field_ref="vadv_heattr"  name="hfyint_adv"   level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="vdiff_heattr" name="hfyint_diff"  level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="vadv_salttr"  name="sfyint_adv"   level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="vdiff_salttr" name="sfyint_diff"  level="1" /> <!-- (Omon*) Not in CMIP7. Change to 9 later -->
+          <field field_ref="hfyint"       name="hfyint"       level="1" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and hfy. Change to 9 later. -->
+          <field field_ref="sfyint"       name="sfyint"       level="1" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and sfy. Change to 9 later. -->
+          <field field_ref="hfy"          name="hfy"          level="1" /> <!-- (Omon*) -->
+          <field field_ref="sfy"          name="sfy"          level="1" /> <!-- (Omon*) -->
         </file>
 
         <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
@@ -219,9 +223,13 @@
         </file>
         <file id="file27" name_suffix="_grid_U" description="ocean U grid variables">
           <field field_ref="ssu"             name="uos"          level="1" /> <!-- (Oday*) -->
+          <field field_ref="hfxint"          name="hfxint"       level="1" /> <!-- (Oday*) -->
+          <field field_ref="sfxint"          name="sfxint"       level="9" /> <!-- (Oday*) not in CMIP7 -->
         </file>
         <file id="file28" name_suffix="_grid_V" description="ocean V grid variables">
           <field field_ref="ssv"             name="vos"          level="1" /> <!-- (Oday*) -->
+          <field field_ref="hfyint"          name="hfyint"       level="1" /> <!-- (Oday*) -->
+          <field field_ref="sfyint"          name="sfyint"       level="9" /> <!-- (Oday*) not in CMIP7 -->
         </file>
       </file_group>
 
