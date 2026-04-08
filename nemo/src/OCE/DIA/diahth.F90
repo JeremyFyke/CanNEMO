@@ -267,35 +267,30 @@ CONTAINS
          ! potential or conservative depending on ln_teos10
          IF( iom_use ('20d') ) THEN  ! depth of the 20 isotherm
             ztem2 = 20.
-            ! zvar(:,:) = 0._wp
             CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
             CALL iom_put( '20d', zvar )
          ENDIF
          !
          IF( iom_use ('26d') ) THEN  ! depth of the 26 isotherm
             ztem2 = 26.
-            ! zvar(:,:) = 0._wp
             CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
             CALL iom_put( '26d', zvar )
          ENDIF
          !
          IF( iom_use ('28d') ) THEN  ! depth of the 28 isotherm
             ztem2 = 28.
-            ! zvar(:,:) = 0._wp
             CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
             CALL iom_put( '28d', zvar )
          ENDIF
          !
          IF( iom_use ('14d') ) THEN  ! depth of the 14 isotherm
             ztem2 = 14.
-            ! zvar(:,:) = 0._wp
             CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
             CALL iom_put( '14d', zvar )
          ENDIF
          !
          IF( iom_use ('17d') ) THEN  ! depth of the 17 isotherm
             ztem2 = 17.
-            ! zvar(:,:) = 0._wp
             CALL dia_hth_dep( Kmm, ztem2, ts(:,:,:,jp_tem,Kmm), zvar )
             CALL iom_put( '17d', zvar )
          ENDIF
@@ -304,13 +299,11 @@ CONTAINS
          IF( ln_teos10 ) THEN
             IF( iom_use ('17d_pot') ) THEN  ! depth of the 17 isotherm (potential)
                ztem2 = 17.
-               zvar(:,:)  = 0._wp
                CALL dia_hth_dep( Kmm, ztem2, ztpot(:,:,:), zvar )
                CALL iom_put( '17d_pot', zvar )
             ENDIF
             IF( iom_use ('20d_pot') ) THEN  ! depth of the 20 isotherm (potential)
                ztem2 = 20.
-               zvar(:,:)  = 0._wp
                CALL dia_hth_dep( Kmm, ztem2, ztpot(:,:,:), zvar )
                CALL iom_put( '20d_pot', zvar )
             ENDIF
