@@ -706,6 +706,8 @@ that are available in the tidal-forcing implementation (see
     <field id="uadv_salttr"   long_name="ocean advective salt transport along i-axis"                     standard_name="advectice_ocean_salt_x_transport"               unit="1e-3*kg/s"                 />
     <field id="udiff_heattr"  long_name="ocean diffusion heat transport along i-axis"                     standard_name="ocean_heat_x_transport_due_to_diffusion"        unit="W"                         />
     <field id="udiff_salttr"  long_name="ocean diffusion salt transport along i-axis"                     standard_name="ocean_salt_x_transport_due_to_diffusion"        unit="1e-3*kg/s"                 />
+    <field id="uad_heattr"    long_name="ocean advective and diffusive heat transport along i-axis"       standard_name="ocean_heat_x_transport"                         unit="W" > uadv_heattr + udiff_heattr </field>
+    <field id="uad_salttr"    long_name="ocean advective and diffusive salt transport along i-axis"       standard_name="ocean_salt_x_transport"                         unit="W" > uadv_salttr + udiff_salttr </field>
   </field_group>
 
   <!-- V grid -->
@@ -775,6 +777,8 @@ that are available in the tidal-forcing implementation (see
     <field id="vadv_salttr"   long_name="ocean advective salt transport along j-axis"   standard_name="advectice_ocean_salt_y_transport"                unit="1e-3*kg/s"                 />
     <field id="vdiff_heattr"  long_name="ocean diffusion heat transport along j-axis"   standard_name="ocean_heat_y_transport_due_to_diffusion"         unit="W"                         />
     <field id="vdiff_salttr"  long_name="ocean diffusion salt transport along j-axis"   standard_name="ocean_salt_y_transport_due_to_diffusion"         unit="1e-3*kg/s"                 />
+    <field id="vad_heattr"    long_name="ocean advective and diffusive heat transport along j-axis"       standard_name="ocean_heat_y_transport"                         unit="W" > vadv_heattr + vdiff_heattr </field>
+    <field id="vad_salttr"    long_name="ocean advective and diffusive salt transport along j-axis"       standard_name="ocean_salt_y_transport"                         unit="W" > vadv_salttr + vdiff_salttr </field>
   </field_group>
 
   <!-- W grid -->
