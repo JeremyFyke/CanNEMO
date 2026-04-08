@@ -12,34 +12,13 @@
 	    <file_group id="1m" output_freq="1mo"  enabled=".TRUE.">
     
         <file id="file32" name_suffix="_btrc_T" description="CMOC sms variables + TOP tracers" >
-          <!-- BGCM standard : variables available with TOP activated alone  -->
-     <!-- <field field_ref="DIC"      name="DIC"        level="0" />
-          <field field_ref="Alkalini" name="Alkalini"   level="0" />
-          <field field_ref="O2"       name="O2"         level="0" />
-          <field field_ref="NO3"      name="NO3"        level="0" /> -->
-          <!-- CMOC specific -->
-     <!-- <field field_ref="POC"      name="POC"    level="0" />
-          <field field_ref="PHY"      name="PHY"    level="0" />
-          <field field_ref="ZOO"      name="ZOO"    level="0" />
-          <field field_ref="NCHL"     name="NCHL"   level="0" /> -->
-          <!-- <field ref="DICnat"     name="DICnat"    level="0" /> -->
-          <!-- <field ref="ALKabio"    name="ALKabio"   level="0" /> -->
-          <!-- <field ref="DICabio"    name="DICabio"   level="0" /> -->
-          <!-- <field ref="O2abio"     name="O2abio"    level="0" /> -->
-          <!-- <field ref="DI14C"      name="DI14C"     level="0" /> -->
 
           <!-- CMIP -->
           <field field_ref="chl"            name="chl"              level="1" />
           <field field_ref="chlos"          name="chlos"            level="1" />
           <field field_ref="detoc"          name="detoc"            level="1" />
           <field field_ref="detocos"        name="detocos"          level="3" />
-          <!-- <field field_ref="dissi14cabio"   name="dissi14cabio"     level="0" /> -->
-          <!-- <field field_ref="dissi14cabioos" name="dissi14cabioos"   level="0" /> -->
           <field field_ref="dissic"         name="dissic"           level="0" />
-          <!-- <field field_ref="dissicabio"     name="dissicabio"       level="0" /> -->
-          <!-- <field field_ref="dissicabioos"   name="dissicabioos"     level="0" /> -->
-          <!-- <field field_ref="dissicnat"      name="dissicnat"        level="0" /> -->
-          <!-- <field field_ref="dissicnatos"    name="dissicnatos"      level="0" /> -->
           <field field_ref="dissicos"       name="dissicos"         level="1" />
           <field field_ref="intdic"         name="intdic"           level="1" />
           <field field_ref="intpoc"         name="intpoc"           level="1" />
@@ -67,28 +46,20 @@
         <file id="file33" name_suffix="_diad_T" description="additional CMOC diagnostics" >
 
           <!-- 3D fields here -->
-          <!-- <field field_ref="CO3sat"  name="CO3sat"    level="0" /> -->
-          <!-- <field field_ref="HCO3"    name="HCO3"      level="0" /> -->
 
           <!-- PAR that we want to use in CanOE or CMOC production (1 or 3 bands) -->
 
           <field field_ref="closea"   name="closea"    level="3" />
                                           
           <!-- 2D fields here -->
-     <!-- <field field_ref="Cflx"     name="Cflx"   level="0" />
-          <field field_ref="Oflx"     name="Oflx"   level="0" /> -->
                                            
           <field field_ref="KgO2"     name="KgO2"   level="3" />
           <field field_ref="DpO2"     name="DpO2"   level="3" />
           <field field_ref="pO2"      name="pO2"    level="3" />
 
-
           <!-- CMOC PP diagnostics -->
           <field field_ref="PPPHY"    name="PPPHY"     level="0" />
           <field field_ref="Mumax"    name="Mumax"     level="3" />
-          <field field_ref="LNnut"    name="LNnut"     level="3" />
-          <field field_ref="LNFe"     name="LNFe"      level="3" />
-          <field field_ref="LNlight"  name="LNlight"   level="3" />
           <field field_ref="PARCMOC"  name="PARCMOC"   level="3" />
           <field field_ref="thchl2C"  name="thchl2C"   level="3" />
           <field field_ref="chlaP"    name="chlaP"     level="3" />
@@ -96,8 +67,6 @@
           <!-- CMOC export diagnostics -->
           <field field_ref="oomask"          name="oomask"    level="3" />
           <!-- CMOC N2 diagnostics -->                
-     <!-- <field field_ref="Nfix"            name="Nfix"      level="0" />
-          <field field_ref="Denit"           name="Denit"     level="0" /> -->
           
           <!-- Temporary addition -->
           <field field_ref="MORTP"     name="MORTP"      level="3" />
@@ -108,13 +77,9 @@
           <field field_ref="ZEXCR"     name="ZEXCR"      level="3" />
           <field field_ref="ZMORT"     name="ZMORT"      level="3" />         
           <field field_ref="ZMORT2"    name="ZMORT2"     level="3" />         
-                                        
+
           <!-- CMIP -->
           <field field_ref="co3"            name="co3"              level="3" />
-     <!-- <field field_ref="co3abio"        name="co3abio"          level="0" />
-          <field field_ref="co3abioos"      name="co3abioos"        level="0" />
-          <field field_ref="co3nat"         name="co3nat"           level="0" />
-          <field field_ref="co3natos"       name="co3natos"         level="0" /> -->
           <field field_ref="co3os"          name="co3os"            level="3" />
           <field field_ref="co3satarag"     name="co3satarag"       level="3" />
           <field field_ref="co3sataragos"   name="co3sataragos"     level="3" />
@@ -126,14 +91,12 @@
           <field field_ref="epc1000"        name="epc1000"          level="1" />
           <field field_ref="epcalc1000"     name="epcalc1000"       level="1" />
           <field field_ref="epn100"         name="epn100"           level="2" />
-    <!--  <field field_ref="fg14co2abio"    name="fg14co2abio"      level="0" />
+          <field field_ref="fgco2"          name="fgco2"            level="0" />
+          <field field_ref="fgo2"           name="fgo2"             level="0" />
+    <!--  <field field_ref="fgsf6"          name="fgsf6"            level="0" /> 
           <field field_ref="fgcfc11"        name="fgcfc11"          level="0" />
           <field field_ref="fgcfc12"        name="fgcfc12"          level="0" /> -->
-          <field field_ref="fgco2"          name="fgco2"            level="0" />
-    <!--  <field field_ref="fgco2abio"      name="fgco2abio"        level="0" />
-          <field field_ref="fgco2nat"       name="fgco2nat"         level="0" /> -->
-          <field field_ref="fgo2"           name="fgo2"             level="0" />
-    <!--  <field field_ref="fgsf6"          name="fgsf6"            level="0" /> -->
+          <field field_ref="graz"           name="graz"             level="1" />
           <field field_ref="intpn2"         name="intpn2"           level="0" />
           <field field_ref="frn"            name="frn"              level="0" />
           <field field_ref="intpp"          name="intpp"            level="1" />
@@ -142,17 +105,9 @@
           <field field_ref="limnmisc"       name="limnmisc"         level="2" />
           <field field_ref="o2sat"          name="o2sat"            level="2" />
           <field field_ref="o2satos"        name="o2satos"          level="3" />
-     <!-- <field field_ref="phabio"         name="phabio"           level="0" />
-          <field field_ref="phabioos"       name="phabioos"         level="0" />
-          <field field_ref="phnat"          name="phnat"            level="0" />
-          <field field_ref="phnatos"        name="phnatos"          level="0" /> -->
           <field field_ref="ph"             name="ph"               level="0" />
           <field field_ref="phos"           name="phos"             level="1" />
           <field field_ref="spco2"          name="spco2"            level="1" />
-     <!-- <field field_ref="spco2abio"      name="spco2abio"        level="0" />
-          <field field_ref="spco2nat"       name="spco2nat"         level="0" />
-          <field field_ref="zsatarag"       name="zsatarag"         level="0" />
-          <field field_ref="zsatcalc"       name="zsatcalc"         level="0" /> -->
         </file>
 
       </file_group>
