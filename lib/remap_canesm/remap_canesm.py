@@ -128,7 +128,6 @@ elif args.type==1:
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:
     fcount,fexpect=frc_slice(args)
-    #fcount,fexpect=frc_remap(args)
     print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
 elif args.type==3:
     print('Remapping/scaling rivers.')
@@ -143,6 +142,6 @@ elif args.type==11:
     print(f'Done extracting file as boundary input!')
 elif args.type==22:
     fcount,fexpect=frc_remap(args)
-    print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
+    print(f'Done remapping forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
 else:
     sys.exit(f'ERROR: type must be -1, 0, 1 [/10], 2 [/22], 3, or 4...not {args.type}')
