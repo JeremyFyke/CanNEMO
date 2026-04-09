@@ -116,6 +116,8 @@
        <field field_ref="SH_icevolu"           name="sivols"       level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="NH_icearea"           name="siarean"      level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="SH_icearea"           name="siareas"      level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="NH_sisnmas"           name="sisnmassn"    level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="SH_sisnmas"           name="sisnmasss"    level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- ============== -->
      </file>
      

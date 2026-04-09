@@ -219,18 +219,23 @@ CONTAINS
          END WHERE
          !
          IF( iom_use('NH_icearea') )   zdiag_area_nh = glob_sum( 'icewri', at_i *           z2d   * e1e2t * 1.e-12 )
+         IF( iom_use('NH_sisnmas') )   zdiag_masn_nh = glob_sum( 'icewri', vt_s *           z2d   * e1e2t * rhos)
          IF( iom_use('NH_icevolu') )   zdiag_volu_nh = glob_sum( 'icewri', vt_i *           z2d   * e1e2t * 1.e-12 )
          IF( iom_use('NH_iceextt') )   zdiag_extt_nh = glob_sum( 'icewri',                  z2d   * e1e2t * 1.e-12 * zmsk15 )
          !
          IF( iom_use('SH_icearea') )   zdiag_area_sh = glob_sum( 'icewri', at_i * ( 1._wp - z2d ) * e1e2t * 1.e-12 )
+         IF( iom_use('SH_sisnmas') )   zdiag_masn_sh = glob_sum( 'icewri', vt_s * ( 1._wp - z2d ) * e1e2t * rhos)
          IF( iom_use('SH_icevolu') )   zdiag_volu_sh = glob_sum( 'icewri', vt_i * ( 1._wp - z2d ) * e1e2t * 1.e-12 )
          IF( iom_use('SH_iceextt') )   zdiag_extt_sh = glob_sum( 'icewri',        ( 1._wp - z2d ) * e1e2t * 1.e-12 * zmsk15 )
          !
          CALL iom_put( 'NH_icearea' , zdiag_area_nh )
          CALL iom_put( 'NH_icevolu' , zdiag_volu_nh )
+         CALL iom_put( 'NH_sisnmas' , zdiag_masn_nh )
          CALL iom_put( 'NH_iceextt' , zdiag_extt_nh )
+         !
          CALL iom_put( 'SH_icearea' , zdiag_area_sh )
          CALL iom_put( 'SH_icevolu' , zdiag_volu_sh )
+         CALL iom_put( 'SH_sisnmas' , zdiag_masn_sh )
          CALL iom_put( 'SH_iceextt' , zdiag_extt_sh )
          !
       ENDIF

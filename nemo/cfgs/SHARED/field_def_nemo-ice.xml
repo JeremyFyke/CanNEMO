@@ -409,6 +409,8 @@
       <field id="SH_icevolu"      long_name="Sea ice volume South"                   standard_name="sea_ice_volume_s"                   unit="1e3_km3"  />
       <field id="NH_icearea"      long_name="Sea ice area North"                     standard_name="sea_ice_area_n"                     unit="1e6_km2"  />
       <field id="SH_icearea"      long_name="Sea ice area South"                     standard_name="sea_ice_area_s"                     unit="1e6_km2"  />
+      <field id="NH_sisnmas"      long_name="Snow mass on sea ice North"             standard_name="snow_mass_sea_ice_n"                unit="kg"  />
+      <field id="SH_sisnmas"      long_name="Snow mass on sea ice South"             standard_name="snow_mass_sea_ice_s"                unit="kg"  />
 
       <!-- available with ln_icediahsb -->
       <!-- global forcings  -->
