@@ -72,7 +72,6 @@
           <field field_ref="MORTP"     name="MORTP"      level="3" />
           <field field_ref="REMNO3"    name="REMNO3"     level="3" /> 
           <field field_ref="EPCz"      name="EPCz"       level="3" />
-          <field field_ref="GRAZZ"     name="GRAZZ"      level="3" />
           <field field_ref="Z2POC"     name="Z2POC"      level="3" />
           <field field_ref="ZEXCR"     name="ZEXCR"      level="3" />
           <field field_ref="ZMORT"     name="ZMORT"      level="3" />         
