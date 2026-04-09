@@ -261,6 +261,9 @@ CONTAINS
       IF (MAXVAL(ierr) /=0) THEN
          STOP 'Memory allocation error in msftbarot_cmip6'
       ENDIF
+    
+      msftbarot(:,:,:) = 0.
+
       !!--------------------------------------------
       !! meridional integral of u_masstr_vint (kg/s)
       !!--------------------------------------------
