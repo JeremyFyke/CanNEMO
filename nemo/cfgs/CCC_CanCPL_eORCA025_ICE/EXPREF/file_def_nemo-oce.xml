@@ -53,8 +53,6 @@
 	      <field field_ref="t700_pot"         name="thetaot700"     level="0" />
 	      <field field_ref="t2000_pot"        name="thetaot2000"    level="0" />
 	      <field field_ref="thetaot"          name="thetaot"        level="0" />
-          <field field_ref="tAt200_pot"       name="thetao200"      level="1" />
-          <field field_ref="tAt200"           name="bigthetao200"   level="1" />
         </file>
         <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
           <field field_ref="uoce"        name="uo"       level="0" /> <!-- (Omon*) level = 1 in CMIP6  -->
@@ -189,6 +187,8 @@
             <field field_ref="sss2"          name='sossq'           level="3" /> <!-- (Oday*) -->
             <field field_ref="mldkz5"        name='omldamax'        level="1" operation="maximum" />
 	        <field field_ref="20d_pot"       name="t20d"            level="1" />
+            <field field_ref="tAt200_pot"    name="thetao200"      level="1" />
+            <field field_ref="tAt200"        name="bigthetao200"   level="1" />
         </file>
       </file_group>
 
