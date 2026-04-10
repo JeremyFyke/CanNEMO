@@ -494,7 +494,7 @@
             <field ref="ice_pres"      name="sitimefrac"    description="sea_ice_time_fraction"                    level="1" />
             <field ref="snowthic_cea"  name="isnowthi"      description="snow thickness (cell average)"            level="1" />
             <field ref="sitemptop_cea" name="sitemptop_cea" description="surface temperature (cell average)"       level="1" />
-            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="1" />
+            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="0" />
             <field ref="icethic_cea"   name="iicethic"      description="ice thickness (cell average)"             level="1" /> 
             <field ref="ivel_cea"      name="ivel_cea"      description="sea ice velocity module (cell average)"   level="1" />
           </file>
