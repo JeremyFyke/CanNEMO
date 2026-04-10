@@ -101,7 +101,7 @@ CONTAINS
        ! IF( cltra == 'DI14C'    )   jqdrc = jn      !: abiotic DI14C
       END DO
       ! closea mask for BGCM
-      CALL trc_closea_init(read_var_flag=.true.)
+      !CALL trc_closea_init(read_var_flag=.true.)
       !
       IF( .NOT. ln_rsttr ) THEN
         tr(:,:,:,jqdic,Kmm) = sco2  * tmask_bgc_closea(:,:,:)

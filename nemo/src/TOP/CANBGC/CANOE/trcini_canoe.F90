@@ -107,7 +107,7 @@ CONTAINS
       END DO
       !
       ! closea mask for BGCM
-      CALL trc_closea_init(read_var_flag=.true.)
+      !CALL trc_closea_init(read_var_flag=.true.)
       !
       IF( .NOT. ln_rsttr ) THEN
         !
