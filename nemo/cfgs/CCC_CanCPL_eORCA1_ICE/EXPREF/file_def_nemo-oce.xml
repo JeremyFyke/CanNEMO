@@ -235,20 +235,20 @@
 
       <file_group id="1y"  output_freq="1y"  enabled=".TRUE."> <!-- real yearly files -->
         <file id="file50" name_suffix="_grid_T_ar6" description="ocean T grid variables">
-          <field field_ref="ttrd_xad"      name="ttrd_xad"        level="3" /> <!-- (Oyr*)+diag -->
-          <field field_ref="strd_xad"      name="strd_xad"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="ttrd_yad"      name="ttrd_yad"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="strd_yad"      name="strd_yad"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="ttrd_zad"      name="ttrd_zad"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="strd_zad"      name="strd_zad"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="ttrd_ldf"      name="ttrd_ldf"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="strd_ldf"      name="strd_ldf"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="ttrd_zdf"      name="ttrd_zdf"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="strd_zdf"      name="strd_zdf"        level="3" /> <!-- (Oyr*)+ diag -->
-          <field field_ref="ttrd_zdfp"     name="ttrd_zdfp"       level="3" /> <!-- (Oyr*) -->
-          <field field_ref="tnpeo"         name="tnpeo"           level="3" /> <!-- (Oyr*) -->
-          <field field_ref="somint"        name="somint"          level="3" /> <!-- (Oyr*) -->
-          <field field_ref="tosmint"       name="ocontempmint"    level="3" /> <!-- (Oyr*) -->
+          <field field_ref="ttrd_xad"      name="ttrd_xad"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_xad"      name="strd_xad"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_yad"      name="ttrd_yad"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_yad"      name="strd_yad"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_zad"      name="ttrd_zad"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_zad"      name="strd_zad"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_ldf"      name="ttrd_ldf"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_ldf"      name="strd_ldf"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_zdf"      name="ttrd_zdf"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="strd_zdf"      name="strd_zdf"        level="8" /> <!-- (Oyr*)+ diag -->
+          <field field_ref="ttrd_zdfp"     name="ttrd_zdfp"       level="8" /> <!-- (Oyr*) -->
+          <field field_ref="tnpeo"         name="tnpeo"           level="3" /> <!-- (Oyr*) level 3 in CMIP7 -->
+          <field field_ref="somint"        name="somint"          level="8" /> <!-- (Oyr*) level 3 in CMIP7, but we provide pfscint instead -->
+          <field field_ref="tosmint"       name="ocontempmint"    level="8" /> <!-- (Oyr*) level 3 in CMIP7, but we provide chcint instead -->
           <field field_ref="volcello"                             level="1" /> <!-- (Oyr*) leave in for CMIP7 because Oyr.masscello not requested -->
           <!-- <field field_ref="strd_zdfp"     name="osaltdiff"       level="3" /> --> <!-- (Oyr)  not avaialble in  NEMO4(need to code it?) -->
           <!-- <field field_ref="ttrd_eiv"      name="opottemppadvect" level="3" /> --> <!-- (Oyr)  not avaialble in  NEMO4(need to code it?) -->
