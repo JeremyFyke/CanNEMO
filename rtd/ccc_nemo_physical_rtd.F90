@@ -1064,7 +1064,7 @@ PROGRAM nemo_ocean_diag
 !         Salt
           call defvar ('S', iou, 1, (/id_time/), -1.e4                         &
      &        , 1.e4,' ', 'F', 'Global mean ocean salinity'                    &
-     &        , 'S', 'psu')
+     &        , 'S', 'g/kg')
 
           call defvar ('Sz', iou, 2, (/id_z, id_time/), -1.e4                  &
      &        , 1.e4,' ', 'F', 'Salinity by level'                             &
