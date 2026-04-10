@@ -166,24 +166,24 @@
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
-          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sophtbtr"    name="htbtr"         grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sopstbtr"    name="sltbtr"        grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sophtadv"    name="htadv"         grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sopstadv"    name="sltadv"        grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sopstldf"    name="sltldf"        grid_ref="grid_ptr_T_2D"  level="9"  /> <!-- Not in CMIP7 -->
-          <field field_ref="sophtvtr"    name="hfbasin"       grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sopstvtr"    name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW -->
-          <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) REVIEW-->
-          <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="9"  /> <!-- Not in CMIP7 -->
+          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtove is j-ward not northward -->
+          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sopstove is j-ward not northward -->
+          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtgyre is j-ward not northward -->
+          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sopstgyre is j-ward not northward -->
+          <field field_ref="sophtbtr"    name="htbtr"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
+          <field field_ref="sopstbtr"    name="sltbtr"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
+          <field field_ref="sophtadv"    name="htadv"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sophtadv is j-ward heat transport by RESIDUAL (resolved + eiv + mle) advection, using model's ACTUAL advection scheme -->
+          <field field_ref="sopstadv"    name="sltadv"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sopstadv is j-ward salt transport by RESIDUAL (resolved + eiv + mle) advection, using model's ACTUAL advection scheme -->
+          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtldf is j-ward not northward -->
+          <field field_ref="sopstldf"    name="sltldf"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sopstldf is j-ward not northward -->
+          <field field_ref="sophtvtr"    name="hfbasin"       grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtvtr is j-ward not northward, and is just centred 2nd order advection by RESOLVED flow -->
+          <field field_ref="sopstvtr"    name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sopstvtr is j-ward not northward, and is just centred 2nd order advection by RESOLVED flow  -->
+          <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophteiv is j-ward not northward -->
+          <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sopsteiv is j-ward not northward -->
           <field field_ref="zomsf"       name="msftyz"        grid_ref="grid_ptr_W_3D"  level="1"  /> <!-- (Omon*) -->
-          <field field_ref="zotem"       name="znltem"        grid_ref="grid_ptr_T_3D"  level="9"  /> <!-- Not in CMIP7 -->
-          <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="9"  /> <!-- Not in CMIP7 -->
-          <field field_ref="zosrf"       name="znlsrf"        grid_ref="grid_ptr_T_3D"  level="9"  /> <!-- Not in CMIP7 -->
+          <field field_ref="zotem"       name="znltem"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
+          <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
+          <field field_ref="zosrf"       name="znlsrf"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
         </file>
 
         <file id="file42" name_suffix="_strait_oce" description="transport variables through straits" >
