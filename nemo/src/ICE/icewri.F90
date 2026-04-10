@@ -58,8 +58,8 @@ CONTAINS
       REAL(wp), DIMENSION(:,:), ALLOCATABLE ::   zfast, zalb, zmskalb      ! 2D workspace
       !
       ! Global ice diagnostics (SIMIP)
-      REAL(wp) ::   zdiag_area_nh, zdiag_extt_nh, zdiag_volu_nh   ! area, extent, volume
-      REAL(wp) ::   zdiag_area_sh, zdiag_extt_sh, zdiag_volu_sh
+      REAL(wp) ::   zdiag_area_nh, zdiag_extt_nh, zdiag_volu_nh, zdiag_masn_nh   ! area, extent, volume of ice and snow mass
+      REAL(wp) ::   zdiag_area_sh, zdiag_extt_sh, zdiag_volu_sh, zdiag_masn_sh
       !!-------------------------------------------------------------------
       !
       IF( ln_timing )   CALL timing_start('icewri')
