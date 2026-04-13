@@ -210,7 +210,7 @@
       </file_group>
 
       <file_group id="1d"  output_freq="1d"  enabled=".TRUE."> <!-- real daily files -->
-        <file id="file21" name_suffix="_grid_T_ar6" description="ocean T grid variables">
+        <file id="file21" name_suffix="_grid_T" description="ocean T grid variables">
             <field field_ref="sst_pot"       name="tos"             level="0" /> <!-- (Oday*) -->
             <field field_ref="sst2_pot"      name="tossq"           level="1" /> <!-- (Oday*) -->
             <field field_ref="sss"           name="sos"             level="0" /> <!-- (Oday*) -->
