@@ -487,7 +487,7 @@
             <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="3" />
             <field ref="ssh"           name="sossheig"      description="sea_surface_height_above_geoid"           level="3" />
             <field ref="mldkz5"        name='omldamax'      description="ocean_mixed_layer_thickness_defined_by_mixing_scheme" level="1" operation="t_max(X)" />
-          </file>   
+          </file>
 
         <!--
 ...........................................    icemod (grid T)   .................................................
@@ -496,8 +496,8 @@
             <field ref="ice_pres"      name="sitimefrac"    description="sea_ice_time_fraction"                    level="1" />
             <field ref="snowthic_cea"  name="isnowthi"      description="snow thickness (cell average)"            level="1" />
             <field ref="sitemptop_cea" name="sitemptop_cea" description="surface temperature (cell average)"       level="1" />
-            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="1" />
-            <field ref="icethic_cea"   name="iicethic"      description="ice thickness (cell average)"             level="1" /> 
+            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="0" />
+            <field ref="icethic_cea"   name="iicethic"      description="ice thickness (cell average)"             level="1" />
             <field ref="ivel_cea"      name="ivel_cea"      description="sea ice velocity module (cell average)"   level="1" />
           </file>
         </group>
@@ -517,7 +517,7 @@
 ...........................................    icemod (grid V)   .................................................
           -->
         <group id="1d_grid_V" name="auto" >
-           
+
           <file id="1d_grid_V_ar6" name_suffix="_ar6" >
             <field ref="siv_cea"       name="siv_cea"        description="ice velocity along j-axis (cell average)" level="1" />
             <field ref="fr_iv"         name="fr_iv"          description="ice fraction at V point (C-grid)"         level="1" />
