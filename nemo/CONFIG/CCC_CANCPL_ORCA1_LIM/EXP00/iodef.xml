@@ -752,7 +752,7 @@
           <field ref="icethic_cea"     name="iicethic"       description="ice thickness (cell average)"            level="0"  /> <!-- cmip6 requested as priority 1, DY -->
           <field ref="iceprod_cea"     name="iiceprod"                                                             level="0"  />  
           <field ref="ist_ipa"         name="iicetemp"                                                             level="0"  />
-          <field ref="sitemptop_cea"   name="sitemptop_cea"  description="surface temperature (cell average)"      level="1"  />
+          <field ref="sitemptop_cea"   name="sitemptop_cea"  description="surface temperature (cell average)"      level="0"  />
           <field ref="ioceflxb"        name="ioceflxb"                                                             level="0"  />     
           <field ref="uice_ipa"        name="iicevelu"                                                             level="0"  /> <!-- now interpolated on T-grid, DY -->
           <field ref="vice_ipa"        name="iicevelv"                                                             level="0"  /> <!-- now interpolated on T-grid, DY -->
@@ -774,8 +774,8 @@
           <!-- grCongel : Congelation Sea Ice Growth Rate ??? -->
           <field ref="licepro_cea"     name="grLateral"      description="Lateral Sea Ice Growth Rate"             level="4"  />
           <field ref="sntoice_cea"     name="snoToIce"       description="Snow-Ice Formation Rate"                 level="4"  />
-          <field ref="ticemel_cea"     name="tmelt"          description="Rate of Melt at Upper Surface of Sea Ice" level="4" />
-          <field ref="bicemel_cea"     name="bmelt"          description="Rate of Melt at Sea Ice Base"            level="4"  />
+          <field ref="ticemel_cea"     name="tmelt"          description="Rate of Melt at Upper Surface of Sea Ice" level="1" />
+          <field ref="bicemel_cea"     name="bmelt"          description="Rate of Melt at Sea Ice Base"            level="1"  />
           <!-- hcice  : Sea Ice Total Heat Content ??? -->
           <field ref="qsr_ai_cea"      name="aicesflx"                                                             level="0"  />
           <field ref="qns_ai_cea"      name="aicenflx"                                                             level="0"  />
@@ -832,7 +832,7 @@
           <field ref="EPC100"    level="0" />
           <field ref="EPCALC100" level="0" />
           <field ref="BUPOC"     level="4" />
-          <field ref="BUCALC"    level="4" />
+          ofield ref="BUCALC"    level="4" />
           <field ref="Dpco2"     level="3" />
           <field ref="Dpo2"      level="3" />
           <field ref="spco2"     level="1" />

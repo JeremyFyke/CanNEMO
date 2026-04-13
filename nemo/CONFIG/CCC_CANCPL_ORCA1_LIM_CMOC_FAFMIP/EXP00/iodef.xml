@@ -776,8 +776,8 @@
           <!-- grCongel : Congelation Sea Ice Growth Rate ??? -->
           <field ref="licepro_cea"     name="grLateral"      description="Lateral Sea Ice Growth Rate"             level="4"  />
           <field ref="sntoice_cea"     name="snoToIce"       description="Snow-Ice Formation Rate"                 level="4"  />
-          <field ref="ticemel_cea"     name="tmelt"          description="Rate of Melt at Upper Surface of Sea Ice" level="4" />
-          <field ref="bicemel_cea"     name="bmelt"          description="Rate of Melt at Sea Ice Base"            level="4"  />
+          <field ref="ticemel_cea"     name="tmelt"          description="Rate of Melt at Upper Surface of Sea Ice" level="1" />
+          <field ref="bicemel_cea"     name="bmelt"          description="Rate of Melt at Sea Ice Base"            level="1"  />
           <!-- hcice  : Sea Ice Total Heat Content ??? -->
           <field ref="qsr_ai_cea"      name="aicesflx"                                                             level="0"  />
           <field ref="qns_ai_cea"      name="aicenflx"                                                             level="0"  />
