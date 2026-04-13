@@ -5,8 +5,7 @@
 # Change annual mean computation from cdo yearmean to
 # cdo yearmonmean (weighted) - D. Yang, 23/NOV/2020
 #
-# This script is sourced in CanESM/CCCma_tools/cccjob_dir/
-# lib/jobdefs/canesm_nemo_bgc_diag_jobdef
+# This script is sourced in CanESM sequencing's (post-processing) diagnostic script
 #########################################################
 
 set -e
@@ -14,50 +13,36 @@ set -e
 # NEMO priority level
   output_level=${output_level}
 
-# Note that nemo_rtd_mons used below is first month of the time chunk. 
-# nemo_rtd_mons=1 for a run starting from January in a single 12-month chunk;
-# nemo_rtd_mons=6 for a run starting from June in a single 12-month chunk;
-# nemo_rtd_mons='1 7' for a run starting from January in two 6-month chunks;
-# nemo_rtd_mons='6 12' for a run starting from June in two 6-month chunks.  
-
 # First and last month/year of 12-month period
-  fmon=`echo $nemo_rtd_mons | cut -f1 -d' '`
-  nmon=`echo $nemo_rtd_mons | wc -w` # number of chunks in 12-month period
-  if [ $fmon -eq 1 ] ; then
-    fyear=$year
-    lyear=$year
-    lmon=12
-  else
-    fyear=`echo $year | awk '{printf "%04d", $1 - 1}'`
-    lyear=$year
-    lmon=`echo $fmon | awk '{printf "%02d", $1 - 1}'`
-  fi
+  fyear=$start_year
+  lyear=$stop_year
+  fmon=$start_month
+  lmon=$stop_month
+  fmon1=$((10#$fmon))
 
 # Previous year
-  if [[ $lmon -eq 12 ]] && [[ "$year" == "$run_start_year" ]] && [[ $nemo_from_rest == 'on' ]]; then
+  if [[ $lmon -eq 12 ]] && [[ "$fyear" == "$run_start_year" ]] && [[ $ocean_from_initialization == 'on' ]]; then
     # use the current year because output.init.nc is used in that case (below)
-    yearm1=`echo $year | awk '{printf "%04d", $1}'`
     file_state="initial_trc"
   else
-    yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
     file_state="restart_trc"
   fi
+  fyear=$(printf "%04d" ${fyear})
 
 # Access file containing grid information
-  mask_mon=$(echo $nemo_rtd_mons | awk '{printf "%02d", $1}')  # get first element of nemo_rtd_mons, printed as 2 digit number
   orca_grid_info=${model}mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info
 
 # Access fiels for BGCM diag 
   sfx='1m_grid_t'
-  diag_hist="${model}${sfx}.nc"
-  access ${sfx}_${mask_mon} $diag_hist na
+  diag_hist="${model1}${sfx}.nc"
+  access ${sfx}_${fmon} $diag_hist na
   sfx='1m_diad_t'
-  diag_hist="${model}${sfx}.nc"
-  access ${sfx}_${mask_mon} $diag_hist na
+  diag_hist="${model1}${sfx}.nc"
+  access ${sfx}_${fmon} $diag_hist na
   sfx='1m_btrc_t'
-  diag_hist="${model}${sfx}.nc"
-  access ${sfx}_${mask_mon} $diag_hist na
+  diag_hist="${model1}${sfx}.nc"
+  access ${sfx}_${fmon} $diag_hist na
 
 
 ##########################
@@ -129,7 +114,7 @@ set -e
     done
 
 # Calculate annual averages for select variables
-    if [ $fmon -eq 1 ] ; then
+    if [ $fmon1 -eq 1 ] ; then
       cmoc_annual_ptrc=""
       if [[ ${output_level} -gt 3 ]]; then
         cmoc_annual_ptrc="cfc11 cfc12 sf6"
@@ -192,7 +177,7 @@ set -e
       save $f.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_${canoe_destfile}_${f}.nc
     done
 
-    if [ $fmon -eq 1 ] ; then
+    if [ $fmon1 -eq 1 ] ; then
       canoe_annual_ptrc="nchl dchl dfe dic no3 o2 talk caco3 nh4 zoo zoo2 phy2c phyc phyn phy2n phyfe phy2fe poc goc"
       canoe_annual_diad="cflx ph3d co3 co3sata co3satc dcal graz1 graz2 pfen pfed pcal ppphy ppphy2 o2sol irondep"
 

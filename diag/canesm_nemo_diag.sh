@@ -2,42 +2,22 @@
 # nemo diagnostics & time mean (1d -> 1m)
 # D. Yang, Nov 2018, A. Shao, S.Kharin
 #
-# This script is sourced in CanESM/CCCma_tools/cccjob_dir/
-# lib/jobdefs/canesm_nemo_diag_jobdef
+# This script is sourced in CanESM sequencing's (post-processing) diagnostic script
 #########################################################
 
 set -e
 
-# Note that nemo_rtd_mons used below is first month of the time chunk. 
-# nemo_rtd_mons=1 for a run starting from January in a single 12-month chunk;
-# nemo_rtd_mons=6 for a run starting from June in a single 12-month chunk;
-# nemo_rtd_mons='1 7' for a run starting from January in two 6-month chunks;
-# nemo_rtd_mons='6 12' for a run starting from June in two 6-month chunks.
-
 # First and last month/year of 12-month period
-  fmon=`echo $nemo_rtd_mons | cut -f1 -d' '`
-  nmon=`echo $nemo_rtd_mons | wc -w` # number of chunks in 12-month period
-  if [ $fmon -eq 1 ] ; then
-    fyear=$year
-    lyear=$year
-    lmon=12
-  else
-    fyear=`echo $year | awk '{printf "%04d", $1 - 1}'`
-    lyear=$year
-    lmon=`echo $fmon | awk '{printf "%02d", $1 - 1}'`
-  fi
+  fyear=$start_year
+  fmon=$((10#${start_month}))
 
 # Previous year
-  if [[ $year == $run_start_year ]] && [[ $ocean_from_initialization == 'on' ]]; then
+  if [[ $fyear == $run_start_year ]] && [[ $ocean_from_initialization == 'on' ]]; then
     # use the current year because output.init.nc is used in that case (below)
-    yearm1=`echo $year | awk '{printf "%04d", $1}'`
     file_state="initial"
-    mon1=`echo $fmon $months | awk '{printf "%02d", $1 - 1 + $2 }'` 
     t_state="votemper"
     s_state="vosaline"
   else
-    yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
-    mon1=$lmon
     file_state="restart"
     t_state="tn"
     s_state="sn"
@@ -48,7 +28,6 @@ set -e
   cp ${EXEC_STORAGE_DIR}/${diag_exe} .
 
 # Access file containing grid information
-  mask_mon=$(echo $nemo_rtd_mons | awk '{printf "%02d", $1}')  # get last element of nemo_rtd_mons, printed as 2 digit number
   orca_grid_info=${model}mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info
 
@@ -64,9 +43,9 @@ set -e
 if [[ $output_level -ge 1 ]]; then
    if [[ $fmon -eq 1 ]] ; then
    # access input variables for computing vars with priority level 1
-     access grid_t ${model}1m_grid_t.nc || bail "Failed to access ${model}1m_grid_t.nc"
-     access grid_u ${model}1m_grid_u.nc || bail "Failed to access ${model}1m_grid_t.nc"
-     access grid_v ${model}1m_grid_v.nc || bail "Failed to access ${model}1m_grid_t.nc"
+     access grid_t ${model1}1m_grid_t.nc || bail "Failed to access ${model1}1m_grid_t.nc"
+     access grid_u ${model1}1m_grid_u.nc || bail "Failed to access ${model1}1m_grid_t.nc"
+     access grid_v ${model1}1m_grid_v.nc || bail "Failed to access ${model1}1m_grid_t.nc"
 
      ################################################################
      # Run the CMIP6 nemo offline diagnostics executable: $diag_exe #
@@ -80,7 +59,7 @@ if [[ $output_level -ge 1 ]]; then
      # Append mfo.nc to 1m_scalar_ar6_${fmon} if existing
      if [ -s mfo.nc ]; then
        chmod u+w mfo.nc
-       access 1m_scalar_ar6.nc ${model}1m_scalar_ar6.nc || bail "Failed to access ${model}1m_scalar_ar6.nc"
+       access 1m_scalar_ar6.nc ${model1}1m_scalar_ar6.nc || bail "Failed to access ${model1}1m_scalar_ar6.nc"
        chmod u+w $(readlink -f 1m_scalar_ar6.nc)
        ncks -A mfo.nc $(readlink -f 1m_scalar_ar6.nc)
        chmod u-w $(readlink -f 1m_scalar_ar6.nc)
@@ -91,7 +70,7 @@ if [[ $output_level -ge 1 ]]; then
      # Append msftbarot.nc to 1m_grid_u_ar6_${fmon} if existing
      if [ -s msftbarot.nc ]; then
        chmod u+w msftbarot.nc
-       access 1m_grid_u_ar6.nc ${model}1m_grid_u_ar6.nc || bail "Failed to access ${model}1m_grid_u_ar6.nc"
+       access 1m_grid_u_ar6.nc ${model1}1m_grid_u_ar6.nc || bail "Failed to access ${model1}1m_grid_u_ar6.nc"
        chmod u+w $(readlink -f 1m_grid_u_ar6.nc)
        ncks -A msftbarot.nc $(readlink -f 1m_grid_u_ar6.nc)
        chmod u-w $(readlink -f 1m_grid_u_ar6.nc)
@@ -104,9 +83,9 @@ fi
 # Execute the following lines when output_level -ge 3;
 if [[ $output_level -ge 3 ]]; then
    if [ $fmon -eq 1 ] ; then
-     access grid_t ${model}1m_grid_t.nc || bail "Failed to access ${model}1m_grid_t.nc"
-     access grid_u ${model}1m_grid_u.nc || bail "Failed to access ${model}1m_grid_t.nc"
-     access grid_v ${model}1m_grid_v.nc || bail "Failed to access ${model}1m_grid_t.nc"
+     access grid_t ${model1}1m_grid_t.nc || bail "Failed to access ${model1}1m_grid_t.nc"
+     access grid_u ${model1}1m_grid_u.nc || bail "Failed to access ${model1}1m_grid_t.nc"
+     access grid_v ${model1}1m_grid_v.nc || bail "Failed to access ${model1}1m_grid_t.nc"
      # Run offline computation of tendency terms only if starting from January and yearly chunk
      # Access the nemo restart files
      model_without_date=$(echo "${model_rs_ocn%_}")
@@ -146,7 +125,7 @@ if [[ $output_level -ge 3 ]]; then
      release rsc
      # Append tstend.nc to 1y_grid_t_ar6_${fmon} if existing
      if [ -s tstend.nc ]; then
-       access 1y_grid_t_ar6.nc ${model}1y_grid_t_ar6.nc na
+       access 1y_grid_t_ar6.nc ${model1}1y_grid_t_ar6.nc na
        if [ -s 1y_grid_t_ar6.nc ]; then
          chmod u+w $(readlink -f 1y_grid_t_ar6.nc)
          ncks -A $(readlink -f 1y_grid_t_ar6.nc)  tstend.nc     # this order makes tstend.nc get the time from 1y_grid_t_ar6.nc
@@ -154,7 +133,7 @@ if [[ $output_level -ge 3 ]]; then
          chmod u-w $(readlink -f 1y_grid_t_ar6.nc)
          release 1y_grid_t_ar6.nc
        else # 1y_grid_t_ar6 does not exist if jobs shorter than 12mo
-         save tstend.nc ${model}1y_grid_t_ar6.nc
+         save tstend.nc ${model1}1y_grid_t_ar6.nc
        fi
      else
        bail "tstend.nc does not exist"

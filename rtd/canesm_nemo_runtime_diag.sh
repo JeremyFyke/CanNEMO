@@ -101,9 +101,10 @@ set -e
 
     # current year rtd file names
     year0=$(pad_integer $year_rtdiag_start 4)
-    physical_rtdfile="sc_${runid}_${year0}${mon1}_${year}${mon2}_nemo_physical_rtd.nc"
-    ice_rtdfile="sc_${runid}_${year0}${mon1}_${year}${mon2}_nemo_ice_rtd.nc"
-    carbon_rtdfile="sc_${runid}_${year0}${mon1}_${year}${mon2}_nemo_carbon_rtd.nc"
+    year1=$(pad_integer $year 4)
+    physical_rtdfile="sc_${runid}_${year0}${mon1}_${year1}${mon2}_nemo_physical_rtd.nc"
+    ice_rtdfile="sc_${runid}_${year0}${mon1}_${year1}${mon2}_nemo_ice_rtd.nc"
+    carbon_rtdfile="sc_${runid}_${year0}${mon1}_${year1}${mon2}_nemo_carbon_rtd.nc"
 
     # previous year rtd file names
     physical_rtdfile1="sc_${runid}_${year0}${mon1}_${yearm1}${mon2}_nemo_physical_rtd.nc"
@@ -160,12 +161,12 @@ set -e
                      # Physical run time diagnostics
 
         # Attempt to access the "physical" history files
-        rtd_hist1="${model}1m_grid_t.nc"
-        rtd_hist2="${model}1m_grid_u.nc"
-        rtd_hist3="${model}1m_grid_v.nc"
-        rtd_hist4="${model}1m_grid_w.nc"
+        rtd_hist1="${model1}1m_grid_t.nc"
+        rtd_hist2="${model1}1m_grid_u.nc"
+        rtd_hist3="${model1}1m_grid_v.nc"
+        rtd_hist4="${model1}1m_grid_w.nc"
         rtd_hist5="${model}mesh_mask.nc"
-        rtd_hist6="${model}1m_scalar.nc"
+        rtd_hist6="${model1}1m_scalar.nc"
 
         access grid_t $rtd_hist1 na #|| bail "NEMO rdt cannot access $rtd_hist1"
         access grid_u $rtd_hist2 na #|| bail "NEMO rdt cannot access $rtd_hist2"
@@ -175,7 +176,7 @@ set -e
         access scalar $rtd_hist6 na
 
         # Access additional annual history files containing ICE related variables (needed for qsr_ice anbd qns_ice)
-        rtd_hist7="${model}1m_icemod.nc"
+        rtd_hist7="${model1}1m_icemod.nc"
         access icemod $rtd_hist7 na
 
         # Create run time diagnostics for physical ocean variables
@@ -189,8 +190,8 @@ set -e
         if [ "$nemo_carbon" = "on" ]; then
                      # Carbon run time diagnostics
           # Access additional annual history files containing PISCES related variables
-          rtd_hist8="${model}1m_btrc_t.nc"
-          rtd_hist9="${model}1m_diad_t.nc"
+          rtd_hist8="${model1}1m_btrc_t.nc"
+          rtd_hist9="${model1}1m_diad_t.nc"
           access ptrc_t $rtd_hist8 na
           access diad_t $rtd_hist9 na
 

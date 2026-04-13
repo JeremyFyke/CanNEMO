@@ -77,7 +77,9 @@ ncwa -h -O -a time_counter coor.nc coor.nc && ncks -h -O -x -v  time_counter coo
 
 # A list of directories to delete from RUNPATH at the end
 if (( with_rbld_nemo == 1 )) ; then
-   access nemo_hist_output_dir ${model1}_nemo_hist
+   access nemo_hist_output ${model1}_nemo_hist na
+   nemo_hist_output_dir=${PWD}/nemo_hist_output
+
    # Loop over the list of history files/freqs to rebuild
    for i in $(seq 0 $(($n_suffix-1))); do
       cd $wrkdir
@@ -109,86 +111,82 @@ if (( with_rbld_nemo == 1 )) ; then
          rm -rf $indir
       fi
 
-      if [ -d "nemo_hist_output_dir" ] ; then
-         cd nemo_hist_output_dir
-         # Define the pattern, get the exe, do the rbld, and save.
+      if [ -d ${nemo_hist_output_dir} ] ; then
          pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
-         if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
-           sfx_list=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
-           #cp ${sfx_list[-1]} ${pfx}_merged
-           cp $(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1) ${pfx}_merged
+         cd ${nemo_hist_output_dir}
+         # Merge chunked model run output, if necessary
+         if (( num_model_chunks > 1 )) ; then
+            if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
+              histfile=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
+            else
+              rm -f ${pfx}_merged
+              ncrcat $(echo ${runid}_${freq}"_*_"$sfx".nc") ${pfx}_merged
+              histfile=${pfx}_merged
+            fi
          else
-           rm -f ${pfx}_merged
-           ncrcat $(echo ${runid}_${freq}"_*_"$sfx".nc") ${pfx}_merged
-         fi
-         # compress files before saving if desired and not subsequently merging into yearly files
-         ncsave=${model1}_${freq}_${sfx}.nc
-         if (( with_delhist==0 )) && (( with_merge_1y_nemo==0 )) && (( with_nemo_compress==1 )); then
-           cdo -f nc4c -z zip_2 ${pfx}_merged $ncsave.zip2
-           save ${ncsave}.zip2 $ncsave
-         else
-           save ${pfx}_merged $ncsave
+           histfile=${pfx}.nc
          fi
          cd $wrkdir
+         histfile=${nemo_hist_output_dir}/$histfile
       fi
 
-               # Replace the lat/lon to remove the hold made by the land processors elimination
+      # Replace the lat/lon to remove the hold made by the land processors elimination
       ncsave=${freq}_${lsfx}
-      access  $ncsave.nc $indir.nc na
+      ln -sf $histfile $ncsave.nc
       if [ -e "$ncsave.nc" ] ; then
         chmod u+w $(readlink -f "$ncsave.nc")
         # detect the grid (U/V/F/T) with the suffix
         if [[ ${sfx,,} == *"grid_u"*  ]];then
                   ( ncks -A -h -v glamu,gphiu coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamu;nav_lat=gphiu"  $ncsave.nc  $ncsave.nc )
+                    ncap2 -h -O -s "nav_lon=glamu;nav_lat=gphiu"  $ncsave.nc  $ncsave.nc &&
+                    ncks -h -O -x -v gphiu,glamu  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"grid_v"*  ]];then
                   ( ncks -A -h -v glamv,gphiv coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamv;nav_lat=gphiv"  $ncsave.nc  $ncsave.nc )
+                    ncap2 -h -O -s "nav_lon=glamv;nav_lat=gphiv"  $ncsave.nc  $ncsave.nc &&
+                    ncks -h -O -x -v gphiv,glamv  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"grid_f"*  ]];then
                   ( ncks -A -h -v glamf,gphif coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamf;nav_lat=gphif"  $ncsave.nc  $ncsave.nc )
+                    ncap2 -h -O -s "nav_lon=glamf;nav_lat=gphif"  $ncsave.nc  $ncsave.nc &&
+                    ncks -h -O -x -v gphif,glamf  $ncsave.nc  $ncsave.nc )
         elif [[ ${sfx,,} == *"diaptr"*  ]];then
                   : #do nothing
         else # grid T is the default
                   ( ncks -A -h -v glamt,gphit coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamt;nav_lat=gphit"  $ncsave.nc  $ncsave.nc )
+                    ncap2 -h -O -s "nav_lon=glamt;nav_lat=gphit"  $ncsave.nc  $ncsave.nc &&
+                    ncks -h -O -x -v gphit,glamt  $ncsave.nc  $ncsave.nc )
         fi
-        if [ $sfx == "diaptr" ] ; then
-           ncks -h -O -x -v gphi.,glam.  $ncsave.nc  $ncsave.nc
-           chmod u-w $(readlink -f "$ncsave.nc")
-           release $ncsave.nc
-        fi
+        chmod u-w $(readlink -f "$ncsave.nc")
+
+        save $ncsave.nc ${uxxx}_${runid}_${start_date}_${stop_date}_${freq}_$lsfx.nc
       fi
 
    done
-   if [ -d "nemo_hist_output_dir" ] ; then
-      delete nemo_hist_output_dir
+   if [ -d ${nemo_hist_output_dir} ] ; then
+      delete nemo_hist_output
    fi
 fi
 
-# Rebuild the mesh_mask file created by the model, if present
-# Access the directory, if it is successfull, cd into it
+# Rebuild the mesh_mask file created by the model
 indir=${model1}_mesh_mask
 access $indir $indir nocp=off na
-if [ -s "$indir" ] ; then
-   cd $indir
+cd $indir
 
-   # Define the pattern and do the rebld
-   pfx=mesh_mask
-   ln -s ../rebuild_nemo.exe .
-   rebuild_nemo_tiles
-   ncsave=${model1}_${pfx}.nc
-        # Replace the global lat/lon to remove the hold made by the land processors elimination
-   ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc
-   ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc
-   ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc
-   ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc
-   save ${pfx}.nc $ncsave
-
-   # cleanup
-   cd $wrkdir
-   rm -rf $indir
+# Define the pattern and do the rebld
+pfx=mesh_mask
+ln -s ../rebuild_nemo.exe .
+rebuild_nemo_tiles
+ncsave=${model1}_${pfx}.nc
+# Replace the global lat/lon to remove the hold made by the land processors elimination
+if [[ ${CanNEMO_CONFIG,,} == *"eorca1"*  ]]; then
+  ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc
+  ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc
+  ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc
+  ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc
 fi
+save ${pfx}.nc $ncsave
+# cleanup
+cd $wrkdir
+rm -rf $indir
 
 # Rebuild the restart files. These will be tarred below and saved alltogether, as
 # is custom for NEMO rs' historically.
