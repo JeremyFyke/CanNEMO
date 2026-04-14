@@ -73,6 +73,7 @@
           <field field_ref="sfxint"       name="sfxint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and sfx. -->
           <field field_ref="hfx"          name="hfx"          level="1" /> <!-- (Omon*) -->
           <field field_ref="sfx"          name="sfx"          level="1" /> <!-- (Omon*) -->
+          <field field_ref="u_masstr_vint" name="u_masstr_vint" level="1"  /> <!-- (Omon*) needed by diag for msftbarot -->
         </file>
 
         <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
@@ -134,7 +135,7 @@
           <!-- <field field_ref=""             name="evs"           level="1" /> --> <!--(Omon*)  not avaialble in NEMO4(need to code it?) -->
           <field field_ref="saltflx"           name="sfdsi"         level="2" /> <!-- (Omon*) --> 
           <!-- <field field_ref=""             name="vsf"           level="1" /> --> <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
-          <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (but could be done with XIOS) -->
+          <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (cannot be done with XIOS when land processors are masked ) -->
           <!-- <field field_ref=""             name="mfo"           level="2" /> --> <!-- (Omon*) in diag (but could be done with XIOS) -->
           <!-- <field field_ref="absscint" name="absscint"     level="1" /> --> <!-- (Omon) -->
           <field field_ref="chcint"   name="chcint"       level="1" /> <!-- (Omon) -->
@@ -215,6 +216,7 @@
           <field field_ref="qt_oce_ai"        name="hfds"           level="1" /> <!-- (3hr*) -->
           <field field_ref="empmr"            name="wfo"            level="1" /> <!-- (3hr*) -->
           <field field_ref="qsr"              name="rsntds"         level="1" /> <!-- (3hr*) -->
+          <field field_ref="sfdsi"            name="sfdsi"          level="1" /> <!-- (3hr*) -->
         </file>
         <file id="file38" name_suffix="_grid_U_ar6" description="ocean U grid variables">
           <field field_ref="utau"             name="tauuo"          level="1" /> <!-- (3hr*) -->
@@ -235,7 +237,10 @@
   	        <field field_ref="20d_pot"       name="t20d"            level="2" /> <!-- (Eday*) -->
             <field field_ref="mldr10_3"      name="mlotst"          level="1" /> <!-- (Eday*) -->
             <field field_ref="qsr3d"         name="rsdo"            level="3" /> <!-- (Oday*) -->
-            <field field_ref="mldkz5"        name="omldamax"        level="9" operation="maximum" /> <!-- Not in CMIP7 -->
+            <field field_ref="mldkz5"        name="omldamax"        level="9" operation="maximum" /> <!-- (Oday*) Not in CMIP7 -->
+            <field field_ref="20d_pot"       name="t20d"            level="1" /> <!-- (Oday*) -->
+            <field field_ref="tAt200_pot"    name="thetao200"       level="1" /> <!-- (Oday*) -->
+            <field field_ref="tAt200"        name="bigthetao200"    level="1" /> <!-- (Oday*) -->
         </file>
         <file id="file27" name_suffix="_grid_U" description="ocean U grid variables">
           <field field_ref="ssu"             name="uos"          level="1" /> <!-- (Oday*) -->

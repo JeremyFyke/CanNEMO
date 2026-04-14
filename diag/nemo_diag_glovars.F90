@@ -16,6 +16,7 @@ MODULE nemo_diag_glovars
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: umask, vmask, tmask
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: u, v
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: ssh       ! sossheig (m)
+      REAL, DIMENSION(:,:,:), ALLOCATABLE     :: u_masstr_vint       ! vertically integrated mass transport along the i-direction  (m)
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: tnc, tnp, snc, snp  ! tn & sn at previous 
                                                                      ! and current time steps
       REAL, DIMENSION(:,:), ALLOCATABLE       :: mfo       ! mass transport through transects

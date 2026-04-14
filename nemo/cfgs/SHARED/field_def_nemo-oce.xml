@@ -231,6 +231,7 @@ that are available in the tidal-forcing implementation (see
     <field id="28d"          long_name="Depth of 28C isotherm"                          standard_name="depth_of_isosurface_of_sea_water_conservative_temperature"                         unit="m"   axis_ref="iax_28C" />
     <field id="14d"          long_name="Depth of 14C isotherm"                     unit="m"                        />
     <field id="17d"          long_name="Depth of 17C isotherm"                     unit="m"                        />
+    <field id="tAt200"       long_name="Sea Water Temperature at 200 meters"       unit="degC"                     detect_missing_value="true" />
     <field id="t300"         long_name="Mean sea water conservative temperature in upper 300 m"   unit="degC"         />
     <field id="s300"         long_name="Mean salinity in upper 300 m"              unit="psu"                      /> 
     <field id="hc300"        long_name="Heat content 0-300m"                            standard_name="integral_of_sea_water_potential_temperature_wrt_depth_expressed_as_heat_content"   unit="J/m2"                      />
@@ -239,6 +240,7 @@ that are available in the tidal-forcing implementation (see
 
     <field id="17d_pot"      long_name="Depth of 17 degree Celsius Isotherm"                   unit="m"            />
     <field id="20d_pot"      long_name="Depth of 20 degree Celsius Isotherm"                   unit="m"            />
+    <field id="tAt200_pot"   long_name="Sea Water Potential Temperature at 200 meters"         unit="degC"         detect_missing_value="true" />
     <field id="t300_pot"     long_name="Depth Average Potential Temperature of Upper 300m"     unit="degC"         />
     <field id="t700_pot"     long_name="Depth Average Potential Temperature of Upper 700m"     unit="degC"         />
     <field id="t2000_pot"    long_name="Depth Average Potential Temperature of Upper 2000m"    unit="degC"         />
@@ -451,7 +453,8 @@ that are available in the tidal-forcing implementation (see
       <field id="empbmr"       long_name="Net Upward Water Flux at pre. tstep"  standard_name="water_flux_out_of_sea_ice_and_sea_water"                              unit="kg/m2/s"   />
       <field id="emp_oce"      long_name="Evap minus Precip over ocean"         standard_name="evap_minus_precip_over_sea_water"                                     unit="kg/m2/s"   />
       <field id="emp_ice"      long_name="Evap minus Precip over ice"           standard_name="evap_minus_precip_over_sea_ice"                                       unit="kg/m2/s"   />
-      <field id="saltflx"      long_name="Downward salt flux"                                                                                                        unit="kg/m2/s"    > this * 1e-3 </field>
+      <field id="saltflx"      long_name="Downward salt flux"                                                                                                        unit="g/m2/s"    />
+      <field id="sfdsi"        long_name="Downward salt flux"                  standard_name="downward_sea_ice_basal_salt_flux"             field_ref="saltflx"      unit="kg/m2/s"    > 1e-3 * this </field>
       <field id="fmmflx"       long_name="Water flux due to freezing/melting"                                                                                        unit="kg/m2/s"   />
       <field id="snowpre"      long_name="Snow precipitation"                   standard_name="snowfall_flux"                                                        unit="kg/m2/s"   />
       <field id="runoffs"      long_name="River Runoffs"                        standard_name="water_flux_into_sea_water_from_rivers"                                unit="kg/m2/s"   />
