@@ -332,7 +332,7 @@ CONTAINS
                   WRITE(numout,*)
                   CALL FLUSH(numout)      
         ENDIF
-        IF( iom_use("NCHL") ) THEN
+       !! IF( iom_use("NCHL") ) THEN
           IF( lwp .AND. kt == nittrc000 ) THEN       
                     WRITE(numout,*), 'trc_opt_1band: NCHL detected by iom_use S/R.'
                     WRITE(numout,*), 'trc_opt_1band: ztotchla assigned current tr(:,:,1,jqnch, Kmm) values'
@@ -349,7 +349,7 @@ CONTAINS
             ! IF( lwp ) WRITE(numout,*) '~~~~~~~~~~~~~~~~~~~~~~~~~~~~~'
             ! ztotchla(:,:) = src2d_dta(:,:,js2d_chla)
           ! ENDIF
-        ENDIF
+        !! ENDIF
       ENDIF
       IF( ln_canoe ) THEN
         IF( lwp .AND. kt == nittrc000 ) THEN       

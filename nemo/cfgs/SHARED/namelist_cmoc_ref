@@ -98,6 +98,7 @@
    jk_eud_cmoc  =  24          ! Scale of euphotic zone ~100 m with jk = jk_eud_cmoc = 24
                                ! OR Oct 28th 2022 this is adjusted with the 75 z-levels available,
                                ! 24 is about 97.04 m with 100 m within the layer
+   jk1000_cmoc       =  46          ! z level index for 1000 m (required by CMIP7)
    nk_bal_cmoc  =  28          ! Open ocean criterion: Number of vertical layers required to calculate balance
                                ! for the calcite fluxes and DNF/denitrification ~ 150 m
                                ! OR Oct 28th 2022 same comment as for jk_eud_cmoc

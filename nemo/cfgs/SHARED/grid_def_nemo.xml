@@ -210,6 +210,13 @@
     </scalar>
   </grid>
 
+  <grid id="grid_T_vmin">
+    <domain domain_ref="grid_T"/>
+    <scalar>
+      <reduce_axis operation="min" />
+    </scalar>
+  </grid>
+
   <!-- for ORCA2 grid  -->
   <grid id="cumul_U">
     <axis axis_ref="cumul_U" n_glo="182" >
