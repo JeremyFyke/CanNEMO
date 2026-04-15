@@ -74,6 +74,7 @@
           <field field_ref="hfx"          name="hfx"          level="1" /> <!-- (Omon*) -->
           <field field_ref="sfx"          name="sfx"          level="1" /> <!-- (Omon*) -->
           <field field_ref="u_masstr_vint" name="u_masstr_vint" level="1"  /> <!-- (Omon*) needed by diag for msftbarot -->
+          <field field_ref="xmtrptot"      name="sidmasstranx"  level="2" /> <!-- (SImon*) Was Not in our CMIP6 but available in NEMO4 -->
         </file>
 
         <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
@@ -95,6 +96,7 @@
           <field field_ref="sfyint"       name="sfyint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and sfy. -->
           <field field_ref="hfy"          name="hfy"          level="1" /> <!-- (Omon*) -->
           <field field_ref="sfy"          name="sfy"          level="1" /> <!-- (Omon*) -->
+          <field field_ref="ymtrptot"     name="sidmasstrany" level="2" /> <!-- (SImon*) Was Not in our CMIP6 but available in NEMO4 -->
         </file>
 
         <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
@@ -142,14 +144,6 @@
           <field field_ref="pfscint"  name="pfscint"      level="1" /> <!-- (Omon) -->
           <field field_ref="phcint"   name="phcint"       level="1" /> <!-- (Omon) -->
           <!-- <field field_ref="scint"    name="scint"        level="1" /> --> <!-- (Omon) -->
-        </file>
-
-        <file id="file16" name_suffix="_grid_U_ar6" description="ocean U grid variables">
-          <field field_ref="xmtrptot"         name="sidmasstranx"  level="2" /> <!-- (SImon*) Was Not in our CMIP6 but available in NEMO4 -->
-        </file>
-
-        <file id="file17" name_suffix="_grid_V_ar6" description="ocean V grid variables">
-          <field field_ref="ymtrptot"         name="sidmasstrany"  level="2" /> <!-- (SImon*) Was Not in our CMIP6 but available in NEMO4 -->
         </file>
 
         <file id="file18" name_suffix="_grid_W_ar6" description="ocean W grid variables">
