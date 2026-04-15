@@ -33,13 +33,13 @@
           <field field_ref="wfo"              name="wfo"            level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="mldr10_1"         name="mldr10_1"       level="0" /> <!-- (Omon*) not in CMIP7, but desired by cccma. Needs add_cccma_vars=1 -->
           <field field_ref="mldr10_3"         name="mlotst"         level="0" /> <!-- (Omon*) -->
-          <field field_ref="snow_ai_cea"      name="sndmasssnf"     level="1" /> <!-- (SImon*) -->
+          <field field_ref="snow_ai_cea"      name="sndmasssnf"     level="0" /> <!-- (SImon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="dmsmel"           name="sndmassmelt"    level="1" /> <!-- (SImon*) -->
           <field field_ref="snow_ao_cea"      name="prsn"           level="0" /> <!-- (Omon*) not present in CMIP7.  In rtd -->
           <field field_ref="hflx_rain_cea"    name="hfrainds"       level="0" /> <!-- (Omon*) MEDIUM=2 in CMIP7, but in RTD -->
           <field field_ref="hflx_snow_ao_cea" name="hflx_snow_ao_cea"    level="0" /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="hflx_rnf_cea"     name="hfrunoffds2d"   level="2" /> <!-- (Omon*) -->
-          <field field_ref="hflx_evap_cea"    name="hfevapds"       level="2" /> <!-- (Omon*) -->
+          <field field_ref="hflx_rnf_cea"     name="hfrunoffds2d"   level="0" /> <!-- (Omon*) MEDIUM=2 in CMIP7, but in RTD -->
+          <field field_ref="hflx_evap_cea"    name="hfevapds"       level="0" /> <!-- (Omon*) MEDIUM=2 in CMIP7, but in RTD -->
           <field field_ref="qt_atm_oi"        name="qt_atm_oi"      level="0" /> <!-- only rtd -->
           <field field_ref="qt_oce_ai"        name="hfds"           level="0" /> <!-- (Omon*) -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
@@ -137,7 +137,7 @@
           <!-- <field field_ref=""             name="evs"           level="1" /> --> <!--(Omon*)  not avaialble in NEMO4(need to code it?) -->
           <field field_ref="sfdsi"            name="sfdsi"       level="2" /> <!-- (Omon*) --> 
           <!-- <field field_ref=""             name="vsf"           level="1" /> --> <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
-          <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (but could be done with XIOS) -->
+          <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (cannot be done with XIOS when land processors are masked ) -->
           <!-- <field field_ref=""             name="mfo"           level="2" /> --> <!-- (Omon*) in diag (but could be done with XIOS) -->
           <!-- <field field_ref="absscint" name="absscint"     level="1" /> --> <!-- (Omon) -->
           <field field_ref="chcint"   name="chcint"       level="1" /> <!-- (Omon) -->

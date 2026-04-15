@@ -33,13 +33,13 @@
           <field field_ref="wfo"              name="wfo"            level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="mldr10_1"         name="mldr10_1"       level="0" /> <!-- (Omon*) not in CMIP7, but desired by cccma. Needs add_cccma_vars=1 -->
           <field field_ref="mldr10_3"         name="mlotst"         level="0" /> <!-- (Omon*) -->
-          <field field_ref="snow_ai_cea"      name="sndmasssnf"     level="1" /> <!-- (SImon*) -->
+          <field field_ref="snow_ai_cea"      name="sndmasssnf"     level="0" /> <!-- (SImon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="dmsmel"           name="sndmassmelt"    level="1" /> <!-- (SImon*) -->
           <field field_ref="snow_ao_cea"      name="prsn"           level="0" /> <!-- (Omon*) not present in CMIP7.  In rtd -->
           <field field_ref="hflx_rain_cea"    name="hfrainds"       level="0" /> <!-- (Omon*) MEDIUM=2 in CMIP7, but in RTD -->
           <field field_ref="hflx_snow_ao_cea" name="hflx_snow_ao_cea"    level="0" /> <!-- (Omon*) level = 2 in CMIP6 -->
-          <field field_ref="hflx_rnf_cea"     name="hfrunoffds2d"   level="2" /> <!-- (Omon*) -->
-          <field field_ref="hflx_evap_cea"    name="hfevapds"       level="2" /> <!-- (Omon*) -->
+          <field field_ref="hflx_rnf_cea"     name="hfrunoffds2d"   level="0" /> <!-- (Omon*) MEDIUM=2 in CMIP7, but in RTD -->
+          <field field_ref="hflx_evap_cea"    name="hfevapds"       level="0" /> <!-- (Omon*) MEDIUM=2 in CMIP7, but in RTD -->
           <field field_ref="qt_atm_oi"        name="qt_atm_oi"      level="0" /> <!-- only rtd -->
           <field field_ref="qt_oce_ai"        name="hfds"           level="0" /> <!-- (Omon*) -->
           <field field_ref="O_QnsMix"         name="O_QnsMix"       level="0" /> <!-- only rtd -->
@@ -215,7 +215,7 @@
             <field field_ref="sshthster"     name="zostoga"         level="1" /> <!-- (Oday*) reference state needs to be updated -->
             <field field_ref="mldr10_3"      name="mlotst"          level="1" /> <!-- (Eday*) -->
             <field field_ref="qsr3d"         name="rsdo"            level="3" /> <!-- (Oday*) -->
-            <field field_ref="mldkz5"        name="omldamax"        level="9" operation="maximum" /> <!-- Not in CMIP7 -->
+            <field field_ref="mldkz5"        name="omldamax"        level="9" operation="maximum" /> <!-- (Oday*) Not in CMIP7 -->
             <field field_ref="20d_pot"       name="t20d"            level="2" /> <!-- (Eday*) -->
             <field field_ref="tAt200_pot"    name="thetao200"       level="1" /> <!-- (Oday*) -->
             <field field_ref="tAt200"        name="bigthetao200"    level="1" /> <!-- (Oday*) -->
