@@ -88,14 +88,14 @@ if [[ $output_level -ge 1 ]]; then
      else
        bail "mfo.nc does not exist"
      fi
-     # Append msftbarot.nc to 1m_grid_u_ar6_${fmon} if existing
+     # Append msftbarot.nc to 1m_grid_u_${fmon} if existing
      if [ -s msftbarot.nc ]; then
        chmod u+w msftbarot.nc
-       access 1m_grid_u_ar6.nc mc_${runid}_${year}_m${fmon}_1m_grid_u_ar6.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_grid_u_ar6.nc"
-       chmod u+w $(readlink -f 1m_grid_u_ar6.nc)
-       ncks -A msftbarot.nc $(readlink -f 1m_grid_u_ar6.nc)
-       chmod u-w $(readlink -f 1m_grid_u_ar6.nc)
-       release 1m_grid_u_ar6.nc
+       access 1m_grid_u.nc mc_${runid}_${year}_m${fmon}_1m_grid_u.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_grid_u.nc"
+       chmod u+w $(readlink -f 1m_grid_u.nc)
+       ncks -A msftbarot.nc $(readlink -f 1m_grid_u.nc)
+       chmod u-w $(readlink -f 1m_grid_u.nc)
+       release 1m_grid_u.nc
      else
        bail "msftbarot.nc does not exist"
      fi
