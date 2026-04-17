@@ -274,6 +274,60 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
         bS=np.nanmin(ds0['nav_lat'])
     return bN,bS
 
+def checkBdyFile(bdyFile: str, meshFile: str) -> Tuple[float, float, float, float]:
+    """
+    Check/modify boundary file to ensure it is in proper format to use cdo remapping.
+    Saves bdy file with appropriate t, f, u, and v grids.
+
+    Input:
+        bdyFile - path to netCDF boundary file (str)
+        meshFile - path to netCDF mesh file (str)
+    Output:
+        Writes a temporary file: grd.tmp.nc with cdo-compliant coordinates
+        bN - northernmost point of boundary
+        bS - southernmost point of boundary
+        bE - easternmost point of boundary
+        bW - westernmost point of boundary
+        bbase - base of boundary file name
+    """
+    bN=-90 ; bS=90 ; bW=360 ; bE=-360
+    bbase=os.path.basename(args.bdyFile).replace('.nc','')
+    with xr.open_dataset(bdyFile) as bdy:
+      with xr.open_dataset(meshFile) as msh:
+        for gridType in ['f','t','u','v']:
+          vlon=f'glam{gridType}'
+          if vlon not in msh.keys():
+            raise RuntimeError(f"Cannot find {gridType} longitude (glam{gridType}) in {msh.keys()}.")
+          vlat=f'gphi{gridType}'
+          if vlat not in msh.keys():
+            raise RuntimeError(f"Cannot find {gridType} latitude (gphi{mgridType}) in {msh.keys()}.")
+
+        # get boundary coordinates for the desired grid
+        blon=np.full(np.shape(bdy[f'nbi{gridType}'].values,np.nan)
+        blat=blon.copy()
+        shp0=np.shape(blon)
+        blon=(msh['vlon'].values[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()).reshape(shp0)
+        blat=(msh['vlat'].values[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()).reshape(shp0)
+
+        # iteratively adjust extent of domain
+        bN=np.nanmax([bN,np.nanmax(blat)])
+        bS=np.nanmin([bS,np.nanmin(blat)])
+        bE=np.nanmin([bE,np.nanmin(blon[:,0])]) # assumes left-most and right-most points are the correct edges...
+        bW=np.nanmax([bW,np.nanmax(blon[:,-1])])
+
+        # make some 'data' for the temporary file
+        nav_ones=np.onesi_like(blon)
+
+        # convert to dataset
+        bout=xr.Dataset.from_dict(
+            {vlon:{'dims':('y','x'),'data':blon,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
+            vlat:{'dims':('y','x'),'data':blat,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}},
+            f'{gridType}_ones':{'dims':('y','x'),'data':nav_ones,'attrs':{'coordinates':f'{vlat} {vlon}'}}})
+        # write to temporary netCDF file
+        bout.to_netcdf(f'bdy.{gridType}.{bbase}.tmp.nc')
+
+    return bN, bS, bE, bW, bbase
+
 def checkFullYear(frcFile: str) -> None:
     """
     Some CMORized files don't contain a full year of data (e.g., missing one time step).

@@ -33,7 +33,7 @@ def bdy_remap(args: Namespace) -> int:
     """
 
     print(f'Finding and processing boundaries from {args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}.')
-
+ 
     years=parseArgYears(args)
 
     # get output file name
@@ -44,35 +44,10 @@ def bdy_remap(args: Namespace) -> int:
         outFile=args.outfile
 
     # get boundaries from meshfile
-    bN,bS=checkMeshFile(args.bdyFile)
     # extract boundaries
     if args.bdyFile is not None:
-        # boundary from defined file
-        # identify boundary with file name
-        bbase=os.path.basename(args.bdyFile).replace('.nc','')
-        # get coordinates, include buffer zone, write to file
-        with xr.open_dataset(args.bdyFile) as bdyFile:
-            # write to temporary file
-            msh=xr.Dataset.from_dict(
-                {'nav_lon':{'dims':('y','x'),'data':bdyFile.nav_lon.values,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
-                'nav_lat':{'dims':('y','x'),'data':bdyFile.nav_lat.values,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}},
-                'nav_ones':{'dims':('time_counter','y','x'),'data':np.ones((1,np.shape(bdyFile.nav_lat.values)[0],np.shape(bdyFile.nav_lat.values)[1])),'attrs':{'coordinates':'nav_lat nav_lon'}},
-                'time_counter':{'dims':('time_counter'),'data':[0.]}})
-            # write to temporary netCDF file
-            msh.to_netcdf(f'bdy.{bbase}.nc')
-            blist=[bbase]
-            # boundary max/min latitude
-            bN=np.nanmax([bN,np.nanmax(bdyFile.nav_lat)])
-            bS=np.nanmin([bS,np.nanmin(bdyFile.nav_lat)])
-            if 'P' in bbase:
-                # boundary max/min longitude (Note: may wrap around dateline or meridian)
-                blon=np.mod(bdyFile.nav_lon.values,360.) ; blon2=blon.copy(); blon2[blon>180]=blon[blon>180]-360.
-                bW=np.nanmin(blon[:,0])   # Western-most point of boundary   (   0 - 360)
-                bE=np.nanmax(blon[:,-1])  # Eastern-most point of boundary   (   0 - 360)
-                bW2=np.nanmin(blon2[:,0])   # Western-most point of boundary (-180 - 180)
-                bE2=np.nanmax(blon2[:,-1])  # Eastern-most point of boundary (-180 - 180)
-            else:
-                bW=None; bE=None
+        bN,bS,bE,bW,bbase=checkBdyFile(args.bdyFile,args.meshFile)
+        blist=[bbase]
     else:
         # assumed boundary from grid
         blist=['north','south']
@@ -91,15 +66,14 @@ def bdy_remap(args: Namespace) -> int:
 
     # loop through each variable and interpolate to the regional boundaries
     vars2interp=['thetao','so','uo','vo','zos']
+    gridTypes={'theta':'t','so':'t','uo':'u','vo':'v','zos':'t'}
     for iV,vV in enumerate(vars2interp):
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
             varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
-            # # find all files that match format
-            # flist=np.array(sorted(glob.glob(os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'))))
         
         # identify and process file based on desired year
-        # slow on first pass, but then much quicker on subsequent years if reading from same file
+        # can be slow on first pass, but then much quicker on subsequent years if reading from same file
         file0=''
         if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
             # get max and min years in forcing range
@@ -170,7 +144,7 @@ def bdy_remap(args: Namespace) -> int:
 
                 # remap to meshfiles to boundaries
                 for bdy in blist:
-                    remap(f"bdy.{bdy}.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",remapBil=True)
+                    remap(f"bdy.{gridTypes[vV]}.{bdy}.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",remapBil=True)
 
                 # remove intermediate variable files
                 cleanTmp(f"{outFile}.{vV}*.tmp.nc*")
@@ -186,7 +160,8 @@ def bdy_remap(args: Namespace) -> int:
         cleanTmp(f"{outFile.replace('BDY','*')}_y*-*.{vV}*")
     
     # remove all remaining intermediate files generated above
-    cleanTmp(f"*.tmp.*nc")
+    #TODO: REMOVE COMMENT ON CLEANING
+    #cleanTmp(f"*.tmp.*nc")
 
     # now concatenate physical variables and rename currents
     print(f'\rConcatenating files')
@@ -204,7 +179,8 @@ def bdy_remap(args: Namespace) -> int:
             if ccount > 0:
                 err=subproc(f"cdo merge {flist.strip()} {outFileBdy.replace('YYYY',f'{year:04}')}")
                 # remove individual variable files
-                err=subproc(f"rm -f {flist}")
+                # TODO: remove comment
+                #err=subproc(f"rm -f {flist}")
             
         # rename variables, dimensions, etc. for NEMO
         dimNames={'time':'t','lev':'z','i':'x','j':'y'}
@@ -228,11 +204,12 @@ def bdy_remap(args: Namespace) -> int:
             fcount+=1
 
     # remove sliced meshfiles and intermediate files
-    err=subproc(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
-    err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
-    cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc")
-    for bdy in blist:
-        err=subproc(f"rm -f bdy.{bdy}.nc")
+    #TODO: delete temporary files
+    #err=subproc(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
+    #err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
+    #cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc")
+    #for bdy in blist:
+    #    cleanTmp(f"rm -f bdy.*.{bdy}.nc")
 
     return fcount
 
