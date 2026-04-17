@@ -507,8 +507,8 @@
         <group id="1d_grid_U" name="auto" >
 
           <file id="1d_grid_U_ar6" name_suffix="_ar6" >
-            <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="1" />
-            <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="1" />
+            <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="0" />
+            <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="0" />
           </file>
         </group>
 
@@ -518,8 +518,8 @@
         <group id="1d_grid_V" name="auto" >
            
           <file id="1d_grid_V_ar6" name_suffix="_ar6" >
-            <field ref="siv_cea"       name="siv_cea"        description="ice velocity along j-axis (cell average)" level="1" />
-            <field ref="fr_iv"         name="fr_iv"          description="ice fraction at V point (C-grid)"         level="1" />
+            <field ref="siv_cea"       name="siv_cea"        description="ice velocity along j-axis (cell average)" level="0" />
+            <field ref="fr_iv"         name="fr_iv"          description="ice fraction at V point (C-grid)"         level="0" />
           </file>
         </group>
 
