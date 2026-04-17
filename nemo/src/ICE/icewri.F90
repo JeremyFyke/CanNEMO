@@ -113,7 +113,7 @@ CONTAINS
       IF( iom_use('sncover'  ) )  CALL iom_put( 'sncover', zmsk00*zmsksn)                                                   ! Ice area fraction cover by snow
       ! melt ponds
       IF( iom_use('iceapnd' ) )   CALL iom_put( 'iceapnd', at_ip  * zmsk00      )                                           ! melt pond total fraction per unit area (with ice lid)
-      IF( iom_use('iceapeff') )   CALL iom_put( 'iceaepnd', SUM( a_ip_eff * a_i * zmsk00l, dim=3 ) * zmsk00 )               ! melt pond effective frac per unit area (exposed to the atmosphere)
+      IF( iom_use('iceapeff') )   CALL iom_put( 'iceapeff', SUM( a_ip_eff * a_i * zmsk00l, dim=3 ) * zmsk00 )               ! melt pond effective frac per unit area (exposed to the atmosphere)
       IF( iom_use('icehpnd' ) )   CALL iom_put( 'icehpnd', hm_ip  * zmsk00      )                                           ! melt pond depth
       IF( iom_use('icevpnd' ) )   CALL iom_put( 'icevpnd', vt_ip  * zmsk00      )                                           ! melt pond total volume per unit area
       IF( iom_use('icehlid' ) )   CALL iom_put( 'icehlid', hm_il  * zmsk00      )                                           ! melt pond lid depth (melt water)
