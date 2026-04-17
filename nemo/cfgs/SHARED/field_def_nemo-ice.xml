@@ -47,6 +47,7 @@
 
       <!-- melt ponds -->
       <field id="iceapnd"      long_name="melt pond concentration"                                 standard_name="sea_ice_meltpond_concentration"            unit=""  />
+      <field id="iceapeff"     long_name="melt pond concentration effective"                       standard_name="sea_ice_meltpond_concentration effective"  unit=""  />
       <field id="icehpnd"      long_name="melt pond depth"                                         standard_name="sea_ice_meltpond_depth"                    unit="m" />
       <field id="icevpnd"      long_name="melt pond volume"                                        standard_name="sea_ice_meltpond_volume"                   unit="m" />
       <field id="icehlid"      long_name="melt pond lid depth"                                     standard_name="sea_ice_meltpondlid_depth"                 unit="m" />
@@ -55,6 +56,9 @@
       <field id="dvpn_lid"     long_name="pond volume tendency due to exchanges with lid"          standard_name="sea_ice_pondvolume_tendency_lids"          unit="kg/m2/s" />
       <field id="dvpn_rnf"     long_name="pond volume tendency due to runoff"                      standard_name="sea_ice_pondvolume_tendency_runoff"        unit="kg/m2/s" />
       <field id="dvpn_drn"     long_name="pond volume tendency due to drainage"                    standard_name="sea_ice_pondvolume_tendency_drainage"      unit="kg/m2/s" />
+
+      <field id="simpconc"     long_name="Fraction of Sea Ice Covered by Melt Pond"                standard_name="melt_pond_area_fraction"  unit="%"  detect_missing_value="true" > iceapnd / iceconc * 100 </field>
+      <field id="simpeffconc"  long_name="Fraction of Sea Ice Covered by Effective Melt Pond"      standard_name="melt_pond_area_fraction"  unit="%"  detect_missing_value="true" > iceapeff / iceconc * 100 </field>
 
       <!-- heat -->
       <field id="icetemp"      long_name="Mean ice temperature"                                                                                              unit="degC" detect_missing_value="true" />
@@ -218,6 +222,7 @@
       <field id="iceconcbm"                                     standard_name="iceconc_masked_before"          unit=""  > iceconcb * icemaskb  </field>
       <field id="iceconcum"                                     standard_name="u-iceconc_masked"               unit=""  > iceconcu * icemasku  </field>
       <field id="iceconcvm"                                     standard_name="v-iceconc_masked"               unit=""  > iceconcv * icemaskv  </field>
+      <field id="iceapndm"                                      standard_name="iceapnd_masked"                 unit=""  > iceapnd * icemask   </field>
 
       <field id="snwthic_iceconcm"                              standard_name="snwthic ice area masked"        unit="m" > snwthic * iceconcm </field>
       <field id="icethic_iceconcm"                              standard_name="icethic ice area masked"        unit="m" > icethic * iceconcm </field>
@@ -231,11 +236,9 @@
       <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"                  > iceage * iceconcm15 </field>
       <field id="icesalt_iceconcm"                              standard_name="icesalt ice area masked"                 > icesalt * iceconcm </field>
       <field id="icefrb_iceconcm"                               standard_name="icefrb ice area masked"                  > icefrb * iceconcm </field>
-      <!--  rjs000: icempnd_iceconcm, icemlid_iceconcm and sirdgthick_iceconcm are not validated; DR 1.2.2.2 asks for melt pond depht and ice lid thickness
-      <field id="icehpnd_iceconcm"                              standard_name="icehpnd ice area masked"       unit="m"  > icehpnd * iceconcm </field>
-      <field id="icehlid_iceconcm"                              standard_name="icelid ice area masked"        unit="m"  > icehlid * iceconcm * $rhow / $rhoic </field>
-      <field id="sirdgthick_iceconcm"                           standard_name="sirdgthick ice area masked"              > sirdgthick * iceconcm </field> rjs000: I cannot find it as iom output in SI3 -->
-      <!-- end of unvalidated intensive variables -->
+      <field id="icehpnd_iceapndm"                              standard_name="icehpnd ice area masked"       unit="m of melt water" > icehpnd * iceapndm </field>
+      <field id="icehlid_iceapndm"                              standard_name="icelid depth ice area masked"  unit="m of melt water" > icehlid * iceapndm </field>
+      <!-- <field id="sirdgthick_iceconcm"                           standard_name="sirdgthick ice area masked"              > sirdgthick * iceconcm </field> --> <!-- rjs000: available in NEMO5 -->
       <field id="vfxice_icemask"                                standard_name="vfxice masked"                           > vfxice * icemaskb </field>
       <field id="vfxsum_icemask"                                standard_name="vfxsum masked"                           > vfxsum * icemaskb </field>
       <field id="hfxsensib_icemask"                             standard_name="hfxsensib masked"                        > hfxsensib * icemaskb </field>
@@ -263,6 +266,8 @@
       <field id="iceage_cmip"  long_name="Age of sea ice"                                          standard_name="age_of_sea_ice"                                                      unit="days"  />
       <field id="icesalt_cmip" long_name="Sea ice salinity"                                        standard_name="sea_ice_salinity"                                                    unit="g/kg"  />
       <field id="icefrb_cmip"  long_name="Sea-ice freeboard"                                       standard_name="sea_ice_freeboard"                                                   unit="m"     />
+      <field id="icepnd_depth_cmip" long_name="Melt Pond Depth"                                    standard_name="sea_ice_melt_pond_thickness"                                         unit="m"     />
+      <field id="icelid_thick_cmip" long_name="Thickness of Refrozen Ice on Melt Pond"             standard_name="thickness_of_ice_on_sea_ice_melt_pond"                               unit="m"     />
 
       <!-- heat -->
       <field id="icettop_cmip" long_name="Surface temperature of sea ice"                          standard_name="sea_ice_surface_temperature"                                         unit="K"     />
