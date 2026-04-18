@@ -77,14 +77,14 @@ if [[ $output_level -ge 1 ]]; then
      release grid_t
      release grid_u
      release grid_v
-     # Append mfo.nc to 1m_scalar_${fmon} if existing
+     # Append mfo.nc to 1m_scalar_ar6_${fmon} if existing
      if [ -s mfo.nc ]; then
        chmod u+w mfo.nc
-       access 1m_scalar.nc mc_${runid}_${year}_m${fmon}_1m_scalar.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_scalar.nc"
-       chmod u+w $(readlink -f 1m_scalar.nc)
-       ncks -A mfo.nc $(readlink -f 1m_scalar.nc)
-       chmod u-w $(readlink -f 1m_scalar.nc)
-       release 1m_scalar.nc
+       access 1m_scalar_ar6.nc mc_${runid}_${year}_m${fmon}_1m_scalar_ar6.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_scalar_ar6.nc"
+       chmod u+w $(readlink -f 1m_scalar_ar6.nc)
+       ncks -A mfo.nc $(readlink -f 1m_scalar_ar6.nc)
+       chmod u-w $(readlink -f 1m_scalar_ar6.nc)
+       release 1m_scalar_ar6.nc
      else
        bail "mfo.nc does not exist"
      fi
@@ -142,17 +142,17 @@ if [[ $output_level -ge 3 ]]; then
      release grid_v
      release rsp
      release rsc
-     # Append tstend.nc to 1y_grid_t_${fmon} if existing
+     # Append tstend.nc to 1y_grid_t_ar6_${fmon} if existing
      if [ -s tstend.nc ]; then
-       access 1y_grid_t.nc mc_${runid}_${year}_m${fmon}_1y_grid_t.nc na
-       if [ -s 1y_grid_t.nc ]; then
-         chmod u+w $(readlink -f 1y_grid_t.nc)
-         ncks -A $(readlink -f 1y_grid_t.nc)  tstend.nc     # this order makes tstend.nc get the time from 1y_grid_t.nc
-         cp tstend.nc $(readlink -f 1y_grid_t.nc)
-         chmod u-w $(readlink -f 1y_grid_t.nc)
-         release 1y_grid_t.nc
-       else # 1y_grid_t does not exist if jobs shorter than 12mo
-         save tstend.nc mc_${runid}_${year}_m${fmon}_1y_grid_t.nc 
+       access 1y_grid_t_ar6.nc mc_${runid}_${year}_m${fmon}_1y_grid_t_ar6.nc na
+       if [ -s 1y_grid_t_ar6.nc ]; then
+         chmod u+w $(readlink -f 1y_grid_t_ar6.nc)
+         ncks -A $(readlink -f 1y_grid_t_ar6.nc)  tstend.nc     # this order makes tstend.nc get the time from 1y_grid_t_ar6.nc
+         cp tstend.nc $(readlink -f 1y_grid_t_ar6.nc)
+         chmod u-w $(readlink -f 1y_grid_t_ar6.nc)
+         release 1y_grid_t_ar6.nc
+       else # 1y_grid_t_ar6 does not exist if jobs shorter than 12mo
+         save tstend.nc mc_${runid}_${year}_m${fmon}_1y_grid_t_ar6.nc 
        fi
      else
        bail "tstend.nc does not exist"

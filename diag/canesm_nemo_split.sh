@@ -65,7 +65,7 @@ set -e
   # Save time series (now, at the end when all the time series are produced).
   tslist=`ls -1 xxx-*`
   for ts in $tslist ; do
-     tssfx=`echo $ts |cut -f 2 -d '-'`
+     tssfx=`echo $ts |cut -f 2 -d '-' |sed 's/_ar6//'`
      save $ts sc_${runid}_${fyear}${fmon}_${year}${lmon}_${tssfx}
      release $ts
   done
