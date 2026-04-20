@@ -114,8 +114,14 @@
       <file_group id="1d"  output_freq="1d"  enabled=".TRUE.">
         <file id="file35" name_suffix="_diad_T" description="CMOC daily variables" enabled=".TRUE." sync_freq="1d">
           <field field_ref="chlos"          name="chlos"            level="1" />
+          <field field_ref="co3os"          name="co3os"            level="2" />
+          <field field_ref="co3sataragos"   name="co3sataragos"     level="2" />
+          <!-- <field field_ref="fgco2"          name="fgco2"            level="3" /> -->
           <field field_ref="intpp"          name="intpp"            level="1" />
           <field field_ref="o2min"          name="o2min"            level="3" />
+          <field field_ref="o2os"           name="o2os"             level="2" />
+          <field field_ref="phos"           name="phos"             level="2" />
+          <!-- <field field_ref="spco2"          name="spco2"            level="3" /> -->
         </file>
       </file_group>
 
