@@ -74,3 +74,5 @@ set -e
   # Save orca grid mask with consistent name as TS files
   save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_mesh_mask.nc
 
+  # Save cmip6 style basin file with consistent name as TS files
+  save basins_cmip6.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_basins_cmip6.nc
