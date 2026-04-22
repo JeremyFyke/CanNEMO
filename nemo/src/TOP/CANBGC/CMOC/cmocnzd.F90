@@ -204,7 +204,7 @@ CONTAINS
       INTEGER ::   ios, ierr       ! Local integers
       ! <CMOC code OR 10/15/2015> CMOC namelist
       NAMELIST/namcmocpoc/ ed_cmoc, reref_cmoc
-      NAMELIST/namcmocdeu/ jk_eud_cmoc, nk_bal_cmoc
+      NAMELIST/namcmocdeu/ jk_eud_cmoc, jk1000_cmoc, nk_bal_cmoc
 
       REWIND( numnatp_refb )              ! Namelist namcmocpoc in reference namelist : Passive tracer variables
       READ  ( numnatp_refb, namcmocpoc, IOSTAT = ios, ERR = 901)

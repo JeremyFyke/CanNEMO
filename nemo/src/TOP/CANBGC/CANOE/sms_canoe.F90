@@ -12,10 +12,12 @@ MODULE sms_canoe
    IMPLICIT NONE
    PUBLIC
    
-   ! Particles sinking speed
+   ! Particle sinking
    REAL(wp), SAVE :: ws_canoe
    REAL(wp), SAVE :: ws_canoe2
    REAL(wp), SAVE :: ws_canoec  
+   INTEGER, SAVE :: jk100_canoe
+   INTEGER, SAVE :: jk1000_canoe
 
    ! qnegtr block skipping switch
    LOGICAL, SAVE :: ln_canoenegtr

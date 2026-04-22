@@ -423,10 +423,11 @@ CONTAINS
          ENDIF
          IF( iom_use("u_salttr") ) THEN
             z2d(:,:) = 0._wp 
+            zztmp = 0.5e-3_wp
             DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-               z2d(ji,jj) = z2d(ji,jj) +   0.5 * z3d(ji,jj,jk) * ( ts(ji,jj,jk,jp_sal,Kmm) + ts(ji+1,jj,jk,jp_sal,Kmm) )
+               z2d(ji,jj) = z2d(ji,jj) +   zztmp * z3d(ji,jj,jk) * ( ts(ji,jj,jk,jp_sal,Kmm) + ts(ji+1,jj,jk,jp_sal,Kmm) )
             END_3D
-            CALL iom_put( "u_salttr", z2d )        ! heat transport in i-direction
+            CALL iom_put( "u_salttr", z2d )        ! salt transport in i-direction
          ENDIF
          
       ENDIF
@@ -448,10 +449,11 @@ CONTAINS
          ENDIF
          IF( iom_use("v_salttr") ) THEN
             z2d(:,:) = 0._wp 
+            zztmp = 0.5e-3_wp
             DO_3D( 0, 0, 0, 0, 1, jpkm1 )
-               z2d(ji,jj) = z2d(ji,jj) +   0.5 * z3d(ji,jj,jk) * ( ts(ji,jj,jk,jp_sal,Kmm) + ts(ji,jj+1,jk,jp_sal,Kmm) )
+               z2d(ji,jj) = z2d(ji,jj) +   zztmp * z3d(ji,jj,jk) * ( ts(ji,jj,jk,jp_sal,Kmm) + ts(ji,jj+1,jk,jp_sal,Kmm) )
             END_3D
-            CALL iom_put( "v_salttr", z2d )        !  heat transport in j-direction
+            CALL iom_put( "v_salttr", z2d )        !  salt transport in j-direction
          ENDIF
 
       ENDIF
