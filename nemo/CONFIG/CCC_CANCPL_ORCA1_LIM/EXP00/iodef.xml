@@ -464,10 +464,26 @@
 
           <file id="3h_grid_T"  name_suffix="_ar6"  >
             <field ref="sst"           name="tos"           description="sea_surface_temperature"                  level="1" />
+            <field ref="runoffs"       name="friver"        description="water_flux_into_sea_water_from_rivers"    level="1" />
+            <field ref="qt"            name="sohefldo"      description="surface_downward_heat_flux_in_sea_water"  level="1" />
+            <field ref="qsr"           name="qsr"           description="surface_net_downward_shortwave_flux"      level="1" />
+            <field ref="empmr"         name="sowaflup"      description="water_flux_into_sea_water"                level="1" />
+            <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="1" />
           </file>
         </group>
       </group>
 
+      <group id="3h_grid_U" name="auto" >                                                        <!-- grid U -->
+        <file id="3h_grid_U"  name_suffix="_ar6"  >
+          <field ref="utau"          name="sozotaux"      description="surface_downward_x_stress"                level="1"  />
+        </file>
+      </group>
+
+      <group id="3h_grid_V" name="auto" >                                                        <!-- grid V -->
+        <file id="3h_grid_V"  name_suffix="_ar6"  >
+          <field ref="vtau"          name="sometauy"      description="surface_downward_y_stress"                level="1"  />
+        </file>
+      </group>
       <!--
 +++++++++++++++++++++++++++++++++++++++++++++++   daily   ++++++++++++++++++++++++++++++++++++++++++++++++++
         -->
@@ -479,12 +495,13 @@
         <group id="1d_grid_T" name="auto" >                                                        <!-- grid T -->
 
           <file id="1d_grid_T"  name_suffix="_ar6"  >
-            <field ref="sst"           name='tos'           description="sea_surface_temperature"                  level="3" />
+            <field ref="sst"           name='tos'           description="sea_surface_temperature"                  level="0" />
             <field ref="sst2"          name='tossq'         description="square_of_sea_surface_temperature"        level="3" />
-            <field ref="sss"           name='sos'           description="sea_surface_salinity"                     level="3" />
+            <field ref="sss"           name='sos'           description="sea_surface_salinity"                     level="0" />
             <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="3" />
-            <field ref="ssh"           name="sossheig"      description="sea_surface_height_above_geoid"           level="3" />
+            <field ref="ssh"           name="sossheig"      description="sea_surface_height_above_geoid"           level="0" />
             <field ref="mldkz5"        name='omldamax'      description="ocean_mixed_layer_thickness_defined_by_mixing_scheme" level="1" operation="t_max(X)" />
+            <field ref="mldcmip6"      name="mlotst"         description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1"                               />
           </file>   
 
         <!--
@@ -560,7 +577,7 @@
             <field ref="hflx_snow_cea" name="hflx_snow_cea"  description="heat_flux_into_sea_water_due_to_snow_thermodynamics"          level="0" />
             <field ref="lhflx_snow_cea" name="lhflx_snow_cea" description="heat_flux_into_sea_water_due_to_snow_thermodynamics"         level="0" /> <!-- cmip6 requested as priority 2, DY --> 
             <field ref="hflx_ice_cea"  name="hflx_ice_cea"   description="heat_flux_into_sea_water_due_to_sea_ice_thermodynamics"       level="0" /> <!-- cmip6 requested as priority 2, DY -->
-             <field ref="hflx_rnf_cea" name="hflx_rnf_cea"    description="temperature_flux_due_to_runoff_expressed_as_heat_flux_into_sea_water" level="0" /> <!-- cmip6 requested as priority 2, DY -->
+            <field ref="hflx_rnf_cea"  name="hflx_rnf_cea"   description="temperature_flux_due_to_runoff_expressed_as_heat_flux_into_sea_water" level="0" /> <!-- cmip6 requested as priority 2, DY -->
             <field ref="isnwmlt_cea"   name="isnwmlt_cea"    description="water_flux_into_sea_water_due_to_sea_ice_thermodynamics"      level="0" /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="snowmel_cea"   name="snowmel_cea"    description="Snow Melt Rate"                          level="0" />
             <field ref="hflx_qsr_tot"  name="hflx_qsr_tot"   description="Solar heat flux from coupler (cell average)"                  level="0" />
@@ -576,12 +593,13 @@
             <field ref="sshdyn2"       name="zossq"          description="square_of_sea_surface_height_above_geoid" level="3" />
             <!-- masscello : sea_water_mass_per_unit_area = cellthc*rau0                                    no time changes -->
             <field ref="sst2"          name="tossq"          description="square_of_sea_surface_temperature"        level="3" />
-            <field ref="sss"           name="sos"            description="sea_surface_salinity"                     level="1" />
+            <field ref="sss2"          name='sossq'          description="square_of_sea_surface_salinity"           level="3" />
+            <field ref="sss"           name="sos"            description="sea_surface_salinity"                     level="0" />
             <field ref="sbt"           name="tob"            description="sea_water_potential_temperature_at_sea_floor"   level="1"                               />
             <field ref="sbs"           name="sob"            description="sea_water_salinity_at_sea_floor"          level="1" />
             <!--field ref="erp"        name="wfcorr"         description="water_flux_correction"                    level="1" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
             <!-- field ref="rhop"      name="rhopoto"        description="sea_water_potential_density"              level="2"            not in cmip6 request, DY-->
-            <field ref="mldcmip6"      name="mlotst"         description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1"                               />
+            <field ref="mldcmip6"      name="mlotst"         description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="0"                               />
             <field ref="mldcmip6"      name="mlotstmin"      description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1" operation="t_min(X)"          />
             <field ref="mldcmip6"      name="mlotstmax"      description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1" operation="t_max(X)"          />
             <field ref="mldsq"         name="mlotstsq"       description="square_of_ocean_mixed_layer_thickness_defined_by_sigma_t"                     level="3" />
@@ -592,7 +610,7 @@
             <field ref="rain"          name="prlq"           description="rainfall_flux"                            level="2" />
             <!--field ref="snow_ao_cea" name="prsn"          description="snowfall_flux"                            level="2" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
             <field ref="evap_ao_cea"   name="evs"            description="water_evaporation_flux"                   level="2" />
-            <field ref="runoffs"       name="friver"         description="water_flux_into_sea_water_from_rivers"    level="2" />
+            <field ref="runoffs"       name="friver"         description="water_flux_into_sea_water_from_rivers"    level="1" />
             <!--field ref="calving"       name="ficeberg"       description="water_flux_into_sea_water_from_icebergs"  level="2" , DY --> 
             <!--field ref="isnwmlt_cea" name="fsitherm"      description="water_flux_into_sea_water_due_to_sea_ice_thermodynamics"                      level="1" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
             <!-- wfonocorr : water_flux_into_sea_water_without_flux_correction : emp - erp -->  
@@ -602,7 +620,7 @@
             <field ref="fsal_virt_cea" name="vsfsit"        description="virtual_salt_flux_into_sea_water_due_to_sea_ice_thermodynamics"                level="2" />
             <!-- wfcorr   : virtual_salt_flux_correction                        = 0 --> 
             <field ref="emp_x_sss"     name="emp_x_sss"     description="virtual_salt_flux_into_sea_water"         level="2" />   <!-- vsf kg*1e-3/m2/s, DY -->
-            <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="1" />
+            <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="2" />
             <!-- sfriver  : salt_flux_into_sea_water_from_rivers                = 0 --> 
             <!-- hfgeou : upward_geothermal_heat_flux_at_sea_floor : cte, see nambbc and trabbc.F90 -->
             <!--field ref="hflx_rain_cea" name="hfrainds"   description="temperature_flux_due_to_rainfall_expressed_as_heat_flux_into_sea_water"        level="2" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
@@ -650,8 +668,8 @@
           </file>
 
           <file id="1m_grid_U_ar6" name_suffix="_ar6" >
-            <field ref="u_masstr"      name="u_masstr"      description="ocean_mass_x_transport"                   level="1"  />
-            <field ref="ueiv_masstr"   name="ueiv_masstr"   description="parameterized_ocean_mass_x_transport"     level="1"  />
+            <field ref="u_masstr"      name="u_masstr"      description="ocean_mass_x_transport"                   level="0"  />
+            <field ref="ueiv_masstr"   name="ueiv_masstr"   description="parameterized_ocean_mass_x_transport"     level="0"  />
             <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="1"  />
             <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="1"  />
             <!-- field ref="u_heattr"     name="hfx"     description="ocean_heat_x_transport"                           level="1", cmip6 requires 3-D, DY   -->
@@ -673,8 +691,8 @@
           </file>
 
           <file id="1m_grid_V_ar6" name_suffix="_ar6" >
-            <field ref="v_masstr"      name="v_masstr"      description="ocean_mass_y_transport"                   level="1"  />
-            <field ref="veiv_masstr"   name="veiv_masstr"   description="parameterized_ocean_mass_y_transport"     level="1"  />
+            <field ref="v_masstr"      name="v_masstr"      description="ocean_mass_y_transport"                   level="0"  />
+            <field ref="veiv_masstr"   name="veiv_masstr"   description="parameterized_ocean_mass_y_transport"     level="0"  />
             <field ref="siv_cea"       name="siv_cea"       description="ice velocity along j-axis (cell average)" level="1"  />
             <field ref="fr_iv"         name="fr_iv"         description="ice fraction at V point (C-grid)"         level="1"  />
             <!-- field ref="v_heattr"     name="hfy"     description="ocean_heat_y_transport"   level="1", cmip6 requires 3-D, DY   -->
@@ -698,8 +716,8 @@
 
           <file id="1m_grid_W_ar6" name_suffix="_ar6" >
             <field ref="bn2"           name="obvfsq"        description="square_of_brunt_vaisala_frequency_in_sea_water" level="1" />
-            <field ref="w_masstr"      name="w_masstr"      description="upward_ocean_mass_transport"              level="1"  />
-            <field ref="weiv_masstr"   name="weiv_masstr"   description="parameterized_upward_ocean_mass_transport" level="1" />
+            <field ref="w_masstr"      name="w_masstr"      description="upward_ocean_mass_transport"              level="0"  />
+            <field ref="weiv_masstr"   name="weiv_masstr"   description="parameterized_upward_ocean_mass_transport" level="0" />
             <!-- field ref="w_masstr2"  name="wmosq" description="square_pf_upward_ocean_mass_transport", not in cmip6 request, DY -->
             <!-- difvtrbo : ocean_vertical_tracer_diffusivity_due_to_background : cte with time, see namelist parameters nn_avb and  nn_havtb -->
             <!-- field ref="av_tide" name="difvtrto" description="ocean_vertical_tracer_diffusivity_due_to_tides"   level="2", not in cmip6 request, DY -->
@@ -732,9 +750,9 @@
         <file id="1m_scalar" name="auto" name_suffix="_ar6" description="ar6" >         <!-- scalar -->
           <!--field ref="masstot"      name="masso"         description="sea_water_mass"                           level="4" -->  <!-- The cmip6 requested is computed offline -->
           <field ref="voltot"          name="volo"          description="sea_water_volume"                         level="1"  />  
-          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="1"  />  <!-- zosga in cmip5 DY -->
+          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="0"  />  <!-- zosga in cmip5 DY -->
           <!-- field ref="sshsteric"   name="zossga"   description="global_average_steric_sea_level_change", not in cmip6, DY -->
-          <field ref="sshthster"       name="zostoga"       description="global_average_thermosteric_sea_level_change" level="1" />
+          <field ref="sshthster"       name="zostoga"       description="global_average_thermosteric_sea_level_change" level="0" />
           <field ref="temptot"         name="thetaoga"      description="sea_water_potential_temperature"          level="1"  />
           <field ref="saltot"          name="soga"          description="sea_water_salinity"                       level="1"  />
           <field ref="ssttot"          name="tosga"         description="sea_surface_temperature"                  level="1"  />
@@ -877,9 +895,9 @@
             <field ref="ttrd_eiv"      name="ttrd_eiv"       description="temperature-trend: advection from GM scheme" level="3" />
             <field ref="strd_eiv"      name="strd_eiv"       description="salinity-trend: advection from GM scheme"    level="3" />
             <field ref="rsdoabsorb"    name="rsdoabsorb"     description="net_rate_of_absorption_of_shortwave_energy_in_ocean_layer"    level="3" />
-            <field ref="cellthc"       name="thkcello"       description="cell_thickness"                              level="1" /> <!-- Ofx -->
-            <field ref="area"          name="areacello"      description="cell_area"                                   level="1" /> <!-- Ofx -->
-            <field ref="sftof"         name="sftof"          description="sea_area_fraction"                           level="1" /> <!-- Ofx -->
+            <field ref="cellthc"       name="thkcello"       description="cell_thickness"                              level="0" /> <!-- Ofx -->
+            <field ref="area"          name="areacello"      description="cell_area"                                   level="0" /> <!-- Ofx -->
+            <field ref="sftof"         name="sftof"          description="sea_area_fraction"                           level="0" /> <!-- Ofx -->
           </file>
           </group>
 
