@@ -221,7 +221,7 @@
         </file>
       </file_group>
 
-      <file_group id="1y"  output_freq="1y"  enabled=".TRUE."> <!-- real yearly files -->
+      <file_group id="1y"  output_freq="1y"  enabled=".FALSE."> <!-- real yearly files -->
         <file id="file50" name_suffix="_grid_T" description="ocean T grid variables">
           <field field_ref="ttrd_xad"      name="ttrd_xad"        level="8" /> <!-- (Oyr*)+ diag -->
           <field field_ref="strd_xad"      name="strd_xad"        level="8" /> <!-- (Oyr*)+ diag -->
