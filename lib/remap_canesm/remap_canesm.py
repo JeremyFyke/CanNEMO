@@ -61,7 +61,7 @@ parser.add_argument('-x','--parent_experiment',help='Experiment (e.g., piControl
 parser.add_argument('-g','--parent_grid',help='Parent meshfile. Only needed if remapping rivers.')
 parser.add_argument('-o','--outfile',help='Prefix for output file. If None, default name is created based on type of file being produced.')
 parser.add_argument('-m','--meshfile',help='Meshfile for remapping.')
-parser.add_argument('-B','--bdyFile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
+parser.add_argument('-B','--bdyfile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
 parser.add_argument('-F','--forcing',help='Type of forcing CanESM (default) or OMIP')
 parser.add_argument('-i','--ic_ind',help='Index in file of desired time for initial condition.')
 parser.add_argument('-H','--hot_start',help='If remapping IC, generate hotstart file from NEMO restart.')

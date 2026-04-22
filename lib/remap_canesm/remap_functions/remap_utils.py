@@ -201,7 +201,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
             print(f"  The closest year appears to be {fyears[np.argmin(np.abs(np.array(fyears[:,0])-year))]}")
             print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}\n")
         else:
-            print(f'No files available.\n\{pathPattern}\n')
+            print(f'No files available.\n{pathPattern}\n')
         return None,None,False
 
 def checkMeshFile(meshFile: str) -> Tuple[float, float]:
@@ -291,7 +291,7 @@ def checkBdyFile(bdyFile: str, meshFile: str) -> Tuple[float, float, float, floa
         bbase - base of boundary file name
     """
     bN=-90 ; bS=90 ; bW=360 ; bE=-360
-    bbase=os.path.basename(args.bdyFile).replace('.nc','')
+    bbase=os.path.basename(bdyFile).replace('.nc','')
     with xr.open_dataset(bdyFile) as bdy:
       with xr.open_dataset(meshFile) as msh:
         for gridType in ['f','t','u','v']:
@@ -302,29 +302,29 @@ def checkBdyFile(bdyFile: str, meshFile: str) -> Tuple[float, float, float, floa
           if vlat not in msh.keys():
             raise RuntimeError(f"Cannot find {gridType} latitude (gphi{mgridType}) in {msh.keys()}.")
 
-        # get boundary coordinates for the desired grid
-        blon=np.full(np.shape(bdy[f'nbi{gridType}'].values,np.nan)
-        blat=blon.copy()
-        shp0=np.shape(blon)
-        blon=(msh['vlon'].values[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()).reshape(shp0)
-        blat=(msh['vlat'].values[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()).reshape(shp0)
+          # get boundary coordinates for the desired grid
+          blon=np.full(np.shape(bdy[f'nbi{gridType}']),np.nan)
+          blat=blon.copy()
+          shp0=np.shape(blon)
+          blon=(msh[vlon].values.squeeze()[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()]).reshape(shp0)
+          blat=(msh[vlat].values.squeeze()[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()]).reshape(shp0)
 
-        # iteratively adjust extent of domain
-        bN=np.nanmax([bN,np.nanmax(blat)])
-        bS=np.nanmin([bS,np.nanmin(blat)])
-        bE=np.nanmin([bE,np.nanmin(blon[:,0])]) # assumes left-most and right-most points are the correct edges...
-        bW=np.nanmax([bW,np.nanmax(blon[:,-1])])
+          # iteratively adjust extent of domain
+          bN=np.nanmax([bN,np.nanmax(blat)])
+          bS=np.nanmin([bS,np.nanmin(blat)])
+          bE=np.nanmax([bE,np.nanmax(blon[:,-1])]) # assumes left-most and right-most points are the correct edges...
+          bW=np.nanmin([bW,np.nanmin(blon[:,0])])
 
-        # make some 'data' for the temporary file
-        nav_ones=np.onesi_like(blon)
+          # make some 'data' for the temporary file
+          nav_ones=np.ones_like(blon)
 
-        # convert to dataset
-        bout=xr.Dataset.from_dict(
-            {vlon:{'dims':('y','x'),'data':blon,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
-            vlat:{'dims':('y','x'),'data':blat,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}},
-            f'{gridType}_ones':{'dims':('y','x'),'data':nav_ones,'attrs':{'coordinates':f'{vlat} {vlon}'}}})
-        # write to temporary netCDF file
-        bout.to_netcdf(f'bdy.{gridType}.{bbase}.tmp.nc')
+          # convert to dataset
+          bout=xr.Dataset.from_dict(
+            {'longitude':{'dims':('y','x'),'data':blon,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
+            'latitude':{'dims':('y','x'),'data':blat,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}},
+            f'{gridType}_ones':{'dims':('y','x'),'data':nav_ones,'attrs':{'coordinates':f'latitude longitude'}}})
+          # write to temporary netCDF file
+          bout.to_netcdf(f'bdy.{gridType}.{bbase}.tmp.nc')
 
     return bN, bS, bE, bW, bbase
 
@@ -766,7 +766,7 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
         if reLat:
             # want lat/lon to be gridded, not vectors
             # remove lon & lat from file
-            err=subproc(f"ncks -v {var4cmor} {cmfile}.ij.tmp.nc {cmfile}.nolonlat.tmp.nc")
+            err=subproc(f"ncks -v {var4cmor} {cmfile}.ij.tmp.nc -O {cmfile}.nolonlat.tmp.nc")
             lnlt=xr.Dataset.from_dict(
                     {'longitude':{'dims':('j','i'),'data':LN,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
                      'latitude':{'dims':('j','i'),'data':LT,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}}})
