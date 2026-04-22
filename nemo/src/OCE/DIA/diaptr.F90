@@ -487,7 +487,7 @@ CONTAINS
          rc_pwatt = rc_pwatt * rho0_rcp          ! conversion from K.s-1 to PetaWatt
          rc_ggram = rc_ggram * rho0              ! conversion from m3/s to Gg/s
 
-         IF( lk_mpp )   CALL mpp_ini_znl( numout )     ! Define MPI communicator for zonal sum
+     IF( lk_mpp )   CALL mpp_ini_znl( numout )     ! Define MPI communicator for zonal sum
 
          btmsk(:,:,1) = tmask_i(:,:)
          zbind(:,:)   = tmask_i(:,:)
@@ -500,7 +500,7 @@ CONTAINS
             btmsk(:,:,5) = MAX ( btmsk(:,:,3), btmsk(:,:,4) )            ! Indo-Pacific basin
          ENDIF
          DO jn = 2, nbasin
-            IF (jn .ne. 5) zbind(:,:)   = btmsk(:,:,jn) * tmask_i(:,:) * jn    ! nb. of the bassin (1 to 4)
+            IF (jn .ne. 5) zbind(:,:)   = zbind(:,:) + btmsk(:,:,jn) * tmask_i(:,:) * jn    ! nb. of the bassin (1 to 4)
             btmsk(:,:,jn) = btmsk(:,:,jn) * tmask_i(:,:)                 ! interior domain only
          END DO
          ! JD : modification so that overturning streamfunction is available in Atlantic at 34S to compare with observations
