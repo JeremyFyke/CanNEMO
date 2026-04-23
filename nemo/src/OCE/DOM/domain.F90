@@ -233,7 +233,7 @@ CONTAINS
       ENDIF
 #endif
 
-      !
+      ! closea mask for BGCM (used in CMOC and CanOE)
       IF ( lk_top ) CALL trc_closea_init(read_var_flag=.true.)
 
 #if defined key_agrif
