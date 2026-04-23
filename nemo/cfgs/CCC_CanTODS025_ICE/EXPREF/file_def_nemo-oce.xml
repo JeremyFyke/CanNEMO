@@ -18,7 +18,7 @@
           <field field_ref="temptot"          name="bigthetaoga"   level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="saltot"           name="soga"          level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) not in CMIP7, but in RTD -->
-          <field field_ref="sshthster"        name="zostoga"       level="0" /> <!-- (Omon*) reference state needs to be updated -->
+          <field field_ref="sshthster"        name="zostoga"       level="4" /> <!-- (Omon*) reference state needs to be updated -->
           <field field_ref="ssttot"           name="tosga"         level="1" /> <!-- (Omon*) -->
           <field field_ref="ssstot"           name="sosga"         level="1" /> <!-- (Omon*) -->
           <field field_ref="masstot"          name="masso"         level="1" /> <!-- (Omon*) -->
@@ -221,7 +221,7 @@
         </file>
       </file_group>
 
-      <file_group id="1y"  output_freq="1y"  enabled=".TRUE."> <!-- real yearly files -->
+      <file_group id="1y"  output_freq="1y"  enabled=".FALSE."> <!-- real yearly files -->
         <file id="file50" name_suffix="_grid_T" description="ocean T grid variables">
           <field field_ref="ttrd_xad"      name="ttrd_xad"        level="8" /> <!-- (Oyr*)+ diag -->
           <field field_ref="strd_xad"      name="strd_xad"        level="8" /> <!-- (Oyr*)+ diag -->
