@@ -473,18 +473,18 @@
             <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="1" />
           </file>
         </group>
-      </group>
 
-      <group id="3h_grid_U" name="auto" >                                                        <!-- grid U -->
-        <file id="3h_grid_U"  name_suffix="_ar6"  >
-          <field ref="utau"          name="sozotaux"      description="surface_downward_x_stress"                level="1"  />
-        </file>
-      </group>
+        <group id="3h_grid_U" name="auto" >                                                        <!-- grid U -->
+          <file id="3h_grid_U"  name_suffix="_ar6"  >
+            <field ref="utau"          name="sozotaux"      description="surface_downward_x_stress"                level="1"  />
+          </file>
+        </group>
 
-      <group id="3h_grid_V" name="auto" >                                                        <!-- grid V -->
-        <file id="3h_grid_V"  name_suffix="_ar6"  >
-          <field ref="vtau"          name="sometauy"      description="surface_downward_y_stress"                level="1"  />
-        </file>
+        <group id="3h_grid_V" name="auto" >                                                        <!-- grid V -->
+          <file id="3h_grid_V"  name_suffix="_ar6"  >
+            <field ref="vtau"          name="sometauy"      description="surface_downward_y_stress"                level="1"  />
+          </file>
+        </group>
       </group>
       <!--
 +++++++++++++++++++++++++++++++++++++++++++++++   daily   ++++++++++++++++++++++++++++++++++++++++++++++++++
