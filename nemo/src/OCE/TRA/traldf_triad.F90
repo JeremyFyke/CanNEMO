@@ -127,8 +127,10 @@ CONTAINS
          l_ptr = .FALSE.
          IF( cdtype == 'TRA' ) THEN
             IF( iom_use( 'sophtldf' ) .OR. iom_use( 'sopstldf') )      l_ptr = .TRUE.
-            IF( iom_use("uadv_heattr") .OR. iom_use("vadv_heattr") .OR.                   &
-            &   iom_use("uadv_salttr") .OR. iom_use("vadv_salttr")  )   l_hst = .TRUE.
+         IF(   cdtype == 'TRA' .AND. ( iom_use("udiff_heattr") .OR. iom_use("vdiff_heattr") .OR. &
+            &                          iom_use("udiff_salttr") .OR. iom_use("vdiff_salttr") .OR. &
+            &                          iom_use("udiff_heattr_3d") .OR. iom_use("vdiff_heattr_3d") .OR. &
+            &                          iom_use("udiff_salttr_3d") .OR. iom_use("vdiff_salttr_3d") ) )  l_hst = .TRUE.
          ENDIF
       ENDIF
       !

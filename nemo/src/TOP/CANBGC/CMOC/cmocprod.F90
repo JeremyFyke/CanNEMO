@@ -119,7 +119,12 @@ CONTAINS
               !
               !
               ! -------------------------
-              IF( zetot(ji,jj,jk) > 1.E-3 ) THEN
+              !! Removing below IF condition - KR - April 2026
+              !! While this was present in CanNEMO3.4, there seem to be issues with its presence in NEMO4.2
+              !! as it is creating banding in surface chlorophyll and other diagnostics (e.g. limitation factors) associated with
+              !! the diurnal cycle and the coupling cycle. 
+              !! Leaving condition commented for now in case we do further investigations.
+              !! IF( zetot(ji,jj,jk) > 1.E-3 ) THEN !!! Condition to improve computational efficiency
                 ztn    = ts(ji,jj,jk,jp_tem,Kmm) + 273.15_wp
                 ! ep_cmoc is in kJ mol^-1 and 8.31 is the ideal gas constant in J mol^-1 K^-1
                 zadap  = ep_cmoc * 1.e3_wp / 8.31_wp * ( 1._wp / ( ztn + rtrn ) - 1._wp / ( tvm_cmoc + 273.15_wp) )
@@ -157,7 +162,7 @@ CONTAINS
                 &                 ( 2._wp * zpislopead(ji,jj,jk) +                           &
                 &                  achl_cmoc * thm_cmoc  * zetot(ji,jj,jk) * r1_rday + rtrn )
                 !
-              ENDIF
+              !! ENDIF !!! - removing PAR condition as above - KR Apr/2026
               !
           END DO
         END DO
@@ -169,7 +174,7 @@ CONTAINS
           !
           DO ji = 1, jpi
             !
-            IF( zetot(ji,jj,jk) > 1.E-3 ) THEN
+            !! IF( zetot(ji,jj,jk) > 1.E-3 ) THEN !!! -- removing PAR condition as above - KR Apr/2026
               ! Prognostic phytoplankton and chlorophyll tendencies
               ! ---------------------------------------------------
               !
@@ -183,7 +188,7 @@ CONTAINS
               &                             MAX(tr(ji,jj,jk,jqnch,Kbb),0.)                       &
               &                            ) * itau_cmoc * r1_rday * qfact2                
               !
-            ENDIF
+            !! ENDIF !!! -- removing PAR condition as above - KR Apr/2026
             !
           END DO
         END DO
@@ -196,7 +201,7 @@ CONTAINS
          DO jj = 1, jpj
            DO ji =1 ,jpi
             !
-            IF( zetot(ji,jj,jk) > 1.E-3 ) THEN
+            !! IF( zetot(ji,jj,jk) > 1.E-3 ) THEN !!! -- removing PAR condition as above - KR Apr/2026
               tr(ji,jj,jk,jqno3, Krhs) = tr(ji,jj,jk,jqno3, Krhs) - zprorca(ji,jj,jk)
               tr(ji,jj,jk,jqphy, Krhs) = tr(ji,jj,jk,jqphy, Krhs) + zprorca(ji,jj,jk)
               tr(ji,jj,jk,jqnch, Krhs) = tr(ji,jj,jk,jqnch, Krhs) + zprochln(ji,jj,jk)
@@ -206,7 +211,7 @@ CONTAINS
               ! O Riche Sept 14th can be uncommented or moved to TOP
               ! tr(ji,jj,jk,jqdnt, Krhs) = tr(ji,jj,jk,jqdnt, Krhs) - zprorca(ji,jj,jk)
               !
-            ENDIF
+            !! ENDIF !!! -- removing PAR condition as above - KR Apr/2026
           END DO
         END DO
      END DO
