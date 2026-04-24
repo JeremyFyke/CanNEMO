@@ -115,7 +115,7 @@ if (( with_rbld_nemo == 1 )) ; then
          pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
          cd ${nemo_hist_output_dir}
          # Merge chunked model run output, if necessary
-         if (( num_model_chunks > 1 )) ; then
+         if (( number_of_model_internal_chunks > 1 )) ; then
             if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
               histfile=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
             else
