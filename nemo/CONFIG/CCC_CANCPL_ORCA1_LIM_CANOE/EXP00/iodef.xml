@@ -716,7 +716,7 @@
         <!--
 ..............................................    scalar   .................................................
           -->
-        <file id="1m_scalar" name="auto" name_suffix="_ar6" description="ar6" >         <!-- scalar -->
+        <file id="1m_scalar" name="auto" description="ar6" >         <!-- scalar -->
           <!--field ref="masstot"      name="masso"         description="sea_water_mass"                           level="4" -->  <!-- The cmip6 requested is computed offline -->
           <field ref="voltot"          name="volo"          description="sea_water_volume"                         level="1"  />  
           <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="0"  />  <!-- zosga in cmip5 DY -->

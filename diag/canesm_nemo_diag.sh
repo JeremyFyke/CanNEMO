@@ -190,13 +190,13 @@ set -e
       case $level in
         1)
           if [ $fmon -eq 1 ] ; then
-          # Append mfo.nc to 1m_scalar_ar6_${fmon} if existing
+          # Append mfo.nc to 1m_scalar_${fmon} if existing
             if [ -s mfo.nc ]; then
               chmod u+w mfo.nc
-              cp 1m_scalar_ar6_${fmon} 1m_scalar_ar6.nc && chmod u+w 1m_scalar_ar6.nc || bail "1m_scalar_ar6_${fmon} does not exist"
-              ncks -A mfo.nc 1m_scalar_ar6.nc
-              rm -f 1m_scalar_ar6_${fmon}
-              mv 1m_scalar_ar6.nc 1m_scalar_ar6_${fmon}
+              cp 1m_scalar_${fmon} 1m_scalar.nc && chmod u+w 1m_scalar.nc || bail "1m_scalar_${fmon} does not exist"
+              ncks -A mfo.nc 1m_scalar.nc
+              rm -f 1m_scalar_${fmon}
+              mv 1m_scalar.nc 1m_scalar_${fmon}
             else
               bail "mfo.nc does not exist"
             fi
