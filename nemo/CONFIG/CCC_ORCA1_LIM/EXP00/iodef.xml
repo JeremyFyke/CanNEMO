@@ -496,13 +496,13 @@
           -->
         <group id="1d_grid_T" name="auto" >                                                        <!-- grid T -->
 
-          <file id="1d_grid_T"  name_suffix="_ar6"  >
+          <file id="1d_grid_T" >
             <field ref="sst"           name='tos'           description="sea_surface_temperature"                  level="0" />
             <field ref="sst2"          name='tossq'         description="square_of_sea_surface_temperature"        level="3" />
             <field ref="sss"           name='sos'           description="sea_surface_salinity"                     level="0" />
-            <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="3" />
+            <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="4" />  <!-- Oday.sossq not in CMIP7 -->
             <field ref="ssh"           name="sossheig"      description="sea_surface_height_above_geoid"           level="0" />
-            <field ref="mldkz5"        name='omldamax'      description="ocean_mixed_layer_thickness_defined_by_mixing_scheme" level="1" operation="t_max(X)" />
+            <field ref="mldkz5"        name='omldamax'      description="ocean_mixed_layer_thickness_defined_by_mixing_scheme" level="4" operation="t_max(X)" /> <!-- Not in CMIP7 -->
             <field ref="mldcmip6"      name="mlotst"         description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1"                               />
           </file>   
 
