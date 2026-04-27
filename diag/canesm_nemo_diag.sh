@@ -200,13 +200,13 @@ set -e
             else
               bail "mfo.nc does not exist"
             fi
-            # Append msftbarot.nc to 1m_grid_u_ar6_${fmon} if existing
+            # Append msftbarot.nc to 1m_grid_u_${fmon} if existing
             if [ -s msftbarot.nc ]; then
               chmod u+w msftbarot.nc
-              cp 1m_grid_u_ar6_${fmon} 1m_grid_u_ar6.nc && chmod u+w 1m_grid_u_ar6.nc || bail "1m_grid_u_ar6_${fmon} does not exist"
-              ncks -A msftbarot.nc 1m_grid_u_ar6.nc
-              rm -f 1m_grid_u_ar6_${fmon}
-              mv 1m_grid_u_ar6.nc 1m_grid_u_ar6_${fmon}
+              cp 1m_grid_u_${fmon} 1m_grid_u.nc && chmod u+w 1m_grid_u.nc || bail "1m_grid_u_${fmon} does not exist"
+              ncks -A msftbarot.nc 1m_grid_u.nc
+              rm -f 1m_grid_u_${fmon}
+              mv 1m_grid_u.nc 1m_grid_u_${fmon}
             else
               bail "msftbarot.nc does not exist"
             fi

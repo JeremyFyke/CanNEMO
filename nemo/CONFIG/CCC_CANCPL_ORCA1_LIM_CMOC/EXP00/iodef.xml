@@ -513,8 +513,8 @@
             <field ref="ice_pres"      name="sitimefrac"    description="sea_ice_time_fraction"                    level="1" />
             <field ref="snowthic_cea"  name="isnowthi"      description="snow thickness (cell average)"            level="1" />
             <field ref="sitemptop_cea" name="sitemptop_cea" description="surface temperature (cell average)"       level="1" />
-            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="1" />
-            <field ref="icethic_cea"   name="iicethic"      description="ice thickness (cell average)"             level="1" /> 
+            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="0" />
+            <field ref="icethic_cea"   name="iicethic"      description="ice thickness (cell average)"             level="1" />
             <field ref="ivel_cea"      name="ivel_cea"      description="sea ice velocity module (cell average)"   level="1" />
           </file>
         </group>
@@ -534,7 +534,7 @@
 ...........................................    icemod (grid V)   .................................................
           -->
         <group id="1d_grid_V" name="auto" >
-           
+
           <file id="1d_grid_V_ar6" name_suffix="_ar6" >
             <field ref="siv_cea"       name="siv_cea"        description="ice velocity along j-axis (cell average)" level="1" />
             <field ref="fr_iv"         name="fr_iv"          description="ice fraction at V point (C-grid)"         level="1" />
@@ -677,16 +677,16 @@
             <field ref="utau"          name="sozotaux"      description="surface_downward_x_stress"                level="0"  /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="u_masstr"      name="u_masstr"      description="ocean_mass_x_transport"                   level="0"  />
             <field ref="ueiv_masstr"   name="ueiv_masstr"   description="parameterized_ocean_mass_x_transport"     level="0"  />
+            <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="0"  />
+            <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="0"  />
           </file>
 
-          <file id="1m_grid_U_ar6" name_suffix="_ar6" >
-            <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="1"  />
-            <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="1"  />
+          <!-- <file id="1m_grid_U_ar6" name_suffix="_ar6" > -->
             <!-- field ref="u_heattr"     name="hfx"     description="ocean_heat_x_transport"                           level="1", cmip6 requires 3-D, DY   -->
             <!-- field ref="ueiv_heattr"  name="hfxba"   description="ocean_heat_x_transport_due_to_bolus_advection"    level="2", not in cmip6 request, DY -->
             <!-- field ref="udiff_heattr" name="hfxdiff" description="ocean_heat_x_transport_due_to_diffusion"          level="2", not in cmip6 request, DY -->
             <!-- tauucorr : surface_downward_x_stress_correction = 0 -->
-          </file>
+          <!-- </file> -->
 
         </group>
         <!--
@@ -700,16 +700,16 @@
             <field ref="vtau"          name="sometauy"      description="surface_downward_y_stress"                level="0"  /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="v_masstr"      name="v_masstr"      description="ocean_mass_y_transport"                   level="0"  />
             <field ref="veiv_masstr"   name="veiv_masstr"   description="parameterized_ocean_mass_y_transport"     level="0"  />
+            <field ref="siv_cea"       name="siv_cea"       description="ice velocity along j-axis (cell average)" level="0"  />
+            <field ref="fr_iv"         name="fr_iv"         description="ice fraction at V point (C-grid)"         level="0"  />
           </file>
 
-          <file id="1m_grid_V_ar6" name_suffix="_ar6" >
-            <field ref="siv_cea"       name="siv_cea"       description="ice velocity along j-axis (cell average)" level="1"  />
-            <field ref="fr_iv"         name="fr_iv"         description="ice fraction at V point (C-grid)"         level="1"  />
+          <!-- <file id="1m_grid_V_ar6" name_suffix="_ar6" > -->
             <!-- field ref="v_heattr"     name="hfy"     description="ocean_heat_y_transport"   level="1", cmip6 requires 3-D, DY   -->
             <!-- field ref="veiv_heattr"  name="hfyba"   description="ocean_heat_y_transport_due_to_bolus_advection"  level="2", not in cmip6 request, DY -->
             <!-- field ref="vdiff_heattr" name="hfydiff" description="ocean_heat_y_transport_due_to_diffusion"        level="2", not in cmip6 request, DY -->
             <!-- tauvcorr : surface_downward_y_stress_correction = 0 -->
-          </file>
+          <!-- </file> -->
 
         </group>
         <!--
@@ -780,7 +780,7 @@
           <field ref="icethic_cea"     name="iicethic"       description="ice thickness (cell average)"            level="0"  /> <!-- cmip6 requested as priority 1, DY -->
           <field ref="iceprod_cea"     name="iiceprod"                                                             level="0"  />
           <field ref="ist_ipa"         name="iicetemp"                                                             level="0"  />
-          <field ref="sitemptop_cea"   name="sitemptop_cea"  description="surface temperature (cell average)"      level="1"  />
+          <field ref="sitemptop_cea"   name="sitemptop_cea"  description="surface temperature (cell average)"      level="0"  />
           <field ref="ioceflxb"        name="ioceflxb"                                                             level="0"  />     
           <field ref="uice_ipa"        name="iicevelu"                                                             level="0"  /> <!-- now interpolated on T-grid, DY -->
           <field ref="vice_ipa"        name="iicevelv"                                                             level="0"  /> <!-- now interpolated on T-grid, DY -->
@@ -802,9 +802,9 @@
           <!-- grCongel : Congelation Sea Ice Growth Rate ??? -->
           <field ref="licepro_cea"     name="grLateral"      description="Lateral Sea Ice Growth Rate"             level="4"  />
           <field ref="sntoice_cea"     name="snoToIce"       description="Snow-Ice Formation Rate"                 level="2"  />
-          <field ref="ticemel_cea"     name="tmelt"          description="Rate of Melt at Upper Surface of Sea Ice" level="2" />
-          <field ref="bicemel_cea"     name="bmelt"          description="Rate of Melt at Sea Ice Base"            level="2"  />
-          <field ref="bicegrow_cea"    name="bgrowth"        description="Rate of Growth at Sea Ice Base"          level="2"  />
+          <field ref="ticemel_cea"     name="tmelt"          description="Rate of Melt at Upper Surface of Sea Ice" level="1" />
+          <field ref="bicemel_cea"     name="bmelt"          description="Rate of Melt at Sea Ice Base"            level="1"  />
+          <field ref="bicegrow_cea"    name="bgrowth"        description="Rate of Growth at Sea Ice Base"          level="1"  />
           <!-- hcice  : Sea Ice Total Heat Content ??? -->
           <field ref="qsr_ai_cea"      name="aicesflx"                                                             level="0"  />
           <field ref="qns_ai_cea"      name="aicenflx"                                                             level="0"  />
