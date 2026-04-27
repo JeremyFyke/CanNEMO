@@ -300,7 +300,7 @@
             <field field_ref="sftof"        name="sftof"           level="0" operation="once" /> <!-- (Ofx*) --> 
             <field field_ref="bathy"        name="deptho"          level="0" operation="once" /> <!-- (Ofx*) --> 
             <field field_ref="basins"       name="basins"          level="0" operation="once" /> <!-- (Ofx*)--> 
-            <field field_ref="e3t_0"        name="thkcello"        level="0" operation="once" /> <!-- (Ofx*) -->
+            <field field_ref="e3t_0"        name="thkcello"        level="9" operation="once" /> <!-- (Ofx*) -->
             <!-- <field field_ref="masscello"    name="masscello"       level="0" operation="once" /> --> <!-- inconsistent with e3t_0 --> 
             <!-- <field field_ref="volcello"     name="volcello"        level="0" operation="once" /> --> <!-- inconsistent with e3t_0 -->
             <field field_ref="hfgeou"       name="hfgeou"          level="0" operation="once" /> <!-- (Ofx*) -->
