@@ -98,6 +98,7 @@ CONTAINS
       CALL iom_put( 'e1v'      , e1v  (:,:) )
       CALL iom_put( 'areacello', e1e2t(:,:) )
       CALL iom_put( 'sftof'    , tmask(:,:,1)*100. )
+      CALL iom_put( 'bathy'    , bathy )
       !
 
       IF( iom_use( 'voltot' ) .OR. iom_use( 'masstot' ) .OR. iom_use( 'sshthster' ) .OR. &
