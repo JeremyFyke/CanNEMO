@@ -15,7 +15,7 @@ PROGRAM nemo_diag
    !! INPUT FIELDS
    !! 2D: e2u, e1v   
    !! 3D: e3u, e3v, e3t, umask, vmask, tmask
-   !! 2D: ssh
+   !! 2D: ssh, u_masstr_vint
    !! 3D: tnp, tnc, snp, snc 
    !! 4D: u, v
    !! 
@@ -91,7 +91,7 @@ PROGRAM nemo_diag
    ALLOCATE( time(lm), ytime(ly), deptht(km), x(imt), y(jmt), STAT=ierr(3) )
    ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
    ALLOCATE( nav_lon_t(imt,jmt), nav_lat_t(imt,jmt), STAT=ierr(5) )
-   ALLOCATE( ssh(imt,jmt,lm), STAT=ierr(6) )
+   ALLOCATE( ssh(imt,jmt,lm), u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
    ALLOCATE( u(imt,jmt,km,lm), v(imt,jmt,km,lm), STAT=ierr(7) )
    ALLOCATE( tnc(imt,jmt,km), tnp(imt,jmt,km), STAT=ierr(8) )
    ALLOCATE( snc(imt,jmt,km), snp(imt,jmt,km), STAT=ierr(9) )
@@ -179,6 +179,8 @@ PROGRAM nemo_diag
    CALL getvara ('nav_lat', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_u, 1., 0.)
    ! u-velocity
    CALL getvara ('uo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), u, 1., 0.)
+   ! vertically integrated mass transport along i-direction (kg/s)
+   CALL getvara ('u_masstr_vint', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), u_masstr_vint, 1., 0.)
    ! i-direction ice transport (not needed for our ice-section)
    !CALL getvara ('xmtrpice', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpice, 1., 0.)
    !CALL getvara ('xmtrpsnw', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpsnw, 1., 0.)

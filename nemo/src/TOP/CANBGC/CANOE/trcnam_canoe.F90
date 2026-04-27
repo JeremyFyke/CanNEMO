@@ -15,7 +15,7 @@ MODULE trcnam_canoe
    USE iom             ! IO manager
    !
    USE sms_top_canbgc  ! shared arrays across BGCM code
-   USE sms_canoe, ONLY    : ws_canoe, ws_canoe2, ws_canoec, ln_canoenegtr
+   USE sms_canoe, ONLY    : ws_canoe, ws_canoe2, ws_canoec, jk100_canoe, jk1000_canoe, ln_canoenegtr
    !
    IMPLICIT NONE
    PRIVATE
@@ -42,7 +42,7 @@ CONTAINS
       !!----------------------------------------------------------------------
       INTEGER ::   ios       ! Local integer
       !!----------------------------------------------------------------------
-      NAMELIST/namcanws/ ws_canoe, ws_canoe2, ws_canoec
+      NAMELIST/namcanws/ ws_canoe, ws_canoe2, ws_canoec, jk100_canoe, jk1000_canoe
       NAMELIST/namcanoenegtr/ ln_canoenegtr
       
       IF(lwp) WRITE(numout,*)

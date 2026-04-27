@@ -124,7 +124,9 @@ CONTAINS
          IF( ( cdtype == 'TRA' .AND. l_trdtra ) .OR. ( cdtype == 'TRC' .AND. l_trdtrc ) )      l_trd = .TRUE.
          IF(   cdtype == 'TRA' .AND. ( iom_use( 'sophtadv' ) .OR. iom_use( 'sophtadv' ) )  )   l_ptr = .TRUE.
          IF(   cdtype == 'TRA' .AND. ( iom_use("uadv_heattr") .OR. iom_use("vadv_heattr") .OR. &
-            &                          iom_use("uadv_salttr") .OR. iom_use("vadv_salttr")  ) ) l_hst = .TRUE.
+            &                          iom_use("uadv_salttr") .OR. iom_use("vadv_salttr") .OR. &
+            &                          iom_use("uadv_heattr_3d") .OR. iom_use("vadv_heattr_3d") .OR. &
+            &                          iom_use("uadv_salttr_3d") .OR. iom_use("vadv_salttr_3d") ) )  l_hst = .TRUE.
       ENDIF
       !
       DO jn = 1, kjpt            !==  loop over the tracers  ==!
