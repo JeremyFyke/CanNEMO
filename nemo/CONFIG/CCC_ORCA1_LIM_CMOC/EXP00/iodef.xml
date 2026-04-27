@@ -544,9 +544,9 @@
         <!--
 ..............................................    scalar   .................................................
           -->
-        <file id="1d_scalar" name="auto" name_suffix="_ar6" description="ar6" >         <!-- scalar -->
-          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="1"  />
-        </file>   
+        <file id="1d_scalar" name="auto" >         <!-- scalar -->
+          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="0"  />
+        </file>
 
       </group>                                                                   <!-- end of 1d files -->
 
