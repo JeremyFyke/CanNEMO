@@ -96,7 +96,7 @@
           <!-- <field field_ref="uoce_eiv"    name="uoce_eiv" level="0" /> --> <!-- N/A with ln_ldfeiv = .false. -->
           <field field_ref="utau"        name="tauuo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3u"         name="thkcelluo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
-          <field field_ref="aeiu_2d"     name="aeiu2d"   level="0" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="aeiu_2d"     name="aeiu2d"   level="4" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <!-- <field field_ref="xatrp"            name="xatrp"         level="1" /> --> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
           <!-- <field field_ref="xmtrpice"         name="xmtrpice"      level="1" /> --> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag (i-direction not needed)-->
@@ -105,7 +105,7 @@
           <field field_ref="udiff_heattr" name="hfxint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="uadv_salttr"  name="sfxint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="udiff_salttr" name="sfxint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
-          <field field_ref="hfxint"       name="hfxint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and hfx. -->
+          <field field_ref="hfxint"       name="hfxint"       level="9" /> <!-- (Omon*) lev3el = 1 in CMIP7, but don't provide both this and hfx. -->
           <field field_ref="sfxint"       name="sfxint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and sfx. -->
           <field field_ref="hfx"          name="hfx"          level="1" /> <!-- (Omon*) -->
           <field field_ref="sfx"          name="sfx"          level="1" /> <!-- (Omon*) -->
@@ -119,7 +119,7 @@
           <!-- <field field_ref="voce_eiv"    name="voce_eiv" level="0" /> --> <!-- N/A with ln_ldfeiv = .false. -->
           <field field_ref="vtau"        name="tauvo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3v"         name="thkcellvo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
-          <field field_ref="aeiv_2d"     name="aeiv2d"   level="0" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="aeiv_2d"     name="aeiv2d"   level="4" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="yatrp"        name="yatrp"        level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
           <field field_ref="ymtrpice"     name="ymtrpice"     level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
