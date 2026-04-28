@@ -124,7 +124,13 @@ def bdy_remap(args: Namespace) -> int:
                     if bS is None: bS=-90
                     if bN is None: bN=90
                     if (bW != -180) or (bE != 180) or (bS != -90) or (bN != 90):
-                        selBox(max([bW-args.Xdeg,-180]), min([bE-args.Xdeg,180]), max([bS-args.Xdeg,-90]), min([bN+args.Xdeg,90]), f"{outFile}.{vV}.concat.tmp.nc", f"{outFile}.{vV}.sliced.tmp.nc")
+                        bW=max([bW-args.Xdeg,-180])
+                        bE=min([bE-args.Xdeg,180])
+                        if bE < bW:
+                          # handle dateline wrapping
+                          bW=np.mod(bW,360.)
+                          bE=np.mod(bE,360.)
+                        selBox(bW,bE, max([bS-args.Xdeg,-90]), min([bN+args.Xdeg,90]), f"{outFile}.{vV}.concat.tmp.nc", f"{outFile}.{vV}.sliced.tmp.nc")
 
                 # subsample file to only include desired years
                 selYear(mnY,mxY,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced2.tmp.nc")
