@@ -9,6 +9,7 @@ PROGRAM nemo_diag
    !!                    when later "cdo mergetime" in canesm_nemo_diag.sh
    !!                    makes the unwanted change from tbnds to bnds.
    !! 2020-03 (D. Yang): Add getdimnm to accommodate both tbnds & bnds
+   !! 2024-04 (G Stanley): Remove T and S trends (not valid with VVL)
    !!---------------------------------------------------------------
    !!
    !!---------------------------------------------------------------
@@ -16,25 +17,21 @@ PROGRAM nemo_diag
    !! 2D: e2u, e1v   
    !! 3D: e3u, e3v, e3t, umask, vmask, tmask
    !! 2D: ssh, u_masstr_vint
-   !! 3D: tnp, tnc, snp, snc 
    !! 4D: u, v
    !! 
    !! OUTPUT FIELDS
    !! 2D: mfo
    !! 2D: msftbarot
-   !! 3D: ocontemptend & osalttend
    !!
    !! INPUT FILES
    !! grid_u
    !! grid_v
    !! grid_t
-   !! tnc, snc, tnp, snp
    !! orca_mesh_mask
    !!
    !! OUTPUT FILES
    !! mfo.nc
    !! msftbarot.nc
-   !! tstend.nc
    !!---------------------------------------------------------------
    USE nemo_diag_glovars     ! global variable declarations
    USE nemo_diag_cal         ! diagnostics calculations
@@ -50,16 +47,12 @@ PROGRAM nemo_diag
    INTEGER   :: ntrec, id_time, id_tbnds, id_li,id_l, id_s, id_x, id_y, id_z
    INTEGER   :: ntbnds, ndim, ntdim
    INTEGER   :: i, l
-   INTEGER   :: tnsn_flag = 1     ! flag to indicate tn & sn files exist
    LOGICAL   :: exists
    !INTEGER   :: strlen
    INTEGER, DIMENSION(10)            :: ierr
    REAL, DIMENSION(:), ALLOCATABLE   :: time
-   REAL, DIMENSION(:), ALLOCATABLE   :: ytime
-   REAL, DIMENSION(:), ALLOCATABLE   :: deptht
    REAL, DIMENSION(nline)            :: line
    REAL, DIMENSION(nline_ice)            :: line_ice
-   REAL, DIMENSION(:), ALLOCATABLE   :: x, y
    REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
    REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_t, nav_lat_t
    REAL, DIMENSION(:,:), ALLOCATABLE :: time_bnds
@@ -80,21 +73,17 @@ PROGRAM nemo_diag
       IF (dimnm .eq. 'axis_nbounds' .or. dimnm .eq. 'bnds') ntbnds = ndim
    END DO
 
-   ly = lm / 12
-
    !!----------------
    !! Allocate Arrays
    !!----------------
    ALLOCATE( e2u(imt,jmt), e1v(imt,jmt), STAT=ierr(1) )
    ALLOCATE( e3u(imt,jmt,km,lm), e3v(imt,jmt,km,lm), e3t(imt,jmt,km,lm),    &
              umask(imt,jmt,km), vmask(imt,jmt,km), tmask(imt,jmt,km), STAT=ierr(2) )
-   ALLOCATE( time(lm), ytime(ly), deptht(km), x(imt), y(jmt), STAT=ierr(3) )
+   ALLOCATE( time(lm), STAT=ierr(3) )
    ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
    ALLOCATE( nav_lon_t(imt,jmt), nav_lat_t(imt,jmt), STAT=ierr(5) )
    ALLOCATE( ssh(imt,jmt,lm), u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
    ALLOCATE( u(imt,jmt,km,lm), v(imt,jmt,km,lm), STAT=ierr(7) )
-   ALLOCATE( tnc(imt,jmt,km), tnp(imt,jmt,km), STAT=ierr(8) )
-   ALLOCATE( snc(imt,jmt,km), snp(imt,jmt,km), STAT=ierr(9) )
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
    !ALLOCATE(xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
    ALLOCATE(ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm)  )
@@ -120,10 +109,6 @@ PROGRAM nemo_diag
    fname02='grid_u'
    fname03='grid_v'
    fname04='grid_t'
-   fname05='tnp.nc'
-   fname06='snp.nc'
-   fname07='tnc.nc'
-   fname08='snc.nc'
    
    !!------------------------------
    !! Open the defined NetCDF files   
@@ -134,15 +119,6 @@ PROGRAM nemo_diag
    CALL openfile (fname02,iou2)
    CALL openfile (fname03,iou3)
    CALL openfile (fname04,iou4)
-   INQUIRE (file="tnp.nc", exist=exists)
-   IF (exists) THEN
-     CALL openfile (fname05,iou5)
-     CALL openfile (fname06,iou6)
-     CALL openfile (fname07,iou7)
-     CALL openfile (fname08,iou8)
-   ELSE
-     tnsn_flag = 0       ! tnp.nc does not exist
-   ENDIF
      
     
 
@@ -195,37 +171,11 @@ PROGRAM nemo_diag
    CALL getvara ('nav_lon', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_t, 1., 0.)
    ! nav_lat on grid_T
    CALL getvara ('nav_lat', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_t, 1., 0.)
-   ! deptht 
-   CALL getvara ('deptht', iou4, km, (/1/), (/km/), deptht, 1., 0.)
    ! ssh
    CALL getvara ('zos', iou4, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ssh, 1., 0.)
    ! WRITE(*,*) 'zos'
    ! ssh(144,45,1,1)=-1.77589 m
    ! WRITE(*,*) ssh(144,45,1)
-   IF (tnsn_flag .eq. 1) THEN
-     ! tn from last time step of previous year
-     CALL getvara ('tn', iou5, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), tnp, 1., 0.)
-     !WRITE(*,*) 'tnp'
-     ! tnp(144,45,1)=-0.0207554732464
-     !WRITE(*,*) tnp(144,45,1)
-     ! sn from last time step of previous year
-     CALL getvara ('sn', iou6, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), snp, 1., 0.)
-     !WRITE(*,*) 'snp'
-     ! snp(144,45,1)=34.0309282726
-     !WRITE(*,*) snp(144,45,1)
-     ! tn from last time step of current year
-     CALL getvara ('tn', iou7, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), tnc, 1., 0.)
-     !WRITE(*,*) 'tnc'
-     ! tnc(144,45,1)=2.14057999538
-     !WRITE(*,*) tnc(144,45,1)
-     ! sn from last time step of current year
-     CALL getvara ('sn', iou8, imt*jmt*km*1, (/1,1,1,1/), (/imt,jmt,km,1/), snc, 1., 0.)
-     !WRITE(*,*) 'snc'
-     ! snc(144,45,1)=34.1197096452
-     !WRITE(*,*) snc(144,45,1)
-   ELSE
-     tnp = 0.0; snp = 0.0; tnc = 0.0; snc = 0.0
-   ENDIF
 
    print*, '-------------------'
    print*, 'Input data read OK!'
@@ -239,9 +189,6 @@ PROGRAM nemo_diag
    CALL cmip6_mfo
    CALL cmip6_mfo_ice
    CALL cmip6_msftbarot
-   DO l = 1, ly
-      CALL cmip6_tstend(l)
-   END DO
 
    !!-----------------------------------------------------------------
    !! Output mfo, msftbarot, ocontemptend & osalttend in NetCDF format
@@ -256,7 +203,6 @@ PROGRAM nemo_diag
    id_x = 0
    id_y = 0
    id_z = 0
-   ytime = 15768000
    !strlen = 31
       
    ! NETCDF output mfo.nc
@@ -384,69 +330,6 @@ PROGRAM nemo_diag
       CALL closefile (iou)
    ELSE
       print*, 'msftbarot.nc already exists'
-   ENDIF
-
-   ! NETCDF output tstend.nc
-   ! If the output file does not exist, abort
-   INQUIRE (file="tstend.nc", exist=exists)
-   IF (.not. exists.and.tnsn_flag .eq. 1) THEN
-      print*,"output file tstend.nc not found...creating a new file..."
-      CALL opennew ("tstend.nc", iou)
-      ntrec = 1
-      CALL redef (iou)
-
-      ! basic grid specification
-      CALL defdim ('time_counter', iou, 0, id_time)
-      CALL defdim ('bnds', iou, ntbnds, id_tbnds)
-      CALL defdim ('x', iou, imt, id_x)
-      CALL defdim ('y', iou, jmt, id_y)
-      CALL defdim ('deptht', iou, km, id_z)
-      CALL defvar ('time_counter', iou, 1, (/id_time/), 0., 0., 'T', 'D'   &
-                   , long_name, standard_name, units)
-      CALL putatttext (iou, 'time_counter', 'calendar', calendar)
-      CALL putatttext (iou, 'time_counter', 'time_origin', time_origin)
-      CALL putatttext (iou, 'time_counter', 'bounds', bounds)
-      CALL defvar ('time_counter_bounds', iou, 2, (/id_tbnds, id_time/), 0., 0., ' ', 'D' &
-             , '', '', '')
-      !CALL defvar ('nav_lon', iou, 2, (/id_x, id_y/), 0., 0, ' ', 'F', &
-      !             'Longitude', 'longitude', 'degrees_east')
-      !CALL putatttext (iou, 'nav_lon', 'valid_min', '-179.9942f')
-      !CALL putatttext (iou, 'nav_lon', 'valid_max', '179.9903f')
-      !CALL putatttext (iou, 'nav_lon', 'nav_model', 'Default grid')
-      !CALL defvar ('nav_lat', iou, 2, (/id_x, id_y/), 0., 0., ' ', 'F', &
-      !             'Latitude', 'latitude', 'degrees_north')
-      !CALL putatttext (iou, 'nav_lat', 'valid_min', '-78.3935f')
-      !CALL putatttext (iou, 'nav_lat', 'valid_max', '89.74177f')
-      !CALL putatttext (iou, 'nav_lat', 'nav_model', 'Default grid')
-      CALL defvar ('deptht', iou, 1, id_z, 0., 0., ' ', 'F', &
-                   'Vertical T levels', 'model_level_number', 'm')
-      CALL putatttext (iou, 'deptht', 'axis', 'Z')
-      CALL putatttext (iou, 'deptht', 'positive', 'down')
-      CALL putatttext (iou, 'deptht', 'valid_min', '3.046773f')
-      CALL putatttext (iou, 'deptht', 'valid_max', '5875.141f')
-      ! ocontemptend
-      CALL defvar ('ocontemptend', iou, 4, (/id_x, id_y, id_z, id_time/), 0., 0., ' ', 'F', &
-                   'ocontemptend', 'tendency_of_sea_water_conservative_temperature_expressed_as_heat_content', 'W m-2')
-      CALL putatttext (iou, 'ocontemptend', 'coordinates', 'time_counter deptht nav_lat nav_lon')
-      ! osalttend
-      CALL defvar ('osalttend', iou, 4, (/id_x, id_y, id_z, id_time/), 0., 0., ' ', 'F', &
-                   'osalttend', 'tendency_of_sea_water_salinity_expressed_as_salt_content', 'kg m-2 s-1 ')
-      CALL putatttext (iou, 'osalttend', 'coordinates', 'time_counter deptht nav_lat nav_lon')
-      CALL enddef (iou)
-      !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_t(:,:), 1., 0.)
-      !CALL putvara ('nav_lat', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lat_t(:,:), 1., 0.)
-      CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, ly, (/1/), (/ly/), ytime, 1., 0.)
-      CALL putvara ('time_counter_bounds', iou, ntbnds*ly, (/1,1/), (/ntbnds,ly/), time_bnds, 1., 0.)
-      CALL putvara ('ocontemptend', iou, imt*jmt*km*ly, (/1,1,1,1/), (/imt, jmt, km, ly/), ocontemptend(:,:,:,:), 1., 0.)
-      CALL putvara ('osalttend', iou, imt*jmt*km*ly, (/1,1,1,1/), (/imt, jmt, km, ly/), osalttend(:,:,:,:), 1., 0.)
-      print*, '---------------------'
-      print*, 'tstend.nc written OK!'
-      print*, '---------------------'
-      CALL closefile (iou)
-   ELSE
-      IF (tnsn_flag .eq. 1) print*, 'tstend.nc already exists'
-      IF (tnsn_flag .eq. 0) print*, 'tstend.nc not produced (not needed)'
    ENDIF
 
 END PROGRAM nemo_diag
