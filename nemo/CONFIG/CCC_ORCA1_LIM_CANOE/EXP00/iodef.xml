@@ -457,7 +457,7 @@
 
           <file id="1d_grid_T" >
             <field ref="sst"           name='tos'           description="sea_surface_temperature"                  level="0" />
-            <field ref="sst2"          name='tossq'         description="square_of_sea_surface_temperature"        level="3" />
+            <field ref="sst2"          name='tossq'         description="square_of_sea_surface_temperature"        level="1" />
             <field ref="sss"           name='sos'           description="sea_surface_salinity"                     level="0" />
             <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="4" />  <!-- Oday.sossq not in CMIP7 -->
             <field ref="ssh"           name="sossheig"      description="sea_surface_height_above_geoid"           level="0" />
@@ -588,7 +588,7 @@
             <!-- vsfriver : virtual_salt_flux_into_sea_water_from_rivers        = 0 -->
             <field ref="fsal_virt_cea" name="vsfsit"        description="virtual_salt_flux_into_sea_water_due_to_sea_ice_thermodynamics"                level="2" />
             <!-- wfcorr   : virtual_salt_flux_correction                        = 0 -->
-            <field ref="emp_x_sss"     name="emp_x_sss"     description="virtual_salt_flux_into_sea_water"         level="2" />   <!-- vsf kg*1e-3/m2/s, DY -->
+            <field ref="emp_x_sss"     name="emp_x_sss"     description="virtual_salt_flux_into_sea_water"         level="1" />   <!-- vsf kg*1e-3/m2/s, DY -->
             <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="2" />
             <!-- sfriver  : salt_flux_into_sea_water_from_rivers                = 0 -->
             <!-- hfgeou : upward_geothermal_heat_flux_at_sea_floor : cte, see nambbc and trabbc.F90 -->
