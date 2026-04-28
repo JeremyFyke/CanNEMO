@@ -10,7 +10,7 @@ MODULE nemo_diag_cal
    !!---------------------------------------------------------------
    !! cmip6_mfo      : mass transports through sections (mfo)   
    !! cmip6_msftbarot: quasi-barotropic streamfunction (msftbarot)
-   !! cmip6_tstend   : T & S tendencies (opottemptend & osalttend)
+   !! cmip6_tstend   : T & S tendencies (ocontemptend & osalttend)
    !!---------------------------------------------------------------
    USE nemo_diag_glovars
 
@@ -281,14 +281,14 @@ CONTAINS
    SUBROUTINE cmip6_tstend ( l )
       !!
       !!-------------------------------------------------------------
-      !! Purpose: Compute T & S tendencies (opottemptend & osalttend)
+      !! Purpose: Compute T & S tendencies (ocontemptend & osalttend)
       !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6: 
       !!            experimental and diagnostic protocol for the 
       !!            physical component of the Ocean Model Intercomparison 
       !!            Project, p3282.
       !! Input fields:
       !!            3D: tnp, tnc, snp, snc, e3t, tmask
-      !! Output:    opottemptend in W m-2 & osalttend in kg m-2 s-1
+      !! Output:    ocontemptend in W m-2 & osalttend in kg m-2 s-1
       !!-------------------------------------------------------------
       INTEGER                 :: l                      ! time index
       INTEGER, DIMENSION (1)  :: ierr                   ! local variable
@@ -296,7 +296,7 @@ CONTAINS
       !!----------------
       !! Allocate Arrays
       !!----------------
-      ALLOCATE( opottemptend(imt,jmt,km,ly), osalttend(imt,jmt,km,ly), STAT=ierr(1) )
+      ALLOCATE( ocontemptend(imt,jmt,km,ly), osalttend(imt,jmt,km,ly), STAT=ierr(1) )
 
       IF (MAXVAL(ierr) /=0) THEN
          STOP 'Memory allocation error in cmip6_tstend'
@@ -311,11 +311,11 @@ CONTAINS
       coefs=rho0/(1000*365*24*3600)
       !WRITE(*,*) 'tnp & tnc & snp & snc & e3t, tmask'
       !WRITE(*,*) tnp(144,45,1), tnc(144,45,1), snp(144,45,1), snc(144,45,1), e3t(144,45,1), tmask(144,45,1)
-      opottemptend(:,:,:,l) = ( tnc(:,:,:) - tnp(:,:,:) ) * e3t(:,:,:,l*12) * tmask(:,:,:) * coeft
+      ocontemptend(:,:,:,l) = ( tnc(:,:,:) - tnp(:,:,:) ) * e3t(:,:,:,l*12) * tmask(:,:,:) * coeft
       osalttend(:,:,:,l) = ( snc(:,:,:) - snp(:,:,:) ) * e3t(:,:,:,l*12) * tmask(:,:,:) * coefs
-      !WRITE(*,*) 'opottemptend'
-      !opottemptend(144,45,1,l)=1.756493546 [ Wm-2 ]
-      !WRITE(*,*) opottemptend(144,45,1,l)
+      !WRITE(*,*) 'ocontemptend'
+      !ocontemptend(144,45,1,l)=1.756493546 [ Wm-2 ]
+      !WRITE(*,*) ocontemptend(144,45,1,l)
       !WRITE(*,*) 'osalttend'
       !osalttend(144,45,1,l)=1.8e-8 [ kg m-2 s-1 ]
       !WRITE(*,*) osalttend(144,45,1,l)

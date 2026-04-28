@@ -22,7 +22,7 @@ PROGRAM nemo_diag
    !! OUTPUT FIELDS
    !! 2D: mfo
    !! 2D: msftbarot
-   !! 3D: opottemptend & osalttend
+   !! 3D: ocontemptend & osalttend
    !!
    !! INPUT FILES
    !! grid_u
@@ -234,7 +234,7 @@ PROGRAM nemo_diag
    CALL closeall
 
    !!---------------------------------------------------------
-   !! Computations of mfo, msftbarot, opottemptend & osalttend
+   !! Computations of mfo, msftbarot, ocontemptend & osalttend
    !!---------------------------------------------------------
    CALL cmip6_mfo
    CALL cmip6_mfo_ice
@@ -244,7 +244,7 @@ PROGRAM nemo_diag
    END DO
 
    !!-----------------------------------------------------------------
-   !! Output mfo, msftbarot, opottemptend & osalttend in NetCDF format
+   !! Output mfo, msftbarot, ocontemptend & osalttend in NetCDF format
    !!-----------------------------------------------------------------
    iou = 0
    ntrec = 0
@@ -424,10 +424,10 @@ PROGRAM nemo_diag
       CALL putatttext (iou, 'deptht', 'positive', 'down')
       CALL putatttext (iou, 'deptht', 'valid_min', '3.046773f')
       CALL putatttext (iou, 'deptht', 'valid_max', '5875.141f')
-      ! opottemptend
-      CALL defvar ('opottemptend', iou, 4, (/id_x, id_y, id_z, id_time/), 0., 0., ' ', 'F', &
-                   'opottemptend', 'tendency_of_sea_water_potential_temperature_expressed_as_heat_content', 'Wm-2')
-      CALL putatttext (iou, 'opottemptend', 'coordinates', 'time_counter deptht nav_lat nav_lon')
+      ! ocontemptend
+      CALL defvar ('ocontemptend', iou, 4, (/id_x, id_y, id_z, id_time/), 0., 0., ' ', 'F', &
+                   'ocontemptend', 'tendency_of_sea_water_conservative_temperature_expressed_as_heat_content', 'W m-2')
+      CALL putatttext (iou, 'ocontemptend', 'coordinates', 'time_counter deptht nav_lat nav_lon')
       ! osalttend
       CALL defvar ('osalttend', iou, 4, (/id_x, id_y, id_z, id_time/), 0., 0., ' ', 'F', &
                    'osalttend', 'tendency_of_sea_water_salinity_expressed_as_salt_content', 'kg m-2 s-1 ')
@@ -438,7 +438,7 @@ PROGRAM nemo_diag
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
       CALL putvara ('time_counter', iou, ly, (/1/), (/ly/), ytime, 1., 0.)
       CALL putvara ('time_counter_bounds', iou, ntbnds*ly, (/1,1/), (/ntbnds,ly/), time_bnds, 1., 0.)
-      CALL putvara ('opottemptend', iou, imt*jmt*km*ly, (/1,1,1,1/), (/imt, jmt, km, ly/), opottemptend(:,:,:,:), 1., 0.)
+      CALL putvara ('ocontemptend', iou, imt*jmt*km*ly, (/1,1,1,1/), (/imt, jmt, km, ly/), ocontemptend(:,:,:,:), 1., 0.)
       CALL putvara ('osalttend', iou, imt*jmt*km*ly, (/1,1,1,1/), (/imt, jmt, km, ly/), osalttend(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'tstend.nc written OK!'
