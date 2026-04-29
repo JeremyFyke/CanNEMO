@@ -6,6 +6,7 @@ Written by: Jonathan Izett (2024/2025)
 
 from argparse import Namespace
 import glob
+import gsw
 import math
 from netCDF4 import Dataset
 import numpy as np
@@ -674,6 +675,77 @@ def cleanTmp(pattern: str) -> None:
 
     return
 
+def convert2teos10(tIn: str, sIn: str, fileIn: str, fileOut: str) -> None:
+    """
+    Convert potential temperature and salinity to conservative temperature (CT) and preformed salinity (S*).
+
+    Inputs:
+      tIn - name of potential temperature variable in fileIn
+      sIn - name of salinity variable in fileIn
+      fileIn - full path to input file
+      fileOut - full path to output files
+
+    Outputs:
+      Writes fileOut.
+    """
+
+    rho_bsq = 1035.0  # Boussinesq reference density, kg.m-3
+    grav = 9.81  # gravitational acceleration, m.s-2
+    Pa2dbar = 1e-4  # conversion factor, dbar.Pa-1
+    with xr.open_dataset(fileIn) as fin:
+        # get longitude/latitude coordinate variables
+        try:
+          latvar,lonvar=fin[tIn].encoding['coordinates'].split()
+        except:
+          kvlhvlhblhblhb
+          # find coordinate variables
+          foundLon=False ; foundLat=False
+          for lnv in ['longitude','nav_lon','lon']:
+            if lnv in fin.keys():
+              lonvar=lnv
+              foundLon=True
+              break
+          for ltv in ['latitude','nav_lat','lat']:
+            if ltv in fin.keys():
+              latvar=ltv
+              foundLat=True
+              break
+          if not foundLon or not foundLat:
+            sys.exit(f"Cannot perform teos10 conversion: no coordinates found in {fin.keys()}")
+
+
+        # get depth and convert to pressure
+        foundDepth=False
+        for zV in ['depth','deptht','lev','nav_lev']:
+          if zV in fin.keys():
+            P = grav * rho_bsq * Pa2dbar * fin[zV]  # [dbar]
+            foundDepth=True
+        if not foundDepth:
+            sys.exit(f"Cannot perform teos10 conversion: no depth variable found in {fin.keys()}")
+
+        # convert using GSW
+        Sstar = gsw.Sstar_from_SP(fin[sIn], P, fin[lonvar], fin[latvar]).rename('preformed_salinity')
+        CT = gsw.CT_from_pt(Sstar, fin[tIn]).rename('conservative_temperature')
+
+        # add metadata
+        Sattrs={'units':'g/kg','long_name':f"Preformed Salinity converted by GSW v{gsw.__version__} `Sstar_from_SP` from sea_water_practical_salinity and standard depth levels converted to Pressure using a Boussinesq reference density of {rho_bsq:.4f} kg/m3 and gravitational acceleration of {grav:.4f} m/s2.", \
+                'standard_name':'sea_water_preformed_salinity','coordinates':f'{latvar} {lonvar}'}
+        for aA in Sattrs.keys():
+          Sstar.attrs[aA]=Sattrs[aA]
+        Tattrs={'units':'degC','long_name':f"Conservative Temperature  converted by GSW v{gsw.__version__} `CT_from_pt` from sea_water_Preformed_Salinity and sea_water_potential_temperature.", \
+                'standard_name':'sea_water_Conservative_Temperature','coordinates':f'{latvar} {lonvar}'}
+        for aA in Tattrs.keys():
+          CT.attrs[aA]=Tattrs[aA]
+
+        # combine into single dataset and write to file
+        fout=fin.copy()
+        fout['conservative_temperature']=CT
+        fout['preformed_salinity']=Sstar
+        fout.to_netcdf(fileOut, encoding={"conservative_temperature": {"dtype": "float32"},"preformed_salinity": {"dtype": "float32"}})
+
+    return
+
+
 def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional[float] = 90.0, bS: Optional[float] = -90.0) -> str:
     """
     Naive conversion from history files to a "CMOR-like" file (i.e., changes variable names, coordinates, etc.)
@@ -714,7 +786,7 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
         if bN < 90 or bS > -90:
           selBox(-180, 180, bS, bN, hisFile, cmfile)
         else:
-          err=subproc(f"\\cp {hisFile} {cmfile}")
+          err=subproc(f"cp {hisFile} {cmfile}")
         # rename coordinates (if applicable)
         err=subproc(f"ncrename -h -d .x,i -d .y,j -d .longitude,i -d .latitude,j -v .nav_lon,longitude -v .nav_lat,latitude {cmfile} -O {cmfile}")
         # rename vertical coordinate (if applicable)
