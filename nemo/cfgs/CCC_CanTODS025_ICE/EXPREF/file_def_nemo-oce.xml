@@ -18,7 +18,7 @@
           <field field_ref="temptot"          name="bigthetaoga"   level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="saltot"           name="soga"          level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) not in CMIP7, but in RTD -->
-          <field field_ref="sshthster"        name="zostoga"       level="4" /> <!-- (Omon*) reference state needs to be updated -->
+          <field field_ref="sshthster"        name="zostoga"       level="9" /> <!-- (Omon*) reference state needs to be updated -->
           <field field_ref="ssttot"           name="tosga"         level="1" /> <!-- (Omon*) -->
           <field field_ref="ssstot"           name="sosga"         level="1" /> <!-- (Omon*) -->
           <field field_ref="masstot"          name="masso"         level="1" /> <!-- (Omon*) -->
@@ -203,7 +203,7 @@
             <field field_ref="sss"           name="sos"             level="0" /> <!-- (Oday*) -->
             <field field_ref="sss2"          name="sossq"           level="9" /> <!-- (Oday*) Not in CMIP7 -->
             <field field_ref="sshdyn"        name="zos"             level="0" /> <!-- (Oday*) -->
-            <field field_ref="sshthster"     name="zostoga"         level="4" /> <!-- (Oday*) reference state needs to be updated -->
+            <field field_ref="sshthster"     name="zostoga"         level="9" /> <!-- (Oday*) reference state needs to be updated -->
             <field field_ref="mldr10_3"      name="mlotst"          level="1" /> <!-- (Eday*) -->
             <field field_ref="qsr3d"         name="rsdo"            level="3" /> <!-- (Oday*) -->
             <field field_ref="mldkz5"        name="omldamax"        level="9" operation="maximum" /> <!-- (Oday*) Not in CMIP7 -->
@@ -246,7 +246,7 @@
           <!-- <field field_ref="ttrd_qsr_li"   name="rsdoabsorb"      level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 -->
           <!-- <field field_ref="eketrd_eiv"    name="tnkebto"       level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 --> 
         </file>
-        <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables" enabled=".TRUE." >
+        <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables" enabled=".FALSE." >
           <field field_ref="areacello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="volcello"   operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="masscello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
@@ -274,7 +274,7 @@
           <field field_ref="qemp_oce"                            level="0" /> <!-- (Omon) -->
           <field field_ref="qemp_ice"                            level="0" /> <!-- (Omon) -->
         </file>
-        <file id="file63" name_suffix="_mass_budget" description="ocean mass budget variables" enabled=".TRUE." >
+        <file id="file63" name_suffix="_mass_budget" description="ocean mass budget variables" enabled=".FALSE." >
           <field field_ref="areacello" operation="instant"     level="0" /> <!-- instant => last occurence -->
           <field field_ref="volcello"  operation="instant"     level="0" /> <!-- instant => last occurence -->
           <field field_ref="masscello" operation="instant"     level="0" /> <!-- instant => last occurence -->
