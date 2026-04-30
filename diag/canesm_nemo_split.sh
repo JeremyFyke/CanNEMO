@@ -29,7 +29,7 @@ set -e
   mask_mon=$(echo $nemo_rtd_mons | awk '{printf "%02d", $1}')  # get last element of nemo_rtd_mons, printed as 2 digit number
   orca_grid_info=mc_${runid}_${fyear}_m${mask_mon}_mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info || bail "Failed to access $orca_grid_info"
-  [ -s basins_cmip6.nc ] || access basins_cmip6.nc urgs_eorca1_basins_cmip6.nc nocp=off || bail "Failed to access  basins_cmip6.nc"
+  [ -s basin_cmip6.nc ] || access basin_cmip6.nc urgs_eorca1_basin_cmip6.nc nocp=no || bail "Failed to access  basin_cmip6.nc"
 
 ##################################################
 # Split historical files to time series and save #
@@ -75,5 +75,5 @@ set -e
   # Save orca grid mask with consistent name as TS files
   save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_mesh_mask.nc
 
-  # Save cmip6 style basin file with consistent name as TS files
-  save basins_cmip6.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_basins_cmip6.nc
+  # Save cmip6 style basin file with somewhat consistent name as TS files
+  save basin_cmip6.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_custom_basin.nc
