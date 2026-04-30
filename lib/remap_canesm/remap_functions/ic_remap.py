@@ -91,16 +91,16 @@ def ic_remap(args: Namespace) -> None:
         # interpolate vertically (if not SSH or sea ice)
         if vV in ['zos','siconc','sithick']:
             # single level, so no interpolation required
-            err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc {outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}")
+            err=subproc(f"ln -sf {outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc {outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}")
         else:
             # interpolate vertically
             getZ(args.meshfile,outFile)
             intZ(f"{outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc", f"{outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}", f"{outFile}.onlyz.tmp.nc")
 
         # remove intermediate variable files
-        subscript(f"rm -f {os.path.join(os.path.abspath(outFile),'*.tmp.*')}")
+        subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
     # remove any remaining intermediate files
-    subscript(f"rm -f {os.path.join(os.path.abspath(outFile),'*.tmp.*')}")
+    subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
 
 def rs_remap(args: Namespace) -> None:
     """
@@ -195,7 +195,7 @@ def rs_remap(args: Namespace) -> None:
 
         if tT == 'restart' and int(args.flip_vel)==1:
             fixVelocities(f"{outFile.replace('TYPE',tT)}.nc",f"{outFile.replace('TYPE',tT)}.nc.velflip.nc")
-            err=subproc(f"rm -f {outFile.replace('TYPE',tT)}.nc ; mv {outFile.replace('TYPE',tT)}.nc.velflip.nc {outFile.replace('TYPE',tT)}.nc")
+            err=subproc(f"rm -f {outFile.replace('TYPE',tT)}.nc ; ln -sf {outFile.replace('TYPE',tT)}.nc.velflip.nc {outFile.replace('TYPE',tT)}.nc")
 
         # remove intermediate variable files
         cleanTmp(f"{outFile.replace('TYPE',tT)}*.tmp.nc*")

@@ -75,6 +75,9 @@ parser.add_argument('-v','--rvr',help='River file for remapping/scaling of fresh
 parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
 parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
 parser.add_argument('-T','--convert2teos10',help='If 1, convert from pt and Sp to CT and S*')
+parser.add_argument('-b','--remap_bil',help='If 1, use bilinear interpolation. Otherwise distance-weighted.')
+parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0',type=float)
+
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())

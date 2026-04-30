@@ -19,7 +19,7 @@ import time
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkBdyFile, checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
+from remap_functions.remap_utils import checkBdyFile, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -43,10 +43,9 @@ def bdy_remap(args: Namespace) -> int:
     else:
         outFile=args.outfile
 
-    # get boundaries from meshfile
-    # extract boundaries
-    if args.bdyfile is not None:
-        bN,bS,bE,bW,bbase=checkBdyFile(args.bdyfile,args.meshfile)
+    # get extent of boundaries
+    if args.bdyFile is not None:
+        bN,bS,bE,bW,bbase=checkBdyFile(args.bdyFile,args.meshfile)
         blist=[bbase]
     else:
         # assumed boundary from grid
@@ -63,10 +62,21 @@ def bdy_remap(args: Namespace) -> int:
                 bN=np.nanmax([bN,np.nanmax(ds0['nav_lat'].values)])
                 bS=np.nanmin([bS,np.nanmin(ds0['nav_lat'].values)])
                 bE=None ; bW=None
+    if bW is None: bW=-180
+    if bE is None: bE=180
+    if bS is None: bS=-90
+    if bN is None: bN=90
+    if (bW != -180) or (bE != 180) or (bS != -90) or (bN != 90):
+        bW=max([bW-args.Xdeg,-180])
+        bE=min([bE-args.Xdeg,180])
+        if bE < bW:
+            # handle dateline wrapping
+            bW=np.mod(bW,360.)
+            bE=np.mod(bE,360.)
 
     # loop through each variable and interpolate to the regional boundaries
     vars2interp=['thetao','so','uo','vo','zos']
-    gridTypes={'thetao':'t','so':'t','uo':'u','vo':'v','zos':'t'}
+    gridTypes={'thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     for iV,vV in enumerate(vars2interp):
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
@@ -118,139 +128,143 @@ def bdy_remap(args: Namespace) -> int:
                 else:
                     err=subproc(f"ln -sf {file[0]} {outFile}.{vV}.concat.tmp.nc")
                 # restrict to desired lat and lon bounds
-                if (bW is not None) or (bE is not None) or (bS is not None) or (bN is not None):
-                    if bW is None: bW=-180
-                    if bE is None: bE=180
-                    if bS is None: bS=-90
-                    if bN is None: bN=90
-                    if (bW != -180) or (bE != 180) or (bS != -90) or (bN != 90):
-                        bW=max([bW-args.Xdeg,-180])
-                        bE=min([bE-args.Xdeg,180])
-                        if bE < bW:
-                          # handle dateline wrapping
-                          bW=np.mod(bW,360.)
-                          bE=np.mod(bE,360.)
-                        selBox(bW,bE, max([bS-args.Xdeg,-90]), min([bN+args.Xdeg,90]), f"{outFile}.{vV}.concat.tmp.nc", f"{outFile}.{vV}.sliced.tmp.nc")
+                if (bW != -180) or (bE != 180) or (bS != -90) or (bN != 90):
+                    selBox(bW,bE, max([bS-args.Xdeg,-90]), min([bN+args.Xdeg,90]), f"{outFile}.{vV}.concat.tmp.nc", f"{outFile}.{vV}.sliced.tmp.nc")
+                else:
+                    subproc(f"ln -sf {outFile}.{vV}.concat.tmp.nc {outFile}.{vV}.sliced.tmp.nc") 
 
                 # subsample file to only include desired years
-                selYear(mnY,mxY,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced2.tmp.nc")
-                
-                # fill any gaps in the sliced srcFile (two iterations)
-                smoothField(f"{outFile}.{vV}.sliced2.tmp.nc",f"{outFile}.{vV}.smoothed.tmp.nc",radius=0.1)
-                setMiss2nn(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
-                #setMiss2nn(f"{outFile}.{vV}.sliced2.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
-                #fillMiss2(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
-
-                # interpolate vertically (if not SSH)
-                if vV == 'zos':
-                    # interpolate filled src file to boundary points
-                    err=subproc(f"mv {outFile}.{vV}.filled.tmp.nc {outFile}.{vV}.z.tmp.nc")
-                else:
-                    getZ(args.meshfile,outFile)
-                    intZ(f"{outFile}.{vV}.filled.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile}.onlyz.tmp.nc")
-
-                # remap to boundaries
-                for bdy in blist:
-                    remap(f"bdy.{gridTypes[vV]}.{bdy}.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",remapBil=False)
-                    subproc(f"ncrename -v longitude,glam{gridTypes[vV]} -v latitude,gphi{gridTypes[vV]} {outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc -O {outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc")
-
-                # remove intermediate variable files
-                cleanTmp(f"{outFile}.{vV}*.tmp.nc*")
-            
-            if file is not None:
-                # slice files to match the desired date range
-                for bdy in blist:
-                    selYear(yr,yr,f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc", f"{outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
-            else:
-                print('No files found.')
-        
-        # remove intermediate files
-        cleanTmp(f"{outFile.replace('BDY','*')}_y*-*.{vV}*")
+                selYear(yr,yr,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc")
+            if int(args.his2cmor)==1:
+                subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],f'*.{vV}.2cmor*tmp*.nc*')}")
+    for year in years:
+        if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
+            yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
+        else:
+            yr=int(year)
+      
+        # combine thetao and so files
+        if not os.path.isfile(f"{outFile}.thetao.sliced_{yr:04}.tmp.nc") or not os.path.isfile(f"{outFile}.so.sliced_{yr:04}.tmp.nc"):
+            sys.exit(f"Error: missing T and S BDY files for {yr:04}!")
+        else:
+            subproc(f"cdo --no_history merge {outFile}.thetao.sliced_{yr:04}.tmp.nc {outFile}.so.sliced_{yr:04}.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
+            # convert t and s to teos10
+            if int(args.convert2teos10) == 1:
+                subproc(f"mv {outFile}.ts.sliced_{yr:04}.tmp.nc {outFile}.ts.pre10.tmp.nc")
+                convert2teos10('thetao','so',f"{outFile}.ts.pre10.tmp.nc",f"{outFile}.ts.teos10.tmp.nc")
+                subproc(f"mv {outFile}.ts.teos10.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
+            vars2interp.remove('thetao'); vars2interp.remove('so'); vars2interp.append('ts') 
     
-    # remove all remaining intermediate files generated above
-    cleanTmp(f"*.tmp.*nc")
+        for vV in vars2interp:
+            # fill any gaps in the sliced srcFile (two iterations)
+            if (args.smooth_radius > 0):
+                smoothField(f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc",f"{outFile}.{vV}.smoothed.tmp.nc",radius=args.smooth_radius)
+            else:
+                subproc(f"ln -sf {outFile}.{vV}.sliced_{yr:04}.tmp.nc {outFile}.{vV}.smoothed.tmp.nc")
+            setMiss2nn(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
+            #setMiss2nn(f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
+            #fillMiss2(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
 
-    # now concatenate physical variables and rename currents
-    print(f'\rConcatenating files')
-    for bdy in blist:
-        outFileBdy=f"{outFile.replace('BDY',bdy)}"
-        for year in years:
-            flist=''; ccount=0
-            for vV in vars2interp:
-                if os.path.isfile(f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc"):
-                    print(f"Adding: {outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc")
-                    flist+=f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc "
-                    ccount+=1
+            # interpolate vertically (if not SSH)
+            if vV == 'zos':
+                # interpolate filled src file to boundary points
+                err=subproc(f"ln -sf {outFile}.{vV}.filled.tmp.nc {outFile}.{vV}.z.tmp.nc")
+            else:
+                getZ(args.meshfile,outFile)
+                intZ(f"{outFile}.{vV}.filled.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile}.onlyz.tmp.nc")
+
+            # remap to boundaries
+            for bdy in blist:
+                remap(f"bdy.{gridTypes[vV]}.{bdy}.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",remapBil=int(args.remap_bil)==1)
+                subproc(f"ncrename -h -v longitude,glam{gridTypes[vV]} -v latitude,gphi{gridTypes[vV]} {outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc -O {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
+
+        # remove intermediate variable files
+        cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc*")
+            
+        # now concatenate physical variables and rename currents
+        print(f'\rConcatenating files')
+        for bdy in blist:
+            outFileBdy=f"{outFile.replace('BDY',bdy)}"
+            for year in years:
+                flist=''; ccount=0
+                for vV in vars2interp:
+                    if os.path.isfile(f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc"):
+                        print(f"Adding: {outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc")
+                        flist+=f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc "
+                        ccount+=1
+                    else:
+                        print(f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc does not exist")
+                if ccount > 0:
+                    if os.path.isfile(f"{outFileBdy.replace('YYYY',f'{year:04}')}"):
+                        err=subproc(f"rm -f  {outFileBdy.replace('YYYY',f'{year:04}')}")
+                    err=subproc(f"cdo merge {flist.strip()} {outFileBdy.replace('YYYY',f'{year:04}')}")
+                    # remove individual variable files
+                    err=subproc(f"rm -f {flist}")
+            
+            # rename variables, dimensions, etc. for NEMO
+            dimNames={'time':'t','lev':'z','i':'x','j':'y'}
+            varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
+                    'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig',
+                    'conservative_temperature':'conservative_temperature','practical_salinity':'sstar'}
+            fcount=0
+            for fF in sorted(glob.glob(f"{outFileBdy.replace('YYYY','*')}")):
+                # rename depth variable (shouldn't matter since all the same depth...)
+                # and add attributes
+                if int(args.convert2teos10) == 1:
+                    err=subproc(f"cdo --no_history setattribute,thetao@grid=T,so@grid=T,zos@grid=T,uo@grid=U,vo@grid=V,conservative_temperature@grid=T,practical_salinity@grid=T {fF} {fF}2")
                 else:
-                    print(f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc does not exist")
-            if ccount > 0:
-                if os.path.isfile(f"{outFileBdy.replace('YYYY',f'{year:04}')}"):
-                  err=subproc(f"rm -f  {outFileBdy.replace('YYYY',f'{year:04}')}")
-                err=subproc(f"cdo merge {flist.strip()} {outFileBdy.replace('YYYY',f'{year:04}')}")
-                # remove individual variable files
-                err=subproc(f"rm -f {flist}")
+                    err=subproc(f"cdo --no_history setattribute,thetao@grid=T,so@grid=T,zos@grid=T,uo@grid=U,vo@grid=V {fF} {fF}2")
+                err=subproc(f"ncrename -h -v .lev,deptht {fF}2 -O {fF}")
+                err=subproc(f"rm -f {fF}2")
+    
+                # rename other variables and dimensions
+                # TODO: is this actually necessary?? Can keep as original names and just modify the namelists...
+                for iD,dD in enumerate(dimNames.keys()):
+                    err=subproc(f"ncrename -h -d .{dD},{dimNames[dD]} {fF} -O {fF}")
+                for iV,vV in enumerate(varNames.keys()):
+                    if varNames[vV] != vV:
+                        err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
+                    if vV not in ['t','x','y']:
+                        try:
+                            err=subscript(f'ncatted -h -a coordinates,{varNames[vV]},a,c,"nav_lat nav_lon" {fF} -O {fF}')
+                        except:
+                            print(f'Could not add coordinates to {varNames[vV]}')
+
+                # make sure coordinates are all OK
+                with xr.open_dataset(fF) as fCheck:
+                    lonCorr=False ; latCorr=True ; vdel=[] ; vcoord=[]
+                    if 'nav_lon' not in fCheck.keys() and 'glamt' in fCheck.keys():
+                        lonCorr=True
+                    if 'nav_lat' not in fCheck.keys() and 'gphit' in fCheck.keys():
+                        latCorr=True
+                    for vV in fCheck.keys():
+                        if 'glam' in vV and '_' in vV:
+                            vdel.append(vV)
+                        if 'gphi' in vV and '_' in vV:
+                            vdel.append(vV)
+                        if vV in ['glamt','glamv','glamu','glamf','gphit','gphiu','gphiv','gphif']:
+                            vcoord.append(vV)
+                    if lonCorr:
+                        print('Correcting longitude')
+                        err=subscript(f"ncap2 -s 'nav_lon=glamt' {fF} -O {fF}")
+                    if latCorr:
+                        print('Correcting latitude')
+                        err=subscript(f"ncap2 -s 'nav_lat=gphit' {fF} -O {fF}")
+                    for vV in vdel:
+                        err=subproc(f"ncks -h -x -v {vV} {fF} -O {fF}")
+                    for vV in vcoord:
+                        err=subscript(f'ncatted -h -a coordinates,{vV},a,c,"nav_lat nav_lon" {fF} -O {fF}')
             
-        # rename variables, dimensions, etc. for NEMO
-        dimNames={'time':'t','lev':'z','i':'x','j':'y'}
-        varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
-                'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
-        fcount=0
-        for fF in sorted(glob.glob(f"{outFileBdy.replace('YYYY','*')}")):
-            # rename depth variable (shouldn't matter since all the same depth...)
-            # and add attributes
-            err=subproc(f"cdo --no_history setattribute,thetao@grid=T,so@grid=T,zos@grid=T,uo@grid=U,vo@grid=V {fF} {fF}2")
-            err=subproc(f"ncrename -h -v .lev,deptht {fF}2 -O {fF}")
-            err=subproc(f"rm -f {fF}2")
+                # count files
+                fcount+=1
 
-            # rename other variables and dimensions
-            for iD,dD in enumerate(dimNames.keys()):
-                err=subproc(f"ncrename -h -d .{dD},{dimNames[dD]} {fF} -O {fF}")
-            for iV,vV in enumerate(varNames.keys()):
-                err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
-                if vV not in ['t','x','y']:
-                  try:
-                    err=subscript(f'ncatted -a coordinates,{varNames[vV]},a,c,"nav_lat nav_lon" {fF} -O {fF}')
-                  except:
-                    print(f'Could not add coordinates to {varNames[vV]}')
-
-            # make sure coordinates are all OK
-            with xr.open_dataset(fF) as fCheck:
-              lonCorr=False ; latCorr=True ; vdel=[] ; vcoord=[]
-              if 'nav_lon' not in fCheck.keys() and 'glamt' in fCheck.keys():
-                lonCorr=True
-              if 'nav_lat' not in fCheck.keys() and 'gphit' in fCheck.keys():
-                latCorr=True
-              for vV in fCheck.keys():
-                if 'glam' in vV and '_' in vV:
-                  vdel.append(vV)
-                if 'gphi' in vV and '_' in vV:
-                  vdel.append(vV)
-                if vV in ['glamt','glamv','glamu','glamf','gphit','gphiu','gphiv','gphif']:
-                  vcoord.append(vV)
-            if lonCorr:
-              print('Correcting longitude')
-              err=subscript(f"ncap2 -s 'nav_lon=glamt' {fF} -O {fF}")
-            if latCorr:
-              print('Correcting latitude')
-              err=subscript(f"ncap2 -s 'nav_lat=gphit' {fF} -O {fF}")
-            for vV in vdel:
-              err=subproc(f"ncks -h -x -v {vV} {fF} -O {fF}")
-            for vV in vcoord:
-              err=subscript(f'ncatted -a coordinates,{vV},a,c,"nav_lat nav_lon" {fF} -O {fF}')
-            
-            # count files
-            fcount+=1
-
-    # remove sliced meshfiles and intermediate files
-    err=subproc(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
-    err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
+        # remove sliced meshfiles and intermediate files
+        err=subproc(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
+        err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
+    
     cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc")
     for bdy in blist:
         cleanTmp(f"rm -f bdy.*.{bdy}.nc")
-
-    #TODO: REMOVE THIS TEMPORARY CHECK
-    with open('status.tmp.out','w') as fout:
-      fout.write('Done!')
 
     return fcount
 
@@ -361,15 +375,15 @@ def bdy_slc(args: Namespace) -> int:
                 err=subproc(f"ncks -h -d i,{iMin},{iMax2} -d j,{jMin},{jMax2} {outFile}.{vV}.concat.tmp.nc -O {outFile}.{vV}.sliced.tmp.nc")
 
                 # subsample file to only include desired years
-                selYear(mnY,mxY,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced2.tmp.nc")
+                selYear(mnY,mxY,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc")
                 
                 # fill any gaps in the sliced srcFile (two iterations)
-                fillMiss2(f"{outFile}.{vV}.sliced2.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
+                fillMiss2(f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
 
                 # interpolate vertically (if not SSH)
                 if vV == 'zos':
                     # interpolate filled src file to boundary points
-                    err=subproc(f"mv {outFile}.{vV}.filled.tmp.nc {outFile}.{vV}.z.tmp.nc")
+                    err=subproc(f"ln -sf {outFile}.{vV}.filled.tmp.nc {outFile}.{vV}.z.tmp.nc")
                 else:
                     getZ(args.meshfile,outFile)
                     intZ(f"{outFile}.{vV}.filled.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile}.onlyz.tmp.nc")
@@ -493,10 +507,10 @@ def bdy_slc(args: Namespace) -> int:
 #                     subprocess.run(f'ln -s {file[0]} {outFile}.{vV}.concat.tmp.nc',shell=True)
                 
 #                 # subsample file to only include desired years
-#                 subprocess.run(f"cdo --no_history selyear,{min(years)}/{max(years)} {outFile}.{vV}.concat.tmp.nc {outFile}.{vV}.sliced2.tmp.nc",shell=True)
+#                 subprocess.run(f"cdo --no_history selyear,{min(years)}/{max(years)} {outFile}.{vV}.concat.tmp.nc {outFile}.{vV}.sliced_{yr:04}.tmp.nc",shell=True)
                 
 #                 # fill any gaps in the sliced srcFile (two iterations)
-#                 subprocess.run(f'cdo --no_history fillmiss2,2 {outFile}.{vV}.sliced2.tmp.nc {outFile}.{vV}.filled.tmp.nc',shell=True)
+#                 subprocess.run(f'cdo --no_history fillmiss2,2 {outFile}.{vV}.sliced_{yr:04}.tmp.nc {outFile}.{vV}.filled.tmp.nc',shell=True)
 
 #                 # interpolate vertically (if not SSH)
 #                 if vV == 'zos':
