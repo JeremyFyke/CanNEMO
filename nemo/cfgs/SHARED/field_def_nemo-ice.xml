@@ -247,7 +247,7 @@
       <field id="sfxice_icemask"                                standard_name="sfxice masked"                           > sfxice * icemaskb </field>
       <field id="utau_oi_icemask"                               standard_name="utau_oi masked"                          > utau_oi * icemasku </field>
       <field id="vtau_oi_icemask"                               standard_name="vtau_oi masked"                          > vtau_oi * icemaskv </field>
-      <field id="icestr_iceconcm"                               standard_name="icestr ice area masked"                  > icestr * iceconcm </field>
+      <field id="icestr_icemask"                                standard_name="icestr ice masked"                       > icestr * icemask </field>
       <field id="dssh_dx_icemask"                               standard_name="dssh_dx masked"                          > dssh_dx * icemasku </field>
       <field id="dssh_dy_icemask"                               standard_name="dssh_dy masked"                          > dssh_dy * icemaskv </field>
       <field id="corstrx_icemask"                               standard_name="corstrx masked"                          > corstrx * icemasku </field>
