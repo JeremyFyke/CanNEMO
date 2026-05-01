@@ -31,6 +31,10 @@ set -e
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info || bail "Failed to access $orca_grid_info"
   [ -s basin_cmip6.nc ] || access basin_cmip6.nc urgs_eorca1_basin_cmip6.nc nocp=no || bail "Failed to access  basin_cmip6.nc"
 
+# Access the domain file for renaming as a "time-series" for cmorization
+  orca_domain_info=mc_${runid}_${fyear}_m${mask_mon}_domain_cfg.nc
+  [ -s orca_domain ] || access orca_domain $orca_domain_info || bail "Failed to access $orca_domain_info"
+
 ##################################################
 # Split historical files to time series and save #
 ##################################################
@@ -74,6 +78,7 @@ set -e
 
   # Save orca grid mask with consistent name as TS files
   save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_mesh_mask.nc
+  save orca_domain sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_domain_cfg.nc
 
   # Save cmip6 style basin file with somewhat consistent name as TS files
   save basin_cmip6.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_custom_basin.nc
