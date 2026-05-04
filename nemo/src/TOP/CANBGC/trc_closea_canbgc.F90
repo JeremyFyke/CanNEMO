@@ -14,6 +14,7 @@ MODULE trc_closea_canbgc
     USE par_oce         !: access jq* indices declaration
     USE dom_oce         !: access tmask declaration
     USE iom            !  I/O manager
+    USE lib_mpp , ONLY: ctl_warn
 
 	IMPLICIT NONE
     PRIVATE
@@ -78,11 +79,13 @@ CONTAINS
       varid = iom_varid(inum, 'closea_bgc_mask', ldstop = .false.)
       IF( varid > 0 ) THEN  ! the mask exists
         CALL iom_get(inum, jpdom_global,'closea_bgc_mask',zdata_in(:,:))
-        CALL iom_close(inum)
         DO jk = 1, jpk
           tmask_bgc_closea(:,:,jk) = zdata_in(:,:)*tmask(:,:,jk)
         END DO
+      ELSE 
+        CALL ctl_warn("close_bgc_mask field not present in ",trim(cn_domcfg),". tmask_bgc_closea set to tmask")
       ENDIF
+      CALL iom_close(inum)
     ENDIF
     !
 

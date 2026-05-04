@@ -26,6 +26,8 @@ MODULE domwri
    USE lib_mpp         ! MPP library
    USE sbc_oce, ONLY : nn_ice
    USE ice, ONLY : jpl,hi_max,hi_mean   ! need the number of ice  categories and their limit
+   USE trc_closea_canbgc
+   USE trc_oce, ONLY : lk_top
 
    IMPLICIT NONE
    PRIVATE
@@ -98,6 +100,7 @@ CONTAINS
       CALL iom_rstput( 0, 0, inum, 'umask', umask, ktype = jp_i1 )
       CALL iom_rstput( 0, 0, inum, 'vmask', vmask, ktype = jp_i1 )
       CALL iom_rstput( 0, 0, inum, 'fmask', fmask, ktype = jp_i1 )
+      IF( lk_top ) CALL iom_rstput( 0, 0, inum, 'tmask_bgc_closea', tmask_bgc_closea, ktype = jp_i1) ! bgc tmask 
       
       CALL dom_uniq( zprw, 'T' )
       DO_2D( 1, 1, 1, 1 )

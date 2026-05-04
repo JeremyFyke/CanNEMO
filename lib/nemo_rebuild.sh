@@ -37,6 +37,15 @@ function rebuild_nemo_tiles(){
 #~~~~~~~~~~~~~
 # Main Script
 #~~~~~~~~~~~~~
+# The rebuild executable must be accessable at run time and namelist files present in cwd
+cp ${EXEC_STORAGE_DIR}/rebuild_nemo.exe . || bail "Unable to get rebuild_nemo.exe"
+
+# Can use Open MP. But probably only running on one processor.
+export OMP_NUM_THREADS=2
+
+# the tmpdir we are working in
+wrkdir=$(pwd)
+
 # Set nemo dates - first and last calendar date YYYYMMDD determined from user input start/stop
 start_date=$(echo $job_start_YYYY $job_start_MM $job_start_DD | awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
 stop_date=$(echo $job_stop_YYYY $job_stop_MM $job_stop_DD | awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
@@ -59,111 +68,62 @@ for i in $(seq 0 $((n_suffix-1))); do
     fi
 done
 
-# The rebuild executable must be accessable at run time and namelist files present in cwd
-cp ${EXEC_STORAGE_DIR}/rebuild_nemo.exe . || bail "Unable to get rebuild_nemo.exe"
+access nemo_hist_output ${model1}_nemo_hist na
+nemo_hist_output_dir=${PWD}/nemo_hist_output
 
-# Can use Open MP. But probably only running on one processor.
-export OMP_NUM_THREADS=2
-
-# the tmpdir we are working in
-wrkdir=$(pwd)
-
-#access the coordinates files (used for lat/lon later)
-access coor.nc $nemo_coordinates  nocp=no  #force copy because we make temporary changes
-ncrename -h -O -d t,time_counter coor.nc coor.nc || true #no error if already done
-ncks -h -O -v e1.,e2.,nav_lon,nav_lat,glam.,gphi. coor.nc coor.nc
-ncwa -h -O -a time_counter coor.nc coor.nc && ncks -h -O -x -v  time_counter coor.nc coor.nc
-
-
-# A list of directories to delete from RUNPATH at the end
-if (( with_rbld_nemo == 1 )) ; then
-   access nemo_hist_output ${model1}_nemo_hist na
-   nemo_hist_output_dir=${PWD}/nemo_hist_output
-
-   # Loop over the list of history files/freqs to rebuild
-   for i in $(seq 0 $(($n_suffix-1))); do
-      cd $wrkdir
-      # Get the directory with the tiles, and extract them
-      sfx=${nemo_file_suffixes_array[$i]}
-      freq=${nemo_file_freqs_array[$i]}
-      lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
-      indir=${model1}_${freq}_${lsfx}
-      access $indir $indir nocp=off na
-      if [ -d "$indir" ] ; then
-         # if don't exist, re-tile probably done by NEMO
-         cd $indir
-
-         # Define the pattern, get the exe, do the rbld, and save.
-         pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
-         ln -s ../rebuild_nemo.exe .
-         rebuild_nemo_tiles
-         # compress files before saving if desired and not subsequently merging into yearly files
-         ncsave=${model1}_${freq}_${sfx}.nc
-         if (( with_delhist==0 )) && (( with_merge_1y_nemo==0 )) && (( with_nemo_compress==1 )); then
-           cdo -f nc4c -z zip_2 ${pfx}.nc $ncsave.zip2
-           save ${ncsave}.zip2 $ncsave
-         else
-           save ${pfx}.nc $ncsave
-         fi
-
-         # Move back up and cleanup
-         cd $wrkdir
-         rm -rf $indir
-      fi
-
-      if [ -d ${nemo_hist_output_dir} ] ; then
-         pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
-         cd ${nemo_hist_output_dir}
-         # Merge chunked model run output, if necessary
-         if (( number_of_model_internal_chunks > 1 )) ; then
-            if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
-              histfile=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
-            else
-              rm -f ${pfx}_merged
-              ncrcat $(echo ${runid}_${freq}"_*_"$sfx".nc") ${pfx}_merged
-              histfile=${pfx}_merged
-            fi
-         else
-           histfile=${pfx}.nc
-         fi
-         cd $wrkdir
-         histfile=${nemo_hist_output_dir}/$histfile
-      fi
-
-      # Replace the lat/lon to remove the hold made by the land processors elimination
-      ncsave=${freq}_${lsfx}
-      ln -sf $histfile $ncsave.nc
-      if [ -e "$ncsave.nc" ] ; then
-        chmod u+w $(readlink -f "$ncsave.nc")
-        # detect the grid (U/V/F/T) with the suffix
-        if [[ ${sfx,,} == *"grid_u"*  ]];then
-                  ( ncks -A -h -v glamu,gphiu coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamu;nav_lat=gphiu"  $ncsave.nc  $ncsave.nc &&
-                    ncks -h -O -x -v gphiu,glamu  $ncsave.nc  $ncsave.nc )
-        elif [[ ${sfx,,} == *"grid_v"*  ]];then
-                  ( ncks -A -h -v glamv,gphiv coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamv;nav_lat=gphiv"  $ncsave.nc  $ncsave.nc &&
-                    ncks -h -O -x -v gphiv,glamv  $ncsave.nc  $ncsave.nc )
-        elif [[ ${sfx,,} == *"grid_f"*  ]];then
-                  ( ncks -A -h -v glamf,gphif coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamf;nav_lat=gphif"  $ncsave.nc  $ncsave.nc &&
-                    ncks -h -O -x -v gphif,glamf  $ncsave.nc  $ncsave.nc )
-        elif [[ ${sfx,,} == *"diaptr"*  ]];then
-                  : #do nothing
-        else # grid T is the default
-                  ( ncks -A -h -v glamt,gphit coor.nc $ncsave.nc &&
-                    ncap2 -h -O -s "nav_lon=glamt;nav_lat=gphit"  $ncsave.nc  $ncsave.nc &&
-                    ncks -h -O -x -v gphit,glamt  $ncsave.nc  $ncsave.nc )
+# Loop over the list of history files/freqs to rebuild
+for i in $(seq 0 $(($n_suffix-1))); do
+    cd $wrkdir
+    # Get the directory with the tiles, and extract them
+    sfx=${nemo_file_suffixes_array[$i]}
+    freq=${nemo_file_freqs_array[$i]}
+    lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
+    indir=${model1}_${freq}_${lsfx}
+    access $indir $indir nocp=off na
+    if [ -d "$indir" ] ; then 
+        # if don't exist, re-tile probably done by NEMO
+        cd $indir
+        # Define the pattern, get the exe, do the rbld, and save.
+        pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
+        ln -s ../rebuild_nemo.exe .
+        rebuild_nemo_tiles
+        # compress files before saving if desired and not subsequently merging into yearly files
+        ncsave=${model1}_${freq}_${sfx}.nc
+        if (( with_delhist==0 )) && (( with_merge_1y_nemo==0 )) && (( with_nemo_compress==1 )); then
+          cdo -f nc4c -z zip_2 ${pfx}.nc $ncsave.zip2
+          save ${ncsave}.zip2 $ncsave
+        else
+          save ${pfx}.nc $ncsave
         fi
-        chmod u-w $(readlink -f "$ncsave.nc")
+        # Move back up and cleanup
+        cd $wrkdir
+        rm -rf $indir
+    fi
 
-        save $ncsave.nc ${uxxx}_${runid}_${start_date}_${stop_date}_${freq}_$lsfx.nc
-      fi
+    if [ -d ${nemo_hist_output_dir} ] ; then
+       pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
+       cd ${nemo_hist_output_dir}
+       # Merge chunked model run output, if necessary
+       if (( number_of_model_internal_chunks > 1 )) ; then
+          if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
+            histfile=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
+          else
+            rm -f ${pfx}_merged
+            ncrcat $(echo ${runid}_${freq}"_*_"$sfx".nc") ${pfx}_merged
+            histfile=${pfx}_merged
+          fi
+       else
+         histfile=${pfx}.nc
+       fi
 
-   done
-   if [ -d ${nemo_hist_output_dir} ] ; then
-      delete nemo_hist_output
-   fi
+       if [ -e "$histfile" ] ; then
+          save $histfile ${uxxx}_${runid}_${start_date}_${stop_date}_${freq}_$lsfx.nc
+       fi
+       cd $wrkdir
+    fi
+done
+if [ -d ${nemo_hist_output_dir} ] ; then
+   delete nemo_hist_output
 fi
 
 # Rebuild the mesh_mask file created by the model
@@ -176,13 +136,6 @@ pfx=mesh_mask
 ln -s ../rebuild_nemo.exe .
 rebuild_nemo_tiles
 ncsave=${model1}_${pfx}.nc
-# Replace the global lat/lon to remove the hold made by the land processors elimination
-if [[ ${CanNEMO_CONFIG,,} == *"eorca1"*  ]]; then
-  ncks -x -h -O -v  nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit ${pfx}.nc ${pfx}.nc
-  ncks -A -h -v nav_lon,nav_lat,glamf,gphif,glamv,gphiv,glamu,gphiu,glamt,gphit  ${wrkdir}/coor.nc ${pfx}.nc
-  ncks -x -h -O -v  e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t ${pfx}.nc ${pfx}.nc
-  ncks -A -h -v e1f,e2f,e1v,e2v,e1u,e2u,e1t,e2t  ${wrkdir}/coor.nc ${pfx}.nc
-fi
 save ${pfx}.nc $ncsave
 # cleanup
 cd $wrkdir
@@ -224,9 +177,6 @@ pfx=output.init_ice
 # Check if the RS is already rebuilt, in which case do nothing.
 if [ -s "${pfx}_0000.nc" ]; then
    rebuild_nemo_tiles
-   # Replace the global lat/lon to remove the hold made by the land processors elimination
-   ncks -x -h -O -v  nav_lon,nav_lat $pfx.nc $pfx.nc
-   ncks -A -h -v nav_lon,nav_lat ${wrkdir}/coor.nc $pfx.nc
    ncsave=${runid}_${start_step}_initial_ice.nc
    mv  $pfx.nc $ncsave
 fi

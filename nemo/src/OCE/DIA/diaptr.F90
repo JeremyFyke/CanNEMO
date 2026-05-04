@@ -51,9 +51,7 @@ MODULE diaptr
    INTEGER, PARAMETER ::   jp_msk = 3
    INTEGER, PARAMETER ::   jp_vtr = 4
 
-   REAL(wp) ::   rc_sv    = 1.e-6_wp   ! conversion from m3/s to Sverdrup
-   REAL(wp) ::   rc_pwatt = 1.e-15_wp  ! conversion from W    to PW (further x rho0 x Cp)
-   REAL(wp) ::   rc_ggram = 1.e-9_wp   ! conversion from g    to Gg  (further x rho0)
+   REAL(wp) ::   rc_kg    = 1.e+3_wp   ! conversion from g to kg  (further x rho0)
 
    REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:,:) :: btmsk   ! T-point basin interior masks
    REAL(wp), ALLOCATABLE, SAVE, DIMENSION(:,:,:) :: btmsk34 ! mask out Southern Ocean (=0 south of 34°S)
@@ -139,7 +137,7 @@ CONTAINS
                   z4d1(ji,:,:,jn) = z4d1(1,:,:,jn)
                ENDDO
             END DO
-            CALL iom_put( 'zomsf', z4d1 * rc_sv )
+            CALL iom_put( 'zomsf', z4d1 * rho0 )
             !
             DEALLOCATE( z4d1 )
          ENDIF
@@ -160,14 +158,14 @@ CONTAINS
                !
             ENDDO
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_ove(:,jp_tem,jn) * rc_pwatt  !  (conversion in PW)
+               z3dtr(1,:,jn) = hstr_ove(:,jp_tem,jn) * rho0_rcp  !  (conversion to W)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
             ENDDO
             CALL iom_put( 'sophtove', z3dtr )
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_ove(:,jp_sal,jn) * rc_ggram !  (conversion in Gg)
+               z3dtr(1,:,jn) = hstr_ove(:,jp_sal,jn) * rc_kg !  (conversion to kg/s)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
@@ -194,14 +192,14 @@ CONTAINS
                !
             ENDDO
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_btr(:,jp_tem,jn) * rc_pwatt  !  (conversion in PW)
+               z3dtr(1,:,jn) = hstr_btr(:,jp_tem,jn) * rho0_rcp  !  (conversion to W)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
             ENDDO
             CALL iom_put( 'sophtbtr', z3dtr )
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_btr(:,jp_sal,jn) * rc_ggram !  (conversion in Gg)
+               z3dtr(1,:,jn) = hstr_btr(:,jp_sal,jn) * rc_kg !  (conversion to kg/s)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
@@ -249,14 +247,14 @@ CONTAINS
          IF( iom_use( 'sophtadv' ) .OR. iom_use( 'sopstadv' ) ) THEN
             !
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_adv(:,jp_tem,jn) * rc_pwatt  !  (conversion in PW)
+               z3dtr(1,:,jn) = hstr_adv(:,jp_tem,jn) * rho0_rcp  !  (conversion to W)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
             ENDDO
             CALL iom_put( 'sophtadv', z3dtr )
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_adv(:,jp_sal,jn) * rc_ggram !  (conversion in Gg)
+               z3dtr(1,:,jn) = hstr_adv(:,jp_sal,jn) * rc_kg !  (conversion to kg/s)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
@@ -267,14 +265,14 @@ CONTAINS
          IF( iom_use( 'sophtldf' ) .OR. iom_use( 'sopstldf' ) ) THEN
             !
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_ldf(:,jp_tem,jn) * rc_pwatt  !  (conversion in PW)
+               z3dtr(1,:,jn) = hstr_ldf(:,jp_tem,jn) * rho0_rcp  !  (conversion to W)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
             ENDDO
             CALL iom_put( 'sophtldf', z3dtr )
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_ldf(:,jp_sal,jn) * rc_ggram !  (conversion in Gg)
+               z3dtr(1,:,jn) = hstr_ldf(:,jp_sal,jn) * rc_kg !  (conversion to kg/s)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
@@ -285,14 +283,14 @@ CONTAINS
          IF( iom_use( 'sophteiv' ) .OR. iom_use( 'sopsteiv' ) ) THEN
             !
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_eiv(:,jp_tem,jn) * rc_pwatt  !  (conversion in PW)
+               z3dtr(1,:,jn) = hstr_eiv(:,jp_tem,jn) * rho0_rcp  !  (conversion to W)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
             ENDDO
             CALL iom_put( 'sophteiv', z3dtr )
             DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_eiv(:,jp_sal,jn) * rc_ggram !  (conversion in Gg)
+               z3dtr(1,:,jn) = hstr_eiv(:,jp_sal,jn) * rc_kg !  (conversion to kg/s)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
@@ -302,14 +300,14 @@ CONTAINS
          !
          IF( iom_use( 'sopstvtr' ) .OR. iom_use( 'sophtvtr' ) ) THEN
              DO jn = 1, nbasin
-                z3dtr(1,:,jn) = hstr_vtr(:,jp_tem,jn) * rc_pwatt  !  (conversion in PW)
+                z3dtr(1,:,jn) = hstr_vtr(:,jp_tem,jn) * rho0_rcp  !  (conversion to W)
                 DO ji = 2, jpi
                    z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                 ENDDO
              ENDDO
              CALL iom_put( 'sophtvtr', z3dtr )
              DO jn = 1, nbasin
-               z3dtr(1,:,jn) = hstr_vtr(:,jp_sal,jn) * rc_ggram !  (conversion in Gg)
+               z3dtr(1,:,jn) = hstr_vtr(:,jp_sal,jn) * rc_kg !  (conversion to kg/s)
                DO ji = 2, jpi
                   z3dtr(ji,:,jn) = z3dtr(1,:,jn)
                ENDDO
@@ -484,10 +482,9 @@ CONTAINS
          !
          IF( dia_ptr_alloc() /= 0 )   CALL ctl_stop( 'STOP', 'dia_ptr_init : unable to allocate arrays' )
          !
-         rc_pwatt = rc_pwatt * rho0_rcp          ! conversion from K.s-1 to PetaWatt
-         rc_ggram = rc_ggram * rho0              ! conversion from m3/s to Gg/s
+         rc_kg = rc_kg * rho0              ! conversion from m3/s to kg/s
 
-         IF( lk_mpp )   CALL mpp_ini_znl( numout )     ! Define MPI communicator for zonal sum
+     IF( lk_mpp )   CALL mpp_ini_znl( numout )     ! Define MPI communicator for zonal sum
 
          btmsk(:,:,1) = tmask_i(:,:)
          zbind(:,:)   = tmask_i(:,:)
@@ -500,7 +497,7 @@ CONTAINS
             btmsk(:,:,5) = MAX ( btmsk(:,:,3), btmsk(:,:,4) )            ! Indo-Pacific basin
          ENDIF
          DO jn = 2, nbasin
-            IF (jn .ne. 5) zbind(:,:)   = btmsk(:,:,jn) * tmask_i(:,:) * jn    ! nb. of the bassin (1 to 4)
+            IF (jn .ne. 5) zbind(:,:)   = zbind(:,:) + btmsk(:,:,jn) * tmask_i(:,:) * jn    ! nb. of the bassin (1 to 4)
             btmsk(:,:,jn) = btmsk(:,:,jn) * tmask_i(:,:)                 ! interior domain only
          END DO
          ! JD : modification so that overturning streamfunction is available in Atlantic at 34S to compare with observations
