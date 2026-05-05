@@ -19,7 +19,8 @@ set -e
 ##################################################
 # Split historical files to time series and save #
 ##################################################
-  for sfx in $nemo_diag_file_suffix_list $nemo_diag_file_1y_suffix_list ; do
+  for usfx in $nemo_hist_file_suffix_list $nemo_hist_file_1y_suffix_list ; do
+    sfx=$(echo "$usfx" | tr '[:upper:]' '[:lower:]')
     diag_hist="${model1}${sfx}.nc"
     # Access the history files
     access ${sfx}_${fmon} $diag_hist

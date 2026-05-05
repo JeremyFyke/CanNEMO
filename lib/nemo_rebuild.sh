@@ -52,7 +52,7 @@ stop_date=$(echo $job_stop_YYYY $job_stop_MM $job_stop_DD | awk '{printf "%04d%0
 
 # History file suffix and frequency lists
 # Get bash arrays with the freq and suffix list
-nemo_hist_file_suffix_list_array=($nemo_rbld_hist_file_suffix_list 1m_scalar 1m_diaptr )
+nemo_hist_file_suffix_list_array=($nemo_rbld_hist_file_suffix_list)
 n_suffix=${#nemo_hist_file_suffix_list_array[@]}
 
 nemo_file_suffixes_array=()
@@ -67,9 +67,6 @@ for i in $(seq 0 $((n_suffix-1))); do
         echo "file list entry does not match required format {\$freq_\$suffix}; skipping: $a"
     fi
 done
-
-access nemo_hist_output ${model1}_nemo_hist na
-nemo_hist_output_dir=${PWD}/nemo_hist_output
 
 # Loop over the list of history files/freqs to rebuild
 for i in $(seq 0 $(($n_suffix-1))); do
@@ -100,31 +97,7 @@ for i in $(seq 0 $(($n_suffix-1))); do
         rm -rf $indir
     fi
 
-    if [ -d ${nemo_hist_output_dir} ] ; then
-       pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
-       cd ${nemo_hist_output_dir}
-       # Merge chunked model run output, if necessary
-       if (( number_of_model_internal_chunks > 1 )) ; then
-          if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
-            histfile=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
-          else
-            rm -f ${pfx}_merged
-            ncrcat $(echo ${runid}_${freq}"_*_"$sfx".nc") ${pfx}_merged
-            histfile=${pfx}_merged
-          fi
-       else
-         histfile=${pfx}.nc
-       fi
-
-       if [ -e "$histfile" ] ; then
-          save $histfile ${uxxx}_${runid}_${start_date}_${stop_date}_${freq}_$lsfx.nc
-       fi
-       cd $wrkdir
-    fi
 done
-if [ -d ${nemo_hist_output_dir} ] ; then
-   delete nemo_hist_output
-fi
 
 # Rebuild the mesh_mask file created by the model
 indir=${model1}_mesh_mask
