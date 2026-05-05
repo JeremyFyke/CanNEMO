@@ -70,7 +70,6 @@ def bdy_remap(args: Namespace) -> int:
         bW=max([bW-args.Xdeg,-180])
         bE=min([bE-args.Xdeg,180])
         if bE < bW:
-            # handle dateline wrapping
             bW=np.mod(bW,360.)
             bE=np.mod(bE,360.)
 
@@ -129,7 +128,7 @@ def bdy_remap(args: Namespace) -> int:
                     err=subproc(f"ln -sf {file[0]} {outFile}.{vV}.concat.tmp.nc")
                 # restrict to desired lat and lon bounds
                 if (bW != -180) or (bE != 180) or (bS != -90) or (bN != 90):
-                    selBox(bW,bE, max([bS-args.Xdeg,-90]), min([bN+args.Xdeg,90]), f"{outFile}.{vV}.concat.tmp.nc", f"{outFile}.{vV}.sliced.tmp.nc")
+                    selBox(bW, bE, max([bS-args.Xdeg,-90]), min([bN+args.Xdeg,90]), f"{outFile}.{vV}.concat.tmp.nc", f"{outFile}.{vV}.sliced.tmp.nc")
                 else:
                     subproc(f"ln -sf {outFile}.{vV}.concat.tmp.nc {outFile}.{vV}.sliced.tmp.nc") 
 
@@ -265,6 +264,7 @@ def bdy_remap(args: Namespace) -> int:
     cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc")
     for bdy in blist:
         cleanTmp(f"rm -f bdy.*.{bdy}.nc")
+    cleanTmp(f"*.tmp.nc")
 
     return fcount
 

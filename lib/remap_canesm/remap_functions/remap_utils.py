@@ -572,6 +572,31 @@ def selYear(year1: int, year2: int, inFile: str, outFile: str) -> None:
 
     return
 
+def concatNCdim(inFiles: List[str], outFile: str, concatDim: str) -> None:
+    """
+    Concatenate two netCDF files along the non record dimension using xarray.
+    
+    Inputs:
+        inFiles - list of full paths to all files for concatenation
+        outFile - full path to output file for concatenation
+        concatDim - dimension over which to concatenate
+
+    Outputs:
+        Write outFile with concatenated field.
+    """
+
+    concatDS=[]
+    for iF,fl in enumerate(inFiles):
+        if os.path.isfile(fl):
+            concatDS.append(xr.open_dataset(fl))
+    if len(concatDS) > 0:
+        dsOut=xr.concat(concatDS,dim=concatDim)
+        dsOut.to_netcdf(outFile)
+        for ds in concatDS:
+            ds.close()
+
+    return
+
 def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outFile: str) -> None:
     """
     Use cdo sellonlatbox to restrict the file domain.
@@ -587,9 +612,139 @@ def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outF
         Writes new file at outFile with restricted domain
     """
     
-    err=subproc(f"cdo --no_history sellonlatbox,{lon1},{lon2},{lat1},{lat2} {inFile} {outFile}")
+    # get the reference frame for the input dataset
+    ref=360
+    with xr.open_dataset(inFile) as inF:
+        lonIn=None
+        for vV in inF.keys():
+            if 'lon' in vV.lower() or 'glam' in vV.lower():
+                lonIn=vV
+                break
+        if lonIn is None:
+            for vV in list(inF.dims):
+                if 'lon' in vV.lower() or 'glam' in vV.lower():
+                    lonIn=vV
+                    break
+            if lonIn is None:
+                sys.exit(f"selBox: Cannot identify input longitude!\nNot in: {inF.keys()}")
+        lnMin=np.nanmin(inF[lonIn].values)
+        if lnMin < 0: ref=180
+        # get record dimensions
+        recDims=list(inF.encoding["unlimited_dims"])
+        if len(recDims) == 0:
+            recDims=None
+        # get longitudinal dimension
+        try: 
+            lonDim=inF[lonIn].dims[-1]
+        except:
+            lonDim=lonIn
+
+    # Wrapping around dateline or meridian doesn't always work depending on how files are constructed
+    # Does N/S selection first to get rid of some extra points and then concatenates E&W portions
+    lon1=np.mod(lon1,360.)
+    lon2=np.mod(lon2,360.)
+    if ref == 360:
+        if lon2 < lon1:
+            # wraps meridian
+            err=subproc(f"cdo --no_history sellonlatbox,{lon2},360,{lat1},{lat2} {inFile} {outFile}.east")
+            err=subproc(f"cdo --no_history sellonlatbox,0,{lon1},{lat1},{lat2} {inFile} {outFile}.west")
+            try:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonDim)
+            except:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonIn)
+        else:
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},{lon2},{lat1},{lat2} {inFile} {outFile}")
+    else:
+        lon1=np.mod(lon1+180.,360.)-180.
+        lon2=np.mod(lon2+180.,360.)-180.
+        # float of -180 to 180 is problematic for some reason...
+        if np.abs(lon1)==180 and np.abs(lon2)==180:
+            lon1=int(-180)
+            lon2=int(180)
+        if lon2 < lon1:
+            # wraps dateline
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},180,{lat1},{lat2} {inFile} {outFile}.east")
+            err=subproc(f"cdo --no_history sellonlatbox,-180,{lon2},{lat1},{lat2} {inFile} {outFile}.west")
+            try:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonDim)
+            except:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonIn)
+        else:
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},{lon2},{lat1},{lat2} {inFile} {outFile}")
 
     return
+
+def validate_longitude_coverage(dataset_lons, desired_range, output_lons, 
+                                tolerance=1e-6, verbose=True):
+    """
+    Validate that output longitudes cover the desired range based on dataset availability.
+    
+    Args:
+        dataset_lons: Array of all available longitudes in the dataset
+        desired_range: tuple (min_lon, max_lon) for the desired range
+        output_lons: Array of longitudes in the output file
+        tolerance: Floating point comparison tolerance
+        verbose: Print diagnostic information
+    
+    Returns:
+        bool: True if validation passes, raises ValueError if not
+    
+    Raises:
+        ValueError: If output is missing expected coordinates
+    """
+    import numpy as np
+    
+    dataset_lons = np.asarray(dataset_lons)
+    output_lons = np.asarray(output_lons)
+    
+    # Auto-detect reference frames
+    dataset_min, dataset_max, dataset_ref = get_longitude_range(dataset_lons)
+    desired_min, desired_max = desired_range
+    
+    # Normalize everything to dataset's reference frame
+    desired_min = normalize_longitude(desired_min, dataset_ref)
+    desired_max = normalize_longitude(desired_max, dataset_ref)
+    output_lons = normalize_longitude(output_lons, dataset_ref)
+    
+    if verbose:
+        print(f"Dataset reference frame: {dataset_ref}°")
+        print(f"Dataset range: [{dataset_min:.2f}, {dataset_max:.2f}]")
+        print(f"Desired range (normalized): [{desired_min:.2f}, {desired_max:.2f}]")
+        print(f"Output range: [{output_lons.min():.2f}, {output_lons.max():.2f}]")
+    
+    # Handle dateline crossing
+    crosses_dateline = desired_min > desired_max
+    
+    if crosses_dateline:
+        # Range wraps around the dateline
+        in_desired_range = (dataset_lons >= desired_min) | (dataset_lons <= desired_max)
+    else:
+        # Normal range
+        in_desired_range = (dataset_lons >= desired_min) & (dataset_lons <= desired_max)
+    
+    expected_lons = dataset_lons[in_desired_range]
+    
+    # Check coverage
+    missing_lons = []
+    for expected_lon in expected_lons:
+        if not np.any(np.isclose(output_lons, expected_lon, atol=tolerance)):
+            missing_lons.append(expected_lon)
+    
+    if missing_lons:
+        error_msg = (
+            f"Output file is missing {len(missing_lons)} expected longitude(s): "
+            f"{missing_lons[:5]}{'...' if len(missing_lons) > 5 else ''}\n"
+            f"Expected {len(expected_lons)} coordinates in range [{desired_min:.2f}, {desired_max:.2f}], "
+            f"but got only {len(output_lons)}"
+        )
+        raise ValueError(error_msg)
+    
+    if verbose:
+        print(f"✓ Validation passed! Output contains all {len(expected_lons)} expected coordinates.")
+    
+    return True
+
+
 
 def fillMiss2(inFile: str, outFile: str) -> None:
     """
@@ -697,7 +852,6 @@ def convert2teos10(tIn: str, sIn: str, fileIn: str, fileOut: str) -> None:
         try:
           latvar,lonvar=fin[tIn].encoding['coordinates'].split()
         except:
-          kvlhvlhblhblhb
           # find coordinate variables
           foundLon=False ; foundLat=False
           for lnv in ['longitude','nav_lon','lon']:
@@ -771,12 +925,14 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
     # find all files that match format
     flist=np.array(sorted(glob.glob(varPath)))
     if len(flist)==0 and 'glorys' in args.parent_name.lower():
-      varPath=os.path.join(pPath,f"cmems_mod_glo_*{fYear}-01-01-{fYear}-12-01.nc")
+      varPath=os.path.join(pPath,f"cmems_mod_glo_*{fYear}*.nc")
       print(varPath)
       flist=np.array(sorted(glob.glob(varPath)))
+      # keep only files that contain variable name or "multi-var"
+      flist=flist[np.array([np.logical_or(var4cmor in fle,'multi-var' in fle) for fle in flist])]
 
     if len(flist) == 0:
-        cmfile=None
+        sys.exit("No files found for conversion in {varPath}!")
     else:
         # get highest value of file version
         hisFile=flist[-1]
@@ -844,7 +1000,7 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
                      'latitude':{'dims':('j','i'),'data':LT,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}}})
             lnlt.to_netcdf(f'{cmfile}.lonlat.tmp.nc')
             err=subproc(f"cdo merge {cmfile}.nolonlat.tmp.nc {cmfile}.lonlat.tmp.nc {cmfile}.gridded.tmp.nc")
-            err=subproc(f"ncrename -v .longitude,lon1 -v .latitude,lat1 -v .longitude_2,longitude -v .latitude_2,latitude {cmfile}.gridded.tmp.nc -O {cmfile}.gridded.tmp.nc")
+            err=subproc(f"ncrename -v .longitude,xorig -v .latitude,yorig -v .longitude_2,longitude -v .latitude_2,latitude {cmfile}.gridded.tmp.nc -O {cmfile}.gridded.tmp.nc")
             err=subscript(f"ncatted -h -a coordinates,{var4cmor},o,c,'latitude longitude' {cmfile}.gridded.tmp.nc -O {cmfile}.gridded.tmp.nc")
             cmfile=[f'{cmfile}.gridded.tmp.nc']
         else:
