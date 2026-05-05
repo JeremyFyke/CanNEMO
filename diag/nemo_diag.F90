@@ -183,16 +183,16 @@ PROGRAM nemo_diag
 
    CALL closeall
 
-   !!---------------------------------------------------------
-   !! Computations of mfo, msftbarot, ocontemptend & osalttend
-   !!---------------------------------------------------------
+   !!-------------------------------
+   !! Computations of mfo, msftbarot
+   !!-------------------------------
    CALL cmip6_mfo
    CALL cmip6_mfo_ice
    CALL cmip6_msftbarot
 
-   !!-----------------------------------------------------------------
-   !! Output mfo, msftbarot, ocontemptend & osalttend in NetCDF format
-   !!-----------------------------------------------------------------
+   !!---------------------------------------
+   !! Output mfo, msftbarot in NetCDF format
+   !!---------------------------------------
    iou = 0
    ntrec = 0
    id_time = 0
