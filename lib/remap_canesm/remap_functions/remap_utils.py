@@ -617,16 +617,16 @@ def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outF
     with xr.open_dataset(inFile) as inF:
         lonIn=None
         for vV in inF.keys():
-            if 'lon' in vV.lower() or 'glam' in vV.lower():
+            if ('lon' in vV.lower() or 'glam' in vV.lower()) and ('vert' not in vV.lower() and 'bound' not in vV.lower()):
                 lonIn=vV
                 break
         if lonIn is None:
             for vV in list(inF.dims):
-                if 'lon' in vV.lower() or 'glam' in vV.lower():
+                if ('lon' in vV.lower() or 'glam' in vV.lower() or vV in ['x','i']) and ('vert' not in vV.lower() and 'bound' not in vV.lower()):
                     lonIn=vV
                     break
             if lonIn is None:
-                sys.exit(f"selBox: Cannot identify input longitude!\nNot in: {inF.keys()}")
+                sys.exit(f"selBox: Cannot identify input longitude!\nNot in {inFile}\n{inF}")
         lnMin=np.nanmin(inF[lonIn].values)
         if lnMin < 0: ref=180
         # get record dimensions
@@ -646,8 +646,9 @@ def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outF
     if ref == 360:
         if lon2 < lon1:
             # wraps meridian
-            err=subproc(f"cdo --no_history sellonlatbox,{lon2},360,{lat1},{lat2} {inFile} {outFile}.east")
-            err=subproc(f"cdo --no_history sellonlatbox,0,{lon1},{lat1},{lat2} {inFile} {outFile}.west")
+            err=subproc(f"cdo --no_history sellonlatbox,0,360,{lat1},{lat2} {inFile} {outFile}.ns")
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},360,-90,90 {outFile}.ns {outFile}.east")
+            err=subproc(f"cdo --no_history sellonlatbox,0,{lon2},-90,90 {outFile}.ns {outFile}.west")
             try:
                 concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonDim)
             except:
@@ -663,8 +664,9 @@ def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outF
             lon2=int(180)
         if lon2 < lon1:
             # wraps dateline
-            err=subproc(f"cdo --no_history sellonlatbox,{lon1},180,{lat1},{lat2} {inFile} {outFile}.east")
-            err=subproc(f"cdo --no_history sellonlatbox,-180,{lon2},{lat1},{lat2} {inFile} {outFile}.west")
+            err=subproc(f"cdo --no_history sellonlatbox,-180,180,{lat1},{lat2} {inFile} {outFile}.ns")
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},180,-90,90 {outFile}.ns {outFile}.east")
+            err=subproc(f"cdo --no_history sellonlatbox,-180,{lon2},-90,90 {outFile}.ns {outFile}.west")
             try:
                 concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonDim)
             except:

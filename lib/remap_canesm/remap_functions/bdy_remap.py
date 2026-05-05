@@ -132,10 +132,12 @@ def bdy_remap(args: Namespace) -> int:
                 else:
                     subproc(f"ln -sf {outFile}.{vV}.concat.tmp.nc {outFile}.{vV}.sliced.tmp.nc") 
 
-                # subsample file to only include desired years
+                # subsample file to only include desired years (Would this be better earlier to give slightly smaller files?)
                 selYear(yr,yr,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc")
+
             if int(args.his2cmor)==1:
                 subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],f'*.{vV}.2cmor*tmp*.nc*')}")
+
     for year in years:
         if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
             yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
