@@ -466,8 +466,8 @@ PROGRAM nemo_ocean_diag
          !---------------------------------------------------
          ! vertical scale factors - nonlinear free surface case 
           CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
-          CALL getvara ('e3u', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3u , 1., 0.)
-          CALL getvara ('e3v', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
+          CALL getvara ('thkcelluo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3u , 1., 0.)
+          CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
          ! temperature
           CALL getvara ('bigthetao', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), temp, 1., 0.)
          ! salinity
@@ -1064,7 +1064,7 @@ PROGRAM nemo_ocean_diag
 !         Salt
           call defvar ('S', iou, 1, (/id_time/), -1.e4                         &
      &        , 1.e4,' ', 'F', 'Global mean ocean salinity'                    &
-     &        , 'S', 'psu')
+     &        , 'S', 'g/kg')
 
           call defvar ('Sz', iou, 2, (/id_z, id_time/), -1.e4                  &
      &        , 1.e4,' ', 'F', 'Salinity by level'                             &
