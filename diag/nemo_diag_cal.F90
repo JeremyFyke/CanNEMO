@@ -80,7 +80,7 @@ CONTAINS
         return
       endif
       secmask='#'
-      DO j=jmt,41,-1 
+      DO j=jmt,i0,-1 
          READ(10,'(362A1)')(secmask(i,j),i=1,imt)
       ENDDO
       CLOSE(10)
