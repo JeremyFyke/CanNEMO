@@ -183,11 +183,21 @@ PROGRAM nemo_diag
 
    CALL closeall
 
-   !!-------------------------------
-   !! Computations of mfo, msftbarot
-   !!-------------------------------
-   CALL cmip6_mfo
-   CALL cmip6_mfo_ice
+
+   !!---------------------------------------------------------
+   !! Computations of mfo, msftbarot, opottemptend & osalttend
+   !!---------------------------------------------------------
+   ALLOCATE( mfo(nline,lm), STAT=ierr(1) )
+
+   IF (MAXVAL(ierr) /=0) THEN
+       STOP 'Memory allocation error for cmip6_oce_transport'
+   ENDIF
+
+   CALL cmip6_oce_transport( u, v, mfo )
+
+   mfo(:,:) = mfo(:,:) * rho0
+
+   CALL cmip6_ice_transport
    CALL cmip6_msftbarot
 
    !!---------------------------------------
