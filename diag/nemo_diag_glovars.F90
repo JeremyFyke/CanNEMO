@@ -18,11 +18,16 @@ MODULE nemo_diag_glovars
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE     :: e3u, e3v, e3t
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: umask, vmask, tmask
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: u, v
+      REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: umo, vmo            ! X and Y-ward mass transport from residual mean (resolved plus parameterized) advective transport (kg/s)
+      REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: sfx, sfy            ! 3D Ocean Salt Mass X- and Y-Transport (kg/s)
+      REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: hfx, hfy            ! 3D Ocean Heat X- and Y-Transport (W)
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: ssh       ! sossheig (m)
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: u_masstr_vint       ! vertically integrated mass transport along the i-direction  (m)
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: tnc, tnp, snc, snp  ! tn & sn at previous 
                                                                      ! and current time steps
-      REAL, DIMENSION(:,:), ALLOCATABLE       :: mfo       ! mass transport through transects
+      REAL, DIMENSION(:,:), ALLOCATABLE       :: mfo                 ! Ocean mass transport through transects
+      REAL, DIMENSION(:,:), ALLOCATABLE       :: sfacrossline        ! Ocean Salt Mass Transport across Lines
+      REAL, DIMENSION(:,:), ALLOCATABLE       :: hfacrossline        ! Ocean Heat Transport across Lines
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: msftbarot ! quasi-barotropic streamfuction
       ! ice transport 
       !REAL, DIMENSION(:,:,:), ALLOCATABLE     :: xmtrpice,xmtrpsnw,xatrp ! i-direction inputs (not deeded in our sections)

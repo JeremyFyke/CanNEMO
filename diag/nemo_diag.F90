@@ -49,7 +49,7 @@ PROGRAM nemo_diag
    INTEGER   :: i, l
    LOGICAL   :: exists
    !INTEGER   :: strlen
-   INTEGER, DIMENSION(10)            :: ierr
+   INTEGER, DIMENSION(12)            :: ierr
    REAL, DIMENSION(:), ALLOCATABLE   :: time
    REAL, DIMENSION(nline)            :: line
    REAL, DIMENSION(nline_ice)            :: line_ice
@@ -85,9 +85,12 @@ PROGRAM nemo_diag
    ALLOCATE( ssh(imt,jmt,lm), u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
    ALLOCATE( u(imt,jmt,km,lm), v(imt,jmt,km,lm), STAT=ierr(7) )
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
-   !ALLOCATE(xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
-   ALLOCATE(ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm)  )
-      
+   !ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
+   ALLOCATE( ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm), STAT=ierr(11)  )
+   ALLOCATE( umo(imt,jmt,km,lm), vmo(imt,jmt,km,lm),  &
+     &       sfx(imt,jmt,km,lm), sfy(imt,jmt,km,lm),  &
+     &       hfx(imt,jmt,km,lm), hfy(imt,jmt,km,lm), STAT=ierr(12) )
+
    IF (MAXVAL(ierr) /=0) THEN
       STOP 'Memory allocation error in cmip6_nemo_offl'
    ENDIF
@@ -155,6 +158,10 @@ PROGRAM nemo_diag
    CALL getvara ('nav_lat', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_u, 1., 0.)
    ! u-velocity
    CALL getvara ('uo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), u, 1., 0.)
+   ! i-direction ocean transport
+   CALL getvara ('umo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), umo, 1., 0.)
+   CALL getvara ('sfx', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), sfx, 1., 0.)
+   CALL getvara ('hfx', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), hfx, 1., 0.)
    ! vertically integrated mass transport along i-direction (kg/s)
    CALL getvara ('u_masstr_vint', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), u_masstr_vint, 1., 0.)
    ! i-direction ice transport (not needed for our ice-section)
@@ -163,6 +170,10 @@ PROGRAM nemo_diag
    !CALL getvara ('xatrp', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xatrp, 1., 0.)
    ! v-velocity 
    CALL getvara ('vo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), v, 1., 0.)
+   ! j-direction ocean transport
+   CALL getvara ('vmo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), vmo, 1., 0.)
+   CALL getvara ('sfy', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), sfy, 1., 0.)
+   CALL getvara ('hfy', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), hfy, 1., 0.)
    ! j-direction ice transport 
    CALL getvara ('ymtrpice', iou3, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ymtrpice, 1., 0.)
    CALL getvara ('ymtrpsnw', iou3, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ymtrpsnw, 1., 0.)
@@ -187,17 +198,18 @@ PROGRAM nemo_diag
    !!---------------------------------------------------------
    !! Computations of mfo, msftbarot, opottemptend & osalttend
    !!---------------------------------------------------------
-   ALLOCATE( mfo(nline,lm), STAT=ierr(1) )
+   ALLOCATE( mfo(nline,lm), hfacrossline(nline,lm), sfacrossline(nline,lm), STAT=ierr(1) )
 
    IF (MAXVAL(ierr) /=0) THEN
        STOP 'Memory allocation error for cmip6_oce_transport'
    ENDIF
 
-   CALL cmip6_oce_transport( u, v, mfo )
-
-   mfo(:,:) = mfo(:,:) * rho0
+   CALL cmip6_oce_transport( umo, vmo, mfo )
+   CALL cmip6_oce_transport( hfx, hfy, hfacrossline )
+   CALL cmip6_oce_transport( sfx, sfy, sfacrossline )
 
    CALL cmip6_ice_transport
+
    CALL cmip6_msftbarot
 
    !!---------------------------------------
@@ -250,9 +262,18 @@ PROGRAM nemo_diag
      !&            , 'ocean passage', 'region', ' ')
       CALL defvar ('line', iou, 1, (/id_l/), 1, 16, ' ', 'I'     &
      &             , 'sections', 'sections', ' ')
+
       CALL defvar ('mfo', iou, 2, (/id_l, id_time/), 0., 0., ' ', 'F',  &
                    'Sea Water Transport', 'sea_water_transport_across_line', 'kg/s')
+      CALL defvar ('sfacrossline', iou, 2, (/id_l, id_time/), 0., 0., ' ', 'F',  &
+                   'Ocean Salt Mass Transport across Lines', 'ocean_salt_transport_across_line', 'kg/s')
+      CALL defvar ('hfacrossline', iou, 2, (/id_l, id_time/), 0., 0., ' ', 'F',  &
+                   'Ocean Heat Transport across Lines', 'ocean_heat_transport_across_line', 'W')
+
       CALL putatttext (iou, 'mfo', 'coordinates', "time_counter line")
+      CALL putatttext (iou, 'sfacrossline', 'coordinates', "time_counter line")
+      CALL putatttext (iou, 'hfacrossline', 'coordinates', "time_counter line")
+
       CALL defvar ('line_ice', iou, 1, (/id_li/), 1, 5, ' ', 'I'     &
      &             , 'sections', 'sections', ' ')
       CALL defvar ('siareaacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
@@ -277,6 +298,8 @@ PROGRAM nemo_diag
       CALL putvara ('time_counter_bounds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       ! mfo    
       CALL putvara ('mfo', iou, nline*lm, (/1,1/), (/nline, lm/), mfo(:,:), 1., 0.)
+      CALL putvara ('sfacrossline', iou, nline*lm, (/1,1/), (/nline, lm/), sfacrossline(:,:), 1., 0.)
+      CALL putvara ('hfacrossline', iou, nline*lm, (/1,1/), (/nline, lm/), hfacrossline(:,:), 1., 0.)
       CALL putvara ('siareaacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), siareaacrossline(:,:), 1., 0.)
       CALL putvara ('simassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), simassacrossline(:,:), 1., 0.)
       CALL putvara ('snmassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), snmassacrossline(:,:), 1., 0.)

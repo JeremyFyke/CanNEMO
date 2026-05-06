@@ -91,54 +91,54 @@ CONTAINS
             DO i=1,imt
                DO k=1,km
                   IF (secmask(i,j).eq.'1') THEN !  Barents opening
-                     transport(1,l) = transport(1,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(1,l) = transport(1,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'2') THEN !  Bering Strait
-                     transport(2,l) = transport(2,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(2,l) = transport(2,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'3') THEN !  Canadian Archipelago
-                     transport(3,l) = transport(3,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(3,l) = transport(3,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'4') THEN ! Caribbean Windward Passage
-                     transport(4,l) = transport(4,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(4,l) = transport(4,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'5') THEN ! Denmark Strait
-                     transport(5,l) = transport(5,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(5,l) = transport(5,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'6') THEN ! Drake Passage
-                     transport(6,l) = transport(6,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                     transport(6,l) = transport(6,l)+utrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'7') THEN ! English Channel
-                     transport(7,l) = transport(7,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(7,l) = transport(7,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'8') THEN ! Faroe-Scotland Channel
-                     transport(8,l) = transport(8,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                     transport(8,l) = transport(8,l)+utrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'9') THEN !  Florida-Bahamas Strait
-                     transport(9,l) = transport(9,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                     transport(9,l) = transport(9,l)+utrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'a') THEN ! Fram Strait
-                     transport(10,l)= transport(10,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(10,l)= transport(10,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'b') THEN ! Iceland Faroe Channel
-                     transport(11,l)= transport(11,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(11,l)= transport(11,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'c') THEN ! Indonesian Throughflow
-                     transport(12,l)= transport(12,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(12,l)= transport(12,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'d') THEN ! Mozambique Channel
-                     transport(13,l)= transport(13,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     transport(13,l)= transport(13,l)+vtrp(i,j,k,l)
                   ENDIF
                   IF (secmask(i,j).eq.'e'.and.k.le.16) THEN ! Pacific Eq. Undercurrent
                      IF (u(i,j,k,l).gt.0.) THEN ! only eastward transport
-                        transport(14,l)= transport(14,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                        transport(14,l)= transport(14,l)+utrp(i,j,k,l)
                      ENDIF
                   ENDIF
                   IF (secmask(i,j).eq.'f'.or.secmask(i,j).eq.'g') THEN
                      IF (secmask(i,j).eq.'f') THEN ! Taiwan Strait
-                        transport(15,l)= transport(15,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                        transport(15,l)= transport(15,l)+vtrp(i,j,k,l)
                      ELSE                      ! Luzon Strait
-                        transport(15,l)= transport(15,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                        transport(15,l)= transport(15,l)+utrp(i,j,k,l)
                      ENDIF
                   ENDIF
                ENDDO
