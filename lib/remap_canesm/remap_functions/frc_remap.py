@@ -19,7 +19,7 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, subproc
+from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, subproc
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
     """
@@ -101,6 +101,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
                     if vV == 'ncar_precip':
                         err=subproc(f"ncap2 -O -s 'PRECIP=RAIN+SNOW' {outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
                 fcount+=1
+                # add meta data to file
+                addMetaData(args,f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
+
     return fcount,fexpect
 
 def frc_remap(args: Namespace) -> Tuple[int, int]:
@@ -194,6 +197,9 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               cleanTmp(f"{outFile}_y{year:04}_{vV}.*nc")
               fcount+=1
               
+              # add meta data to file
+              addMetaData(args,f"{outFile.replace('VAR',vV).replace('yYYYY',f'y{year:04}')}.nc")
+              
               if omip:
                 subproc(f"rm -f {file[0]}")
 
@@ -269,6 +275,10 @@ def sos_remap(args: Namespace) -> None:
 
             # remap to child grid
             remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc", f"{outFile.replace('VAR',vV).replace('yYYYY',f'y{year:04}')}")
+            
+            # add meta data to file
+            addMetaData(args,f"{outFile.replace('VAR',vV).replace('yYYYY',f'y{year:04}')}")
+            
             # remove temporary files
             cleanTmp(f"{outFile}*_y*_{vV}*nc")
 

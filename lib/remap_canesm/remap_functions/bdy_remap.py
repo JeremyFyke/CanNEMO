@@ -19,7 +19,7 @@ import time
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkBdyFile, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
+from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -247,10 +247,10 @@ def bdy_remap(args: Namespace) -> int:
                             vcoord.append(vV)
                     if lonCorr:
                         print('Correcting longitude')
-                        err=subscript(f"ncap2 -s 'nav_lon=glamt' {fF} -O {fF}")
+                        err=subscript(f"ncap2 -h -s 'nav_lon=glamt' {fF} -O {fF}")
                     if latCorr:
                         print('Correcting latitude')
-                        err=subscript(f"ncap2 -s 'nav_lat=gphit' {fF} -O {fF}")
+                        err=subscript(f"ncap2 -h -s 'nav_lat=gphit' {fF} -O {fF}")
                     for vV in vdel:
                         err=subproc(f"ncks -h -x -v {vV} {fF} -O {fF}")
                     for vV in vcoord:
@@ -258,10 +258,14 @@ def bdy_remap(args: Namespace) -> int:
             
                 # count files
                 fcount+=1
+                
+                # add information to output file
+                addMetaData(args,fF)
 
         # remove sliced meshfiles and intermediate files
         err=subproc(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
         err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
+
     
     cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc")
     for bdy in blist:

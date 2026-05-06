@@ -5,6 +5,7 @@ Written by: Jonathan Izett (2024/2025)
 """
 
 from argparse import Namespace
+from datetime import datetime as dt
 import glob
 import gsw
 import math
@@ -371,6 +372,22 @@ def checkFullYear(frcFile: str) -> None:
         subproc(f"rm -f  {frcFile}.beg")
     return
 
+def addMetaData(args: Namespace, outFile: str) -> None:
+    """
+    Add the values stored in args as global metadata.
+    
+    Inputs:
+        args - args namespace
+        outFile - file to which metadata are to be added
+    """
+
+    err=subscript(f"ncatted -h -a remap_history,global,c,c,'File remapped using remap_canesm on {dt.now()} according to following args-*' {outFile} -O {outFile}")
+    aDict=args.__dict__
+    for aA, aV in vars(args).items():
+        err=subscript(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
+
+    return
+
 def getZ(meshFile: str, outFile: str) -> None:
     """
     Get a file with just z coordinates.
@@ -675,78 +692,6 @@ def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outF
             err=subproc(f"cdo --no_history sellonlatbox,{lon1},{lon2},{lat1},{lat2} {inFile} {outFile}")
 
     return
-
-def validate_longitude_coverage(dataset_lons, desired_range, output_lons, 
-                                tolerance=1e-6, verbose=True):
-    """
-    Validate that output longitudes cover the desired range based on dataset availability.
-    
-    Args:
-        dataset_lons: Array of all available longitudes in the dataset
-        desired_range: tuple (min_lon, max_lon) for the desired range
-        output_lons: Array of longitudes in the output file
-        tolerance: Floating point comparison tolerance
-        verbose: Print diagnostic information
-    
-    Returns:
-        bool: True if validation passes, raises ValueError if not
-    
-    Raises:
-        ValueError: If output is missing expected coordinates
-    """
-    import numpy as np
-    
-    dataset_lons = np.asarray(dataset_lons)
-    output_lons = np.asarray(output_lons)
-    
-    # Auto-detect reference frames
-    dataset_min, dataset_max, dataset_ref = get_longitude_range(dataset_lons)
-    desired_min, desired_max = desired_range
-    
-    # Normalize everything to dataset's reference frame
-    desired_min = normalize_longitude(desired_min, dataset_ref)
-    desired_max = normalize_longitude(desired_max, dataset_ref)
-    output_lons = normalize_longitude(output_lons, dataset_ref)
-    
-    if verbose:
-        print(f"Dataset reference frame: {dataset_ref}°")
-        print(f"Dataset range: [{dataset_min:.2f}, {dataset_max:.2f}]")
-        print(f"Desired range (normalized): [{desired_min:.2f}, {desired_max:.2f}]")
-        print(f"Output range: [{output_lons.min():.2f}, {output_lons.max():.2f}]")
-    
-    # Handle dateline crossing
-    crosses_dateline = desired_min > desired_max
-    
-    if crosses_dateline:
-        # Range wraps around the dateline
-        in_desired_range = (dataset_lons >= desired_min) | (dataset_lons <= desired_max)
-    else:
-        # Normal range
-        in_desired_range = (dataset_lons >= desired_min) & (dataset_lons <= desired_max)
-    
-    expected_lons = dataset_lons[in_desired_range]
-    
-    # Check coverage
-    missing_lons = []
-    for expected_lon in expected_lons:
-        if not np.any(np.isclose(output_lons, expected_lon, atol=tolerance)):
-            missing_lons.append(expected_lon)
-    
-    if missing_lons:
-        error_msg = (
-            f"Output file is missing {len(missing_lons)} expected longitude(s): "
-            f"{missing_lons[:5]}{'...' if len(missing_lons) > 5 else ''}\n"
-            f"Expected {len(expected_lons)} coordinates in range [{desired_min:.2f}, {desired_max:.2f}], "
-            f"but got only {len(output_lons)}"
-        )
-        raise ValueError(error_msg)
-    
-    if verbose:
-        print(f"✓ Validation passed! Output contains all {len(expected_lons)} expected coordinates.")
-    
-    return True
-
-
 
 def fillMiss2(inFile: str, outFile: str) -> None:
     """

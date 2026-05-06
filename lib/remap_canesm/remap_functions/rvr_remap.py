@@ -18,7 +18,7 @@ import os
 import sys
 import xarray as xr
 
-from remap_functions.remap_utils import cellAreas, cleanTmp, matchFileYear, offsetYear, parseArgYears, selYear, subproc
+from remap_functions.remap_utils import addMetaData, cellAreas, cleanTmp, matchFileYear, offsetYear, parseArgYears, selYear, subproc
 
 def rvr_remap(args: Namespace) -> None:
     """
@@ -207,6 +207,8 @@ def rvr_remap(args: Namespace) -> None:
             rset.to_netcdf(f"{outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc")
             # add to original file
             err=subproc(f"cdo --no_history merge {outFile.replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc {outFile.replace('yYYYY',f'y{year:04}')}.masked.nc")
+            # add meta data to file
+            addMetaData(args,f"{outFile.replace('yYYYY',f'y{year:04}')}.masked.nc")
             # delete temporary file
             cleanTmp(f"{outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc")
     cleanTmp(f"*.tmp.nc")
