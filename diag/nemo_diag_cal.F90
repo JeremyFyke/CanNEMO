@@ -16,57 +16,56 @@ MODULE nemo_diag_cal
 
    IMPLICIT NONE
    PRIVATE      
-   PUBLIC cmip6_mfo                   ! Called by nemo_diag.F90
-   PUBLIC cmip6_mfo_ice               ! Called by nemo_diag.F90
+   PUBLIC cmip6_oce_transport         ! Called by nemo_diag.F90
+   PUBLIC cmip6_ice_transport         ! Called by nemo_diag.F90
    PUBLIC cmip6_msftbarot             ! Called by nemo_diag.F90
    PUBLIC cmip6_tstend                ! Called by nemo_diag.F90
 
-   REAL, PARAMETER :: rho0 = 1026.    ! SI3 (1035. if LIM2)
 
 CONTAINS
 
-   SUBROUTINE cmip6_mfo
+   SUBROUTINE cmip6_oce_transport( utrp, vtrp, transport )
       !!
       !!-------------------------------------------------------------
-      !! Purpose:   Compute mass transports through sections (mfo)
+      !! Purpose:   Compute transport of heat, salt or water mass through sectionss (e.g., mfo)
       !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6: 
       !!            experimental and diagnostic protocol for the 
       !!            physical component of the Ocean Model Intercomparison 
       !!            Project, p3269-3270.
       !! Section mask file (mfo_line_mask): Provided by O. Saenko
-      !!            mfo(1) - Barents Opening            (pseudo-north) 
-      !!            mfo(2) - Bering Strait              (pseudo-north)
-      !!            mfo(3) - Canadian Archipelago       (pseudo-south)
-      !!            mfo(4) - Caribbean Windward Passage (pseudo-north)
-      !!            mfo(5) - Denmark Strait             (pseudo-south)  
-      !!            mfo(6) - Drake Passage              (east)  
-      !!            mfo(7) - English Channel            (pseudo-north)
-      !!            mfo(8) - Faroe-Scotland Channel     (pseudo-east)
-      !!            mfo(9) - Florida-Bahamas Strait     (pseudo-east)  
-      !!            mfo(10)- Fram Strait                (pseudo-south)  
-      !!            mfo(11)- Iceland Faroe Channel      (pseudo-north) 
-      !!            mfo(12)- Indonesian Throughflow     (south)   
-      !!            mfo(13)- Mozambique Channel         (south)   
-      !!            mfo(14)- Pacific Eq. Undercurrent   (east)   
-      !!            mfo(15)- Taiwan-Luzon Straits       (*) 
-      !!            (*) negative means net inflow to South China Sea 
+      !!            transport(1) - Barents Opening            (pseudo-north)
+      !!            transport(2) - Bering Strait              (pseudo-north)
+      !!            transport(3) - Canadian Archipelago       (pseudo-south)
+      !!            transport(4) - Caribbean Windward Passage (pseudo-north)
+      !!            transport(5) - Denmark Strait             (pseudo-south)
+      !!            transport(6) - Drake Passage              (east)
+      !!            transport(7) - English Channel            (pseudo-north)
+      !!            transport(8) - Faroe-Scotland Channel     (pseudo-east)
+      !!            transport(9) - Florida-Bahamas Strait     (pseudo-east)
+      !!            transport(10)- Fram Strait                (pseudo-south)
+      !!            transport(11)- Iceland Faroe Channel      (pseudo-north)
+      !!            transport(12)- Indonesian Throughflow     (south)
+      !!            transport(13)- Mozambique Channel         (south)
+      !!            transport(14)- Pacific Eq. Undercurrent   (east)
+      !!            transport(15)- Taiwan-Luzon Straits       (*)
+      !!            (*) negative means net inflow to South China Sea
       !! Input fields: 
       !!            2D: e1v, e2u
-      !!            3D: u, v, umask, vmask, e3u, e3v
-      !! Output:    mfo(15) in kg/s 
+      !!            3D: utrp, vtrp, umask, vmask, e3u, e3v
+      !! Output:    transport(15)
       !!-------------------------------------------------------------
+      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  utrp ! 3D Ocean transport at U-point of water mass, salt mass or heat
+      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  vtrp ! 3D Ocean transport at V-point of water mass, salt mass or heat
+      REAL, DIMENSION(nline,lm),      INTENT(OUT)   ::  transport
+
       INTEGER                       :: i, j, k, l, i0   ! dummy loop indices
       INTEGER, DIMENSION (1)        :: ierr             ! local variable
       CHARACTER, DIMENSION(imt,jmt) :: secmask          ! section mask for transports
       !!----------------
-      !! Allocate Arrays
+      !! Initialize arrays
       !!----------------
-      ALLOCATE( mfo(nline,lm), STAT=ierr(1) )
-      mfo(:,:) =0. 
+      transport(:,:) = 0. 
 
-      IF (MAXVAL(ierr) /=0) THEN
-         STOP 'Memory allocation error in cmip6_mfo'
-      ENDIF
       !!-------------------------------------------------------------
       !! Read in ASCII mfo_line_mask file which defines the sections  
       !!-------------------------------------------------------------
@@ -76,7 +75,7 @@ CONTAINS
       elseif (jmt.eq.331) then
         i0=41
       else
-        Print*, 'WARNING: mfo_line_mask made for ORCA1 and eORCA1 only for now. mfo is empty.'
+        Print*, 'WARNING: mfo_line_mask made for ORCA1 and eORCA1 only for now. "transport" is empty.'
         return
       endif
       secmask='#'
@@ -87,72 +86,72 @@ CONTAINS
       !!-----------------------------------------
       !! Compute mass transports through sections
       !!-----------------------------------------
-      WRITE(*,*) 'mfo', lm
+      WRITE(*,*) 'transport: nber of time indices: lm=', lm
       DO l=1,lm
          DO j=1,jmt
             DO i=1,imt
                DO k=1,km
-                  IF (secmask(i,j).eq.'1') THEN !  Barents opening 
-                     mfo(1,l) = mfo(1,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'2') THEN !  Bering Strait  
-                     mfo(2,l) = mfo(2,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'3') THEN !  Canadian Archipelago  
-                     mfo(3,l) = mfo(3,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'4') THEN ! Caribbean Windward Passage 
-                     mfo(4,l) = mfo(4,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'5') THEN ! Denmark Strait  
-                     mfo(5,l) = mfo(5,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'6') THEN ! Drake Passage   
-                     mfo(6,l) = mfo(6,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'7') THEN ! English Channel   
-                     mfo(7,l) = mfo(7,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'8') THEN ! Faroe-Scotland Channel    
-                     mfo(8,l) = mfo(8,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'9') THEN !  Florida-Bahamas Strait   
-                     mfo(9,l) = mfo(9,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'a') THEN ! Fram Strait  
-                     mfo(10,l)= mfo(10,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'b') THEN ! Iceland Faroe Channel    
-                     mfo(11,l)= mfo(11,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'c') THEN ! Indonesian Throughflow  
-                     mfo(12,l)= mfo(12,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'d') THEN ! Mozambique Channel  
-                     mfo(13,l)= mfo(13,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                  ENDIF 
-                  IF (secmask(i,j).eq.'e'.and.k.le.16) THEN ! Pacific Eq. Undercurrent   
-                     IF (u(i,j,k,l).gt.0.) THEN ! only eastward transport 
-                        mfo(14,l)= mfo(14,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
-                     ENDIF 
-                  ENDIF 
-                  IF (secmask(i,j).eq.'f'.or.secmask(i,j).eq.'g') THEN 
-                     IF (secmask(i,j).eq.'f') THEN ! Taiwan Strait  
-                        mfo(15,l)= mfo(15,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
-                     ELSE                      ! Luzon Strait  
-                        mfo(15,l)=mfo(15,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
-                     ENDIF 
-                  ENDIF       
+                  IF (secmask(i,j).eq.'1') THEN !  Barents opening
+                     transport(1,l) = transport(1,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'2') THEN !  Bering Strait
+                     transport(2,l) = transport(2,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'3') THEN !  Canadian Archipelago
+                     transport(3,l) = transport(3,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'4') THEN ! Caribbean Windward Passage
+                     transport(4,l) = transport(4,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'5') THEN ! Denmark Strait
+                     transport(5,l) = transport(5,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'6') THEN ! Drake Passage
+                     transport(6,l) = transport(6,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'7') THEN ! English Channel
+                     transport(7,l) = transport(7,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'8') THEN ! Faroe-Scotland Channel
+                     transport(8,l) = transport(8,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'9') THEN !  Florida-Bahamas Strait
+                     transport(9,l) = transport(9,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'a') THEN ! Fram Strait
+                     transport(10,l)= transport(10,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'b') THEN ! Iceland Faroe Channel
+                     transport(11,l)= transport(11,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'c') THEN ! Indonesian Throughflow
+                     transport(12,l)= transport(12,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'d') THEN ! Mozambique Channel
+                     transport(13,l)= transport(13,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                  ENDIF
+                  IF (secmask(i,j).eq.'e'.and.k.le.16) THEN ! Pacific Eq. Undercurrent
+                     IF (u(i,j,k,l).gt.0.) THEN ! only eastward transport
+                        transport(14,l)= transport(14,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                     ENDIF
+                  ENDIF
+                  IF (secmask(i,j).eq.'f'.or.secmask(i,j).eq.'g') THEN
+                     IF (secmask(i,j).eq.'f') THEN ! Taiwan Strait
+                        transport(15,l)= transport(15,l)+vtrp(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)
+                     ELSE                      ! Luzon Strait
+                        transport(15,l)= transport(15,l)+utrp(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)
+                     ENDIF
+                  ENDIF
                ENDDO
             ENDDO
          ENDDO
          WRITE(*,*) '-----',l
-         WRITE(*,'(15f10.2)')(mfo(i,l)*1.e-9, i=1,15)   !  Sv 
+         WRITE(*,'(15f10.2)')(transport(i,l), i=1,15)   !  kg/s or W
       ENDDO
       ! 
-   END SUBROUTINE cmip6_mfo
+   END SUBROUTINE cmip6_oce_transport
 
-   SUBROUTINE cmip6_mfo_ice
+   SUBROUTINE cmip6_ice_transport
       !!
       !!-------------------------------------------------------------
       !! Purpose:   Compute sea ice area (siareaacrossline), sea ice mass (simassacrossline) and snow mass () transport throug sections (mfo_ice)
@@ -233,7 +232,7 @@ CONTAINS
          ENDDO
       ENDDO
       ! 
-   END SUBROUTINE cmip6_mfo_ice
+   END SUBROUTINE cmip6_ice_transport
 
    SUBROUTINE cmip6_msftbarot
       !!
