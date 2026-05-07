@@ -257,6 +257,15 @@ PROGRAM nemo_diag
    CALL cmip6_oce_transport( hfx, hfy, hfacrossline )
    CALL cmip6_oce_transport( sfx, sfy, sfacrossline )
 
+   DO l = 1,lm
+       WRITE(*,*) '--- mfo (Sv) --- time indice l=',l
+       WRITE(*,'(15f10.2)')(mfo(i,l) / rho0 * 1e-6, i=1,15)
+       WRITE(*,*) '--- sfacrossline( 1e9 kg/s) --- time indice l=',l
+       WRITE(*,'(15f10.5)')(sfacrossline(i,l) * 1e-9, i=1,15)
+       WRITE(*,*) '--- hfacrossline (PW) --- time indice l=',l
+       WRITE(*,'(15f10.5)')(hfacrossline(i,l) * 1e-15, i=1,15)
+   END DO
+
    CALL cmip6_ice_transport
 
    CALL cmip6_msftbarot
