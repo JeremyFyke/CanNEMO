@@ -144,8 +144,6 @@ CONTAINS
                ENDDO
             ENDDO
          ENDDO
-         WRITE(*,*) '-----',l
-         WRITE(*,'(15f10.2)')(transport(i,l), i=1,15)   !  kg/s or W
       ENDDO
       ! 
    END SUBROUTINE cmip6_oce_transport
