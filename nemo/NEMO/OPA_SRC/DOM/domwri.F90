@@ -129,7 +129,7 @@ CONTAINS
       CALL iom_rstput( 0, 0, inum2, 'umask', umask, ktype = jp_i1 )
       CALL iom_rstput( 0, 0, inum2, 'vmask', vmask, ktype = jp_i1 )
       CALL iom_rstput( 0, 0, inum2, 'fmask', fmask, ktype = jp_i1 )
-      CALL iom_rstput( 0, 0, inum2, 'tmask_bgc_closea','tmask_bgc_closea',ktype = jp_i1)
+      CALL iom_rstput( 0, 0, inum2, 'tmask_bgc_closea',tmask_bgc_closea,ktype = jp_i1)
       
       CALL dom_uniq( zprw, 'T' )
       zprt = tmask(:,:,1) * zprw                               !    ! unique point mask
