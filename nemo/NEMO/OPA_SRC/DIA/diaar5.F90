@@ -88,6 +88,7 @@ CONTAINS
 
       CALL iom_put( 'area',area(:,:) )
       CALL iom_put( 'cellthc', fse3t(:,:,:) )
+      CALL iom_put( 'sftof', tmask(:,:,1)*100. )
 
       zarea_ssh(:,:) = area(:,:) * sshn(:,:)
 

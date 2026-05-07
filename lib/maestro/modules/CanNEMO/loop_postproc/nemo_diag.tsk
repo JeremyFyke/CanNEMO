@@ -110,17 +110,17 @@ if [ $with_nemo_diag -eq 1 ]; then
      [ -s msftbarot.nc ] && chmod u+w msftbarot.nc || bail "msftbarot.nc does not exist"
      [ -s tstend.nc ] && chmod u+w tstend.nc || bail "tstend.nc does not exist"
 
-     # Append mfo.nc to 1m_scalar_ar6_${NEMO_CHUNK_START_YEAR}
-     cp 1m_scalar_ar6_${NEMO_CHUNK_START_YEAR} 1m_scalar_ar6.nc && chmod u+w 1m_scalar_ar6.nc || bail "1m_scalar_ar6_${NEMO_CHUNK_START_YEAR} does not exist"
-     ncks -A mfo.nc 1m_scalar_ar6.nc
-     rm -f 1m_scalar_ar6_${NEMO_CHUNK_START_YEAR}
-     mv 1m_scalar_ar6.nc 1m_scalar_ar6_${NEMO_CHUNK_START_YEAR}
+     # Append mfo.nc to 1m_scalar_${NEMO_CHUNK_START_YEAR}
+     cp 1m_scalar_${NEMO_CHUNK_START_YEAR} 1m_scalar.nc && chmod u+w 1m_scalar.nc || bail "1m_scalar_${NEMO_CHUNK_START_YEAR} does not exist"
+     ncks -A mfo.nc 1m_scalar.nc
+     rm -f 1m_scalar_${NEMO_CHUNK_START_YEAR}
+     mv 1m_scalar.nc 1m_scalar_${NEMO_CHUNK_START_YEAR}
 
-     # Append msftbarot.nc to 1m_grid_u_ar6_${NEMO_CHUNK_START_YEAR}
-     cp 1m_grid_U_ar6_${NEMO_CHUNK_START_YEAR} 1m_grid_u_ar6.nc && chmod u+w 1m_grid_u_ar6.nc || bail "1m_grid_U_ar6_${NEMO_CHUNK_START_YEAR} does not exist"
-     ncks -A msftbarot.nc 1m_grid_u_ar6.nc
-     rm -f 1m_grid_U_ar6_${NEMO_CHUNK_START_YEAR}
-     mv 1m_grid_u_ar6.nc 1m_grid_U_ar6_${NEMO_CHUNK_START_YEAR}
+     # Append msftbarot.nc to 1m_grid_u_${NEMO_CHUNK_START_YEAR}
+     cp 1m_grid_u_${NEMO_CHUNK_START_YEAR} 1m_grid_u.nc && chmod u+w 1m_grid_u.nc || bail "1m_grid_u_${NEMO_CHUNK_START_YEAR} does not exist"
+     ncks -A msftbarot.nc 1m_grid_u.nc
+     rm -f 1m_grid_u_${NEMO_CHUNK_START_YEAR}
+     mv 1m_grid_u.nc 1m_grid_u_${NEMO_CHUNK_START_YEAR}
 
      # Append tstend.nc to 1y_grid_t_ar6_${NEMO_CHUNK_START_YEAR}
      if [ $nmon -eq 12 ] ; then

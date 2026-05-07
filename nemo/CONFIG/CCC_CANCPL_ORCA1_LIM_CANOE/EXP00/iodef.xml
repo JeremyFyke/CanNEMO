@@ -2,9 +2,9 @@
 <simulation> 
   
   <context id="nemo">
-    
-    <!-- $id$ -->
 
+    <!-- $id$ -->
+    
     <!-- 
 ============================================================================================================
 =                                  definition of all existing variables                                    =
@@ -17,43 +17,46 @@
       <!-- T grid -->
       
       <group id="grid_T" axis_ref="none" grid_ref="grid_T">
-	<field id="toce"         description="temperature"                               unit="degC" axis_ref="deptht"   />
-       	<field id="soce"         description="salinity"                                  unit="psu"  axis_ref="deptht"   />
-	<field id="sst"          description="sea surface temperature"                   unit="degC"                     />
-	<field id="sst2"         description="square of sea surface temperature"         unit="degC2"                    />
-	<field id="sstgrad"      description="module of sst gradient"                    unit="degC/m"                   />
-	<field id="sstgrad2"     description="square of module of sst gradient"          unit="degC2/m2"                 />
-	<field id="sss"          description="sea surface salinity"                      unit="psu"                      />
-	<field id="sss2"         description="square of sea surface salinity"            unit="psu2"                     />
-	<field id="ssh"          description="sea surface height"                        unit="m"                        />
-	<field id="ssh2"         description="square of sea surface height"              unit="m2"                       />
+        <field id="toce"         description="temperature"                               unit="degC" axis_ref="deptht"   />
+        <field id="soce"         description="salinity"                                  unit="psu"  axis_ref="deptht"   />
+        <field id="sst"          description="sea surface temperature"                   unit="degC"                     />
+        <field id="sst2"         description="square of sea surface temperature"         unit="degC2"                    />
+        <field id="sstgrad"      description="module of sst gradient"                    unit="degC/m"                   />
+        <field id="sstgrad2"     description="square of module of sst gradient"          unit="degC2/m2"                 />
+        <field id="sss"          description="sea surface salinity"                      unit="psu"                      />
+        <field id="sss2"         description="square of sea surface salinity"            unit="psu2"                     />
+        <field id="ssh"          description="sea surface height"                        unit="m"                        />
+        <field id="ssh2"         description="square of sea surface height"              unit="m2"                       />
         <field id="sshdyn2"      description="square of sea surface height above geoid"  unit="m2"                       />
-	<field id="mldkz5"       description="mixing layer depth (Turbocline)"           unit="m"                        />
-	<field id="mldr10_1"     description="Mixed Layer Depth 0.01 ref.10m"            unit="m"                        />
-       	<field id="rhop"         description="potential density (sigma0)"                unit="kg/m3" axis_ref="deptht"  />
-	<!-- next variables available with key_diahth -->
-	<field id="mlddzt"       description="Thermocline Depth (max dT/dz)"             unit="m"                        />
-	<field id="mldr10_3"     description="Mixed Layer Depth dr=0.03 (ref.10m)"       unit="m"                        />
-	<field id="mldr0_1"      description="Mixed Layer Depth dr=0.01 (ref.surf)"      unit="m"                        />
-	<field id="mldr0_3"      description="Mixed Layer Depth dr=0.03 (ref.surf)"      unit="m"                        />
-	<field id="mld_dt02"     description="Mixed Layer Depth |dt|=0.2 (ref.10m)"      unit="m"                        />
-	<field id="topthdep"     description="Top of the thermocline dt=-0.2 (ref.10m)"  unit="m"                        />
-	<field id="pycndep"      description="Pycnocline depth dr~dt=-0.2 (ref.10m)"     unit="m"                        />
-	<field id="BLT"          description="Barrier Layer Thickness"                   unit="m"                        />
-	<field id="tinv"         description="Max of vertical invertion of temperature"  unit="degC"                     />
-	<field id="depti"        description="Depth of max. vert. inv. of temperature"   unit="m"                        />
+        <field id="mldkz5"       description="mixing layer depth (Turbocline)"           unit="m"                        />
+        <field id="mldr10_1"     description="Mixed Layer Depth 0.01 ref.10m"            unit="m"                        />
+        <field id="rhop"         description="potential density (sigma0)"                unit="kg/m3" axis_ref="deptht"  />
+        <!-- next variables available with key_diahth -->
+        <field id="mlddzt"       description="Thermocline Depth (max dT/dz)"             unit="m"                        />
+        <field id="mldr10_3"     description="Mixed Layer Depth dr=0.03 (ref.10m)"       unit="m"                        />
+        <field id="mldr0_1"      description="Mixed Layer Depth dr=0.01 (ref.surf)"      unit="m"                        />
+        <field id="mldr0_3"      description="Mixed Layer Depth dr=0.03 (ref.surf)"      unit="m"                        />
+        <field id="mld_dt02"     description="Mixed Layer Depth |dt|=0.2 (ref.10m)"      unit="m"                        />
+        <field id="topthdep"     description="Top of the thermocline dt=-0.2 (ref.10m)"  unit="m"                        />
+        <field id="pycndep"      description="Pycnocline depth dr~dt=-0.2 (ref.10m)"     unit="m"                        />
+        <field id="BLT"          description="Barrier Layer Thickness"                   unit="m"                        />
+        <field id="tinv"         description="Max of vertical invertion of temperature"  unit="degC"                     />
+        <field id="depti"        description="Depth of max. vert. inv. of temperature"   unit="m"                        />
         <field id="20d"          description="Depth of 20C isotherm"                     unit="m"                        />
-	<field id="28d"          description="Depth of 28C isotherm"                     unit="m"                        />
+        <field id="28d"          description="Depth of 28C isotherm"                     unit="m"                        />
         <field id="14d"          description="Depth of 14C isotherm"                     unit="m"                        />
         <field id="17d"          description="Depth of 17C isotherm"                     unit="m"                        />
         <field id="26d"          description="Depth of 26C isotherm"                     unit="m"                        />
         <field id="hc300"        description="Heat content 300 m"                        unit="W"                        />
         <field id="t300"         description="Mean sea water potential temperature in upper 300 m"   unit="degC"         />
-        <field id="s300"         description="Mean salinity in upper 300 m"              unit="psu"                      /> 
-	<!-- variables available with key_diaar5 -->
-	<field id="botpres"      description="Pressure at sea floor"                     unit="dbar"                     />
+        <field id="s300"         description="Mean salinity in upper 300 m"              unit="psu"                      />
+        <field id="thick300"     description="Thickness in upper 300 m"                  unit="m"                        />
+
+        <!-- variables available with key_diaar5 -->
+        <field id="botpres"      description="Pressure at sea floor"                     unit="dbar"                     />
         <field id="cellthc"      description="Cell thickness"                            unit="m"     axis_ref="deptht"  />
         <field id="area"         description="Cell area"                                 unit="m2"                       />
+        <field id="sftof"        description="Sea Area Percentage"                       unit="%"                        />
         <field id="sbt"          description="bottom temperaturea"                       unit="degC"                     />
         <field id="sbs"          description="bottom salinity"                           unit="psu"                      />
         <field id="mldcmip6"     description="Mixed Layer Depth for CMIP6"               unit="m"                        />
@@ -83,32 +86,32 @@
 
         <!-- * variable relative to atmospheric pressure forcing : available with ln_apr_dyn -->
         <field id="ssh_ib"       description="Inverse barometer sea surface height"                         unit="m"        />
-	
-	<!-- *_oce variables available with ln_blk_clio or ln_blk_core -->
-	<field id="qns_oce"      description="Non solar Downward Heat Flux over open ocean"                 unit="W/m2"     />
-	<field id="qlw_oce"      description="Longwave Downward Heat Flux over open ocean"                  unit="W/m2"     />
-	<field id="qsb_oce"      description="Sensible Downward Heat Flux over open ocean"                  unit="W/m2"     />
-	<field id="qla_oce"      description="Latent Downward Heat Flux over open ocean"                    unit="W/m2"     />
-	<field id="taum_oce"     description="wind stress module over open ocean"                           unit="N/m2"     />
+        
+        <!-- *_oce variables available with ln_blk_clio or ln_blk_core -->
+        <field id="qns_oce"      description="Non solar Downward Heat Flux over open ocean"                 unit="W/m2"     />
+        <field id="qlw_oce"      description="Longwave Downward Heat Flux over open ocean"                  unit="W/m2"     />
+        <field id="qsb_oce"      description="Sensible Downward Heat Flux over open ocean"                  unit="W/m2"     />
+        <field id="qla_oce"      description="Latent Downward Heat Flux over open ocean"                    unit="W/m2"     />
+        <field id="taum_oce"     description="wind stress module over open ocean"                           unit="N/m2"     />
 
-	<field id="ice_cover"    description="Ice fraction"                                                 unit="1"        />
+        <field id="ice_cover"    description="Ice fraction"                                                 unit="1"        />
         <field id="sn_cover"     description="Snow cover"                                                   unit="1"        />
 
-	<field id="ioceflxb"     description="Oceanic flux at the ice base"                                 unit="W/m2"     />
-	<field id="qsr_ai_cea"   description="Air-Ice downward solar heat flux (cell average)"              unit="W/m2"     />
-	<field id="qns_ai_cea"   description="Air-Ice downward non-solar heat flux (cell average)"          unit="W/m2"     />
-	<field id="qla_ai_cea"   description="Air-Ice downward Latent heat flux (cell average)"             unit="W/m2"     />
-	
-	<field id="qsr_io_cea"   description="Ice-Oce downward solar heat flux (cell average)"              unit="W/m2"     />
-	<field id="qns_io_cea"   description="Ice-Oce downward non-solar heat flux (cell average)"          unit="W/m2"     />
-	
-	<field id="snowthic_cea" description="Snow thickness (cell average)"                                unit="m"        />
-	<field id="icethic_cea"  description="Ice thickness (cell average)"                                 unit="m"        />
-	<field id="iceprod_cea"  description="Ice production (cell average)"                                unit="m/s"      />
-	
-	<field id="ice_pres"     description="Ice presence"                                                 unit="1"        />
-	<field id="ist_cea"      description="Ice surface temperature (cell average)"                       unit="degC"     />
-	<field id="ist_ipa"      description="Ice surface temperature (ice presence average)"               unit="degC"     />      
+        <field id="ioceflxb"     description="Oceanic flux at the ice base"                                 unit="W/m2"     />
+        <field id="qsr_ai_cea"   description="Air-Ice downward solar heat flux (cell average)"              unit="W/m2"     />
+        <field id="qns_ai_cea"   description="Air-Ice downward non-solar heat flux (cell average)"          unit="W/m2"     />
+        <field id="qla_ai_cea"   description="Air-Ice downward Latent heat flux (cell average)"             unit="W/m2"     />
+        
+        <field id="qsr_io_cea"   description="Ice-Oce downward solar heat flux (cell average)"              unit="W/m2"     />
+        <field id="qns_io_cea"   description="Ice-Oce downward non-solar heat flux (cell average)"          unit="W/m2"     />
+        
+        <field id="snowthic_cea" description="Snow thickness (cell average)"                                unit="m"        />
+        <field id="icethic_cea"  description="Ice thickness (cell average)"                                 unit="m"        />
+        <field id="iceprod_cea"  description="Ice production (cell average)"                                unit="m/s"      />
+        
+        <field id="ice_pres"     description="Ice presence"                                                 unit="1"        />
+        <field id="ist_cea"      description="Ice surface temperature (cell average)"                       unit="degC"     />
+        <field id="ist_ipa"      description="Ice surface temperature (ice presence average)"               unit="degC"     />      
         <field id="sitemptop_cea" description="Snow/ice surface temperature (cell average)"                 unit="K"        />
         <field id="uice_ipa"     description="Ice velocity along i-axis (C grid) (ice presence average)"    unit="m/s"      />      
         <field id="vice_ipa"     description="Ice velocity along j-axis (C grid) (ice presence average)"    unit="m/s"      />
@@ -157,43 +160,43 @@
       <!-- U grid -->
       
       <group id="grid_U"  axis_ref="depthu" grid_ref="grid_U">
-	<field id="utau"         description="Wind Stress along i-axis"                    unit="N/m2" axis_ref="none" />
-	<field id="uoce"         description="ocean current along i-axis"                  unit="m/s"                  />
-	<field id="uocetr_eff"     description="Effective ocean transport along i-axis"    unit="m3/s"                 />
-	<!-- uoce_eiv: available with key_traldf_eiv and key_diaeiv -->
-	<field id="uoce_eiv"     description="EIV ocean current along i-axis"              unit="m/s"                  />
-        <field id="ueiv_masstr"  description="EIV Ocean Mass X Transport"                  unit="kg/s"                 />
-	<!-- uoce_eiv: available with key_trabbl -->
-	<field id="uoce_bbl"     description="BBL ocean current along i-axis"              unit="m/s"  axis_ref="none" />
-	<field id="ahu_bbl"      description="BBL diffusive flux along i-axis"             unit="m3/s" axis_ref="none" />
- 	<!-- variables available with key_diaar5 -->
-	<field id="u_masstr"     description="ocean eulerian mass transport along i-axis"  unit="kg/s"                 />
-	<field id="u_heattr"     description="ocean eulerian heat transport along i-axis"  unit="W"    axis_ref="none" />
-	<field id="ueiv_heattr"  description="ocean bolus heat transport along i-axis"     unit="W"    axis_ref="none" />
-	<field id="udiff_heattr" description="ocean diffusion heat transport along i-axis" unit="W"    axis_ref="none" />
+        <field id="utau"         description="Wind Stress along i-axis"                    unit="N/m2" axis_ref="none" />
+        <field id="uoce"         description="ocean current along i-axis"                  unit="m/s"                  />
+        <field id="uocetr_eff"   description="Effective ocean transport along i-axis"      unit="m3/s"                 />
+        <!-- uoce_eiv: available with key_traldf_eiv and key_diaeiv -->
+        <field id="uoce_eiv"     description="EIV ocean current along i-axis"              unit="m/s"                  />
+        <field id="ueiv_masstr"  description="EIV Ocean Mass X Transport"                  unit="kg/s"                 /> 
+        <!-- uoce_eiv: available with key_trabbl -->
+        <field id="uoce_bbl"     description="BBL ocean current along i-axis"              unit="m/s"  axis_ref="none" />
+        <field id="ahu_bbl"      description="BBL diffusive flux along i-axis"             unit="m3/s" axis_ref="none" />
+        <!-- variables available with key_diaar5 -->
+        <field id="u_masstr"     description="ocean eulerian mass transport along i-axis"  unit="kg/s"                 />
+        <field id="u_heattr"     description="ocean eulerian heat transport along i-axis"  unit="W"    axis_ref="none" />
+        <field id="ueiv_heattr"  description="ocean bolus heat transport along i-axis"     unit="W"    axis_ref="none" />
+        <field id="udiff_heattr" description="ocean diffusion heat transport along i-axis" unit="W"    axis_ref="none" />
         <!-- sea ice variables for SIMIP (CMIP6) -->
         <field id="siu_cea"      description="Ice velocity along i-axis at U-point (C-grid) (cell average)" unit="m/s"  axis_ref="none" />
-        <field id="fr_iu"        description="Ice fraction at U point (C-grid)"            unit="1"    axis_ref="none" />
-
+        <field id="fr_iu"        description="Ice fraction at U point (C-grid)"            unit="1"    axis_ref="none" /> 
+    
      </group>
       
       <!-- V grid -->
       
       <group id="grid_V"  axis_ref="depthv" grid_ref="grid_V">
-	<field id="vtau"         description="Wind Stress along j-axis"                    unit="N/m2" axis_ref="none" />
-	<field id="voce"         description="ocean current along j-axis"                  unit="m/s"                  />
-	<field id="vocetr_eff"   description="Effective ocean transport along j-axis"      unit="m3/s"                 />
-	<!-- voce_eiv: available with key_traldf_eiv and key_diaeiv -->
-	<field id="voce_eiv"     description="EIV ocean current along j-axis"              unit="m/s"                  />
+        <field id="vtau"         description="Wind Stress along j-axis"                    unit="N/m2" axis_ref="none" />
+        <field id="voce"         description="ocean current along j-axis"                  unit="m/s"                  />
+        <field id="vocetr_eff"   description="Effective ocean transport along j-axis"      unit="m3/s"                 />
+        <!-- voce_eiv: available with key_traldf_eiv and key_diaeiv -->
+        <field id="voce_eiv"     description="EIV ocean current along j-axis"              unit="m/s"                  />
         <field id="veiv_masstr"  description="EIV Ocean Mass Y Transport"                  unit="kg/s"                 />
-	<!-- voce_eiv: available with key_trabbl -->
-	<field id="voce_bbl"     description="BBL ocean current along j-axis"              unit="m/s" axis_ref="none"  />
-	<field id="ahv_bbl"      description="BBL diffusive flux along j-axis"             unit="m3/s" axis_ref="none" />
-	<!-- variables available with key_diaar5 -->
-	<field id="v_masstr"     description="ocean eulerian mass transport along j-axis"  unit="kg/s"                 />
-	<field id="v_heattr"     description="ocean eulerian heat transport along j-axis"  unit="W"    axis_ref="none" />
-	<field id="veiv_heattr"  description="ocean bolus heat transport along j-axis"     unit="W"    axis_ref="none" />
-	<field id="vdiff_heattr" description="ocean diffusion heat transport along j-axis" unit="W"    axis_ref="none" />
+        <!-- voce_eiv: available with key_trabbl -->
+        <field id="voce_bbl"     description="BBL ocean current along j-axis"              unit="m/s"  axis_ref="none" />
+        <field id="ahv_bbl"      description="BBL diffusive flux along j-axis"             unit="m3/s" axis_ref="none" />
+        <!-- variables available with key_diaar5 -->
+        <field id="v_masstr"     description="ocean eulerian mass transport along j-axis"  unit="kg/s"                 />
+        <field id="v_heattr"     description="ocean eulerian heat transport along j-axis"  unit="W"    axis_ref="none" />
+        <field id="veiv_heattr"  description="ocean bolus heat transport along j-axis"     unit="W"    axis_ref="none" />
+        <field id="vdiff_heattr" description="ocean diffusion heat transport along j-axis" unit="W"    axis_ref="none" />
         <!-- sea ice variables for SIMIP (CMIP6) -->
         <field id="siv_cea"      description="Ice velocity along j-axis at V-point (C-grid) (cell average)" unit="m/s"  axis_ref="none" />
         <field id="fr_iv"        description="Ice fraction at V point (C-grid)"            unit="1"    axis_ref="none" />
@@ -202,27 +205,27 @@
       <!-- W grid -->
       
       <group id="grid_W"  axis_ref="depthw" grid_ref="grid_W">
-	<field id="woce"         description="ocean vertical velocity"                     unit="m/s"                  />
-	<field id="wocetr_eff"     description="effective ocean vertical transport"          unit="m3/s"                 />
-	<!-- woce_eiv: available with key_traldf_eiv and key_diaeiv -->
-	<field id="woce_eiv"     description="EIV ocean vertical velocity"                 unit="m/s"                  />
-        <field id="weiv_masstr"  description="EIV Upward Ocean Mass Transport"             unit="kg/s"                 />
-	<!-- woce_eiv: available with key_trabbl_adv -->
-	<field id="avt"          description="vertical eddy diffusivity"                   unit="m2/s"                 />
-	<field id="avm"          description="vertical eddy viscosity"                     unit="m2/s"                 />
-	<!-- avs: available with key_zdfddm -->
-	<field id="avs"          description="salt vertical eddy diffusivity"              unit="m2/s"                 />
-	<!-- avt_evd and avm_evd: available with ln_zdfevd -->
-	<field id="avt_evd"      description="enhanced vertical diffusivity"               unit="m2/s"                 />
-	<field id="avm_evd"      description="enhanced vertical viscosity"                 unit="m2/s"                 />
-	<!-- aht2d and  aht2d_eiv: available with key_traldf_eiv and key_traldf_c2d -->
-	<field id="aht2d"        description="lateral eddy diffusivity"                    unit="m2/s" axis_ref="none" />
-	<field id="aht2d_eiv"    description="EIV lateral eddy diffusivity"                unit="m2/s" axis_ref="none" />
-	<!-- avt_tide: available with key_zdftmx -->
-	<field id="av_tide"      description="tidal vertical diffusivity"                  unit="m2/s"                 />
-	<!-- variables available with key_diaar5 -->   
-	<field id="w_masstr"     description="vertical mass trasport"                      unit="kg/s"                 />
-	<field id="w_masstr2"    description="square of vertical mass trasport"            unit="kg2/s2"               />
+        <field id="woce"         description="ocean vertical velocity"                     unit="m/s"                  />
+        <field id="wocetr_eff"   description="effective ocean vertical transport"          unit="m3/s"                 />
+        <!-- woce_eiv: available with key_traldf_eiv and key_diaeiv -->
+        <field id="woce_eiv"     description="EIV ocean vertical velocity"                 unit="m/s"                  />
+        <field id="weiv_masstr"  description="EIV Upward Ocean Mass Transport"             unit="kg/s"                 /> 
+        <!-- woce_eiv: available with key_trabbl_adv -->
+        <field id="avt"          description="vertical eddy diffusivity"                   unit="m2/s"                 />
+        <field id="avm"          description="vertical eddy viscosity"                     unit="m2/s"                 />
+        <!-- avs: available with key_zdfddm -->
+        <field id="avs"          description="salt vertical eddy diffusivity"              unit="m2/s"                 />
+        <!-- avt_evd and avm_evd: available with ln_zdfevd -->
+        <field id="avt_evd"      description="enhanced vertical diffusivity"               unit="m2/s"                 />
+        <field id="avm_evd"      description="enhanced vertical viscosity"                 unit="m2/s"                 />
+        <!-- aht2d and  aht2d_eiv: available with key_traldf_eiv and key_traldf_c2d -->
+        <field id="aht2d"        description="lateral eddy diffusivity"                    unit="m2/s" axis_ref="none" />
+        <field id="aht2d_eiv"    description="EIV lateral eddy diffusivity"                unit="m2/s" axis_ref="none" />
+        <!-- avt_tide: available with key_zdftmx -->
+        <field id="av_tide"      description="tidal vertical diffusivity"                  unit="m2/s"                 />
+        <!-- variables available with key_diaar5 -->   
+        <field id="w_masstr"     description="vertical mass trasport"                      unit="kg/s"                 />
+        <field id="w_masstr2"    description="square of vertical mass trasport"            unit="kg2/s2"               />
         <field id="bn2"          description="square_of_brunt_vaisala_frequency_in_sea_water" unit="1/s2"              />
       </group>
           
@@ -230,16 +233,16 @@
       
       <!-- variables available with key_diaar5 -->
       <group id="scalar" axis_ref="none" grid_ref="scalarpoint" zoom_ref="1point" >
-	<field id="voltot"     description="global mean volume"                         unit="m3"   />
-	<field id="sshtot"     description="global mean ssh"                            unit="m"    />
-	<field id="sshsteric"  description="global mean ssh steric"                     unit="m"    />
-	<field id="sshthster"  description="global mean ssh thermosteric"               unit="m"    />
-	<field id="masstot"    description="global mean mass"                           unit="kg"   />
-	<field id="temptot"    description="global mean temperature"                    unit="degC" />
-	<field id="saltot"     description="global mean salinity"                       unit="psu"  />
+        <field id="voltot"     description="global mean volume"                         unit="m3"   />
+        <field id="sshtot"     description="global mean ssh"                            unit="m"    />
+        <field id="sshsteric"  description="global mean ssh steric"                     unit="m"    />
+        <field id="sshthster"  description="global mean ssh thermosteric"               unit="m"    />
+        <field id="masstot"    description="global mean mass"                           unit="kg"   />
+        <field id="temptot"    description="global mean temperature"                    unit="degC" />
+        <field id="saltot"     description="global mean salinity"                       unit="psu"  />
         <field id="ssttot"     description="global mean sst"                            unit="degC" />
         <field id="ssstot"     description="global mean sss"                            unit="psu"  />
-	<field id="fram_trans" description="Sea Ice Mass Transport Through Fram Strait" unit="kg/s" />
+        <field id="fram_trans" description="Sea Ice Mass Transport Through Fram Strait" unit="kg/s" />
       </group>
 
       <!-- Physical ocean model trend diagnostics: temperature and salinity -->
@@ -422,11 +425,26 @@
 
           <file id="3h_grid_T"  name_suffix="_ar6"  >
             <field ref="sst"           name="tos"           description="sea_surface_temperature"                  level="1" />
+            <field ref="runoffs"       name="friver"        description="water_flux_into_sea_water_from_rivers"    level="1" />
+            <field ref="qt"            name="sohefldo"      description="surface_downward_heat_flux_in_sea_water"  level="1" />
+            <field ref="qsr"           name="qsr"           description="surface_net_downward_shortwave_flux"      level="1" />
+            <field ref="empmr"         name="sowaflup"      description="water_flux_into_sea_water"                level="1" />
+            <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="1" />
           </file>
         </group>
 
-      </group>    
+        <group id="3h_grid_U" name="auto" >                                                        <!-- grid U -->
+          <file id="3h_grid_U"  name_suffix="_ar6"  >
+            <field ref="utau"          name="sozotaux"      description="surface_downward_x_stress"                level="1"  />
+          </file>
+        </group>
 
+        <group id="3h_grid_V" name="auto" >                                                        <!-- grid V -->
+          <file id="3h_grid_V"  name_suffix="_ar6"  >
+            <field ref="vtau"          name="sometauy"      description="surface_downward_y_stress"                level="1"  />
+          </file>
+        </group>
+      </group>
       <!--
 +++++++++++++++++++++++++++++++++++++++++++++++   daily   ++++++++++++++++++++++++++++++++++++++++++++++++++
         -->
@@ -437,13 +455,15 @@
           -->
         <group id="1d_grid_T" name="auto" >                                                        <!-- grid T -->
 
-          <file id="1d_grid_T"  name_suffix="_ar6"  >
-            <field ref="sst"           name='tos'           description="sea_surface_temperature"                  level="3" />
-            <field ref="sst2"          name='tossq'         description="square_of_sea_surface_temperature"        level="3" />
-            <field ref="sss"           name='sos'           description="sea_surface_salinity"                     level="3" />
-            <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="3" />
-            <field ref="mldkz5"        name='omldamax'      description="ocean_mixed_layer_thickness_defined_by_mixing_scheme" level="1" operation="t_max(X)" />
-          </file>
+          <file id="1d_grid_T" >
+            <field ref="sst"           name='tos'           description="sea_surface_temperature"                  level="0" />
+            <field ref="sst2"          name='tossq'         description="square_of_sea_surface_temperature"        level="1" />
+            <field ref="sss"           name='sos'           description="sea_surface_salinity"                     level="0" />
+            <field ref="sss2"          name='sossq'         description="square_of_sea_surface_salinity"           level="4" />  <!-- Oday.sossq not in CMIP7 -->
+            <field ref="ssh"           name="sossheig"      description="sea_surface_height_above_geoid"           level="0" />
+            <field ref="mldkz5"        name='omldamax'      description="ocean_mixed_layer_thickness_defined_by_mixing_scheme" level="4" operation="t_max(X)" /> <!-- Not in CMIP7 -->
+            <field ref="mldcmip6"      name="mlotst"         description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1"                               />
+          </file>   
 
         <!--
 ...........................................    icemod (grid T)   .................................................
@@ -452,8 +472,8 @@
             <field ref="ice_pres"      name="sitimefrac"    description="sea_ice_time_fraction"                    level="1" />
             <field ref="snowthic_cea"  name="isnowthi"      description="snow thickness (cell average)"            level="1" />
             <field ref="sitemptop_cea" name="sitemptop_cea" description="surface temperature (cell average)"       level="1" />
-            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="1" />
-            <field ref="icethic_cea"   name="iicethic"      description="ice thickness (cell average)"             level="1" />
+            <field ref="ice_cover"     name="siconc"        description="sea_ice_area_fraction"                    level="0" />
+            <field ref="icethic_cea"   name="iicethic"      description="ice thickness (cell average)"             level="1" /> 
             <field ref="ivel_cea"      name="ivel_cea"      description="sea ice velocity module (cell average)"   level="1" />
           </file>
         </group>
@@ -467,18 +487,25 @@
             <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="1" />
             <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="1" />
           </file>
-        </group>      
+        </group>
 
         <!--
 ...........................................    icemod (grid V)   .................................................
           -->
         <group id="1d_grid_V" name="auto" >
-
+           
           <file id="1d_grid_V_ar6" name_suffix="_ar6" >
             <field ref="siv_cea"       name="siv_cea"        description="ice velocity along j-axis (cell average)" level="1" />
             <field ref="fr_iv"         name="fr_iv"          description="ice fraction at V point (C-grid)"         level="1" />
           </file>
         </group>
+
+        <!--
+..............................................    scalar   .................................................
+          -->
+        <file id="1d_scalar" name="auto" >         <!-- scalar -->
+          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="0"  />
+        </file>
 
       </group>                                                                   <!-- end of 1d files -->
 
@@ -496,7 +523,9 @@
             <field ref="toce"          name="votemper"       description="sea_water_potential_temperature"          level="0" /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="soce"          name="vosaline"       description="sea_water_salinity"                       level="0" /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="sst"           name="sosstsst"       description="sea_surface_temperature"                  level="0" /> <!-- cmip6 requested as priority 1, DY -->
+            <field ref="sss"           name="sos"            description="sea_surface_salinity"                     level="0" />
             <field ref="ssh"           name="sossheig"       description="sea_surface_height_above_geoid"           level="0" /> <!-- cmip6 requested as priority 1, DY -->
+            <field ref="mldcmip6"      name="mlotst"         description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="0" />
             <field ref="empmr"         name="sowaflup"       description="water_flux_into_sea_water"                level="0" /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="qt"            name="sohefldo"       description="surface_downward_heat_flux_in_sea_water"  level="0" /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="mldr10_1"      name="somxl010"       description="Mixed Layer Depth 0.01 ref.10m"           level="0" />
@@ -509,15 +538,23 @@
             <field ref="snow_ao_cea"   name="snow_ao_cea"    description="snowfall_flux"                            level="0" /> <!-- cmip6 requested as priority 2, DY -->
             <field ref="hflx_rain_cea" name="hflx_rain_cea"  description="temperature_flux_due_to_rainfall_expressed_as_heat_flux_into_sea_water" level="0" /> <!-- cmip6 requested as priority 2, DY -->
             <field ref="hflx_snow_cea" name="hflx_snow_cea"  description="heat_flux_into_sea_water_due_to_snow_thermodynamics"          level="0" />
-            <field ref="lhflx_snow_cea" name="lhflx_snow_cea"  description="heat_flux_into_sea_water_due_to_snow_thermodynamics"          level="0" /> <!-- cmip6 requested as priority 2, DY -->
+            <field ref="lhflx_snow_cea" name="lhflx_snow_cea" description="heat_flux_into_sea_water_due_to_snow_thermodynamics"         level="0" /> <!-- cmip6 requested as priority 2, DY --> 
             <field ref="hflx_ice_cea"  name="hflx_ice_cea"   description="heat_flux_into_sea_water_due_to_sea_ice_thermodynamics"       level="0" /> <!-- cmip6 requested as priority 2, DY -->
-             <field ref="hflx_rnf_cea" name="hflx_rnf_cea"    description="temperature_flux_due_to_runoff_expressed_as_heat_flux_into_sea_water" level="0" /> <!-- cmip6 requested as priority 2, DY -->
+            <field ref="hflx_rnf_cea"  name="hflx_rnf_cea"   description="temperature_flux_due_to_runoff_expressed_as_heat_flux_into_sea_water" level="0" /> <!-- cmip6 requested as priority 2, DY -->
             <field ref="isnwmlt_cea"   name="isnwmlt_cea"    description="water_flux_into_sea_water_due_to_sea_ice_thermodynamics"      level="0" /> <!-- cmip6 requested as priority 1, DY -->
             <field ref="snowmel_cea"   name="snowmel_cea"    description="Snow Melt Rate"                          level="0" />
             <field ref="hflx_qsr_tot"  name="hflx_qsr_tot"   description="Solar heat flux from coupler (cell average)"                  level="0" />
             <field ref="hflx_qns_tot"  name="hflx_qns_tot"   description="Non solar heat flux from coupler (cell average)"              level="0" />
             <field ref="hflx_qsr_ice"  name="hflx_qsr_ice"   description="Solar heat flux from coupler over sea-ice (cell average)"     level="0" />
             <field ref="hflx_qns_ice"  name="hflx_qns_ice"   description="Non solar heat flux from coupler over sea-ice (cell average)" level="0" />
+     <!--   <field ref="20d"           name="t20d"           description=""                                                             level="0" />
+            <field ref="28d"           name="t28d"           description=""                                                             level="0" />
+            <field ref="14d"           name="t14d"           description=""                                                             level="0" />
+            <field ref="17d"           name="t17d"           description=""                                                             level="0" />
+            <field ref="26d"           name="t26d"           description=""                                                             level="0" />
+            <field ref="t300"          name="t300"           description=""                                                             level="0" />
+            <field ref="s300"          name="s300"           description=""                                                             level="0" />    
+     -->
           </file>
 
           <file id="1m_grid_T_ar6" name_suffix="_ar6" >
@@ -527,12 +564,11 @@
             <field ref="sshdyn2"       name="zossq"          description="square_of_sea_surface_height_above_geoid" level="3" />
             <!-- masscello : sea_water_mass_per_unit_area = cellthc*rau0                                    no time changes -->
             <field ref="sst2"          name="tossq"          description="square_of_sea_surface_temperature"        level="3" />
-            <field ref="sss"           name="sos"            description="sea_surface_salinity"                     level="1" />
+            <field ref="sss2"          name='sossq'          description="square_of_sea_surface_salinity"           level="3" />
             <field ref="sbt"           name="tob"            description="sea_water_potential_temperature_at_sea_floor"   level="1"                               />
             <field ref="sbs"           name="sob"            description="sea_water_salinity_at_sea_floor"          level="1" />
             <!--field ref="erp"        name="wfcorr"         description="water_flux_correction"                    level="1" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
             <!-- field ref="rhop"      name="rhopoto"        description="sea_water_potential_density"              level="2"            not in cmip6 request, DY-->
-            <field ref="mldcmip6"      name="mlotst"         description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1"                               />
             <field ref="mldcmip6"      name="mlotstmin"      description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1" operation="t_min(X)"          />
             <field ref="mldcmip6"      name="mlotstmax"      description="ocean_mixed_layer_thickness_defined_by_sigma_t" level="1" operation="t_max(X)"          />
             <field ref="mldsq"         name="mlotstsq"       description="square_of_ocean_mixed_layer_thickness_defined_by_sigma_t"                     level="3" />
@@ -543,7 +579,7 @@
             <field ref="rain"          name="prlq"           description="rainfall_flux"                            level="2" />
             <!--field ref="snow_ao_cea" name="prsn"          description="snowfall_flux"                            level="2" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
             <field ref="evap_ao_cea"   name="evs"            description="water_evaporation_flux"                   level="2" />
-            <field ref="runoffs"       name="friver"         description="water_flux_into_sea_water_from_rivers"    level="2" />
+            <field ref="runoffs"       name="friver"         description="water_flux_into_sea_water_from_rivers"    level="1" />
             <!--field ref="calving"       name="ficeberg"       description="water_flux_into_sea_water_from_icebergs"  level="2" , DY -->
             <!--field ref="isnwmlt_cea" name="fsitherm"      description="water_flux_into_sea_water_due_to_sea_ice_thermodynamics"                      level="1" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
             <!-- wfonocorr : water_flux_into_sea_water_without_flux_correction : emp - erp -->
@@ -552,8 +588,8 @@
             <!-- vsfriver : virtual_salt_flux_into_sea_water_from_rivers        = 0 -->
             <field ref="fsal_virt_cea" name="vsfsit"        description="virtual_salt_flux_into_sea_water_due_to_sea_ice_thermodynamics"                level="2" />
             <!-- wfcorr   : virtual_salt_flux_correction                        = 0 -->
-            <field ref="emp_x_sss"     name="emp_x_sss"     description="virtual_salt_flux_into_sea_water"         level="2" />   <!-- vsf kg*1e-3/m2/s, DY -->
-            <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="1" />
+            <field ref="emp_x_sss"     name="emp_x_sss"     description="virtual_salt_flux_into_sea_water"         level="1" />   <!-- vsf kg*1e-3/m2/s, DY -->
+            <field ref="fsal_real_cea" name="fsal_real_cea" description="real salt flux captured by brine pockets" level="2" />
             <!-- sfriver  : salt_flux_into_sea_water_from_rivers                = 0 -->
             <!-- hfgeou : upward_geothermal_heat_flux_at_sea_floor : cte, see nambbc and trabbc.F90 -->
             <!--field ref="hflx_rain_cea" name="hfrainds"   description="temperature_flux_due_to_rainfall_expressed_as_heat_flux_into_sea_water"        level="2" --> <!-- moved to 1m_grid_T as level="0" for *CANCPL_ORCA1_LIM*, DY -->
@@ -596,20 +632,20 @@
 
           <file id="1m_grid_U" >
             <field ref="uoce"          name="vozocrtx"      description="sea_water_x_velocity"                     level="0"  /> <!-- cmip6 requested as priority 1, DY -->
-            <field ref="uoce_eiv"      name="vozoeivu"      description="x_bolus_velocity"                         level="0"  />
+            <field ref="uoce_eiv"      name="vozoeivu"      description="x_bolus_velocity"                         level="0"  /> 
             <field ref="utau"          name="sozotaux"      description="surface_downward_x_stress"                level="0"  /> <!-- cmip6 requested as priority 1, DY -->
+            <field ref="u_masstr"      name="u_masstr"      description="ocean_mass_x_transport"                   level="0"  />
+            <field ref="ueiv_masstr"   name="ueiv_masstr"   description="parameterized_ocean_mass_x_transport"     level="0"  />
+            <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="0"  />
+            <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="0"  />
           </file>
 
-          <file id="1m_grid_U_ar6" name_suffix="_ar6" >
-            <field ref="u_masstr"      name="u_masstr"      description="ocean_mass_x_transport"                   level="1"  />
-            <field ref="ueiv_masstr"   name="ueiv_masstr"   description="parameterized_ocean_mass_x_transport"     level="1"  />
-            <field ref="siu_cea"       name="siu_cea"       description="ice velocity along i-axis (cell average)" level="1"  />
-            <field ref="fr_iu"         name="fr_iu"         description="ice fraction at U point (C-grid)"         level="1"  />
+          <!-- <file id="1m_grid_U_ar6" name_suffix="_ar6" > -->
             <!-- field ref="u_heattr"     name="hfx"     description="ocean_heat_x_transport"                           level="1", cmip6 requires 3-D, DY   -->
             <!-- field ref="ueiv_heattr"  name="hfxba"   description="ocean_heat_x_transport_due_to_bolus_advection"    level="2", not in cmip6 request, DY -->
             <!-- field ref="udiff_heattr" name="hfxdiff" description="ocean_heat_x_transport_due_to_diffusion"          level="2", not in cmip6 request, DY -->
             <!-- tauucorr : surface_downward_x_stress_correction = 0 -->
-          </file>
+          <!-- </file> -->
 
         </group>
         <!--
@@ -619,20 +655,20 @@
 
           <file id="1m_grid_V" >
             <field ref="voce"          name="vomecrty"      description="sea_water_y_velocity"                     level="0"  /> <!-- cmip6 requested as priority 1, DY -->
-            <field ref="voce_eiv"      name="vomeeivv"      description="y_bolus_velocity"                         level="0"  />
+            <field ref="voce_eiv"      name="vomeeivv"      description="y_bolus_velocity"                         level="0"  />  
             <field ref="vtau"          name="sometauy"      description="surface_downward_y_stress"                level="0"  /> <!-- cmip6 requested as priority 1, DY -->
+            <field ref="v_masstr"      name="v_masstr"      description="ocean_mass_y_transport"                   level="0"  />
+            <field ref="veiv_masstr"   name="veiv_masstr"   description="parameterized_ocean_mass_y_transport"     level="0"  />
+            <field ref="siv_cea"       name="siv_cea"       description="ice velocity along j-axis (cell average)" level="0"  />
+            <field ref="fr_iv"         name="fr_iv"         description="ice fraction at V point (C-grid)"         level="0"  />
           </file>
 
-          <file id="1m_grid_V_ar6" name_suffix="_ar6" >
-            <field ref="v_masstr"      name="v_masstr"      description="ocean_mass_y_transport"                   level="1"  />
-            <field ref="veiv_masstr"   name="veiv_masstr"   description="parameterized_ocean_mass_y_transport"     level="1"  />
-            <field ref="siv_cea"       name="siv_cea"       description="ice velocity along j-axis (cell average)" level="1"  />
-            <field ref="fr_iv"         name="fr_iv"         description="ice fraction at V point (C-grid)"         level="1"  />
+          <!-- <file id="1m_grid_V_ar6" name_suffix="_ar6" > -->
             <!-- field ref="v_heattr"     name="hfy"     description="ocean_heat_y_transport"   level="1", cmip6 requires 3-D, DY   -->
             <!-- field ref="veiv_heattr"  name="hfyba"   description="ocean_heat_y_transport_due_to_bolus_advection"  level="2", not in cmip6 request, DY -->
             <!-- field ref="vdiff_heattr" name="hfydiff" description="ocean_heat_y_transport_due_to_diffusion"        level="2", not in cmip6 request, DY -->
             <!-- tauvcorr : surface_downward_y_stress_correction = 0 -->
-          </file>
+          <!-- </file> -->
 
         </group>
         <!--
@@ -645,12 +681,12 @@
             <field ref="woce_eiv"      name="voveeivw"      description="upward_bolus_velocity"                    level="0"  />
             <field ref="aht2d"         name="soleahtw"      description="lateral eddy diffusivity"                 level="0"  />     
             <field ref="aht2d_eiv"     name="soleaeiw"      description="ocean_tracer_bolus_laplacian_diffusivity" level="0"  /> <!-- cmip6 requested as priority 3, DY -->
+            <field ref="w_masstr"      name="w_masstr"      description="upward_ocean_mass_transport"              level="0"  />
+            <field ref="weiv_masstr"   name="weiv_masstr"   description="parameterized_upward_ocean_mass_transport" level="0" />
           </file>
 
           <file id="1m_grid_W_ar6" name_suffix="_ar6" >
             <field ref="bn2"           name="obvfsq"        description="square_of_brunt_vaisala_frequency_in_sea_water" level="1" />
-            <field ref="w_masstr"      name="w_masstr"      description="upward_ocean_mass_transport"              level="1"  />
-            <field ref="weiv_masstr"   name="weiv_masstr"   description="parameterized_upward_ocean_mass_transport" level="1" />
             <!-- field ref="w_masstr2"  name="wmosq" description="square_pf_upward_ocean_mass_transport", not in cmip6 request, DY -->
             <!-- difvtrbo : ocean_vertical_tracer_diffusivity_due_to_background : cte with time, see namelist parameters nn_avb and  nn_havtb -->
             <!-- field ref="av_tide" name="difvtrto" description="ocean_vertical_tracer_diffusivity_due_to_tides"   level="2", not in cmip6 request, DY -->
@@ -680,12 +716,12 @@
         <!--
 ..............................................    scalar   .................................................
           -->
-        <file id="1m_scalar" name="auto" name_suffix="_ar6" description="ar6" >         <!-- scalar -->
+        <file id="1m_scalar" name="auto" description="ar6" >         <!-- scalar -->
           <!--field ref="masstot"      name="masso"         description="sea_water_mass"                           level="4" -->  <!-- The cmip6 requested is computed offline -->
-          <field ref="voltot"          name="volo"          description="sea_water_volume"                         level="1"  />
-          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="1"  />  <!-- zosga in cmip5 DY -->
+          <field ref="voltot"          name="volo"          description="sea_water_volume"                         level="1"  />  
+          <field ref="sshtot"          name="sshtot"        description="global_average_sea_level_change"          level="0"  />  <!-- zosga in cmip5 DY -->
           <!-- field ref="sshsteric"   name="zossga"   description="global_average_steric_sea_level_change", not in cmip6, DY -->
-          <field ref="sshthster"       name="zostoga"       description="global_average_thermosteric_sea_level_change" level="1" />
+          <field ref="sshthster"       name="zostoga"       description="global_average_thermosteric_sea_level_change" level="0" />
           <field ref="temptot"         name="thetaoga"      description="sea_water_potential_temperature"          level="1"  />
           <field ref="saltot"          name="soga"          description="sea_water_salinity"                       level="1"  />
           <field ref="ssttot"          name="tosga"         description="sea_surface_temperature"                  level="1"  />
@@ -694,6 +730,7 @@
         <!--
 ..............................................    icemod   .................................................
           -->
+
         <file id="1m_icemod" name="auto" description="ice variables" >
           <field ref="ice_pres"        name="ice_pres"       description="sea_ice_time_fraction"                   level="0"  /> <!-- cmip6 requested as priority 1, DY -->
           <field ref="ice_cover"       name="soicecov"       description="sea_ice_area_fraction"                   level="0"  /> <!-- cmip6 requested as priority 1, DY -->
@@ -746,7 +783,7 @@
           <!-- shrice  : Strain Rate Shear of Sea Ice ??? -->
           <!-- ridgice : Sea Ice Ridging Rate ??? -->
         </file>
- 
+
         <file id="1m_ptrc_T" name="auto" description="pisces sms variables" >
           <field ref="DIC"	level="0" />
           <field ref="TAlk"	level="0" />
@@ -804,19 +841,22 @@
           <field ref="Irondep"		level="0" />
           <field ref="Ironsed"          level="3" />
         </file>
-        
       </group>
 
       <!-- 
 +++++++++++++++++++++++++++++++++++++++++++++++   yearly   ++++++++++++++++++++++++++++++++++++++++++++++++++
         -->
 
-
       <group id="1y" output_freq="-12"  enabled=".TRUE." >                      <!-- real yearly files -->
         <!--
 ..............................................    grid T   .................................................
           -->
           <group id="1y_grid_T" name="auto" >
+            <file id="1y_grid_T" >
+              <field ref="cellthc"       name="thkcello"       description="cell_thickness"                              level="0" /> <!-- Ofx -->
+              <field ref="area"          name="areacello"      description="cell_area"                                   level="0" /> <!-- Ofx -->
+              <field ref="sftof"         name="sftof"          description="sea_area_fraction"                           level="0" /> <!-- Ofx -->
+            </file>
           <file id="1y_grid_T_ar6" name_suffix="_ar6" >
             <!-- Physical ocean model trend diagnostics: temperature and salinity -->
             <field ref="ttrd_xad"      name="ttrd_xad"       description="temperature-trend: i-advection"              level="3" />
@@ -834,8 +874,6 @@
             <field ref="ttrd_eiv"      name="ttrd_eiv"       description="temperature-trend: advection from GM scheme" level="3" />
             <field ref="strd_eiv"      name="strd_eiv"       description="salinity-trend: advection from GM scheme"    level="3" />
             <field ref="rsdoabsorb"    name="rsdoabsorb"     description="net_rate_of_absorption_of_shortwave_energy_in_ocean_layer"    level="3" />
-            <field ref="cellthc"       name="thkcello"       description="cell_thickness"                              level="1" /> <!-- Ofx -->
-            <field ref="area"          name="areacello"      description="cell_area"                                   level="1" /> <!-- Ofx -->
           </file>
           </group>
 
@@ -848,7 +886,6 @@
             <field ref="avs"           name="difvso"        description="ocean_vertical_salt_diffusivity"    level="3" />
           </file>
           </group>
-
       </group>
       <!-- 
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -867,7 +904,7 @@
       <axis id="depthu" description="Vertical U levels" unit="m" positive=".false." />
       <axis id="depthv" description="Vertical V levels" unit="m" positive=".false." />
       <axis id="depthw" description="Vertical W levels" unit="m" positive=".false." />
-      <axis id="none" description="axe non defini" unit="none" size="1" />
+      <axis id="none"   description="axe non defini"    unit="none" size="1" />
     </axis_definition> 
     
     <grid_definition>
@@ -1038,7 +1075,6 @@
       <grid id="scalarpoint" description="scalar" >
         <zoom id="1point" ibegin="1" jbegin="1" ni="1" nj="1" />
       </grid>
-
 
     </grid_definition>    
     
