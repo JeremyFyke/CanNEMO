@@ -67,10 +67,10 @@
    !_____________!_____________!__________________________________________!____________!________________!_________!_________!_________!_______!
    !             !    name     !           title of the field             !   units    ! init from file ! sbc     !  cbc    !  obc    !  ais 
    jp_cmoc = 4   
-   cmoc_tracer(1) = 'POC     ' , 'Particulate Organic Carbon             ', 'mmol-C/L' , .false.        , .false. , .false. , .true.  , .false. 
-   cmoc_tracer(2) = 'PHY     ' , 'Phytoplankton Concentration CMOC       ', 'mmolN/m3' , .false.        , .false. , .false. , .true.  , .false.
-   cmoc_tracer(3) = 'ZOO     ' , 'Zooplankton Concentration CMOC         ', 'mmolN/m3' , .false.        , .false. , .false. , .true.  , .false.
-   cmoc_tracer(4) = 'NCHL    ' , 'Chlorophyll Concentration CMOC         ', 'mgChl/m3' , .false.        , .false. , .false. , .true.  , .false.
+   cmoc_tracer(1) = 'POC     ' , 'Particulate Organic Carbon             ', 'mmol-C/L' , .true.         , .false. , .false. , .true.  , .false. 
+   cmoc_tracer(2) = 'PHY     ' , 'Phytoplankton Concentration CMOC       ', 'mmolN/m3' , .true.         , .false. , .false. , .true.  , .false.
+   cmoc_tracer(3) = 'ZOO     ' , 'Zooplankton Concentration CMOC         ', 'mmolN/m3' , .true.         , .false. , .false. , .true.  , .false.
+   cmoc_tracer(4) = 'NCHL    ' , 'Chlorophyll Concentration CMOC         ', 'mgChl/m3' , .true.         , .false. , .false. , .true.  , .false.
    ! cmoc_tracer(5) = 'DICabio ' , 'Abiotic DIC                            ', 'mmolC/m3' , .false.
    ! cmoc_tracer(6) = 'ALKabio ' , 'Abiotic Alkalinity                     ', 'mmoleq/m3', .false.
    ! cmoc_tracer(7) = 'O2abio  ' , 'Abiotic Oxygen                         ', 'umolO2/L' , .false.
@@ -86,17 +86,25 @@
 !-----------------------------------------------------------------------
 &namtrc_dta      !    Initialisation from data input file
 !-----------------------------------------------------------------------
-!                !  file name        ! frequency (hours) ! variable  ! time interp. !  clim  ! 'yearly'/ ! weights  ! rotation ! land/sea mask !
-!                !                   !  (if <0  months)  !   name    !   (logical)  !  (T/F) ! 'monthly' ! filename ! pairing  ! filename      !
-   sn_trcdta(1)  = 'data_DIC_nomask'      ,        -12   ,  'DIC'     ,    .false.   , .true. , 'yearly'  , ''       , ''   , ''
-   sn_trcdta(2)  = 'data_Alkalini_nomask' ,        -12   ,  'Alkalini',    .false.   , .true. , 'yearly'  , ''       , ''   , ''
-   sn_trcdta(3)  = 'data_O2_nomask'       ,        -12   ,  'O2'      ,    .true.    , .true. , 'yearly'  , ''       , ''   , ''
-   sn_trcdta(4)  = 'data_NO3_nomask'      ,        -12   ,  'NO3'     ,    .true.    , .true. , 'yearly'  , ''       , ''   , ''
+!                !  file name          ! frequency (hours) ! variable  ! time interp. !  clim  ! 'yearly'/ ! weights  ! rotation ! land/sea mask !
+!                !                     !  (if <0  months)  !   name    !   (logical)  !  (T/F) ! 'monthly' ! filename ! pairing  ! filename      !
+   sn_trcdta(1)  = 'data_DIC_init'     ,        -1         ,  'DIC'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(2)  = 'data_Alkalini_init',        -1         ,  'Alkalini',    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(3)  = 'data_O2_init'      ,        -1         ,  'O2'      ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(4)  = 'data_NO3_init'     ,        -1         ,  'NO3'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(5)  = 'data_POC_init'     ,        -1         ,  'POC'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(6)  = 'data_PHY_init'     ,        -1         ,  'PHY'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(7)  = 'data_ZOO_init'     ,        -1         ,  'ZOO'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(8)  = 'data_NCHL_init'    ,        -1         ,  'NCHL'    ,    .true.   , .false., 'monthly' , ''       , ''   , ''
    cn_dir        =  './'     !  root directory for the location of the data files
-   rn_trfac(1)   =   1.0e-06  !  multiplicative factor
-   rn_trfac(2)   =   1.0e-06  !  -      -      -     -
-   rn_trfac(3)   =  44.6e-06  !  -      -      -     -
-   rn_trfac(4)   =  6.625e-06 !  CMOC currency is carbon so nitrate inputs must be properly scaled
+   rn_trfac(1)   =   1.0      !  multiplicative factor
+   rn_trfac(2)   =   1.0      !  -      -      -     -
+   rn_trfac(3)   =   1.0      !  -      -      -     -
+   rn_trfac(4)   =   1.0      !  CMOC currency is carbon so nitrate inputs must be properly scaled
+   rn_trfac(5)   =   1.0      !  
+   rn_trfac(6)   =   1.0      !  
+   rn_trfac(7)   =   1.0      !  
+   rn_trfac(8)   =   1.0      !  
 /
 !-----------------------------------------------------------------------
 &namtrc_adv      !   advection scheme for passive tracer                (default: NO selection)
@@ -173,9 +181,9 @@
 !  must contain data for the variables with active open boundary (set through &namtrc).
 !  By default, variable names of BDY inputfiles are the same as in &namtrc, but using
 !  cn_tronam it is possible to specify alternative variable names to match with inputfiles.
-!               !    file name             ! freq ! variable ! time interp. ! clim   !'yearly' ! weights  ! rotation | land/sea
-   sn_trcobc(1) = 'bdy_dta_trc_pac'      ,  -1  , 'dummy'  ,  .true.      , .false.  ,'yearly' ,  '',  '',  ''
-   sn_trcobc(2) = 'bdy_dta_trc_atl'      ,  -1  , 'dummy'  ,  .true.      , .false.  ,'yearly' ,  '',  '',  ''
+!               !    file name             ! freq ! variable ! time interp. ! clim    !'yearly' ! weights  ! rotation | land/sea
+   sn_trcobc(1) = 'bdy_dta_trc_pac'        ,  -1  , 'dummy'  ,  .true.      , .false. ,'yearly' ,  '',  '',  ''
+   sn_trcobc(2) = 'bdy_dta_trc_atl'        ,  -1  , 'dummy'  ,  .true.      , .false. ,'yearly' ,  '',  '',  ''
    rn_trofac(1)   =   1.0  ! DIC to mol C/L
    rn_trofac(2)   =   1.0  ! Alk to mol eq/L
    rn_trofac(3)   =   1.0  ! O2 mol O2/L = mol C/L in CMOC
