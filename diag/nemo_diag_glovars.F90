@@ -9,7 +9,7 @@ MODULE nemo_diag_glovars
 
       INTEGER            :: imt, jmt, km, lm, ly            ! i, j, k and time dimensions
                                                             ! for monthly and yearly
-      INTEGER, PARAMETER :: nline = 15                      ! number of sections
+      INTEGER, PARAMETER :: nline = 16                      ! number of sections
       INTEGER, PARAMETER :: nline_ice = 4                   ! number of ice-sections
 
       REAL,    PARAMETER :: rho0 = 1026.                    ! SI3 (1035. if LIM2)
