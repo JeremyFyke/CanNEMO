@@ -32,7 +32,7 @@ MODULE nemo_diag_glovars
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: msftbarot ! quasi-barotropic streamfuction
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: opottemptend, osalttend ! T & S tendencies
       ! ice transport 
-      !REAL, DIMENSION(:,:,:), ALLOCATABLE     :: xmtrpice,xmtrpsnw,xatrp ! i-direction inputs (not deeded in our sections)
+      REAL, DIMENSION(:,:,:), ALLOCATABLE     :: xmtrpice,xmtrpsnw,xatrp ! i-direction inputs (not deeded in our sections)
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: ymtrpice,ymtrpsnw,yatrp ! j-direction inputs
       REAL, DIMENSION(:,:), ALLOCATABLE       :: simassacrossline, snmassacrossline, siareaacrossline  ! transport through ice-transects
 

@@ -95,7 +95,7 @@ PROGRAM nemo_diag
    ALLOCATE( tnc(imt,jmt,km), tnp(imt,jmt,km), STAT=ierr(8) )
    ALLOCATE( snc(imt,jmt,km), snp(imt,jmt,km), STAT=ierr(9) )
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
-   !ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
+   ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
    ALLOCATE( ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm), STAT=ierr(11)  )
    ALLOCATE( umo(imt,jmt,km,lm), vmo(imt,jmt,km,lm),  &
      &       sfx(imt,jmt,km,lm), sfy(imt,jmt,km,lm),  &
@@ -188,9 +188,9 @@ PROGRAM nemo_diag
    ! vertically integrated mass transport along i-direction (kg/s)
    CALL getvara ('u_masstr_vint', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), u_masstr_vint, 1., 0.)
    ! i-direction ice transport (not needed for our ice-section)
-   !CALL getvara ('xmtrpice', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpice, 1., 0.)
-   !CALL getvara ('xmtrpsnw', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpsnw, 1., 0.)
-   !CALL getvara ('xatrp', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xatrp, 1., 0.)
+   CALL getvara ('xmtrpice', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpice, 1., 0.)
+   CALL getvara ('xmtrpsnw', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpsnw, 1., 0.)
+   CALL getvara ('xatrp', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xatrp, 1., 0.)
    ! v-velocity 
    CALL getvara ('vo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), v, 1., 0.)
    ! j-direction ocean transport
@@ -265,7 +265,25 @@ PROGRAM nemo_diag
        WRITE(*,'(15f10.5)')(hfacrossline(i,l) * 1e-15, i=1,15)
    END DO
 
-   CALL cmip6_ice_transport
+
+   ALLOCATE( siareaacrossline(nline,lm), simassacrossline(nline,lm), snmassacrossline(nline,lm), STAT=ierr(1) )
+
+   IF (MAXVAL(ierr) /=0) THEN
+       STOP 'Memory allocation error for cmip6_ice_transport'
+   ENDIF
+
+   CALL cmip6_ice_transport( xatrp,    yatrp,    siareaacrossline )
+   CALL cmip6_ice_transport( xmtrpice, ymtrpice, simassacrossline )
+   CALL cmip6_ice_transport( xmtrpsnw, ymtrpsnw, snmassacrossline )
+
+   DO l = 1,lm
+       WRITE(*,*) '---  siareaacrossline (km2/year) --- time indice l=',l
+       WRITE(*,'(15f10.5)')(siareaacrossline(i,l) * 3600*24*365.25 / 1e6, i=1,15)
+       WRITE(*,*) '--- simassacrossline (km3/year) --- time indice l=',l
+       WRITE(*,'(15f10.5)')(simassacrossline(i,l) / 917 * 3600*24*365.25 / 1e9, i=1,15)
+       WRITE(*,*) '--- snmassacrossline (km3/year) --- time indice l=',l
+       WRITE(*,'(15f10.5)')(snmassacrossline(i,l) / 300 * 3600*24*365.25 / 1e9, i=1,15)
+   END DO
 
    CALL cmip6_msftbarot
    DO l = 1, ly
