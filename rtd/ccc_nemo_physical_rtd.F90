@@ -1164,10 +1164,10 @@ PROGRAM nemo_ocean_diag
      &        , 1.e4,' ', 'F'                                                  &
      &        , 'Global mean freshwater flux at the surface'                   & 
      &        , 'wglo', 'kg m ^-^2 s^-^1')
-!        SEA SURFACE HEIGHT (M)  
+!        SEA SURFACE HEIGHT (CM)  
           call defvar ('sshglo', iou, 1, (/id_time/), -1.e4                    & 
      &        , 1.e4,' ', 'F', 'Global mean sea surface height'                &
-     &        , 'sshglo', 'm')
+     &        , 'sshglo', 'cm')
 
 !       SOLAR HEAT FLUX FROM COUPLER (W/M^2)
           call defvar ('hflx_qsr_tot', iou, 1, (/id_time/), -1.e4              &
