@@ -51,6 +51,7 @@ PROGRAM nemo_diag
    !INTEGER   :: strlen
    INTEGER, DIMENSION(12)            :: ierr
    REAL, DIMENSION(:), ALLOCATABLE   :: time
+   REAL, DIMENSION(:), ALLOCATABLE   :: ytime
    REAL, DIMENSION(nline)            :: line
    REAL, DIMENSION(nline_ice)            :: line_ice
    REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
@@ -279,7 +280,7 @@ PROGRAM nemo_diag
       CALL defvar ('hfacrossline', iou, 2, (/id_l, id_time/), 0., 0., ' ', 'F',  &
                    'Ocean Heat Transport across Lines', 'ocean_heat_transport_across_line', 'W')
 
-      CALL putatttext (iou, 'mfo', 'coordinates', "time_counter line")
+      CALL putatttext (iou, 'mfo',          'coordinates', "time_counter line")
       CALL putatttext (iou, 'sfacrossline', 'coordinates', "time_counter line")
       CALL putatttext (iou, 'hfacrossline', 'coordinates', "time_counter line")
 

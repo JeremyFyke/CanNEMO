@@ -27,46 +27,54 @@ CONTAINS
       !!
       !!-------------------------------------------------------------
       !! Purpose:   Compute transport of heat, salt or water mass through sectionss (e.g., mfo)
-      !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6: 
-      !!            experimental and diagnostic protocol for the 
-      !!            physical component of the Ocean Model Intercomparison 
+      !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6:
+      !!            experimental and diagnostic protocol for the
+      !!            physical component of the Ocean Model Intercomparison
       !!            Project, p3269-3270.
       !! Section mask file (mfo_line_mask): Provided by O. Saenko
-      !!            transport(1) - Barents Opening            (pseudo-north)
-      !!            transport(2) - Bering Strait              (pseudo-north)
-      !!            transport(3) - Canadian Archipelago       (pseudo-south)
-      !!            transport(4) - Caribbean Windward Passage (pseudo-north)
-      !!            transport(5) - Denmark Strait             (pseudo-south)
-      !!            transport(6) - Drake Passage              (east)
-      !!            transport(7) - English Channel            (pseudo-north)
-      !!            transport(8) - Faroe-Scotland Channel     (pseudo-east)
-      !!            transport(9) - Florida-Bahamas Strait     (pseudo-east)
-      !!            transport(10)- Fram Strait                (pseudo-south)
-      !!            transport(11)- Iceland Faroe Channel      (pseudo-north)
-      !!            transport(12)- Indonesian Throughflow     (south)
-      !!            transport(13)- Mozambique Channel         (south)
-      !!            transport(14)- Pacific Eq. Undercurrent   (east)
-      !!            transport(15)- Taiwan-Luzon Straits       (*)
+      !!            transport(1) - "1" - barents_opening
+      !!            transport(2) - "2" - bering_strait
+      !!            transport(3) - "3" - windward_passage
+      !!            transport(4) - "4" - davis_strait
+      !!            transport(5) - "5" - denmark_strait
+      !!            transport(6) - "6" - drake_passage
+      !!            transport(7) - "7" - english_channel
+      !!            transport(8) - "8" - faroe_scotland_channel
+      !!            transport(9) - "9" - florida_bahamas_strait
+      !!            transport(10) - "a" - fram_strait
+      !!            transport(11) - "b" - gibraltar_strait
+      !!            transport(12) - "c" - iceland_faroe_channel
+      !!            transport(13) - "d" - indonesian_throughflow
+      !!            transport(14) - "e" - mozambique_channel
+      !!            transport(15) - "f" - pacific_equatorial_undercurrent
+      !!            transport(16) - "g" - taiwan_luzon_straits
       !!            (*) negative means net inflow to South China Sea
-      !! Input fields: 
-      !!            2D: e1v, e2u
-      !!            3D: utrp, vtrp, umask, vmask, e3u, e3v
+      !! Input fields:
+      !!            3D: utrp, vtrp, umask, vmask, u, e3u
       !! Output:    transport(15)
       !!-------------------------------------------------------------
       REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  utrp ! 3D Ocean transport at U-point of water mass, salt mass or heat
       REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  vtrp ! 3D Ocean transport at V-point of water mass, salt mass or heat
       REAL, DIMENSION(nline,lm),      INTENT(OUT)   ::  transport
 
-      INTEGER                       :: i, j, k, l, i0   ! dummy loop indices
+      INTEGER                       :: s, i, j, k, l, i0   ! dummy loop indices
       INTEGER, DIMENSION (1)        :: ierr             ! local variable
       CHARACTER, DIMENSION(imt,jmt) :: secmask          ! section mask for transports
+      CHARACTER(len=nline)          :: sec_chars        ! sequence of characters found in mfo_line_mask
+      CHARACTER(len=1)              :: zchar            ! temporary placeholder for transect character
+      REAL                          :: zmask            ! dummy mask
+      REAL                          :: zdepth_distance  ! nearest neighbour interpolation
       !!----------------
       !! Initialize arrays
       !!----------------
-      transport(:,:) = 0. 
+      transport(:,:) = 0.
+
+      ! Sequence of transect characeters defining the order of the transports.
+      ! "f" is booked for the Pacific Equatorial Undercurrent
+      sec_chars(1:nline) = '123456789abcdefg'
 
       !!-------------------------------------------------------------
-      !! Read in ASCII mfo_line_mask file which defines the sections  
+      !! Read in ASCII mfo_line_mask file which defines the sections
       !!-------------------------------------------------------------
       OPEN (10, file='mfo_line_mask', status='unknown')
       if (jmt.eq.292) then
@@ -78,74 +86,61 @@ CONTAINS
         return
       endif
       secmask='#'
-      DO j=jmt,i0,-1 
-         READ(10,'(362A1)')(secmask(i,j),i=1,imt)
+      DO j=jmt,i0,-1
+        READ(10,'(362A1)')(secmask(i,j),i=1,imt)
       ENDDO
       CLOSE(10)
       !!-----------------------------------------
       !! Compute mass transports through sections
       !!-----------------------------------------
       WRITE(*,*) 'transport: nber of time indices: lm=', lm
-      DO l=1,lm
-         DO j=1,jmt
-            DO i=1,imt
-               DO k=1,km
-                  IF (secmask(i,j).eq.'1') THEN !  Barents opening
-                     transport(1,l) = transport(1,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'2') THEN !  Bering Strait
-                     transport(2,l) = transport(2,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'3') THEN !  Canadian Archipelago
-                     transport(3,l) = transport(3,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'4') THEN ! Caribbean Windward Passage
-                     transport(4,l) = transport(4,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'5') THEN ! Denmark Strait
-                     transport(5,l) = transport(5,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'6') THEN ! Drake Passage
-                     transport(6,l) = transport(6,l)+utrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'7') THEN ! English Channel
-                     transport(7,l) = transport(7,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'8') THEN ! Faroe-Scotland Channel
-                     transport(8,l) = transport(8,l)+utrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'9') THEN !  Florida-Bahamas Strait
-                     transport(9,l) = transport(9,l)+utrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'a') THEN ! Fram Strait
-                     transport(10,l)= transport(10,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'b') THEN ! Iceland Faroe Channel
-                     transport(11,l)= transport(11,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'c') THEN ! Indonesian Throughflow
-                     transport(12,l)= transport(12,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'d') THEN ! Mozambique Channel
-                     transport(13,l)= transport(13,l)+vtrp(i,j,k,l)
-                  ENDIF
-                  IF (secmask(i,j).eq.'e'.and.k.le.16) THEN ! Pacific Eq. Undercurrent
-                     IF (u(i,j,k,l).gt.0.) THEN ! only eastward transport
-                        transport(14,l)= transport(14,l)+utrp(i,j,k,l)
-                     ENDIF
-                  ENDIF
-                  IF (secmask(i,j).eq.'f'.or.secmask(i,j).eq.'g') THEN
-                     IF (secmask(i,j).eq.'f') THEN ! Taiwan Strait
-                        transport(15,l)= transport(15,l)+vtrp(i,j,k,l)
-                     ELSE                      ! Luzon Strait
-                        transport(15,l)= transport(15,l)+utrp(i,j,k,l)
-                     ENDIF
+      WRITE(*,*) 'transport: nber of sections: nline=', nline
+
+      ! Transports are calculated along segments connecting the F-points of the Arakawa C-grid
+
+      ! For each transect character, we walk along the i and j points of secmask (mfo_line_mask) to find the position of the transect
+      ! segment end-points (F-points). When a transect character is found, we evaluate the preceding adjacent F-points along the i- and
+      ! j-directions. Finding another identical transect character at either or both of these adjacent points tell the direction of
+      ! the transect segments. Using these directions, we add the zonal or/and meridional tranports to the transects. No identical adjacent
+      ! transect characters means no transport contribution
+
+      DO s=1,nline ! loop over transect characters
+         DO l=1,lm ! loop over time indices
+            DO j=2,jmt
+               DO i=2,imt
+                  zchar = trim(sec_chars(s:s))
+                  zdepth_distance = 99999.
+
+                  ! Check if the character in mfo_line_mask corresponds to a known transect
+                  IF ( secmask(i,j) .eq. zchar ) THEN
+                     DO k=1,km ! Loop over the vertical indices
+                        zmask = 1.
+
+                        ! Pacific equatorial under-current is 0-350m and eastward only
+                        IF ( zchar .eq. 'f' ) THEN
+                           IF ( u(i,j,k,l) < 0 ) zmask = 0.
+
+                           ! nearest-neighbour interpolation targeting 350m
+                           IF ( ABS(deptht(k) - 350) > zdepth_distance ) zmask = 0
+                           zdepth_distance = abs(deptht(k) - 350)
+                        ENDIF
+
+                        ! Adjacent F-point along the i-direction is crossing a V-point
+                        IF (secmask(i-1,j) .eq. zchar ) THEN
+                           transport(s,l) = transport(s,l) + vtrp(i,j,k,l) * zmask * vmask(i,j,k)
+                        ENDIF
+
+                        ! Adjacent F-point along the j-direction is crossing a U-point
+                        IF ( secmask(i,j-1) .eq. zchar ) THEN
+                           transport(s,l) = transport(s,l) + utrp(i,j,k,l) * zmask * umask(i,j,k)
+                        ENDIF
+                     ENDDO
                   ENDIF
                ENDDO
             ENDDO
          ENDDO
       ENDDO
-      ! 
+      !
    END SUBROUTINE cmip6_oce_transport
 
    SUBROUTINE cmip6_ice_transport

@@ -14,8 +14,9 @@ MODULE nemo_diag_glovars
 
       REAL,    PARAMETER :: rho0 = 1026.                    ! SI3 (1035. if LIM2)
 
+      REAL, DIMENSION(:), ALLOCATABLE         :: deptht
       REAL, DIMENSION(:,:), ALLOCATABLE       :: e2u, e1v
-      REAL, DIMENSION(:,:,:,:), ALLOCATABLE     :: e3u, e3v, e3t
+      REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: e3u, e3v, e3t
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: umask, vmask, tmask
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: u, v
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: umo, vmo            ! X and Y-ward mass transport from residual mean (resolved plus parameterized) advective transport (kg/s)
