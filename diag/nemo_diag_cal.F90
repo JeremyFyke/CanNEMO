@@ -62,7 +62,6 @@ CONTAINS
       CHARACTER(len=nline)          :: sec_chars        ! sequence of characters found in mfo_line_mask
       CHARACTER(len=1)              :: zchar            ! temporary placeholder for transect character
       REAL                          :: zmask            ! dummy mask
-      REAL                          :: zdepth_distance  ! nearest neighbour interpolation
       !!----------------
       !! Initialize arrays
       !!----------------
@@ -103,25 +102,23 @@ CONTAINS
       ! the transect segments. Using these directions, we add the zonal or/and meridional tranports to the transects. No identical adjacent
       ! transect characters means no transport contribution
 
-      DO s=1,nline ! loop over transect characters
-         DO l=1,lm ! loop over time indices
-            DO j=2,jmt
-               DO i=2,imt
-                  zchar = trim(sec_chars(s:s))
+      DO l=1,lm ! loop over time indices
+         DO j=2,jmt
+            DO i=2,imt
+               zchar = trim(sec_chars(s:s))
+
+               DO s=1,nline ! loop over transect characters
                   zdepth_distance = 99999.
 
                   ! Check if the character in mfo_line_mask corresponds to a known transect
                   IF ( secmask(i,j) .eq. zchar ) THEN
-                     DO k=1,km ! Loop over the vertical indices
+                     DO k=1,km-1 ! Loop over the vertical indices; k=km is land
                         zmask = 1.
 
                         ! Pacific equatorial under-current is 0-350m and eastward only
                         IF ( zchar .eq. 'f' ) THEN
-                           IF ( u(i,j,k,l) < 0 ) zmask = 0.
-
-                           ! nearest-neighbour interpolation targeting 350m
-                           IF ( ABS(deptht(k) - 350) > zdepth_distance ) zmask = 0
-                           zdepth_distance = abs(deptht(k) - 350)
+                           IF ( u(i,j,k,l) < 0 )    zmask = 0.
+                           IF ( depthw(k+1) > 350 ) zmask = 0.
                         ENDIF
 
                         ! Adjacent F-point along the i-direction is crossing a V-point
@@ -208,12 +205,12 @@ CONTAINS
       ! the transect segments. Using these directions, we add the zonal or/and meridional tranports to the transects. No identical adjacent
       ! transect characters means no transport contribution
 
-      DO s=1,nline_ice ! loop over transect characters
-         DO l=1,lm ! loop over time indices
-            DO j=2,jmt
-               DO i=2,imt
-                  zchar = trim(sec_chars(s:s))
+      DO l=1,lm ! loop over time indices
+         DO j=2,jmt
+            DO i=2,imt
+               zchar = trim(sec_chars(s:s))
 
+               DO s=1,nline_ice ! loop over transect characters
                   ! Check if the character in mfo_line_mask corresponds to a known transect
                   IF ( secmask(i,j) .eq. zchar ) THEN
 
