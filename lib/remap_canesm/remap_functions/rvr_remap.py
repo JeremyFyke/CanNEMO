@@ -47,7 +47,7 @@ def rvr_remap(args: Namespace) -> None:
     # find all files that match format
     rvrPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/friver/gn/v20190429/')
     # find all files that match format
-    fPattern=os.path.join(rvrPath,f'friver_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc')
+    fPattern=os.path.join(rvrPath,f'friver_*.nc')
 
     for year in years:
         if args.iaf_year_offset is not None and args.iaf_loop_year is not None:
