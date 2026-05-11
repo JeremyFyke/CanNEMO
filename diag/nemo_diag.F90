@@ -49,7 +49,7 @@ PROGRAM nemo_diag
    INTEGER   :: i, l
    LOGICAL   :: exists
    !INTEGER   :: strlen
-   INTEGER, DIMENSION(12)            :: ierr
+   INTEGER, DIMENSION(13)            :: ierr
    REAL, DIMENSION(:), ALLOCATABLE   :: time
    REAL, DIMENSION(:), ALLOCATABLE   :: ytime
    REAL, DIMENSION(nline)            :: line
@@ -91,6 +91,7 @@ PROGRAM nemo_diag
    ALLOCATE( umo(imt,jmt,km,lm), vmo(imt,jmt,km,lm),  &
      &       sfx(imt,jmt,km,lm), sfy(imt,jmt,km,lm),  &
      &       hfx(imt,jmt,km,lm), hfy(imt,jmt,km,lm), STAT=ierr(12) )
+   ALLOCATE( depthw(km), STAT=ierr(13) )
 
    IF (MAXVAL(ierr) /=0) THEN
       STOP 'Memory allocation error in cmip6_nemo_offl'
@@ -137,6 +138,7 @@ PROGRAM nemo_diag
    CALL getvara ('umask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),umask , 1., 0.)
    CALL getvara ('vmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),vmask , 1., 0.)
    CALL getvara ('tmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),tmask , 1., 0.)
+   CALL getvara ('gdepw_1d', iou1, km, (/1,1/), (/km,1/), depthw , 1., 0.)
 
    !!-------------------------------------
    !! Read in the monthly data from NetCDF
