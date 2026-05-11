@@ -16,6 +16,7 @@ MODULE nemo_diag_glovars
 
       REAL, DIMENSION(:), ALLOCATABLE         :: deptht
       REAL, DIMENSION(:,:), ALLOCATABLE       :: e2u, e1v
+      REAL, DIMENSION(:), ALLOCATABLE         :: depthw
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: e3u, e3v, e3t
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: umask, vmask, tmask
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: u, v

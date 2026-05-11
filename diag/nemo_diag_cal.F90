@@ -109,8 +109,6 @@ CONTAINS
                zchar = trim(sec_chars(s:s))
 
                DO s=1,nline ! loop over transect characters
-                  zdepth_distance = 99999.
-
                   ! Check if the character in mfo_line_mask corresponds to a known transect
                   IF ( secmask(i,j) .eq. zchar ) THEN
                      DO k=1,km-1 ! Loop over the vertical indices; k=km is land
@@ -118,8 +116,9 @@ CONTAINS
 
                         ! Pacific equatorial under-current is 0-350m and eastward only
                         IF ( zchar .eq. 'f' ) THEN
-                           IF ( u(i,j,k,l) < 0 )    zmask = 0.
+                           IF ( u(i,j,k,l) < 0 )      zmask = 0.
                            IF ( depthw(k+1) > 350 ) zmask = 0.
+                           write(*,*), 'DEBUG', k, deptht(k), depthw(k)
                         ENDIF
 
                         ! Adjacent F-point along the i-direction is crossing a V-point
