@@ -5,7 +5,7 @@ set -e
 # Compress stored history files
 
 # only proceed if files will actually be kept!
-if (( with_delhist==0 )) && (( with_nemo_compress==1)) ; then
+if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nemo_compress==1 )) ; then
   echo "Compressing NEMO history files."
   # keep track of files that have been saved with compression and files that will be deleted if successful
   saved_list=
@@ -18,7 +18,11 @@ if (( with_delhist==0 )) && (( with_nemo_compress==1)) ; then
     fname=mc_${runid}_${job_stop_date_array}_m01_${sfx}
     # overwrite original file if compression successful
     # otherwise, leave file as-is
-    access $fname.lnk.nc $fname.nc >> ${WRK_DIR}/cmpr.out
+    access $fname.lnk.nc $fname.nc na
+    if [[ ! -e $fname.lnk.nc ]] ; then
+      fname=mc_${runid}_${job_stop_date_array}_m01${sfx}
+      access $fname.lnk.nc $fname.nc na
+    fi
     if [[ -e $fname.lnk.nc ]] ; then
       # compress history file
       cdo -f nc4c -z zip_2 copy  $(readlink -f "${fname}.lnk.nc") ${fname}.zip.nc
@@ -57,7 +61,7 @@ if (( with_delhist==0 )) && (( with_nemo_compress==1)) ; then
     exit 10
   else
     # compression was successful and everything was saved
-    # delete the original files
+    # delete the original uncompressed files
     echo "Saved list: $saved_list"
     for sname in $saved_list ; do
       # remove existing file

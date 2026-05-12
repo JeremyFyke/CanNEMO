@@ -102,10 +102,12 @@ for i in $(seq 0 $(($n_suffix-1))); do
         rebuild_nemo_tiles
         # compress files before saving if desired and not subsequently merging into yearly files
         ncsave=${model1}_${freq}_${sfx}.nc
-        if (( with_delhist==0 )) && (( with_merge_1y_nemo==0 )) && (( with_nemo_compress==1 )); then
+        if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nemo_compress==1 )); then
+          echo "Compressing history files in rebuild"
           cdo -f nc4c -z zip_2 ${pfx}.nc $ncsave.zip2
           save ${ncsave}.zip2 $ncsave
         else
+          echo "NOT compressing history files in rebuild"
           save ${pfx}.nc $ncsave
         fi
         # Move back up and cleanup
