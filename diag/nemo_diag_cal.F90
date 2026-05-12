@@ -105,9 +105,9 @@ CONTAINS
       DO l=1,lm ! loop over time indices
          DO j=2,jmt
             DO i=2,imt
-               zchar = trim(sec_chars(s:s))
-
                DO s=1,nline ! loop over transect characters
+                  zchar = trim(sec_chars(s:s))
+
                   ! Check if the character in mfo_line_mask corresponds to a known transect
                   IF ( secmask(i,j) .eq. zchar ) THEN
                      DO k=1,km-1 ! Loop over the vertical indices; k=km is land
@@ -207,9 +207,9 @@ CONTAINS
       DO l=1,lm ! loop over time indices
          DO j=2,jmt
             DO i=2,imt
-               zchar = trim(sec_chars(s:s))
-
                DO s=1,nline_ice ! loop over transect characters
+                  zchar = trim(sec_chars(s:s))
+
                   ! Check if the character in mfo_line_mask corresponds to a known transect
                   IF ( secmask(i,j) .eq. zchar ) THEN
 
