@@ -78,7 +78,7 @@
           <field field_ref="sst2_pot"         name="tossq"          level="3" /> <!-- (Omon*) -->
           <field field_ref="sss2"             name="sossq"          level="3" /> <!-- (Omon*) -->
           <!-- <field field_ref="volcello"                            level="1" /> --> <!-- (Omon*) removed for CMIP7, use masscello instead -->
-          <!-- <field field_ref=""             name="evs"           level="1" /> --> <!--(Omon*)  not avaialble in NEMO4(need to code it?) -->
+          <field field_ref="evs"              name="evs"            level="2" /> <!-- (Omon*) -->
           <field field_ref="sfdsi"            name="sfdsi"          level="2" /> <!-- (Omon*) --> 
           <!-- <field field_ref=""             name="vsf"           level="1" /> --> <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
           <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (cannot be done with XIOS when land processors are masked ) -->
