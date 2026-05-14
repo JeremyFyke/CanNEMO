@@ -152,6 +152,7 @@ that are available in the tidal-forcing implementation (see
     <field id="sstgrad"      long_name="module of sst gradient"                                                                                 unit="degC/m"   grid_ref="grid_T_2D_inner" />
     <field id="sstgrad2"     long_name="square of module of sst gradient"                                                                       unit="degC2/m2" grid_ref="grid_T_2D_inner" />
     <field id="sbt"          long_name="sea bottom temperature"                                                                                 unit="degC"     grid_ref="grid_T_2D_inner" />
+    <field id="sbt_pot"      long_name="sea bottom potential temperature"                                                                       unit="degC"     grid_ref="grid_T_2D" />
     <field id="tosmint"      long_name="vertical integral of temperature times density"     standard_name="integral_wrt_depth_of_product_of_density_and_potential_temperature"  unit="(kg m2) degree_C" grid_ref="grid_T_2D_inner" />
     <field id="sst_wl"       long_name="Delta SST of warm layer"                                                                                unit="degC"     />
     <field id="sst_cs"       long_name="Delta SST of cool skin"                                                                                 unit="degC"     />
@@ -184,7 +185,7 @@ that are available in the tidal-forcing implementation (see
 
     <field id="mldkz5"       long_name="Turbocline depth (Kz = 5e-4)"                       standard_name="ocean_mixed_layer_thickness_defined_by_vertical_tracer_diffusivity"                unit="m"          />
     <field id="mldr10_1"     long_name="Mixed Layer Depth (dsigma = 0.01 wrt 10m)"          standard_name="ocean_mixed_layer_thickness_defined_by_sigma_theta"                                unit="m"          />
-    <field id="mldr10_1_sq"  long_name="Mixed Layer Depth (dsigma = 0.01 wrt 10m)"          standard_name="ocean_mixed_layer_thickness_defined_by_sigma_theta"                                unit="m"           > mldr10_1 * mldr10_1 </field>
+    <field id="mldr10_1_sq"  long_name="Mixed Layer Depth (dsigma = 0.01 wrt 10m)"          standard_name="ocean_mixed_layer_thickness_defined_by_sigma_theta"                                unit="m2"          > mldr10_1 * mldr10_1 </field>
     <field id="mldr10_1max"  long_name="Max of Mixed Layer Depth (dsigma = 0.01 wrt 10m)"   field_ref="mldr10_1"   operation="maximum"                                                                          />
     <field id="mldr10_1min"  long_name="Min of Mixed Layer Depth (dsigma = 0.01 wrt 10m)"   field_ref="mldr10_1"   operation="minimum"                                                                          />
     <field id="heatc"        long_name="Heat content vertically integrated"                 standard_name="integral_of_sea_water_potential_temperature_wrt_depth_expressed_as_heat_content"   unit="J/m2"      grid_ref="grid_T_2D_inner" />
@@ -213,7 +214,7 @@ that are available in the tidal-forcing implementation (see
     <field id="mlddzt"       long_name="Thermocline Depth (depth of max dT/dz)"         standard_name="depth_at_maximum_upward_derivative_of_sea_water_potential_temperature"             unit="m"                         />
 
     <field id="mldr10_3"     long_name="Mixed Layer Depth (dsigma = 0.03 wrt 10m)"      standard_name="ocean_mixed_layer_thickness_defined_by_sigma_theta"                                unit="m"                         />
-    <field id="mldr10_3_sq"  long_name="Mixed Layer Depth (dsigma = 0.03 wrt 10m)"          standard_name="ocean_mixed_layer_thickness_defined_by_sigma_theta"                            unit="m"               > mldr10_3 * mldr10_3 </field>
+    <field id="mldr10_3_sq"  long_name="Mixed Layer Depth (dsigma = 0.03 wrt 10m)"          standard_name="ocean_mixed_layer_thickness_defined_by_sigma_theta"                            unit="m2"              > mldr10_3 * mldr10_3 </field>
     <field id="mldr10_3max"  long_name="Max of Mixed Layer Depth (dsigma = 0.03 wrt 10m)"   field_ref="mldr10_3"   operation="maximum"                                                                          />
     <field id="mldr10_3min"  long_name="Min of Mixed Layer Depth (dsigma = 0.03 wrt 10m)"   field_ref="mldr10_3"   operation="minimum"                                                                          />
 
@@ -230,6 +231,7 @@ that are available in the tidal-forcing implementation (see
     <field id="28d"          long_name="Depth of 28C isotherm"                          standard_name="depth_of_isosurface_of_sea_water_conservative_temperature"                         unit="m"   axis_ref="iax_28C" />
     <field id="14d"          long_name="Depth of 14C isotherm"                     unit="m"                        />
     <field id="17d"          long_name="Depth of 17C isotherm"                     unit="m"                        />
+    <field id="tAt200"       long_name="Sea Water Temperature at 200 meters"       unit="degC"                     detect_missing_value="true" />
     <field id="t300"         long_name="Mean sea water conservative temperature in upper 300 m"   unit="degC"         />
     <field id="s300"         long_name="Mean salinity in upper 300 m"              unit="psu"                      /> 
     <field id="hc300"        long_name="Heat content 0-300m"                            standard_name="integral_of_sea_water_potential_temperature_wrt_depth_expressed_as_heat_content"   unit="J/m2"                      />
@@ -238,6 +240,7 @@ that are available in the tidal-forcing implementation (see
 
     <field id="17d_pot"      long_name="Depth of 17 degree Celsius Isotherm"                   unit="m"            />
     <field id="20d_pot"      long_name="Depth of 20 degree Celsius Isotherm"                   unit="m"            />
+    <field id="tAt200_pot"   long_name="Sea Water Potential Temperature at 200 meters"         unit="degC"         detect_missing_value="true" />
     <field id="t300_pot"     long_name="Depth Average Potential Temperature of Upper 300m"     unit="degC"         />
     <field id="t700_pot"     long_name="Depth Average Potential Temperature of Upper 700m"     unit="degC"         />
     <field id="t2000_pot"    long_name="Depth Average Potential Temperature of Upper 2000m"    unit="degC"         />
@@ -450,7 +453,8 @@ that are available in the tidal-forcing implementation (see
       <field id="empbmr"       long_name="Net Upward Water Flux at pre. tstep"  standard_name="water_flux_out_of_sea_ice_and_sea_water"                              unit="kg/m2/s"   />
       <field id="emp_oce"      long_name="Evap minus Precip over ocean"         standard_name="evap_minus_precip_over_sea_water"                                     unit="kg/m2/s"   />
       <field id="emp_ice"      long_name="Evap minus Precip over ice"           standard_name="evap_minus_precip_over_sea_ice"                                       unit="kg/m2/s"   />
-      <field id="saltflx"      long_name="Downward salt flux"                                                                                                        unit="kg/m2/s"    > this * 1e-3 </field>
+      <field id="saltflx"      long_name="Downward salt flux"                                                                                                        unit="g/m2/s"    />
+      <field id="sfdsi"        long_name="Downward salt flux"                  standard_name="downward_sea_ice_basal_salt_flux"             field_ref="saltflx"      unit="kg/m2/s"    > 1e-3 * this </field>
       <field id="fmmflx"       long_name="Water flux due to freezing/melting"                                                                                        unit="kg/m2/s"   />
       <field id="snowpre"      long_name="Snow precipitation"                   standard_name="snowfall_flux"                                                        unit="kg/m2/s"   />
       <field id="runoffs"      long_name="River Runoffs"                        standard_name="water_flux_into_sea_water_from_rivers"                                unit="kg/m2/s"   />
@@ -656,7 +660,7 @@ that are available in the tidal-forcing implementation (see
     <field id="uoces"        long_name="ocean transport along i-axis times salinity (CRS)"                                                  unit="1e-3*m/s"   grid_ref="grid_U_3D" />
     <field id="ssuww"        long_name="ocean surface wind work along i-axis"                   standard_name="surface_x_wind_work"         unit="N/m*s"                            > utau * ssu </field>
 
-    <field id="umo"          field_ref="uocetr_eff"     long_name="Ocean Mass X Transport"      standard_name="ocean_mass_x_transport"      unit="kg s-1"     grid_ref="grid_V_3D" > this * $rau0 </field> <!-- Y-ward mass transport from residual mean (resolved plus parameterized) advective transport. -->
+    <field id="umo"          field_ref="uocetr_eff"     long_name="Ocean Mass X Transport"      standard_name="ocean_mass_x_transport"      unit="kg s-1"     grid_ref="grid_U_3D" > this * $rau0 </field> <!-- Y-ward mass transport from residual mean (resolved plus parameterized) advective transport. -->
 
     <!-- AGRIF sponge -->
     <field id="agrif_spu"    long_name=" AGRIF u-sponge coefficient"   unit=" " />
@@ -697,14 +701,22 @@ that are available in the tidal-forcing implementation (see
     <field id="utbl"         long_name="zonal current in the Losh tbl"     unit="m/s" />
 
     <!-- variables available with diaar5 -->
-    <field id="u_masstr"      long_name="Ocean Mass X Transport"                                          standard_name="ocean_mass_x_transport"                         unit="kg/s"   grid_ref="grid_U_3D" />
-    <field id="u_masstr_vint" long_name="vertical integral of ocean eulerian mass transport along i-axis" standard_name="vertical_integral_of_ocean_mass_x_transport"    unit="kg/s"   grid_ref="grid_U_2D_inner" />
-    <field id="u_heattr"      long_name="ocean eulerian heat transport along i-axis"                      standard_name="ocean_heat_x_transport"                         unit="W"      grid_ref="grid_U_2D_inner" />
-    <field id="u_salttr"      long_name="ocean eulerian salt transport along i-axis"                      standard_name="ocean_salt_x_transport"                         unit="1e-3*kg/s" grid_ref="grid_U_2D_inner" />
-    <field id="uadv_heattr"   long_name="ocean advective heat transport along i-axis"                     standard_name="advectice_ocean_heat_x_transport"               unit="W"                         />
-    <field id="uadv_salttr"   long_name="ocean advective salt transport along i-axis"                     standard_name="advectice_ocean_salt_x_transport"               unit="1e-3*kg/s"                 />
-    <field id="udiff_heattr"  long_name="ocean diffusion heat transport along i-axis"                     standard_name="ocean_heat_x_transport_due_to_diffusion"        unit="W"                         />
-    <field id="udiff_salttr"  long_name="ocean diffusion salt transport along i-axis"                     standard_name="ocean_salt_x_transport_due_to_diffusion"        unit="1e-3*kg/s"                 />
+    <field id="u_masstr"        long_name="Ocean Mass X Transport"                                            standard_name="ocean_mass_x_transport"                      unit="kg/s" grid_ref="grid_U_3D" />
+    <field id="u_masstr_vint"   long_name="vertical integral of ocean eulerian mass transport along i-axis"   standard_name="vertical_integral_of_ocean_mass_x_transport" unit="kg/s" grid_ref="grid_U_2D_inner" />
+    <field id="u_heattr"        long_name="ocean eulerian heat transport along i-axis"                        standard_name="ocean_heat_x_transport"                      unit="W"    grid_ref="grid_U_2D_inner" />
+    <field id="u_salttr"        long_name="ocean eulerian salt transport along i-axis"                        standard_name="ocean_salt_x_transport"                      unit="kg/s" grid_ref="grid_U_2D_inner" />
+    <field id="uadv_heattr"     long_name="vertically integrated ocean advective heat transport along i-axis" standard_name="advective_ocean_heat_x_transport"            unit="W"                         />
+    <field id="uadv_salttr"     long_name="vertically integrated ocean advective salt transport along i-axis" standard_name="advective_ocean_salt_x_transport"            unit="kg/s"                      />
+    <field id="udiff_heattr"    long_name="vertically integrated ocean diffusion heat transport along i-axis" standard_name="ocean_heat_x_transport_due_to_diffusion"     unit="W"                         />
+    <field id="udiff_salttr"    long_name="vertically integrated ocean diffusion salt transport along i-axis" standard_name="ocean_salt_x_transport_due_to_diffusion"     unit="kg/s"                      />
+    <field id="uadv_heattr_3d"  long_name="ocean advective heat transport along i-axis"                       standard_name="advective_ocean_heat_x_transport"            unit="W"    grid_ref="grid_U_3D" />
+    <field id="uadv_salttr_3d"  long_name="ocean advective salt transport along i-axis"                       standard_name="advective_ocean_salt_x_transport"            unit="kg/s" grid_ref="grid_U_3D" />
+    <field id="udiff_heattr_3d" long_name="ocean diffusion heat transport along i-axis"                       standard_name="ocean_heat_x_transport_due_to_diffusion"     unit="W"    grid_ref="grid_U_3D" />
+    <field id="udiff_salttr_3d" long_name="ocean diffusion salt transport along i-axis"                       standard_name="ocean_salt_x_transport_due_to_diffusion"     unit="kg/s" grid_ref="grid_U_3D" />
+    <field id="hfxint"          long_name="Vertically Integrated Ocean Heat X Transport"                      standard_name="ocean_heat_x_transport"                      unit="W"                         > uadv_heattr    + udiff_heattr    </field>
+    <field id="sfxint"          long_name="Vertically Integrated Ocean Salt X Transport"                      standard_name="ocean_salt_x_transport"                      unit="kg/s"                      > uadv_salttr    + udiff_salttr    </field>
+    <field id="hfx"             long_name="3D Ocean Heat X Transport"                                         standard_name="ocean_heat_x_transport"                      unit="W"    grid_ref="grid_U_3D" > uadv_heattr_3d + udiff_heattr_3d </field>
+    <field id="sfx"             long_name="3D Ocean Salt X Transport"                                         standard_name="ocean_salt_x_transport"                      unit="kg/s" grid_ref="grid_U_3D" > uadv_salttr_3d + udiff_salttr_3d </field>
   </field_group>
 
   <!-- V grid -->
@@ -767,13 +779,21 @@ that are available in the tidal-forcing implementation (see
     <field id="vtbl"         long_name="meridional current in the Losh tbl"   unit="m/s" />
 
     <!-- variables available with diaar5 -->
-    <field id="v_masstr"      long_name="ocean eulerian mass transport along j-axis"    standard_name="ocean_mass_y_transport"                          unit="kg/s" grid_ref="grid_V_3D" />
-    <field id="v_heattr"      long_name="ocean eulerian heat transport along j-axis"    standard_name="ocean_heat_y_transport"                          unit="W"          grid_ref="grid_V_2D_inner" />
-    <field id="v_salttr"      long_name="ocean eulerian salt transport along i-axis"    standard_name="ocean_salt_y_transport"                          unit="1e-3*kg/s"  grid_ref="grid_V_2D_inner" />
-    <field id="vadv_heattr"   long_name="ocean advective heat transport along j-axis"   standard_name="advectice_ocean_heat_y_transport"                unit="W"                         />
-    <field id="vadv_salttr"   long_name="ocean advective salt transport along j-axis"   standard_name="advectice_ocean_salt_y_transport"                unit="1e-3*kg/s"                 />
-    <field id="vdiff_heattr"  long_name="ocean diffusion heat transport along j-axis"   standard_name="ocean_heat_y_transport_due_to_diffusion"         unit="W"                         />
-    <field id="vdiff_salttr"  long_name="ocean diffusion salt transport along j-axis"   standard_name="ocean_salt_y_transport_due_to_diffusion"         unit="1e-3*kg/s"                 />
+    <field id="v_masstr"        long_name="ocean eulerian mass transport along j-axis"                        standard_name="ocean_mass_y_transport"                  unit="kg/s" grid_ref="grid_V_3D" />
+    <field id="v_heattr"        long_name="ocean eulerian heat transport along j-axis"                        standard_name="ocean_heat_y_transport"                  unit="W"    grid_ref="grid_V_2D_inner" />
+    <field id="v_salttr"        long_name="ocean eulerian salt transport along j-axis"                        standard_name="ocean_salt_y_transport"                  unit="kg/s" grid_ref="grid_V_2D_inner" />
+    <field id="vadv_heattr"     long_name="vertically integrated ocean advective heat transport along j-axis" standard_name="advective_ocean_heat_y_transport"        unit="W"                         />
+    <field id="vadv_salttr"     long_name="vertically integrated ocean advective salt transport along j-axis" standard_name="advective_ocean_salt_y_transport"        unit="kg/s"                      />
+    <field id="vdiff_heattr"    long_name="vertically integrated ocean diffusion heat transport along j-axis" standard_name="ocean_heat_y_transport_due_to_diffusion" unit="W"                         />
+    <field id="vdiff_salttr"    long_name="vertically integrated ocean diffusion salt transport along j-axis" standard_name="ocean_salt_y_transport_due_to_diffusion" unit="kg/s"                      />
+    <field id="vadv_heattr_3d"  long_name="ocean advective heat transport along j-axis"                       standard_name="advective_ocean_heat_y_transport"        unit="W"    grid_ref="grid_V_3D" />
+    <field id="vadv_salttr_3d"  long_name="ocean advective salt transport along j-axis"                       standard_name="advective_ocean_salt_y_transport"        unit="kg/s" grid_ref="grid_V_3D" />
+    <field id="vdiff_heattr_3d" long_name="ocean diffusion heat transport along j-axis"                       standard_name="ocean_heat_y_transport_due_to_diffusion" unit="W"    grid_ref="grid_V_3D" />
+    <field id="vdiff_salttr_3d" long_name="ocean diffusion salt transport along j-axis"                       standard_name="ocean_salt_y_transport_due_to_diffusion" unit="kg/s" grid_ref="grid_V_3D" />
+    <field id="hfyint"          long_name="Vertically Integrated Ocean Heat Y Transport"                      standard_name="ocean_heat_y_transport"                  unit="W"                         > vadv_heattr    + vdiff_heattr    </field>
+    <field id="sfyint"          long_name="Vertically Integrated Ocean Salt Y Transport"                      standard_name="ocean_salt_y_transport"                  unit="kg/s"                      > vadv_salttr    + vdiff_salttr    </field>
+    <field id="hfy"             long_name="3D Ocean Heat Y Transport"                                         standard_name="ocean_heat_y_transport"                  unit="W"    grid_ref="grid_V_3D" > vadv_heattr_3d + vdiff_heattr_3d </field>
+    <field id="sfy"             long_name="3D Ocean Salt Y Transport"                                         standard_name="ocean_salt_y_transport"                  unit="kg/s" grid_ref="grid_V_3D" > vadv_salttr_3d + vdiff_salttr_3d </field>
   </field_group>
 
   <!-- W grid -->
@@ -872,6 +892,7 @@ that are available in the tidal-forcing implementation (see
     <field id="temptot"    long_name="global mean conservative temperature"         standard_name="sea_water_conservative_temperature"             unit="degC" />
     <field id="saltot"     long_name="global mean salinity"                         standard_name="sea_water_salinity"                             unit="1e-3" />
     <field id="ssttot"     long_name="global mean sea surface temperature"          standard_name="sea_water_conservative_temperature"             unit="degC" />
+    <field id="ssstot"     long_name="global mean sea surface salinity"             standard_name="sea_water_salinity"                             unit="1e-3" />
     <!-- EOS = TEOS-10 -->
     <field id="temptot_pot" long_name="global mean potential temperature"            standard_name="sea_water_potential_temperature"               unit="degC" />
 
@@ -909,6 +930,15 @@ that are available in the tidal-forcing implementation (see
     <field id="masstr_strait"        long_name="Sea water transport across line"                                                  grid_ref="grid_4strait"  > u_masstr_strait + v_masstr_strait </field>
   </field_group>
 
+  <!-- Hydrostatic Pressure Layers -->
+  <field_group id="pressure_layers" grid_ref="grid_T_oplayer4">
+    <field id="absscint"     long_name="Integral wrt depth of seawater absolute salinity expressed as salt mass content"  standard_name="integral_wrt_depth_of_sea_water_absolute_salinity_expressed_as_salt_mass_content"    unit="kg m-2" />
+    <field id="chcint"       long_name="Depth Integrated Seawater Conservative Temperature Expressed As Heat Content"     standard_name="integral_wrt_depth_of_sea_water_conservative_temperature_expressed_as_heat_content"  unit="J m-2" />
+    <field id="phcint"       long_name="Integrated Ocean Heat Content from Potential Temperature"                         standard_name="integral_wrt_depth_of_sea_water_potential_temperature_expressed_as_heat_content"     unit="J m-2" />
+    <field id="pfscint"      long_name="Integral wrt depth of seawater preformed salinity expressed as salt mass content" standard_name="integral_wrt_depth_of_sea_water_preformed_salinity_expressed_as_salt_mass_content"   unit="kg m-2" />
+    <field id="scint"        long_name="Integral wrt depth of seawater practical salinity expressed as salt mass content" standard_name="integral_wrt_depth_of_sea_water_practical_salinity_expressed_as_salt_mass_content"   unit="kg m-2" />
+  </field_group>
+
   <!-- variables available with ln_floats -->
 
   <field_group id="floatvar" grid_ref="grid_T_nfloat"  operation="instant" >
@@ -943,24 +973,24 @@ that are available in the tidal-forcing implementation (see
 
   <!-- Poleward transport : ptr -->
   <field_group id="diaptr" >
-    <field id="zomsf"         long_name="Overturning Stream-Function : All basins"                     unit="kg/s"       grid_ref="grid_znl_W_3D" > this * 1e6 * $rau0 </field>
+    <field id="zomsf"         long_name="Overturning Stream-Function : All basins"                     unit="kg/s"       grid_ref="grid_znl_W_3D" />
     <field id="zotem"         long_name="Zonal Mean Temperature : All basins"                          unit="degree_C"   grid_ref="grid_znl_T_3D" />
     <field id="zosal"         long_name="Zonal Mean Salinity : All basins"                             unit="0.001"      grid_ref="grid_znl_T_3D" />
     <field id="zosrf"         long_name="Zonal Mean Surface : All basins"                              unit="m2"         grid_ref="grid_znl_T_3D" />
-    <field id="sophtove"      long_name="Overturning Heat Transport: All basins"                       unit="PW"         grid_ref="grid_znl_T_2D" />
-    <field id="sopstove"      long_name="Overturning Salt Transport: All basins"                       unit="Giga g/s"   grid_ref="grid_znl_T_2D" />
-    <field id="sophtbtr"      long_name="Barotropic Heat Transport: All basins"                        unit="PW"         grid_ref="grid_znl_T_2D" />
-    <field id="sopstbtr"      long_name="Barotropic Salt Transport: All basins"                        unit="Giga g/s"   grid_ref="grid_znl_T_2D" />
-    <field id="sophtadv"      long_name="Advective Heat Transport: All basins"                         unit="PW"         grid_ref="grid_znl_T_2D" />
-    <field id="sopstadv"      long_name="Advective Salt Transport: All basins"                         unit="Giga g/s"   grid_ref="grid_znl_T_2D" />
-    <field id="sophtldf"      long_name="Diffusive Heat Transport: All basins"                         unit="PW"         grid_ref="grid_znl_T_2D" />
-    <field id="sopstldf"      long_name="Diffusive Salt Transport: All basins"                         unit="Giga g/s"   grid_ref="grid_znl_T_2D" />
-    <field id="sophtvtr"      long_name="Heat Transport : All basins"                                  unit="PW"         grid_ref="grid_znl_T_2D" />
-    <field id="sopstvtr"      long_name="Salt Transport : All basins"                                  unit="Giga g/s"   grid_ref="grid_znl_T_2D" />
-    <field id="sophteiv"      long_name="Heat Transport from mesoscale eddy advection: All basins"     unit="PW"         grid_ref="grid_znl_T_2D" />
-    <field id="sopsteiv"      long_name="Salt Transport from mesoscale eddy advection : All basins"    unit="Giga g/s"   grid_ref="grid_znl_T_2D" />
+    <field id="sophtove"      long_name="Overturning Heat Transport: All basins"                       unit="W"          grid_ref="grid_znl_T_2D" />
+    <field id="sopstove"      long_name="Overturning Salt Transport: All basins"                       unit="kg/s"       grid_ref="grid_znl_T_2D" />
+    <field id="sophtbtr"      long_name="Barotropic Heat Transport: All basins"                        unit="W"          grid_ref="grid_znl_T_2D" />
+    <field id="sopstbtr"      long_name="Barotropic Salt Transport: All basins"                        unit="kg/s"       grid_ref="grid_znl_T_2D" />
+    <field id="sophtadv"      long_name="Advective Heat Transport: All basins"                         unit="W"          grid_ref="grid_znl_T_2D" />
+    <field id="sopstadv"      long_name="Advective Salt Transport: All basins"                         unit="kg/s"       grid_ref="grid_znl_T_2D" />
+    <field id="sophtldf"      long_name="Diffusive Heat Transport: All basins"                         unit="W"          grid_ref="grid_znl_T_2D" />
+    <field id="sopstldf"      long_name="Diffusive Salt Transport: All basins"                         unit="kg/s"       grid_ref="grid_znl_T_2D" />
+    <field id="sophtvtr"      long_name="Heat Transport : All basins"                                  unit="W"          grid_ref="grid_znl_T_2D" />
+    <field id="sopstvtr"      long_name="Salt Transport : All basins"                                  unit="kg/s"       grid_ref="grid_znl_T_2D" />
+    <field id="sophteiv"      long_name="Heat Transport from mesoscale eddy advection: All basins"     unit="W"          grid_ref="grid_znl_T_2D" />
+    <field id="sopsteiv"      long_name="Salt Transport from mesoscale eddy advection : All basins"    unit="kg/s"       grid_ref="grid_znl_T_2D" />
     <field id="sophtgyre"     long_name="Overturning heat transport due to gyre" field_ref="sophtove"  unit="W"          grid_ref="grid_znl_T_2D" > sophtvtr - sophtove  </field>
-    <field id="sopstgyre"     long_name="Overturning salt transport due to gyre" field_ref="sopstove"  unit="kg/s"       grid_ref="grid_znl_T_2D" > sophtvtr - sopstove  </field>
+    <field id="sopstgyre"     long_name="Overturning salt transport due to gyre" field_ref="sopstove"  unit="kg/s"       grid_ref="grid_znl_T_2D" > sopstvtr - sopstove  </field>
   </field_group>
 
   <field_group id="constant_fields"  grid_ref="grid_T_2D"  operation="once" >

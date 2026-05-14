@@ -13,6 +13,7 @@ extern/netcdf4
 *.svn
 
 #ignore xios compiled files.
+extern/netcdf4
 .void_file
 .cache
 Makefile

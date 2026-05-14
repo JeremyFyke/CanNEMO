@@ -19,7 +19,7 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, matchFileYear, parseArgYears, remap, selBox, selYear, subproc
+from remap_functions.remap_utils import checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, subproc
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
     """
@@ -39,9 +39,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
         vRep={'ncar_precip':'prec','ncar_rad':'rad','q_10':'humi','slp':'slp',
               't_10':'tair','u_10':'u','v_10':'v'}
     else:
-        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','psl','ps']
+        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','ps']
         vRep={'tas':'tair','uas':'u','vas':'v','huss':'humi','rsds':'qsr',
-            'rlds':'qlw','pr':'prec','prsn':'snow','psl':'slp','ps':'slp'}
+            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp'}
 
     if args.outfile is None:
         outFile=f'VAR_cantods025_yYYYY'
@@ -69,9 +69,7 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
         for year in years:
             fexpect+=1
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
             else:
                 # find matching file
@@ -91,6 +89,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
                 else:
                     err=subproc(f"ln -sf {file[0]} {outFile}.{vV}.concat.tmp.nc")
                 selYear(yr, yr, f"{outFile}.{vV}.concat.tmp.nc", f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
+                # for some reason, some files don't contain the correct number of time steps (e.g., missing first or last)
+                # identify the missing time step and append it to the file
+                checkFullYear(f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
                 cleanTmp(f"{outFile}.{vV}.concat.tmp.nc")
                 # fill missing points (e.g., in raw OMIP files)
                 if args.forcing=='OMIP':
@@ -153,9 +154,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
 
             # identify file based on desired year
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-                fy=year + int(args.iaf_year_offset)
-                yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-                yr=fy-int((year-1)/yd)*yd
+                yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
             else:
                 # find matching file
@@ -181,6 +180,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
                   cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
               else:
                   selYear(startYear, startYear, file[0], f"{outFile}_y{year:04}_{vV}.nc")
+              checkFullYear(f"{outFile}_y{year:04}_{vV}.nc")
           
               # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
               selBox(-180, 180, bS-args.Xdeg, 90, f"{outFile}_y{year:04}_{vV}.nc", f"{outFile}_y{year:04}_{vV}.sliced.tmp.nc")
@@ -232,9 +232,7 @@ def sos_remap(args: Namespace) -> None:
     # identify file based on desired year
     for year in years:
         if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
-            fy=year + int(args.iaf_year_offset)
-            yd=int(args.iaf_loop_year)-int(args.iaf_year_offset)
-            yr=fy-int((year-1)/yd)*yd
+            yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
             file=matchFileYear(yr,fPattern)[0]
         else:
             # find matching file
@@ -258,6 +256,7 @@ def sos_remap(args: Namespace) -> None:
                 cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
             else:
                 selYear(startYear, startYear, file[0], f"{outFile}_y{startYear}_{vV}.nc")
+            checkFullYear(f"{outFile}_y{startYear}_{vV}.nc")
         
             # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
             selBox(-180, 180, bS-args.Xdeg, 90, f"{outFile}_y{startYear}_{vV}.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc")

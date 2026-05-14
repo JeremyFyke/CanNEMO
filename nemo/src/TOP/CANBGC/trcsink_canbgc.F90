@@ -55,8 +55,6 @@ MODULE trcsink_canbgc
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) :: sinking2 !: POC sinking fluxes 
    REAL(wp), PUBLIC, ALLOCATABLE, SAVE, DIMENSION(:,:,:) :: sinkcal  !: CaCO3 sinking flux
 
-   INTEGER  :: iksed  = 24 ! O Riche Feb 9th 2023 ~100 m (97m on level 24 closer to 100m than 108m on level 25)
-
    !!* Substitution
 !#  include "top_substitute.h90"
 !#  include "vectopt_loop_substitute.h90"
@@ -167,7 +165,8 @@ CONTAINS
       REAL(wp) ::   zwsmax, zmax
       REAL(wp) ::   zrfact2
       !
-      REAL(wp), ALLOCATABLE, DIMENSION(:,:  ) ::   zfpon         ! Calcite export flx at the bottom of the euphotic zone
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:  ) ::   zfpon, zgpon  ! Calcite export flx at 100, 1000 m
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:  ) ::   cf100oc, cf1000oc, cf100ic, cf1000ic
       REAL(wp), ALLOCATABLE, DIMENSION(:,:  ) ::   zcalbotflx    ! Calcite flux to sediments
       REAL(wp), ALLOCATABLE, DIMENSION(:,:,:) ::   zcalflxexp    ! exponential decay of calcite flux with depth
       REAL(wp) ::   zcaldiv                                      ! divergence of the calcite flux
@@ -181,13 +180,14 @@ CONTAINS
       INTEGER  ::   jk_eud_cmoc_p1                               ! level below the euphotic zone
       INTEGER  ::   ikt_p1, ikt                                  ! bottom index / plus 1
       !
-      INTEGER  ::   ik1
+      INTEGER  ::   ik1, ik2
       CHARACTER (len=25) :: charout
       !!---------------------------------------------------------------------
       !
       IF( ln_timing )  CALL timing_start('cmoc_sink')
       !
-      ALLOCATE( zfpon( jpi, jpj ), zcalbotflx( jpi, jpj ))
+      ALLOCATE( zfpon( jpi, jpj ), zgpon( jpi, jpj ), zcalbotflx( jpi, jpj ))
+      ALLOCATE( cf100oc( jpi, jpj ), cf100ic( jpi, jpj ), cf1000oc( jpi, jpj ), cf1000ic( jpi, jpj ))
       ALLOCATE( zcalflxexp ( jpi, jpj, jpk ) )
       ALLOCATE( zdepw( jpk ) )
       !
@@ -215,6 +215,11 @@ CONTAINS
       !
       sinking (:,:,:) = 0._wp
       zfpon   (:,:  ) = 0._wp
+      zgpon   (:,:  ) = 0._wp
+      cf100oc   (:,:  ) = 0._wp
+      cf100ic   (:,:  ) = 0._wp
+      cf1000oc   (:,:  ) = 0._wp
+      cf1000ic   (:,:  ) = 0._wp
       !
       !   Compute the sedimentation term using cmocsink2 for POC
       !   -----------------------------------------------------
@@ -236,7 +241,7 @@ CONTAINS
             !
             ! PIC export at the bottom of the euphotic zone based on Zahariev et al 2008 p.59
             ! Time stepping is included with xstepb, so units are in mol/m2/step
-           zfpon(ji,jj) = xrcico(ji,jj) * wsbio3(ji,jj,jk_eud_cmoc) * xstepb                                & 
+           zfpon(ji,jj) = xrcico(ji,jj) * wsbio3(ji,jj,jk_eud_cmoc_p1) * xstepb                                & 
            &                        * tr(ji,jj,jk_eud_cmoc,jqpoc, Kbb)                                          &
            &                        * tmask_bgc_closea(ji,jj,jk_eud_cmoc) * oomask(ji,jj)
            !
@@ -265,6 +270,8 @@ CONTAINS
            ! Set the bottom boundary condition on the calcite flux to zero (no flux to sediment),
            ! and deal with the sediment flux separately from the sinking in the sections below.
            zcalflxexp(ji,jj,ikt_p1) = 0.0_wp
+           ! calculate flux across layer nearest to 1000 m (CMIP7 diagnostic)
+           zgpon(ji,jj) = zcalflxexp(ji,jj,jk1000_cmoc+1)
          ENDDO
       ENDDO
       !
@@ -322,16 +329,29 @@ CONTAINS
          ENDDO
       ENDDO
       !
+      ! factors to calculate particle fluxes at exactly 100/1000 m from the flux at the nearest w grid point
+      ! assumes e-folding length scale of 300 m for organic carbon and 2700 m for CaCO3
+      DO jj = 1, jpj
+         DO ji = 1,jpi
+            cf100oc(ji,jj)=exp(-0.0033333*(100.-gdepw(ji,jj,jk_eud_cmoc_p1,Kmm)))
+            cf100ic(ji,jj)=exp(-3.7037e-4*(100.-gdepw(ji,jj,jk_eud_cmoc_p1,Kmm)))
+            cf1000oc(ji,jj)=exp(-0.0033333*(1000.-gdepw(ji,jj,jk1000_cmoc+1,Kmm)))
+            cf1000ic(ji,jj)=exp(-3.7037e-4*(1000.-gdepw(ji,jj,jk1000_cmoc+1,Kmm)))
+         ENDDO
+      ENDDO
       !
       ! Diagnostics
       !
       zrfact2 = 1.e3 * qfact2r
-      ik1  = iksed + 1
+      ik1  = jk_eud_cmoc + 1
+      ik2  = jk1000_cmoc + 1
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
           CALL iom_put( "oomask", oomask(:,:))
-          CALL iom_put( "EPC100", sinking(:,:,ik1) * zrfact2 * tmask_bgc_closea(:,:,1) )
-          CALL iom_put( "EPCALC100",    zfpon(:,:) * zrfact2 * tmask_bgc_closea(:,:,1) ) !
+          CALL iom_put( "EPC100", sinking(:,:,ik1) * zrfact2 * cf100oc * tmask_bgc_closea(:,:,1) )
+          CALL iom_put( "EPCALC100",    zfpon(:,:) * zrfact2 * cf100ic * tmask_bgc_closea(:,:,1) ) !
+          CALL iom_put( "EPC1000", sinking(:,:,ik2) * zrfact2 * cf1000oc * tmask_bgc_closea(:,:,1) )
+          CALL iom_put( "EPCALC1000",    zgpon(:,:) * zrfact2 * cf1000ic * tmask_bgc_closea(:,:,1) ) !
           CALL iom_put( "EPCz",     sinking(:,:,:) * zrfact2 * tmask_bgc_closea(:,:,:) ) !
        ENDIF
       ENDIF
@@ -343,7 +363,7 @@ CONTAINS
       ENDIF
       !
       !
-      DEALLOCATE( zfpon, zcalbotflx, zcalflxexp, zdepw)
+      DEALLOCATE( zfpon, zgpon, zcalbotflx, zcalflxexp, zdepw, cf100oc, cf100ic, cf1000oc, cf1000ic )
       !
       IF( ln_timing )  CALL timing_stop('cmoc_sink')
       ! 
@@ -426,11 +446,14 @@ CONTAINS
       INTEGER  ::   ji, jj, jk
       REAL(wp) ::   zfact, zwsmax, zmax, zstep, zcalbotflx, zfactcal
       REAL(wp) ::   zrfact2, zwsbio3, zwsbio4
-      INTEGER  ::   ik1, ikt
+      REAL(wp), ALLOCATABLE, DIMENSION(:,:  ) ::   cf100oc, cf1000oc, cf100ic, cf1000ic
+      INTEGER  ::   ik1, ik2, ikt
       CHARACTER (len=25) :: charout
       !!---------------------------------------------------------------------
       !
       IF( ln_timing )  CALL timing_start('canoe_sink')
+      !
+      ALLOCATE( cf100oc( jpi, jpj ), cf100ic( jpi, jpj ), cf1000oc( jpi, jpj ), cf1000ic( jpi, jpj ))
       !
       !  Initialize to zero all the sinking arrays 
       !   -----------------------------------------
@@ -439,6 +462,10 @@ CONTAINS
       sinking (:,:,:) = 0.e0
       sinking2(:,:,:) = 0.e0
       sinkcal (:,:,:) = 0.e0
+      cf100oc (:,:  ) = 0._wp
+      cf100ic (:,:  ) = 0._wp
+      cf1000oc(:,:  ) = 0._wp
+      cf1000ic(:,:  ) = 0._wp
       !
       !   Compute the sedimentation term using canoesink2 for all the sinking particles
       !   -----------------------------------------------------
@@ -481,12 +508,26 @@ CONTAINS
          END DO
       END DO
       !
+      ! factors to calculate particle fluxes at exactly 100/1000 m from the flux at the nearest w grid point
+      ! assumes e-folding length scale of 300 m for organic carbon and 2700 m for CaCO3
+      ik1  = jk100_canoe + 1
+      ik2  = jk1000_canoe + 1
+      DO jj = 1, jpj
+         DO ji = 1,jpi
+            cf100oc(ji,jj)=exp(-0.0033333*(100.-gdepw(ji,jj,ik1,Kmm)))
+            cf100ic(ji,jj)=exp(-3.7037e-4*(100.-gdepw(ji,jj,ik1,Kmm)))
+            cf1000oc(ji,jj)=exp(-0.0033333*(1000.-gdepw(ji,jj,ik2,Kmm)))
+            cf1000ic(ji,jj)=exp(-3.7037e-4*(1000.-gdepw(ji,jj,ik2,Kmm)))
+         ENDDO
+      ENDDO
+      !
       zrfact2 = 1.e-3 * qfact2r
-      ik1  = iksed + 1
       IF( lk_iomput ) THEN
        IF( jnt == qnrdttrc ) THEN
-        CALL iom_put( "EPC100"  , ( sinking(:,:,ik1) + sinking2(:,:,ik1) ) * zrfact2 * tmask_bgc_closea(:,:,1) ) ! Export of carbon at 100 m
-        CALL iom_put( "EPCALC100",  sinkcal(:,:,ik1)                       * zrfact2 * tmask_bgc_closea(:,:,1) ) ! Export of calcite at 100 m
+        CALL iom_put( "EPC100"  , ( sinking(:,:,ik1) + sinking2(:,:,ik1) ) * zrfact2 * cf100oc * tmask_bgc_closea(:,:,1) ) ! Export of carbon at 100 m
+        CALL iom_put( "EPCALC100",  sinkcal(:,:,ik1)                       * zrfact2 * cf100ic * tmask_bgc_closea(:,:,1) ) ! Export of calcite at 100 m
+        CALL iom_put( "EPC1000"  , ( sinking(:,:,ik2) + sinking2(:,:,ik2) ) * zrfact2 * cf1000oc * tmask_bgc_closea(:,:,1) ) ! Export of carbon at 1000 m
+        CALL iom_put( "EPCALC1000",  sinkcal(:,:,ik2)                       * zrfact2 * cf1000ic * tmask_bgc_closea(:,:,1) ) ! Export of calcite at 1000 m
        ENDIF
       ENDIF
       !
@@ -498,6 +539,8 @@ CONTAINS
          CALL prt_ctl_info(charout, cdcomp = 'top')
          CALL prt_ctl(tab4d_1=tr(:,:,:,:, Krhs), mask1=tmask_bgc_closea, clinfo=ctrcnm)
       ENDIF
+      !
+      DEALLOCATE( cf100oc, cf100ic, cf1000oc, cf1000ic )
       !
       IF( ln_timing )  CALL timing_stop('canoe_sink')
       !

@@ -101,7 +101,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
       REAL, DIMENSION(:, :, :, :), ALLOCATABLE :: e3t
 
 !     Monthly DIC, CaCO3, TA, O2, NO3, NH4, dFe, PHY and Zoo, poc, goc
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: dic, caco3, tal, oxy
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: dic, caco3, tal, oxy, ph
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: no3, nh4, dfe
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: phy, phy2, phyn, phy2n, zoo, zoo2, poc, goc
 
@@ -112,13 +112,13 @@ SUBROUTINE calc (imt, jmt, km, lm)
       REAL, DIMENSION(:, :), ALLOCATABLE :: epc100, epcal100
 
 !     Monthly surface fluxes of DIC, O2, pH
-      REAL, DIMENSION(:, :), ALLOCATABLE :: cflux, oflux, ph
+      REAL, DIMENSION(:, :), ALLOCATABLE :: cflux, oflux
 
 ! ======================================================================
 !     Working arrays / variables  
 ! ======================================================================
       REAL :: dum, dvol, vol 
-      REAL :: dicz, caco3z, talz, oxyz, pocz, gocz, no3z, nh4z
+      REAL :: dicz, caco3z, talz, oxyz, phz, pocz, gocz, no3z, nh4z
       REAL :: dfez, phyz, phy2z, phynz, phy2nz, zooz, zoo2z 
       REAL :: ppphyz, ppphy2z, nfixz, irondepz
       REAL :: test_var
@@ -134,17 +134,17 @@ SUBROUTINE calc (imt, jmt, km, lm)
 ! ======================================================================
 ! (1) Global-mean profiles for 3D data:
 
-      REAL, DIMENSION(:, :), ALLOCATABLE :: dic_z, caco3_z, tal_z, oxy_z, poc_z
+      REAL, DIMENSION(:, :), ALLOCATABLE :: dic_z, caco3_z, tal_z, oxy_z, poc_z, ph_z
       REAL, DIMENSION(:, :), ALLOCATABLE :: goc_z, no3_z, nh4_z, dfe_z, phy_z, phy2_z, phyn_z, phy2n_z
       REAL, DIMENSION(:, :), ALLOCATABLE :: zoo_z, zoo2_z, ppphy_z, ppphy2_z, nfix_z, irondep_z
 
 ! (2) Global-mean (volume weighted) or integral
 
 !     DIC, CaCO3 TA, PH, O2
-      REAL, DIMENSION(:), ALLOCATABLE :: dicvol, caco3vol, talvol, oxyvol, pocvol, gocvol
+      REAL, DIMENSION(:), ALLOCATABLE :: dicvol, caco3vol, talvol, oxyvol, pocvol, gocvol, phvol
       REAL, DIMENSION(:), ALLOCATABLE :: no3vol, nh4vol, dfevol, phyvol, phy2vol, phynvol, phy2nvol
       REAL, DIMENSION(:), ALLOCATABLE :: zoovol, zoo2vol, ppphyvol, ppphy2vol, nfixvol, irondepvol
-      REAL, DIMENSION(:), ALLOCATABLE :: epc100glo, epcal100glo, cglo, ofluxglo, phglo 
+      REAL, DIMENSION(:), ALLOCATABLE :: epc100glo, epcal100glo, cglo, ofluxglo
 
 !----------------
 !  NetCDF-output specific
@@ -187,17 +187,18 @@ SUBROUTINE calc (imt, jmt, km, lm)
          &      dfe(imt,jmt,km), phy(imt,jmt,km), phy2(imt,jmt,km),     &
          &      phyn(imt,jmt,km), phy2n(imt,jmt,km), zoo(imt,jmt,km),   &
          &      zoo2(imt,jmt,km), ppphy(imt,jmt,km), ppphy2(imt,jmt,km),&
-         &      nfix(imt,jmt,km), irondep(imt,jmt,km), STAT=ierr(4) )
+         &      nfix(imt,jmt,km), irondep(imt,jmt,km), ph(imt,jmt,km),  &
+         &      STAT=ierr(4) )
       ALLOCATE( epc100(imt,jmt), epcal100(imt,jmt), cflux(imt,jmt),     &
-         &      oflux(imt,jmt), ph(imt,jmt),    STAT=ierr(5) ) 
+         &      oflux(imt,jmt),    STAT=ierr(5) ) 
       ALLOCATE( dic_z(km, lm), caco3_z(km, lm), tal_z(km, lm),                   &
          &      oxy_z(km, lm), poc_z(km, lm), goc_z(km, lm), no3_z(km, lm),      &
          &      nh4_z(km, lm), dfe_z(km, lm), phy_z(km, lm), phy2_z(km, lm),     &
          &      phyn_z(km, lm), phy2n_z(km, lm), zoo_z(km, lm), zoo2_z(km, lm),  &
          &      ppphy_z(km, lm), ppphy2_z(km, lm), nfix_z(km, lm),               &
-         &      irondep_z(km, lm), STAT=ierr(6) )
+         &      irondep_z(km, lm), ph_z(km, lm), STAT=ierr(6) )
       ALLOCATE( toc(lm), ton(lm), dicvol(lm), caco3vol(lm), talvol(lm),          &
-         &      phglo(lm), oxyvol(lm), pocvol(lm), gocvol(lm), no3vol(lm),       &
+         &      phvol(lm), oxyvol(lm), pocvol(lm), gocvol(lm), no3vol(lm),       &
          &      nh4vol(lm), dfevol(lm), phyvol(lm), phy2vol(lm), phynvol(lm),    &
          &      phy2nvol(lm), zoovol(lm), zoo2vol(lm), ppphyvol(lm),             &
          &      ppphy2vol(lm), nfixvol(lm), irondepvol(lm), epc100glo(lm),       &
@@ -246,7 +247,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
       dicvol(:)   = 0.0_dp
       caco3vol(:) = 0.0_dp
       talvol(:)   = 0.0_dp
-      phglo(:)    = 0.0_dp
+      phvol(:)    = 0.0_dp
       oxyvol(:)   = 0.0_dp
 ! POC, GOC
       pocvol(:)   = 0.0_dp
@@ -306,12 +307,12 @@ SUBROUTINE calc (imt, jmt, km, lm)
             CALL getvara('PPPHY2',   iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  ppphy2, 1., 0.)   
             CALL getvara('Nfix',     iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    nfix, 1., 0.)   
             CALL getvara('Irondep',  iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), irondep, 1., 0.)   
+            CALL getvara('ph',       iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),      ph, 1., 0.)   
       !     2-D: PH, EPCAL100, DIC flux, Oflux
             CALL getvara('epc100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
             CALL getvara('epcalc100',iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
-            CALL getvara('fgc02',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
+            CALL getvara('fgco2',    iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
             CALL getvara('fgo2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
-            CALL getvara('ph',       iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),       ph, 1., 0.)   
          endif    
 
          ! Unit conversions
@@ -356,7 +357,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
 
              if (exists) then
     !            PPPHY, PPPHY2      
-                 !CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ph(:, :, k),     imt, jmt, km, phz,      dvol, k)  
+                 CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ph(:, :, k),     imt, jmt, km, phz,      dvol, k)  
                  CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ppphy(:, :, k),   imt, jmt, km, ppphyz,   dvol, k) 
                  CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ppphy2(:, :, k),  imt, jmt, km, ppphy2z,  dvol, k) 
                  CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, nfix(:, :, k),    imt, jmt, km, nfixz,    dvol, k) 
@@ -389,7 +390,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
              zoo2_z(k, l)  = zoo2z
          
              if (exists) then
-                 !ph_z(k, l)    = phz  
+                 ph_z(k, l)    = phz  
                  ppphy_z(k, l) = ppphyz
                  ppphy2_z(k, l)= ppphy2z
                  nfix_z(k, l)= nfixz
@@ -401,6 +402,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
              caco3vol(l)  = caco3vol(l)  + caco3z*dvol  
              talvol(l)  = talvol(l)  + talz*dvol  
              oxyvol(l)  = oxyvol(l)  + oxyz*dvol  
+             phvol(l)  = phvol(l)  + phz*dvol  
 
     !        POC, GOC
              pocvol(l)  = pocvol(l)  + pocz*dvol  
@@ -445,6 +447,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
              caco3vol(l)  = caco3vol(l) /vol 
              talvol(l)  = talvol(l) /vol 
              oxyvol(l)  = oxyvol(l) /vol  
+             phvol(l)  = phvol(l) /vol
     !        POC, GOC  
              pocvol(l)  = pocvol(l) /vol  
              gocvol(l)  = gocvol(l) /vol  
@@ -483,7 +486,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
     !        Cflux, Oflux, Nfix, Irondep  
              CALL area_ave_flx (e1t, e2t, g_mask, cflux(:,:),   imt, jmt, cglo(l),       dum) 
              CALL area_ave_flx (e1t, e2t, g_mask, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, ph(:,:),   imt, jmt, phglo(l),   dum) 
+             !CALL area_ave_flx (e1t, e2t, g_mask, ph(:,:,1),   imt, jmt, phglo(l),   dum) 
 
     !       <PISCES OR 01/15/2014> convert into PgC/y 
              cglo(l)          = cglo(l)         * dum * 12.e-15 * 86400. * 365.
@@ -632,9 +635,9 @@ SUBROUTINE calc (imt, jmt, km, lm)
      &            , 1.e4,' ', 'F', 'Global mean pH'                              & 
      &            , 'PH', '')
 
-!              CALL defvar ('PHz', iou, 2, (/id_z, id_time/), -1.e4               &
-!     &            , 1.e4,' ', 'F', 'pH by level'                                 & 
-!     &            , 'PHz', '')
+              CALL defvar ('PHz', iou, 2, (/id_z, id_time/), -1.e4               &
+     &            , 1.e4,' ', 'F', 'pH by level'                                 & 
+     &            , 'PHz', '')
 
 !             PPPHY
               CALL defvar ('PPPHY', iou, 1, (/id_time/), -1.e4                   &
@@ -744,8 +747,8 @@ SUBROUTINE calc (imt, jmt, km, lm)
 !       Diagnostic variables
         if (exists) then 
 !           PH
-            CALL putvars ('PH', iou, ntrec2, phglo(l), 1., 0.)
-            !CALL putvara ('PHz', iou, km, (/1, ntrec2/), (/km, 1/), ph_z(:, l), 1., 0.)
+            CALL putvars ('PH', iou, ntrec2, phvol(l), 1., 0.)
+            CALL putvara ('PHz', iou, km, (/1, ntrec2/), (/km, 1/), ph_z(:, l), 1., 0.)
 
 !           PHY
             CALL putvars ('PPPHY', iou, ntrec2, ppphyvol(l), 1., 0.)

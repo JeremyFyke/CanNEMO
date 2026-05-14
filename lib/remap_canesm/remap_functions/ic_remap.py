@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, changeCoords, checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, subproc
+from remap_functions.remap_utils import addCoords, changeCoords, checkMeshFile, cleanTmp, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -38,7 +38,7 @@ def ic_remap(args: Namespace) -> None:
 
     # set output file name if not already
     if args.outfile is None:
-        outFile='data_1m_VAR.nc'
+        outFile='data_1m_VAR_nomask.nc'
     else:
         outFile=args.outfile
     vRep={'thetao':'temperature','so':'salinity'}
@@ -72,7 +72,8 @@ def ic_remap(args: Namespace) -> None:
             selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc")
             
             # fill any gaps in the sliced srcFile (two iterations)
-            fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
+            #fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
+            setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
 
             # remap to child grid
             remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.remapped.tmp.nc")
@@ -114,28 +115,33 @@ def rs_remap(args: Namespace) -> None:
     else:
         outFile=args.outfile
 
-    # find directory containing restart files
-    filePath=np.array(sorted(glob.glob(os.path.join(args.parent_path,f'mc_{args.parent_name}_{min(args.years):04}_m*_nemors.*'))))
-    if len(filePath) > 1:
-        # do not want tiled files
-        iP = np.array(['tiled' not in fP for fP in filePath])
-        filePath=filePath[iP]
-    if len(filePath) > 1:
-        # only keep the highest suffix
-        sfxs=np.array([int(fP[-3::]) for fP in filePath])
-        iP = np.array([f'nemors.{max(sfxs):03}' in fP for fP in filePath])
-        filePath=filePath[iP]
-    if len(filePath) > 1:
-        # only keep the correct month
-        iP = np.array([f'm{args.ic_ind+1:02}_nemors' in fP for fP in filePath])
-        filePath=filePath[iP]
-    if len(filePath) != 1:
+    # find directory containing parent restart files
+    # (this should be available through "imsi save-restarts"
+    if os.path.islink("./nemors") or os.path.isdir("./nemors"):
+      filePath=np.array(["./nemors"])
+    else:
+      filePath=np.array(sorted(glob.glob(f'${RUNPATH}/mc_{args.runid}_*_nemors*')))
+      if len(filePath) > 1:
+          # do not want tiled files
+          iP = np.array(['tiled' not in fP for fP in filePath])
+          filePath=filePath[iP]
+      if len(filePath) > 1:
+          # only keep the highest suffix
+          sfxs=np.array([int(fP[-3::]) for fP in filePath])
+          iP = np.array([f'nemors.{max(sfxs):03}' in fP for fP in filePath])
+          filePath=filePath[iP]
+      if len(filePath) > 1:
+          # only keep the correct month
+          iP = np.array([f'm{args.ic_ind+1:02}_nemors' in fP for fP in filePath])
+          filePath=filePath[iP]
+      if len(filePath) != 1:
         sys.exit('No restart files found!')
 
     # loop through different restart file types
     for tT in ['restart','restart_ice','restart_trc']:
         # ensure coordinates are correctly assigned to variable metadata (for remapping)
-        rsFile=glob.glob(os.path.join(filePath[0],f"{args.parent_name}*_{tT}.nc"))[0]
+        rsFile=glob.glob(os.path.join(filePath[0],f"*_{tT}.nc"))[0]
+        print(f"Remapping {rsFile}")
         changeCoords(rsFile,f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
 
         # loop through variables in file and assign coordinates as appropriate
@@ -156,16 +162,13 @@ def rs_remap(args: Namespace) -> None:
         selBox(-180,180,np.nanmax([-90,bS-args.Xdeg]),np.nanmin([90,bN+args.Xdeg]),f"{outFile.replace('TYPE',tT)}.atts.tmp.nc",f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc")
         
         # fill any gaps in the sliced srcFile (two iterations)
-        fillMiss2(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
+        #fillMiss2(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
+        setMiss2nn(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
 
         # remap to child grid
         remap("grd.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc", f"{outFile.replace('TYPE',tT)}.remapped.tmp.nc")
 
         # interpolate vertically if appropriate
-        if args.outfile is None and tT != 'restart':
-            tSuff='_in'
-        else:
-            tSuff=''
         # TODO: Interpolate vertical levels...doesn't seem to work properly?! For now, leave out since grids all eORCA
         # with same vertical resolution.
         # if tT == 'restart_ice':
@@ -177,17 +180,24 @@ def rs_remap(args: Namespace) -> None:
         #     err=subproc(f"cdo -w --no_history intlevelx$(cdo -s showlevel {outFile}.onlyz.tmp.nc | tr ' ' ',') {outFile.replace('TYPE',tT)}.remapped.tmp.nc {outFile.replace('TYPE',tT)}.tmp.zmap.nc")
 
         # add scalars back to file (they get dropped in cdo commands)
-        err=subproc(f"cp {outFile.replace('TYPE',tT)}.remapped.tmp.nc {outFile.replace('TYPE',tT)}{tSuff}.nc")
+        err=subproc(f"cp {outFile.replace('TYPE',tT)}.remapped.tmp.nc {outFile.replace('TYPE',tT)}.nc")
         for sS in scalars:
-            err=subproc(f"ncks -h -v {sS} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}{tSuff}.nc")
+            err=subproc(f"ncks -h -v {sS} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}.nc")
 
         if tT == 'restart' and int(args.flip_vel)==1:
-            fixVelocities(f"{outFile.replace('TYPE',tT)}{tSuff}.nc",f"{outFile.replace('TYPE',tT)}{tSuff}.nc.velflip.nc")
-            err=subproc(f"rm -f {outFile.replace('TYPE',tT)}{tSuff}.nc ; mv {outFile.replace('TYPE',tT)}{tSuff}.nc.velflip.nc {outFile.replace('TYPE',tT)}{tSuff}.nc")
+            fixVelocities(f"{outFile.replace('TYPE',tT)}.nc",f"{outFile.replace('TYPE',tT)}.nc.velflip.nc")
+            err=subproc(f"rm -f {outFile.replace('TYPE',tT)}.nc ; mv {outFile.replace('TYPE',tT)}.nc.velflip.nc {outFile.replace('TYPE',tT)}.nc")
 
         # remove intermediate variable files
         cleanTmp(f"{outFile.replace('TYPE',tT)}*.tmp.nc*")
     # remove remaining intermediate files
     cleanTmp("*.tmp.*nc*")
+
+    # create restart directory
+    rs_tmp=f"mc_{args.runid}_{min(args.years):04}_m{args.ic_ind+1:02}_nemors"
+    os.makedirs(rs_tmp,exist_ok=True) 
+    # move restart files to mc directory with expected file format
+    for tT in ['restart','restart_ice','restart_trc']:
+      subscript(f"mv {outFile.replace('TYPE',tT)}.nc {rs_tmp}/{args.runid}_00000000_{tT}.nc")
 
     return
