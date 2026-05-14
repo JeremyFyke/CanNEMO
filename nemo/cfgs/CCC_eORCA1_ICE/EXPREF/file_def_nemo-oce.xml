@@ -76,7 +76,8 @@
           <field field_ref="sst2_pot"         name="tossq"          level="3" /> <!-- (Omon*) -->
           <field field_ref="sss2"             name="sossq"          level="3" /> <!-- (Omon*) -->
           <!-- <field field_ref="volcello"                            level="1" /> --> <!-- (Omon*) removed for CMIP7, use masscello instead -->
-          <field field_ref="evs"              name="evs"            level="2" /> <!-- (Omon*) -->
+          <field field_ref="evs"              name="evs"            level="0" /> <!-- (Omon*) -->
+          <field field_ref="evap_ao_cea"      name="evap_ao_cea"    level="0" /> <!-- (Omon*) -->
           <field field_ref="sfdsi"            name="sfdsi"          level="2" /> <!-- (Omon*) --> 
           <!-- <field field_ref=""             name="vsf"           level="1" /> --> <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
           <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (cannot be done with XIOS when land processors are masked ) -->
@@ -212,7 +213,9 @@
       </file_group>
 
       <file_group id="1d"  output_freq="1d"  enabled=".TRUE."> <!-- real daily files -->
-        <file id="file21" name_suffix="_grid_T" description="ocean T grid variables">
+        <file id="file21" name_suffix="_grid_T" description="ocean T grid variables" sync_freq="1d">
+          <field field_ref="evs"              name="evs"            level="0" /> <!-- (Omon*) -->
+          <field field_ref="evap_ao_cea"      name="evap_ao_cea"    level="0" /> <!-- (Omon*) -->
             <field field_ref="sst_pot"       name="tos"             level="0" /> <!-- (Oday*) -->
             <field field_ref="sst2_pot"      name="tossq"           level="1" /> <!-- (Oday*) -->
             <field field_ref="sss"           name="sos"             level="0" /> <!-- (Oday*) -->
