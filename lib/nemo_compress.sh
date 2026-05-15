@@ -5,7 +5,7 @@ set -e
 # Compress stored history files
 
 # only proceed if files will actually be kept!
-if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nemo_compress==1 )) ; then
+if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress==1 )) ; then
   echo "Compressing NEMO history files."
   # keep track of files that have been saved with compression and files that will be deleted if successful
   saved_list=

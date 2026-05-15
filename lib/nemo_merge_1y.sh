@@ -46,7 +46,7 @@ set -e
  # Merge sub-yearly files and save it (delete the sub-year files)
      if [ $nmon -gt 1 -a -e "${sfx}_$fmon" ] ; then
        diag_hist="mc_${runid}_${yr}_m${fmon}_${sfx}.nc"
-       if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nemo_compress==1 )) ; then
+       if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress==1 )) ; then
          echo "Compressing history files in merge_1y"
          # if history files will be saved, compress as well as merge
          #cdo -f nc4c -z zip_2 mergetime  ${sfx}_?? ${sfx}_merged 
