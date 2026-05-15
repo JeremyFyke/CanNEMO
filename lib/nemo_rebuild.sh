@@ -104,7 +104,7 @@ for i in $(seq 0 $(($n_suffix-1))); do
         ncsave=${model1}_${freq}_${sfx}.nc
         if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress==1 )); then
           echo "Compressing history files in rebuild"
-          cdo -f nc4c -z zip_2 ${pfx}.nc $ncsave.zip2
+          ncks -L 2 ${pfx}.nc -O $ncsave.zip2
           save ${ncsave}.zip2 $ncsave
         else
           echo "NOT compressing history files in rebuild"
