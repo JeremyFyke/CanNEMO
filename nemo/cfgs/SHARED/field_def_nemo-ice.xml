@@ -233,7 +233,7 @@
       <field id="vice_iceconcvm"                                standard_name="vice ice area masked v-point"            > vice * iceconcvm </field>
       <field id="icetsni_iceconcm"                              standard_name="icetsni ice area masked"        unit="K" > (icetsni + 273.15) * iceconcm </field>
       <field id="icetbot_iceconcm"                              standard_name="icetbot ice area masked"        unit="K" > (icetbot + 273.15) * iceconcm </field>
-      <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"                  > iceage * iceconcm15 </field>
+      <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"         unit="s" > iceage * 3600 * iceconcm15 </field>
       <field id="icesalt_iceconcm"                              standard_name="icesalt ice area masked"                 > icesalt * iceconcm </field>
       <field id="icefrb_iceconcm"                               standard_name="icefrb ice area masked"                  > icefrb * iceconcm </field>
       <field id="icehpnd_iceapndm"                              standard_name="icehpnd ice area masked"       unit="m of melt water" > icehpnd * iceapndm </field>
@@ -263,7 +263,7 @@
       <field id="snwthic_cmip" long_name="Snow thickness"                                          standard_name="surface_snow_thickness"                                              unit="m"     />
       <field id="iceconc_pct"  long_name="Sea-ice area fraction in percent"                        standard_name="sea_ice_area_fraction_in_percent"                                    unit="%"      > iceconc * 100.        </field>
       <field id="sncover_cmip" long_name="Sea-ice cover by snow area fraction"                     standard_name="snow_cover"                          detect_missing_value="true"     unit="%"     />
-      <field id="iceage_cmip"  long_name="Age of sea ice"                                          standard_name="age_of_sea_ice"                                                      unit="days"  />
+      <field id="iceage_cmip"  long_name="Age of sea ice"                                          standard_name="age_of_sea_ice"                                                      unit="s"     />
       <field id="icesalt_cmip" long_name="Sea ice salinity"                                        standard_name="sea_ice_salinity"                                                    unit="g/kg"  />
       <field id="icefrb_cmip"  long_name="Sea-ice freeboard"                                       standard_name="sea_ice_freeboard"                                                   unit="m"     />
       <field id="icepnd_depth_cmip" long_name="Melt Pond Depth"                                    standard_name="sea_ice_melt_pond_thickness"                                         unit="m"     />
