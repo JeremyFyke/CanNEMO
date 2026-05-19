@@ -1172,12 +1172,12 @@ CONTAINS
          CALL lbc_lnk( 'icedyn_rhg_vp', ztaux_oi, 'U', -1._wp, ztauy_oi, 'V', -1._wp, ztaux_ai, 'U', -1._wp, ztauy_ai, 'V', -1._wp ) !, &
 !            &                          ztaux_bi, 'U', -1._wp, ztauy_bi, 'V', -1._wp )
          !
-         CALL iom_put( 'utau_oi' , ztaux_oi * zmsk00 )
-         CALL iom_put( 'vtau_oi' , ztauy_oi * zmsk00 )
-         CALL iom_put( 'utau_ai' , ztaux_ai * zmsk00 )
-         CALL iom_put( 'vtau_ai' , ztauy_ai * zmsk00 )
-!        CALL iom_put( 'utau_bi' , ztaux_bi * zmsk00 )
-!        CALL iom_put( 'vtau_bi' , ztauy_bi * zmsk00 )
+         CALL iom_put( 'utau_oi' , ztaux_oi * zmsk00 * zmsk00x )
+         CALL iom_put( 'vtau_oi' , ztauy_oi * zmsk00 * zmsk00y )
+         CALL iom_put( 'utau_ai' , ztaux_ai * zmsk00 * zmsk00x )
+         CALL iom_put( 'vtau_ai' , ztauy_ai * zmsk00 * zmsk00y )
+!        CALL iom_put( 'utau_bi' , ztaux_bi * zmsk00 * zmsk00x )
+!        CALL iom_put( 'vtau_bi' , ztauy_bi * zmsk00 * zmsk00y )
 
          DEALLOCATE( ztaux_oi , ztauy_oi )
 
@@ -1251,6 +1251,18 @@ CONTAINS
       ENDIF
 
       ! --- SIMIP, terms of tendency for momentum equation  --- !
+      IF(  iom_use('iceconcu') .OR. iom_use('iceconcv')  ) THEN
+         !rjs: developped for EVP but not tested with VP
+         CALL iom_put( 'iceconcu' , zaU * zmsk00 * zmsk00x )   ! Sea ice concentration at u-point masked where iceconc < 1e-6 and zmassU < 0
+         CALL iom_put( 'iceconcv' , zaV * zmsk00 * zmsk00y )   ! Sea ice concentration at v-point masked where iceconc < 1e-6 and zmassV < 0
+      ENDIF
+
+      IF(  iom_use('icemasku') .OR. iom_use('icemaskv')  ) THEN
+         !rjs: developped for EVP but not tested with VP
+         CALL iom_put( 'icemasku' , MAX( 0._wp , SIGN( 1._wp , zaU * zmsk00 * zmsk00x - epsi03  ) ))   ! icemask u-point
+         CALL iom_put( 'icemaskv' , MAX( 0._wp , SIGN( 1._wp , zaV * zmsk00 * zmsk00y - epsi03  ) ))   ! icemask v-point
+      ENDIF
+
       IF(  iom_use('dssh_dx') .OR. iom_use('dssh_dy') .OR. &
          & iom_use('corstrx') .OR. iom_use('corstry') ) THEN
 
@@ -1268,10 +1280,10 @@ CONTAINS
          CALL lbc_lnk( 'icedyn_rhg_vp', zspgU, 'U', -1._wp, zspgV, 'V', -1._wp, &
             &                           zCorU, 'U', -1._wp, zCorV, 'V', -1._wp )
          !
-         CALL iom_put( 'dssh_dx' , zspgU * zmsk00 )   ! Sea-surface tilt term in force balance (x)
-         CALL iom_put( 'dssh_dy' , zspgV * zmsk00 )   ! Sea-surface tilt term in force balance (y)
-         CALL iom_put( 'corstrx' , zCorU * zmsk00 )   ! Coriolis force term in force balance (x)
-         CALL iom_put( 'corstry' , zCorV * zmsk00 )   ! Coriolis force term in force balance (y)
+         CALL iom_put( 'dssh_dx' , zspgU * zmsk00 * zmsk00x )   ! Sea-surface tilt term in force balance (x)
+         CALL iom_put( 'dssh_dy' , zspgV * zmsk00 * zmsk00y )   ! Sea-surface tilt term in force balance (y)
+         CALL iom_put( 'corstrx' , zCorU * zmsk00 * zmsk00x )   ! Coriolis force term in force balance (x)
+         CALL iom_put( 'corstry' , zCorV * zmsk00 * zmsk00y )   ! Coriolis force term in force balance (y)
 
       ENDIF
       
@@ -1298,8 +1310,8 @@ CONTAINS
             
          CALL lbc_lnk( 'icedyn_rhg_vp', zfU, 'U', -1._wp, zfV, 'V', -1._wp )
          
-         CALL iom_put( 'intstrx' , zfU   * zmsk00 )   ! Internal force term in force balance (x)
-         CALL iom_put( 'intstry' , zfV   * zmsk00 )   ! Internal force term in force balance (y)
+         CALL iom_put( 'intstrx' , zfU   * zmsk00 * zmsk00x )   ! Internal force term in force balance (x)
+         CALL iom_put( 'intstry' , zfV   * zmsk00 * zmsk00y )   ! Internal force term in force balance (y)
          
       ENDIF
 

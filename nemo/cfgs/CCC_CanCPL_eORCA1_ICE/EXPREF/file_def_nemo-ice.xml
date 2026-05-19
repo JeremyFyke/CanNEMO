@@ -11,17 +11,17 @@
     
  <file_definition type="one_file" name="@expname@_@freq@_@startdate@_@enddate@" min_digits="4">
    
-   <file_group id="1m" output_freq="1mo"  enabled=".TRUE.">  <!-- real monthly files -->   	
+   <file_group id="1m" output_freq="1mo"  enabled=".TRUE.">  <!-- real monthly files -->    
      <file id="file51" name_suffix="_icemod" description="ice variables">
        <field field_ref="icepres"         name="sitimefrac"     level="0"  /> <!-- (SImon*) -->
        <field field_ref="iceconc_pct"     name="siconc"         level="0"  /> <!-- (SImon*) -->
-       <field field_ref="snwthic_cmip"    name="sisnthick"      level="0"  /> <!-- (SImon*) -->
-       <field field_ref="icethic_cmip"    name="sithick"        level="0"  /> <!-- (SImon*) -->
+       <field field_ref="snwthic_cmip"    name="sisnthick"      level="0"     freq_op="1mo" detect_missing_value="true" > @snwthic_iceconcm / @iceconcm </field> <!-- (SImon*) -->
+       <field field_ref="icethic_cmip"    name="sithick"        level="0"     freq_op="1mo" detect_missing_value="true" > @icethic_iceconcm / @iceconcm </field> <!-- (SImon*) -->
        <field field_ref="icetemp"         name="iicetemp"       level="0"  /> <!-- only rtd -->
-       <field field_ref="uice_cmip"       name="siu"            level="0"  /> <!-- (SImon*) -->
-       <field field_ref="vice_cmip"       name="siv"            level="0"  /> <!-- (SImon*) -->
-       <field field_ref="utau_ai_cmip"    name="sistrxdtop"     level="0"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="vtau_ai_cmip"    name="sistrydtop"     level="0"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="uice_cmip"       name="siu"            level="0"     freq_op="1mo" detect_missing_value="true" > @uice_iceconcum / @iceconcum </field> <!-- (SImon*) -->
+       <field field_ref="vice_cmip"       name="siv"            level="0"     freq_op="1mo" detect_missing_value="true" > @vice_iceconcvm / @iceconcvm </field> <!-- (SImon*) -->
+       <field field_ref="utau_ai_cmip"    name="sistrxdtop"     level="0"     freq_op="1mo" detect_missing_value="true" > @utau_ai_icemask / @iceconcu </field> <!-- (SImon*) --> <!-- Needed for the RTD -->
+       <field field_ref="vtau_ai_cmip"    name="sistrydtop"     level="0"     freq_op="1mo" detect_missing_value="true" > @vtau_ai_icemask / @iceconcv </field> <!-- (SImon*) --> <!-- Needed for the RTD -->
        <field field_ref="qtr_ice_bot"     name="qtr_ice_bot"    level="0"  /> <!-- only rtd -->
        <field field_ref="qt_ice_oce"      name="qt_ice_oce"     level="0"  /> <!-- only rtd -->
        <field field_ref="hfxsensib"       name="hfxsensib"      level="0" /> <!-- (Omon*) -->
@@ -29,89 +29,95 @@
        <field field_ref="O_QsrIce"        name="O_QsrIce"       level="0"  /> <!-- only rtd -->
        <field field_ref="qns_ice"         name="qns_ice"        level="0" /> <!-- only rtd -->
        <field field_ref="qsr_ice"         name="qsr_ice"        level="0" /> <!-- only rtd -->
-       <field field_ref="hfxerr"         name="hfxerr"        level="0" /> <!-- only rtd -->
+       <field field_ref="hfxerr"          name="hfxerr"         level="0" /> <!-- only rtd -->
        <field field_ref="hflx_snow_ai_cea" name="hflx_snow_ai_cea"  level="0" /> <!-- (Omon*) level = 2 in CMIP6 -->
        <!-- ==============
-            SIMIP monthly fields (that are not in level =0) -->
+                        SIMIP monthly fields (that are not in level =0) -->
        <!-- Sea-ice state variables -->
-       <field field_ref="icemass_cmip"     name="simass"        level="1"  /> <!-- (SImon*) -->
+       <field field_ref="icemass_cmip"     name="simass"        level="0"  /> <!-- (SImon*) -->
        <field field_ref="icevolu"          name="sivol"         level="1"  /> <!-- (SImon*) -->
        <field field_ref="snwmass_cmip"     name="sisnmass"      level="1"  /> <!-- (SImon*) -->
-       <field field_ref="sncover_cmip"     name="sisnconc"      level="1"  /> <!-- (SImon*) <!--Was not in NEMO4, codded  -->
-	  
+       <field field_ref="sncover_cmip"     name="sisnconc"      level="1"  /> <!-- (SImon*) --> <!-- Was not in NEMO4, codded  -->
+      
        <!-- additional state variables-->
-       <field field_ref="icettop_cmip"     name="sitemptop"     level="1"  /> <!-- (SImon*) -->
-       <field field_ref="icetsni_cmip"     name="sitempsnic"    level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="icetbot_cmip"     name="sitempbot"     level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="iceage_cmip"      name="siage"         level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="icesalm"          name="sisaltmass"    level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="icesalt_cmip"     name="sisali"        level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="icefrb_cmip"      name="sifb"          level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="icehc_cmip"       name="sihc"          level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="snwhc_cmip"       name="sisnhc"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icettop_cmip"     name="sitemptop"     level="1"     freq_op="1mo" detect_missing_value="true" > @icettop_iceconcm / @iceconcm </field> <!-- (SImon*) -->
+       <field field_ref="icetsni_cmip"     name="sitempsnic"    level="2"     freq_op="1mo" detect_missing_value="true" > @icetsni_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icetbot_cmip"     name="sitempbot"     level="2"     freq_op="1mo" detect_missing_value="true" > @icetbot_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="iceage_cmip"      name="siage"         level="2"     freq_op="1mo" detect_missing_value="true" > @iceage_iceconcm15 / @iceconcm15 </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icesalm"          name="sisaltmass"    level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icesalt_cmip"     name="sisali"        level="2"     freq_op="1mo" detect_missing_value="true" > @icesalt_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icefrb_cmip"      name="sifb"          level="2"     freq_op="1mo" detect_missing_value="true" > @icefrb_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icehc_cmip"       name="sihc"          level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="snwhc_cmip"       name="sisnhc"        level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
 
-       <!-- meltpond --> <!-- (preliminary implementation in 4.0, not in CanESM, to be check, NL) 
-       <field field_ref="iceapnd_pct"      name="simpconc"       level="3"  />
-       <field field_ref="icehpnd"          name="simpmass"       level="3"  />
-       <field field_ref="icevpnd"          name="simprefrozen"   level="3"  />
-       -->
-        <!-- Ridging --> <!-- (implementation in 4.0, not iom_put, in CanESM, to be check, NL) 
+       <!-- melt pond -->
+       <field field_ref="simpconc"         name="simpconc"      level="1"  />
+       <field field_ref="simpeffconc"      name="simpeffconc"   level="2"  />
+       <field field_ref="icepnd_depth_cmip"     name="simpthick"     level="2"     freq_op="1mo" detect_missing_value="true" > @icehpnd_iceapndm / @iceapndm </field> <!-- (SImon*) -->
+       <field field_ref="icelid_thick_cmip"     name="simprefrozen"  level="2"     freq_op="1mo" detect_missing_value="true" > @icehlid_iceapndm / @iceapndm * $rhow / $rhoic </field> <!-- (SImon*) --> <!-- rjs000: the ice lid "depth" is expressed in melt water volume -->
+       <!-- Ridging --> <!-- available in NEMO 5.0 -->
+       <!--
        <field field_ref="sirdgconc"        name="sirdgconc"      level="3"  />
-       <field field_ref="sirdgthick"       name="sirdgthick"     level="3"  />
+       <field field_ref="sirdgthick"     name="sirdgthick"   level="3"     freq_op="1mo" detect_missing_value="true" > @sirdgthick_iceconcm / @iceconcm </field> 
        -->
-        <!-- freshwater fluxes -->
-       <field field_ref="vfxice_cmip"      name="siflfwbot"     level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="vfxsum_cmip"      name="siflfwdrain"   level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+        <!-- freshwater and salt fluxes -->
+       <field field_ref="vfxice_cmip"      name="siflfwbot"     level="2"     freq_op="1mo" detect_missing_value="true" > @vfxice_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="vfxsum_cmip"      name="siflfwdrain"   level="2"     freq_op="1mo" detect_missing_value="true" > @vfxsum_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="sfxice_cmip"      name="siflsaltbot"   level="2"     freq_op="1mo" detect_missing_value="true" > @sfxice_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
         <!-- area balance -->
-       <field field_ref="afxthd"           name="sidconcth"     level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="afxdyn"           name="sidconcdyn"    level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="afxthd"           name="sidconcth"     level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="afxdyn"           name="sidconcdyn"    level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
         <!-- mass balance -->
-       <field field_ref="dmithd"           name="sidmassth"         level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmidyn"           name="sidmassdyn"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmiopw"           name="sidmassgrowthwat"  level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmibog"           name="sidmassgrowthbot"  level="2"  /> <!-- (SImon*) -->
-       <field field_ref="dmisni"           name="sidmasssi"         level="2"  /> <!-- (SImon*) -->
-       <field field_ref="dmisub"           name="sidmassevapsubl"   level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmisum"           name="sidmassmelttop"    level="2"  /> <!-- (SImon*) -->
-       <field field_ref="dmibom"           name="sidmassmeltbot"    level="2"  /> <!-- (SImon*) -->
-       <!-- <field field_ref="dmilam"           name="sidmassmeltlat"    level="2"  /> <!-- (SImon) <!-- Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmssub"           name="sndmasssubl"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmsdyn"           name="sndmassdyn"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dmsssi"           name="sndmasssi"         level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmithd"           name="sidmassth"         level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmidyn"           name="sidmassdyn"        level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmiopw"           name="sidmassgrowthwat"  level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmibog"           name="sidmassgrowthbot"  level="1"  /> <!-- (SImon*) -->
+       <field field_ref="dmisni"           name="sidmassgrowthsi"   level="1"  /> <!-- (SImon*) -->
+       <field field_ref="dmisub"           name="sidmassevapsubl"   level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmisum"           name="sidmassmelttop"    level="1"  /> <!-- (SImon*) -->
+       <field field_ref="dmibom"           name="sidmassmeltbot"    level="1"  /> <!-- (SImon*) -->
+       <field field_ref="dmilam"           name="sidmassmeltlat"    level="1"  /> <!-- (SImon) --> <!-- Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsspr"           name="sisndmasssnf"      level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsmel"           name="sisndmassmelt"     level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmssub"           name="sisndmasssubl"       level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsdyn"           name="sisndmassdyn"        level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dmsssi"           name="sisndmasssi"         level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
         <!-- heat balance -->
-       <field field_ref="hfxsensib_cmip"        name="siflsensupbot"     level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="hfxcndtop_cmip"        name="siflcondtop"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="hfxcndbot_cmip"        name="siflcondbot"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="hfxsensib_cmip"   name="siflsensbot"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxsensib_icemask / @iceconcbm * (-1.0) </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="hfxcndtop_cmip"   name="siflcondtop"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxcndtop_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="hfxcndbot_cmip"   name="siflcondbot"       level="2"     freq_op="1mo" detect_missing_value="true" > @hfxcndbot_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- In SIMIP, but not in field_def, NL : sndmasswindrif,siflswdtop,siflswutop,siflswdbot,sifllwdtop,sifllwutop,siflsenstop,sifllatstop,sipr,sfdsi,siflsaltbot -->
         <!-- sea-ice dynamics -->
-       <field field_ref="icevel_cmip"      name="sispeed"           level="1"  /> <!-- (SImon*) -->
-       <field field_ref="utau_oi"          name="sistrxubot"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="vtau_oi"          name="sistryubot"        level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="icestr"           name="sicompstren"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dssh_dx"          name="siforcetiltx"      level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="dssh_dy"          name="siforcetilty"      level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="corstrx"          name="siforcecoriolx"    level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="corstry"          name="siforcecorioly"    level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="intstrx"          name="siforceintstrx"    level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="intstry"          name="siforceintstry"    level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="normstr"          name="sistresave"       operation="instant"  level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="sheastr"          name="sistremax"        operation="instant"  level="3"  /> <!-- (SImon*) <!-- Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="icediv"           name="sidivvel"         operation="instant"  level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="iceshe"           name="sishevel"         operation="instant"  level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icevel_cmip"      name="sispeed"           level="1"     freq_op="1mo" detect_missing_value="true" > @icevel_iceconcm / @iceconcm </field> <!-- (SImon*) -->
+       <field field_ref="utau_oi"          name="sistrxubot"        level="1"     freq_op="1mo" detect_missing_value="true" > @utau_oi_icemask / @iceconcu </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="vtau_oi"          name="sistryubot"        level="1"     freq_op="1mo" detect_missing_value="true" > @vtau_oi_icemask / @iceconcv </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icestr"           name="sicompstren"       level="2"     freq_op="1mo" detect_missing_value="true" > @icestr_iceconcm / @iceconcm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dssh_dx"          name="siforcetiltx"      level="2"     freq_op="1mo" detect_missing_value="true" > @dssh_dx_icemask / @iceconcu </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="dssh_dy"          name="siforcetilty"      level="2"     freq_op="1mo" detect_missing_value="true" > @dssh_dy_icemask / @iceconcv </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="corstrx"          name="siforcecoriolx"    level="2"     freq_op="1mo" detect_missing_value="true" > @corstrx_icemask / @iceconcu </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="corstry"          name="siforcecorioly"    level="2"     freq_op="1mo" detect_missing_value="true" > @corstry_icemask / @iceconcv </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="intstrx"          name="siforceintstrx"    level="2"     freq_op="1mo" detect_missing_value="true" > @intstrx_icemask / @iceconcu </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="intstry"          name="siforceintstry"    level="2"     freq_op="1mo" detect_missing_value="true" > @intstry_icemask / @iceconcv </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="normstr"          name="sistressave"      operation="instant"  level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="sheastr"          name="sistressmax"      operation="instant"  level="1"  /> <!-- (SImon*) --> <!-- Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="icediv"           name="sidivvel"         operation="instant"  level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="iceshe"           name="sishearvel"       operation="instant"  level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- In SIMIP, but not in field_def, NL : sidragbot,sidragtop -->
 
        <!-- category-dependent fields -->
-       <field field_ref="iceconc_cat_pct_cmip" name="siitdconc"     level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="sncover_cat_cmip"     name="siitdsnconc"   level="3" />  <!-- (SImon*) <!-- In SIMIP, coded in SI3, NL -->
-       <field field_ref="icethic_cat_cmip"     name="siitdthick"    level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="snwthic_cat_cmip"     name="siitdsnthick"  level="3"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="iceconc_cat_pct_cmip" name="siitdconc"     level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="sncover_cat_cmip"     name="siitdsnconc"   level="1"  /> <!-- (SImon*) --> <!-- In SIMIP, coded in SI3, NL -->
+       <field field_ref="icethic_cat_cmip"     name="siitdthick"    level="1"  freq_op="1mo" detect_missing_value="true" > @icethic_iceconc_catm / @iceconc_catm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="snwthic_cat_cmip"     name="siitdsnthick"  level="1"  freq_op="1mo" detect_missing_value="true" > @snwthic_sncover_catm / @sncover_catm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- Integrated quantities -->
-       <field field_ref="NH_iceextt"           name="siextentn"    level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="SH_iceextt"           name="siextents"    level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="NH_icevolu"           name="sivoln"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="SH_icevolu"           name="sivols"       level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="NH_icearea"           name="siarean"      level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="SH_icearea"           name="siareas"      level="2"  /> <!-- (SImon*) <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="NH_iceextt"           name="siextentn"    level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="SH_iceextt"           name="siextents"    level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="NH_icevolu"           name="sivoln"       level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="SH_icevolu"           name="sivols"       level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="NH_icearea"           name="siarean"      level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="SH_icearea"           name="siareas"      level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="NH_sisnmas"           name="sisnmassn"    level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="SH_sisnmas"           name="sisnmasss"    level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <!-- ============== -->
      </file>
      
@@ -129,15 +135,47 @@
    <file_group id="6h"  output_freq="6h"  enabled=".TRUE."/> <!-- 6h files -->        
    <file_group id="1d"  output_freq="1d"  enabled=".TRUE."> <!-- 1d files -->        
      <file id="file53" name_suffix="_icemod" description="ice variables" >
-          <field field_ref="icepres"          name="sitimefrac"  level="1" /> <!-- (SIday*) -->
-          <field field_ref="iceconc_pct"      name="siconc"      level="1" /> <!-- (SIday*) -->
-          <field field_ref="icethic_cmip"     name="sithick"     level="1" />  <!-- (SIday*) -->
-          <field field_ref="snwthic_cmip"     name="sisnthick"   level="1" /> <!-- (SIday*) -->
-          <field field_ref="icettop_cmip"     name="sitemptop"   level="1" /> <!-- (SIday*) -->
-          <field field_ref="uice_cmip"        name="siu"         level="1" /> <!-- (SIday*) <!-- move from 1d_grid_U_ar6 to here-->
-          <field field_ref="vice_cmip"        name="siv"         level="1" /> <!-- (SIday*) <!-- move from 1d_grid_V_ar6 to here-->
-          <field field_ref="icevel_cmip"      name="sispeed"     level="1" /> <!-- (SIday*) -->
-     </file>
+          <field field_ref="icepres"      name="sitimefrac"  level="1" /> <!-- (SIday*) -->
+          <field field_ref="iceconc_pct"  name="siconc"      level="0" /> <!-- (SIday*) -->
+          <field field_ref="icethic_cmip" name="sithick"     level="1" freq_op="1d" detect_missing_value="true" > @icethic_iceconcm / @iceconcm </field>  <!-- (SIday*) -->
+          <field field_ref="snwthic_cmip" name="sisnthick"   level="1" freq_op="1d" detect_missing_value="true" > @snwthic_iceconcm / @iceconcm </field> <!-- (SIday*) -->
+          <field field_ref="iceage_cmip"  name="siage"       level="1" freq_op="1d" detect_missing_value="true" > @iceage_iceconcm15 / @iceconcm15 </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="uice_cmip"    name="siu"         level="1" freq_op="1d" detect_missing_value="true" > @uice_iceconcum / @iceconcum </field> <!-- (SIday*) -->
+          <field field_ref="vice_cmip"    name="siv"         level="1" freq_op="1d" detect_missing_value="true" > @vice_iceconcvm / @iceconcvm </field> <!-- (SIday*) -->
+          <field field_ref="icevel_cmip"  name="sispeed"     level="1" freq_op="1d" detect_missing_value="true" > @icevel_iceconcm / @iceconcm </field> <!-- (SIday*) -->
+          <field field_ref="icesalt_cmip" name="sisali"      level="2" freq_op="1d" detect_missing_value="true" > @icesalt_iceconcm / @iceconcm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="icesalm"      name="sisaltmass"  level="2"  /> <!-- (SIday*) --> 
+          <field field_ref="icefrb_cmip"  name="sifb"        level="2" freq_op="1d" detect_missing_value="true" > @icefrb_iceconcm / @iceconcm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="icehc_cmip"   name="sihc"        level="1"  /> <!-- (SIday*) -->
+          <field field_ref="snwhc_cmip"   name="sisnhc"      level="1"  /> <!-- (SIday*) --> 
+          <field field_ref="icettop_cmip" name="sitemptop"   level="1" freq_op="1d" detect_missing_value="true" > @icettop_iceconcm / @iceconcm </field> <!-- (SIday*) -->
+          <field field_ref="icetsni_cmip" name="sitempsnic"  level="2" freq_op="1d" detect_missing_value="true" > @icetsni_iceconcm / @iceconcm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="icetbot_cmip" name="sitempbot"   level="2" freq_op="1d" detect_missing_value="true" > @icetbot_iceconcm / @iceconcm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <!-- melt pond -->
+          <field field_ref="simpconc"         name="simpconc"      level="2"  />
+          <field field_ref="simpeffconc"      name="simpeffconc"   level="2"  />
+          <field field_ref="icepnd_depth_cmip" name="simpthick"    level="2"     freq_op="1d" detect_missing_value="true" > @icehpnd_iceapndm / @iceapndm </field> <!-- (SImon*) -->
+          <field field_ref="icelid_thick_cmip" name="simprefrozen" level="2"     freq_op="1d" detect_missing_value="true" > @icehlid_iceapndm / @iceapndm * $rhow / $rhoic </field> <!-- (SImon*) --> <!-- rjs000: the ice lid "depth" is expressed in melt water volume -->
+          <!-- heat balance -->
+          <field field_ref="hfxsensib_cmip"   name="siflsensbot"       level="1"  freq_op="1d" detect_missing_value="true" > @hfxsensib_icemask / @iceconcbm * (-1.0) </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="hfxcndtop_cmip"   name="siflcondtop"       level="1"  freq_op="1d" detect_missing_value="true" > @hfxcndtop_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="hfxcndbot_cmip"   name="siflcondbot"       level="1"  freq_op="1d" detect_missing_value="true" > @hfxcndbot_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <!-- category-dependent fields -->
+          <field field_ref="iceconc_cat_pct_cmip" name="siitdconc"     level="2"  /> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="sncover_cat_cmip"     name="siitdsnconc"   level="2"  /> <!-- (SIday*) --> <!-- In SIMIP, coded in SI3, NL -->
+          <field field_ref="icethic_cat_cmip"     name="siitdthick"    level="2"  freq_op="1d" detect_missing_value="true" > @icethic_iceconc_catm / @iceconc_catm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="snwthic_cat_cmip"     name="siitdsnthick"  level="2"  freq_op="1d" detect_missing_value="true" > @snwthic_sncover_catm / @sncover_catm </field> <!-- (SIday*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <!-- Integrated quantities -->
+          <field field_ref="NH_iceextt"   name="siextentn"   level="2"  /> <!-- (SIday*) -->
+          <field field_ref="SH_iceextt"   name="siextents"   level="2"  /> <!-- (SIday*) -->
+          <field field_ref="NH_icevolu"   name="sivoln"      level="2"  /> <!-- (SIday*) -->
+          <field field_ref="SH_icevolu"   name="sivols"      level="2"  /> <!-- (SIday*) -->
+          <field field_ref="NH_icearea"   name="siarean"     level="2"  /> <!-- (SIday*) -->
+          <field field_ref="SH_icearea"   name="siareas"     level="2"  /> <!-- (SIday*) -->
+          <field field_ref="NH_sisnmas"   name="sisnmassn"   level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <field field_ref="SH_sisnmas"   name="sisnmasss"   level="2"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+          <!-- ============== -->
+      </file>
    </file_group>
 
    <file_group id="2m"  output_freq="2mo" enabled=".TRUE."/> <!-- real 2m files -->
@@ -151,3 +189,4 @@
    
  </file_definition>
  
+

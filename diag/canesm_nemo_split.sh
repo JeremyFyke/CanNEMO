@@ -30,6 +30,10 @@ set -e
   orca_grid_info=mc_${runid}_${fyear}_m${mask_mon}_mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info || bail "Failed to access $orca_grid_info"
 
+# Access the domain file for renaming as a "time-series" for cmorization
+  orca_domain_info=mc_${runid}_${fyear}_m${mask_mon}_domain_cfg.nc
+  [ -s orca_domain ] || access orca_domain $orca_domain_info || bail "Failed to access $orca_domain_info"
+
 ##################################################
 # Split historical files to time series and save #
 ##################################################
@@ -65,7 +69,7 @@ set -e
   # Save time series (now, at the end when all the time series are produced).
   tslist=`ls -1 xxx-*`
   for ts in $tslist ; do
-     tssfx=`echo $ts |cut -f 2 -d '-' |sed 's/_ar6//'`
+     tssfx=`echo $ts |cut -f 2 -d '-'`
      save $ts sc_${runid}_${fyear}${fmon}_${year}${lmon}_${tssfx}
      release $ts
   done
@@ -73,4 +77,5 @@ set -e
 
   # Save orca grid mask with consistent name as TS files
   save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_mesh_mask.nc
+  save orca_domain sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_domain_cfg.nc
 

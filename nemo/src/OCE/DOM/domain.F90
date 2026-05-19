@@ -49,6 +49,7 @@ MODULE domain
    USE domwri         ! domain: write the meshmask file
    USE wet_dry , ONLY : ll_wd     ! wet & drying flag
    USE closea  , ONLY : dom_clo   ! closed seas routine
+   USE trc_closea_canbgc
    USE c1d
    !
    USE in_out_manager ! I/O manager
@@ -232,7 +233,8 @@ CONTAINS
       ENDIF
 #endif
 
-      !
+      ! closea mask for BGCM (used in CMOC and CanOE)
+      IF ( lk_top ) CALL trc_closea_init(read_var_flag=.true.)
 
 #if defined key_agrif
       IF( .NOT. Agrif_Root() ) CALL Agrif_Init_Domain( Kbb, Kmm, Kaa )
