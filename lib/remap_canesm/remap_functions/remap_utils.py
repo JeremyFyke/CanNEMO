@@ -218,24 +218,27 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
     with xr.open_dataset(meshFile) as ds0:   
         # find the coordinate variables
         foundLon=False ; foundLat=False
-        for vlon in ['longitude','nav_lon','Longitude','Lon','x']:
-            try:
-                vlon2=ds0[vlon].values
-                if np.logical_and(np.nanmin(vlon2) >= -180,np.nanmax(vlon2)<=360):
-                    lon=vlon
-                    foundLon=True
-                    break
-            except:
-                pass
-        for vlat in ['latitude','nav_lat','Latitude','Lat','y']:
-            try:
-                vlat2=ds0[vlat].values
-                if np.logical_and(np.nanmin(vlat2) >= -90,np.nanmax(vlat2)<=90):
-                  lat=vlat
-                  foundLat=True
-                  break
-            except:
-                pass
+        for vlon in ['longitude','nav_lon','Longitude','Lon','x','gphit']:
+            if vlon in ds0.keys():
+                try:
+                    vlon2=ds0[vlon].values
+                    if np.logical_and(np.nanmin(vlon2) >= -180,np.nanmax(vlon2)<=360):
+                        lon=vlon
+                        foundLon=True
+                        break
+                except:
+                    pass
+        if foundLon:
+            for vlat in ['latitude','nav_lat','Latitude','Lat','y','glamt']:
+                if vlat in ds0.keys():
+                    try:
+                        vlat2=ds0[vlat].values
+                        if np.logical_and(np.nanmin(vlat2) >= -90,np.nanmax(vlat2)<=90):
+                          lat=vlat
+                          foundLat=True
+                          break
+                    except:
+                        pass
         # Doesn't work with all files, so instead search explicitly...
         #for vV in ds0.keys():
         #    if not foundLon and (vV=='x' or ('lon' in vV.lower() and 'bound' not in vV.lower() and 'bnd' not in vV.lower())):
@@ -249,6 +252,8 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
         # Exit with error if not found
         if not foundLon or not foundLat:
             sys.exit(f"Could not find coordinates in {ds0.keys()}")
+        else:
+            print(f"Found:\n  lon <- {lon}\n  lat <- {lat}")
 
         # get size of coordinate variables
         try:
@@ -327,15 +332,15 @@ def getZ(meshFile: str, outFile: str) -> None:
         Writes outFile with only vertical coordinate variables
     """
     if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
-        # look for a 3D variable that could include depth
-        dVrs=['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']
+        # look for a 3D variable that is related to depth
+        dVrs=['nav_lev','depth','e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']
         with xr.open_dataset(meshFile) as mF:
             for dV in dVrs:
               if dV in mF.keys():
                 err=subproc(f"ncks -h -v {dV} {meshFile} -O {outFile}.onlyz.tmp.nc")
                 break
               elif dV==dVrs[-1]:
-                sys.exit('Error: cannot find depth coordinate.')
+                raise RuntimeError(f"Cannot find depth coordinate in {mF.keys()}.")
     return
 
 def intZ(inFile: str, outFile: str, zFile: str) -> None:
@@ -349,14 +354,32 @@ def intZ(inFile: str, outFile: str, zFile: str) -> None:
     Output:
         Writes outFile interpolated to zFile coordinates
     """
+
+    # check if depths are given already; if so, simply proceed with those
+    # otherwise get the z-value associated with the file variable
+    with xr.open_dataset(zFile) as zF:
+      if 'nav_lev' in zF.keys():
+        dpth_txt=''
+        dpth_txt+=f"{zF['nav_lev'].values[0]}"
+        for iD in range(1,len(zF['nav_lev'])):
+          dpth_txt+=f",{zF['nav_lev'].values[iD]}"
+        depths=True
+      else:
+        depths=False
     
     # have to use nested CDO command, so write to shell script
-    cmd=f"cdo -w --no_history intlevelx$(cdo -s showlevel {zFile} | tr ' ' ',') {inFile} {outFile}"
+    if depths:
+      cmd=f"cdo -w --no_history intlevelx,{dpth_txt} {inFile} {outFile}.int.tmp.nc"
+    else:
+      cmd=f"cdo -w --no_history intlevelx$(cdo -s showlevel {zFile} | tr ' ' ',') {inFile} {outFile}.int.tmp.nc"
     with open("intz.tmp.sh","w") as shFile:
-        shFile.write(f"#!/bin/bash\n\nsource ~/.profile\n\n{cmd}")
+      shFile.write(f"#!/bin/bash\n\nsource ~/.profile\n\n{cmd}")
     err=subproc("chmod +x intz.tmp.sh")
     err=subproc("./intz.tmp.sh")          # run temporary shell script
     err=subproc("rm -f intz.tmp.sh")    # remove temporary shell script
+
+    # fill any missing values vertically
+    subproc(f"cdo -w --no_history vertfillmiss {outFile}.int.tmp.nc {outFile}")
     
     return
 
@@ -533,6 +556,28 @@ def fillMiss2(inFile: str, outFile: str) -> None:
 
     return
 
+def smoothField(inFile: str, outFile: str, radius: Optional[float] = 1.05) -> None:
+    """
+    Use cdo smooth to smooth a field. This will also
+    help to fill any neighbouring gaps.
+    (https://code.mpimet.mpg.de/boards/53/topics/4511)
+    Smooths over max 1.5 degrees or 3 cells (whichever
+    is smaller)
+
+    Inputs:
+        inFile - path to input file
+        outFile - path for writing new filled file
+        radius - in degrees; default 1.05
+    Output:
+        writes filled file to outFile
+
+    """
+
+    #err=subproc(f"cdo -w --no_history smooth,radius={radius}deg {inFile} {outFile}")
+    err=subproc(f"cdo -w smooth,radius={radius}deg {inFile} {outFile}")
+
+    return
+
 def setMiss2nn(inFile: str, outFile: str) -> None:
     """
     Use cdo setmisstonn to fill any gaps in file.
@@ -580,7 +625,7 @@ def cleanTmp(pattern: str) -> None:
 
     return
 
-def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace) -> str:
+def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional[float] = 90.0, bS: Optional[float] = -90.0) -> str:
     """
     Naive conversion from history files to a "CMOR-like" file (i.e., changes variable names, coordinates, etc.)
 
@@ -617,13 +662,10 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace) -> str:
         cmfile=f"{fOut.replace('VAR',var4cmor)}.{var4cmor}.2cmor.tmp.nc"
         
         # slice file to get desired variable
-        if 'glorys' in args.parent_name.lower() and args.type==1:
-            # restrict latitude further as files are BIG??
-            if args.type==1:
-              err=subproc(f"cdo -w --no_history sellonlatbox,-180,180,30,45 {hisFile} {cmfile}")
-              err=subproc(f"ncks -v {var4cmor} {cmfile} -O {cmfile}")
+        if bN < 90 or bS > -90:
+          selBox(-180, 180, bS, bN, hisFile, cmfile)
         else:
-            err=subproc(f"ncks -v {var4cmor} {hisFile} -O {cmfile}")
+          err=subproc(f"\\cp {hisFile} {cmfile}")
         # rename coordinates (if applicable)
         err=subproc(f"ncrename -h -d .x,i -d .y,j -d .longitude,i -d .latitude,j -v .nav_lon,longitude -v .nav_lat,latitude {cmfile} -O {cmfile}")
         # rename vertical coordinate (if applicable)
@@ -681,6 +723,7 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace) -> str:
                      'latitude':{'dims':('j','i'),'data':LT,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}}})
             lnlt.to_netcdf(f'{cmfile}.lonlat.tmp.nc')
             err=subproc(f"cdo merge {cmfile}.nolonlat.tmp.nc {cmfile}.lonlat.tmp.nc {cmfile}.gridded.tmp.nc")
+            err=subproc(f"ncrename -v .longitude,lon1 -v .latitude,lat1 -v .longitude_2,longitude -v .latitude_2,latitude {cmfile}.gridded.tmp.nc -O {cmfile}.gridded.tmp.nc")
             err=subscript(f"ncatted -h -a coordinates,{var4cmor},o,c,'latitude longitude' {cmfile}.gridded.tmp.nc -O {cmfile}.gridded.tmp.nc")
             cmfile=[f'{cmfile}.gridded.tmp.nc']
         else:
