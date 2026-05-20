@@ -5,7 +5,7 @@ set -e
 # Compress stored history files
 
 # only proceed if files will actually be kept!
-if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress==1 )) ; then
+if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress>0 )) ; then
   echo "Compressing NEMO history files."
   # keep track of files that have been saved with compression and files that will be deleted if successful
   saved_list=
@@ -21,7 +21,7 @@ if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress==1 )) ; t
     access $fname.lnk.nc $fname.nc na
     if [[ -e $fname.lnk.nc ]] ; then
       # compress history file
-      ncks -L 2 ${fname}.lnk.nc -O ${fname}.zip.nc || compress_failed=1
+      ncks -L ${with_nc_compress} ${fname}.lnk.nc -O ${fname}.zip.nc || compress_failed=1
       if (( compress_failed==1 )) ; then
         echo "Compression failed for $fname"
         break

@@ -38,9 +38,9 @@ set -e
 ##################################################
 # Split historical files to time series and save #
 ##################################################
-  if (( with_del_tse==0 || with_dump_tser==1 )) && (( with_nc_compress==1 )) ; then
+  if (( with_del_tse==0 || with_dump_tser==1 )) && (( with_nc_compress>0 )) ; then
     echo "Compressing sc_* files."
-    dflt="-L 2"
+    dflt="-L ${with_nc_compress}"
   else
     echo "NOT compressing sc_* files."
     dflt=""
