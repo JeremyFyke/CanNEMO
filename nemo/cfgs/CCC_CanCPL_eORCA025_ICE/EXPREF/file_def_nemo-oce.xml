@@ -186,7 +186,7 @@
           <field field_ref="sst_pot"          name="tos"            level="1" /> <!-- (3hr*) -->
           <field field_ref="runoffs"          name="friver"         level="1" /> <!-- (3hr*) -->
           <field field_ref="qt_oce_ai"        name="hfds"           level="1" /> <!-- (3hr*) -->
-          <field field_ref="empmr"            name="wfo"            level="1" /> <!-- (3hr*) -->
+          <field field_ref="wfo"              name="wfo"            level="1" /> <!-- (3hr*) -->
           <field field_ref="qsr"              name="rsntds"         level="1" /> <!-- (3hr*) -->
           <field field_ref="sfdsi"            name="sfdsi"          level="1" /> <!-- (3hr*) -->
         </file>
