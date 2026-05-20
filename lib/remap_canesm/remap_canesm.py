@@ -32,6 +32,7 @@ import json
 import os
 import sys
 import time
+import numpy as np # for array
 
 # import specific remapping functions
 from remap_functions.bdy_remap import bdy_remap, bdy_slc
@@ -42,7 +43,7 @@ from remap_functions.rvr_remap import rvr_remap
 
 # argument parser to get type of remapping to perform and JSON file
 # Parser allows to be calculated at runtime, or offline
-parser=argparse.ArgumentParser(description='Remap canesm outputs. Reguires the type of remapping be specified. Other options can either be read from a JSON file or command line. Command line overwrites options read from JSON file.')
+parser=argparse.ArgumentParser(description='Remap canesm outputs. Requires the type of remapping be specified. Other options can either be read from a JSON file or command line. Command line overwrites options read from JSON file.')
 
 # Main arguments for parser
 parser.add_argument("-t","--type",help="Type of files to produce. Either:\n  -1 - nemo configuration info\n  0 - Initial conditions (default)\n  1 - Boundary conditions\n  11 - simply slice boundaries, do not remap \n 2 - Atmospheric forcing (does not remap; only gets correct file time)\n  22 - Remap atmospheric forcing\n  3 - Rivers (currently simple scaling)\n  4 - Surface salinity",type=int)
@@ -74,10 +75,13 @@ parser.add_argument('-M','--mor',help='CMOR frequency/directory (e.g., 3hr or Am
 parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
 parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
 parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
+parser.add_argument('-O','--remap_method',help='cdo remap method name, eg remapdis, remapnn, remapbil')
+parser.add_argument('-T','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n varin: input variable name\n varout: output variable name \n c: constant multiplier for unit conversion \n \
+        attdict: dictionary mapping attribute names to values to be applied to the variable in the output netcdf file',type=json.loads) 
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())
-
+print(prs)
 # read JSON file
 if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfile(prs['json']):
     print(f"\nReading options from json file: {prs['json']}")
@@ -97,6 +101,17 @@ if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfil
 else:
     # no JSON file, so just assign values from argument parser
     args=prs
+print(args)
+## make sure trdict, umult, and remap_method are included even if None
+#for jJ in ['trdict','umult']:
+#    if (not jJ in args.keys()) or (type(args[jJ])!=dict):
+#        args[jJ]=None
+if (not 'remap_method' in args.keys()) or (args['remap_method'] is None) or (args['remap_method'].lower()=='none'):
+    args['remap_method']='remapbil'
+if (not 'variables' in args.keys()) or (args['variables'] is None) or (args['variables'].lower()=='none'):
+    args['variables']=None
+    args['umult']=None
+    args['varattrs']=None
 
 # write JSON file with all options if desired
 if (args['jout'] is not None) and (args['jout'].lower() != "none"):
@@ -104,13 +119,31 @@ if (args['jout'] is not None) and (args['jout'].lower() != "none"):
         args.pop('jout')
         args.pop('json')
         json.dump(args,jOut)
-
+arr=np.array(args.pop('variables'))
+s=np.shape(arr)
+if len(s)==1: # not None and has only input variable names; assume input and output names are the same
+    args['trdict']={el:el for el in arr}
+    umult=None
+    args['varattrs']={el:{} for el in arr}
+elif len(s)>1: # output names specified
+    args['trdict']={a:b for (a,b) in zip(arr[:,0],arr[:,1])}
+    if s[1]>2: # multipliers specified
+        args['umult']={a:b for (a,b) in zip(arr[:,0],arr[:,2])}
+        if s[1]>3: # variable attributes specified
+            args['varattrs']={a:dict(b) for (a,b) in zip(arr[:,0],arr[:,3])}
+            #args['varattrs']={a:b for (a,b) in zip(arr[:,0],arr[:,3])}
+        else: 
+            args['varattrs']={a:{} for a in arr[:,0]}
+    else:
+        args['umult']={a:1 for a in arr[:,0]}
+        args['varattrs']={a:{} for a in arr[:,0]}
+else:
+    args['trdict']=None
 # convert args back to namespace object
 args=argparse.Namespace(**args)
-
+print(args)
 # keep track of how long it takes to remap
 start=time.time()
-
 # get necessary info about run
 print('\n')
 if args.type==-1:
@@ -118,16 +151,33 @@ if args.type==-1:
 elif args.type==0:
     if args.hot_start==0:
         # restart from rest using history/CMORized files
+        if args.trdict is None:
+            args.trdict={'thetao':'temperature','so':'salinity'} # previously hardcoded vRep
+        if args.umult is None:
+            args.umult={}
         ic_remap(args)
     else:
         # hot start
         rs_remap(args)
     print(f'Done making IC files!\n{time.time()-start} s elapsed.')
 elif args.type==1:
+    # vars2interp=['thetao','so','uo','vo','zos']
+    # set default values for dictionaries trdict and uconv that may not be provided
+    if args.trdict is None:
+        args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
+    if args.umult is None:
+        args.umult={}
+    if args.varattrs is None:
+        args.varattrs={el:{} for el in args.trdict.keys()}
     fcount=bdy_remap(args)
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:
+    if args.trdict is None:
+        args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+    if args.umult is None:
+        args.umult={}
     fcount,fexpect=frc_slice(args)
+    #fcount,fexpect=frc_remap(args)
     print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
 elif args.type==3:
     print('Remapping/scaling rivers.')
@@ -141,7 +191,8 @@ elif args.type==11:
     bdy_slc(args)
     print(f'Done extracting file as boundary input!')
 elif args.type==22:
+    print('22')
     fcount,fexpect=frc_remap(args)
-    print(f'Done remapping forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
+    print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
 else:
     sys.exit(f'ERROR: type must be -1, 0, 1 [/10], 2 [/22], 3, or 4...not {args.type}')

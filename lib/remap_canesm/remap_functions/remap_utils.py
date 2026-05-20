@@ -201,7 +201,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
             print(f"  The closest year appears to be {fyears[np.argmin(np.abs(np.array(fyears[:,0])-year))]}")
             print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}\n")
         else:
-            print(f'No files available.\n\{pathPattern}\n')
+            print(f'No files available.\n{pathPattern}\n')
         return None,None,False
 
 def checkMeshFile(meshFile: str) -> Tuple[float, float]:
@@ -218,27 +218,24 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
     with xr.open_dataset(meshFile) as ds0:   
         # find the coordinate variables
         foundLon=False ; foundLat=False
-        for vlon in ['longitude','nav_lon','Longitude','Lon','x','gphit']:
-            if vlon in ds0.keys():
-                try:
-                    vlon2=ds0[vlon].values
-                    if np.logical_and(np.nanmin(vlon2) >= -180,np.nanmax(vlon2)<=360):
-                        lon=vlon
-                        foundLon=True
-                        break
-                except:
-                    pass
-        if foundLon:
-            for vlat in ['latitude','nav_lat','Latitude','Lat','y','glamt']:
-                if vlat in ds0.keys():
-                    try:
-                        vlat2=ds0[vlat].values
-                        if np.logical_and(np.nanmin(vlat2) >= -90,np.nanmax(vlat2)<=90):
-                          lat=vlat
-                          foundLat=True
-                          break
-                    except:
-                        pass
+        for vlon in ['longitude','nav_lon','Longitude','Lon','x']:
+            try:
+                vlon2=ds0[vlon].values
+                if np.logical_and(np.nanmin(vlon2) >= -180,np.nanmax(vlon2)<=360):
+                    lon=vlon
+                    foundLon=True
+                    break
+            except:
+                pass
+        for vlat in ['latitude','nav_lat','Latitude','Lat','y']:
+            try:
+                vlat2=ds0[vlat].values
+                if np.logical_and(np.nanmin(vlat2) >= -90,np.nanmax(vlat2)<=90):
+                  lat=vlat
+                  foundLat=True
+                  break
+            except:
+                pass
         # Doesn't work with all files, so instead search explicitly...
         #for vV in ds0.keys():
         #    if not foundLon and (vV=='x' or ('lon' in vV.lower() and 'bound' not in vV.lower() and 'bnd' not in vV.lower())):
@@ -252,8 +249,6 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
         # Exit with error if not found
         if not foundLon or not foundLat:
             sys.exit(f"Could not find coordinates in {ds0.keys()}")
-        else:
-            print(f"Found:\n  lon <- {lon}\n  lat <- {lat}")
 
         # get size of coordinate variables
         try:
@@ -333,7 +328,7 @@ def getZ(meshFile: str, outFile: str) -> None:
     """
     if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
         # look for a 3D variable that is related to depth
-        dVrs=['nav_lev','depth','e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']
+        dVrs=['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature'] #'nav_lev','depth',
         with xr.open_dataset(meshFile) as mF:
             for dV in dVrs:
               if dV in mF.keys():
@@ -593,26 +588,38 @@ def setMiss2nn(inFile: str, outFile: str) -> None:
 
     return
 
-def remap(grdFile: str, inFile: str, outFile: str, remapBil: Optional[bool] = False) -> None:
+def remap(grdFile: str, inFile: str, outFile: str, method: Optional[str] = 'remapdis') -> None:
     """
-    Use cdo remapdis or remapbil to remap from input file to a new grid.
+    Use cdo with optionally specified method (defaults to remapdis) to remap from input file to a new grid.
 
     Inputs:
         grdFile - path grid file to which you want to remap
         inFile - path to original file on original grid
         outFile - path for writing new file remapped to grdFile
-        remapBil - if True, use remapbil; otherwise remapdis (default)
+        method - remapdis (default), remapbil, remapnn or other cdo method with identical syntax
     Output:
         Writes remapped field to outFile.
     """
 
-    if remapBil:
-        err=subproc(f"cdo -w --no_history remapbil,{grdFile} {inFile} {outFile}")
-    else:
-        err=subproc(f"cdo -w --no_history remapdis,{grdFile} {inFile} {outFile}")
+    err=subproc(f"cdo -w --no_history {method},{grdFile} {inFile} {outFile}")
 
     return
 
+def mulC(C: float, inFile: str, outFile: str) -> None:
+    """
+    Use cdo mulc to multiply by constant
+
+    Inputs:
+        C - constant multiplier
+        inFile - path to original file on original grid
+        outFile - path for writing new file remapped to grdFile
+    Output:
+        Writes field to outFile.
+    """
+
+    err=subproc(f"cdo -mulc,{C} {inFile} {outFile}")
+
+    return
 def cleanTmp(pattern: str) -> None:
     """
     Clean all files matching the desired pattern.
@@ -730,6 +737,23 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
             cmfile=[f'{cmfile}.ij.tmp.nc']
 
     return cmfile
+
+def oras5files(vV: str, year: int, args: Namespace) -> list:
+    fls=sorted(glob.glob(os.path.join(args.parent_path,f"{args.trdict[vV]}_ORAS5_1m_{int(year):04}??_grid_*_02.nc")))
+    flstr=' '.join(fls)
+    subproc(f"ncrcat -h -O {flstr} oras5_{vV}_y{int(year):04}.tmp.nc")
+    subproc(f"ncrename -v {args.trdict[vV]},{vV} oras5_{vV}_y{int(year):04}.tmp.nc")
+    # convert salinity from EOS-80 to TEOS-10 compatible
+    if vV=='so':
+        subproc(shlex.split(f"cdo expr,'{vV}={vV}*35.16504/35.0' oras5_{vV}_y{int(year):04}.tmp.nc oras5_{vV}_y{int(year):04}.c.tmp.nc"))
+        subproc(f"mv oras5_{vV}_y{int(year):04}.c.tmp.nc oras5_{vV}_y{int(year):04}.tmp.nc")
+        print('Salinity converted *35.16504/35.')
+    subproc(f"ncrename -d x,i -v nav_lon,longitude oras5_{vV}_y{int(year):04}.tmp.nc")
+    subproc(f"ncrename -d y,j -v nav_lat,latitude oras5_{vV}_y{int(year):04}.tmp.nc")
+    subproc(shlex.split(f"ncatted -a coordinates,{vV},m,c,'latitude longitude' oras5_{vV}_y{int(year):04}.tmp.nc"))
+    subproc(f"ncrename -d time_counter,time -v time_counter,time oras5_{vV}_y{int(year):04}.tmp.nc")
+    #subproc(f"ncrename -d x,i -d y,j oras5_{vV}_y{int(year):04}.nc")
+    return [f"oras5_{vV}_y{int(year):04}.tmp.nc",]
 
 def fixVelocities(vFile: str, outVFile: str) -> str:
     """

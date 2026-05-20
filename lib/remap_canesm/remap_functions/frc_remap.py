@@ -123,7 +123,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
         outFile=args.outfile
 
     years=parseArgYears(args)
-
+    print('AAAAAAAAAAAAAAAA')
     # variables to remap
     if args.parent_name=='omip':
       fVars=['u_10','v_10','ncar_rad','t_10','q_10','ncar_precip','slp']
@@ -137,10 +137,13 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
     # loop through desired years
     fcount=0
     for year in years:
+      print('BBBBBBB')
       # loop through each variable 
       for vV in fVars:
+          print(vV, 'frc_remap')
           if args.parent_name=='omip':
             omip=True
+            print('CCCCCCCCCCC')
             if '025' in args.parent_experiment: 
                 file=f"{vV}_omip025_y{year:04}.nc"
                 acFile=f"urdy_eorca025_corev2_{vV}_nomask_y{year:04}.nc"
@@ -151,11 +154,12 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             file=[file]
             startYear=year
           else:
+            print('DDDDDDD')
             omip=False
             varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'{args.mor}/{vV}/gn/v20190429/')
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}_{args.mor}_*.nc')
-
+            print(fPattern)
             # identify file based on desired year
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
@@ -169,6 +173,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
 
           if file is None:
               print(f'No {vV} files found for {year} ({yr}).')
+              raise Exception()
           else:
               # get desired time from file
               # extract desired year from file
@@ -193,7 +198,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               fillMiss2(f"{outFile}_y{year:04}_{vV}.sliced.tmp.nc", f"{outFile}_y{year:04}_{vV}.filled.tmp.nc")
   
               # remap to child grid
-              remap("grd.tmp.nc", f"{outFile}_y{year:04}_{vV}.filled.tmp.nc", f"{outFile.replace('VAR',{vRep[vV]}).replace('yYYYY',f'y{year:04}')}.nc")
+              remap("grd.tmp.nc", f"{outFile}_y{year:04}_{vV}.filled.tmp.nc", f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
               # remove temporary files
               cleanTmp(f"{outFile}_y{year:04}_{vV}.*nc")
               fcount+=1

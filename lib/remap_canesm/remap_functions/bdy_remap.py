@@ -17,9 +17,10 @@ from scipy.interpolate import LinearNDInterpolator
 import sys
 import time
 import xarray as xr
+import shlex
 
 # utilities for remapping
-from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
+from remap_functions.remap_utils import checkMeshFile, cleanTmp, fillMiss2, getZ, his2cmor, oras5files, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, mulC
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -90,7 +91,10 @@ def bdy_remap(args: Namespace) -> int:
                 bE=None ; bW=None
 
     # loop through each variable and interpolate to the regional boundaries
-    vars2interp=['thetao','so','uo','vo','zos']
+    vars2interp=args.trdict.keys()
+    um2={el:args.umult.get(el,1) for el in vars2interp}
+    #    if args.parent_name=='ORAS5':
+    #        args.trdict={'thetao':'votemper','so':'vosaline','zos':'sossheig','uo':'vozocrtx','vo':'vomecrty'}
     for iV,vV in enumerate(vars2interp):
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
@@ -154,17 +158,29 @@ def bdy_remap(args: Namespace) -> int:
 
                 # subsample file to only include desired years
                 selYear(mnY,mxY,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced2.tmp.nc")
+
+                # multiply by constant if required
+                if um2[vV]==1:
+                    err=subproc(f"mv {outFile}.{vV}.sliced2.tmp.nc {outFile}.{vV}.sliced2b.tmp.nc")
+                else:
+                    mulC(um2[vV], f"{outFile}.{vV}.sliced2.tmp.nc", f"{outFile}.{vV}.sliced2b.tmp.nc")
                 # smooth inputs
                 if args.parent_name.lower()=='glorys':
                   # Glorys is 1/12-deg resolutionl don't want to smooth too much
-                  smoothField(f"{outFile}.{vV}.sliced2.tmp.nc", f"{outFile}.{vV}.smoothed.tmp.nc",radius=0.1)
+                  smoothField(f"{outFile}.{vV}.sliced2b.tmp.nc", f"{outFile}.{vV}.smoothed.tmp.nc",radius=0.1)
                 else:
                   # smooth default 1 degree for other inputs [to be revisited??]
-                  smoothField(f"{outFile}.{vV}.sliced2.tmp.nc", f"{outFile}.{vV}.smoothed.tmp.nc")
+                  smoothField(f"{outFile}.{vV}.sliced2b.tmp.nc", f"{outFile}.{vV}.smoothed.tmp.nc")
+
+                for attr in args.varattrs[vV].keys():
+                    print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
+                    print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.smoothed.tmp.nc {outFile}.{vV}.smoothed.tmp2.nc")
+                    err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.smoothed.tmp.nc {outFile}.{vV}.smoothed.tmp2.nc")
+                    err=subproc(f"mv {outFile}.{vV}.smoothed.tmp2.nc {outFile}.{vV}.smoothed.tmp.nc")
                 
                 # fill any gaps in the sliced srcFile (two iterations)
                 setMiss2nn(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
-                #setMiss2nn(f"{outFile}.{vV}.sliced2.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
+                #fillMiss2(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
 
                 # interpolate vertically (if not SSH)
                 if vV == 'zos':
@@ -176,7 +192,7 @@ def bdy_remap(args: Namespace) -> int:
 
                 # remap to meshfiles to boundaries
                 for bdy in blist:
-                    remap(f"bdy.{bdy}.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc")
+                    remap(f"bdy.{bdy}.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",args.remap_method)
 
                 # remove intermediate variable files
                 cleanTmp(f"{outFile}.{vV}*.tmp.nc*")
@@ -214,8 +230,9 @@ def bdy_remap(args: Namespace) -> int:
             
         # rename variables, dimensions, etc. for NEMO
         dimNames={'time':'t','lev':'z','i':'x','j':'y'}
-        varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
-                'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+        # varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
+        #         'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+        varNames={**args.trdict,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y'}
         fcount=0
         for fF in sorted(glob.glob(f"{outFileBdy.replace('YYYY','*')}")):
             # rename depth variable (shouldn't matter since all the same depth...)
@@ -228,14 +245,15 @@ def bdy_remap(args: Namespace) -> int:
             for iD,dD in enumerate(dimNames.keys()):
                 err=subproc(f"ncrename -h -d .{dD},{dimNames[dD]} {fF} -O {fF}")
             for iV,vV in enumerate(varNames.keys()):
-                err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
+                if not vV==varNames[vV]:
+                    err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
             
             # count files
             fcount+=1
 
     # remove sliced meshfiles and intermediate files
     err=subproc(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
-    err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
+    #err=subscript(f"rm -f {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.*.tmp.nc")
     cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc")
     for bdy in blist:
         err=subproc(f"rm -f bdy.{bdy}.nc")
@@ -291,7 +309,8 @@ def bdy_slc(args: Namespace) -> int:
         jMin=np.nanmax([np.nanmin(bdyFile.nbjt.values-1),0])
         jMax=np.nanmax(bdyFile.nbjt.values)+1
     # loop through each variable and extract at the regional boundaries
-    vars2interp=['thetao','so','uo','vo','zos']
+    vars2interp=args.trdict.keys()
+    um2={el:args.umult.get(el,1) for el in vars2interp}
     for iV,vV in enumerate(vars2interp):
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
@@ -351,8 +370,13 @@ def bdy_slc(args: Namespace) -> int:
                 # subsample file to only include desired years
                 selYear(mnY,mxY,f"{outFile}.{vV}.sliced.tmp.nc", f"{outFile}.{vV}.sliced2.tmp.nc")
                 
+                # multiply by constant if required
+                if um2[vV]==1:
+                    err=subproc(f"mv {outFile}.{vV}.sliced2.tmp.nc {outFile}.{vV}.sliced2b.tmp.nc")
+                else:
+                    mulC(um2[vV], f"{outFile}.{vV}.sliced2.tmp.nc", f"{outFile}.{vV}.sliced2b.tmp.nc")
                 # fill any gaps in the sliced srcFile (two iterations)
-                fillMiss2(f"{outFile}.{vV}.sliced2.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
+                fillMiss2(f"{outFile}.{vV}.sliced2b.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
 
                 # interpolate vertically (if not SSH)
                 if vV == 'zos':
@@ -364,7 +388,7 @@ def bdy_slc(args: Namespace) -> int:
 
                 # remap to boundary file
                 for bdy in blist:
-                    remap(f"bdy.{bdy}.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc")
+                    remap(f"bdy.{bdy}.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",args.remap_method)
 
                 # remove intermediate variable files
                 cleanTmp(f"{outFile}.{vV}*.tmp.nc*")
@@ -402,8 +426,9 @@ def bdy_slc(args: Namespace) -> int:
             
         # rename variables, dimensions, etc. for NEMO
         dimNames={'time':'t','lev':'z','i':'x','j':'y'}
-        varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
-                'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+        # varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
+        #         'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+        varNames={**args.trdict,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y'}
         fcount=0
         for fF in sorted(glob.glob(f"{outFileBdy.replace('YYYY','*')}")):
             # rename depth variable (shouldn't matter since all the same depth...)
