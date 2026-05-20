@@ -456,6 +456,7 @@ that are available in the tidal-forcing implementation (see
       <field id="saltflx"      long_name="Downward salt flux"                                                                                                        unit="g/m2/s"    />
       <field id="sfdsi"        long_name="Downward salt flux"                  standard_name="downward_sea_ice_basal_salt_flux"             field_ref="saltflx"      unit="kg/m2/s"    > 1e-3 * this </field>
       <field id="fmmflx"       long_name="Water flux due to freezing/melting"                                                                                        unit="kg/m2/s"   />
+      <field id="fsitherm"     long_name="Water Flux into Sea Water Due to Sea Ice Thermodynamics"  standard_name="water_flux_into_sea_water_due_to_sea_ice_thermodynamics"  field_ref="fmmflx"  unit="kg/m2/s" > -1 * this </field>
       <field id="snowpre"      long_name="Snow precipitation"                   standard_name="snowfall_flux"                                                        unit="kg/m2/s"   />
       <field id="runoffs"      long_name="River Runoffs"                        standard_name="water_flux_into_sea_water_from_rivers"                                unit="kg/m2/s"   />
       <field id="precip"       long_name="Total precipitation"                  standard_name="precipitation_flux"                                                   unit="kg/m2/s"   />
