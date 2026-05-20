@@ -21,7 +21,6 @@ MODULE nemo_diag_glovars
                                                                      ! and current time steps
       REAL, DIMENSION(:,:), ALLOCATABLE       :: mfo       ! mass transport through transects
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: msftbarot ! quasi-barotropic streamfuction
-      REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: opottemptend, osalttend ! T & S tendencies
       ! ice transport 
       !REAL, DIMENSION(:,:,:), ALLOCATABLE     :: xmtrpice,xmtrpsnw,xatrp ! i-direction inputs (not deeded in our sections)
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: ymtrpice,ymtrpsnw,yatrp ! j-direction inputs
