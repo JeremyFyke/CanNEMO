@@ -2,6 +2,8 @@
 # nemo diagnostics & time mean (1d -> 1m)
 # D. Yang, Nov 2018, A. Shao, S.Kharin
 #
+# 2024-04 G Stanley: Delete tstend.nc code for T & S tendencies (opottemptend / ocontemptend & osalttend)
+#
 # This script is sourced in CanESM/CCCma_tools/cccjob_dir/
 # lib/jobdefs/canesm_nemo_diag_jobdef
 #########################################################
@@ -142,21 +144,6 @@ if [[ $output_level -ge 3 ]]; then
      release grid_v
      release rsp
      release rsc
-     # Append tstend.nc to 1y_grid_t_${fmon} if existing
-     if [ -s tstend.nc ]; then
-       access 1y_grid_t.nc mc_${runid}_${year}_m${fmon}_1y_grid_t.nc na
-       if [ -s 1y_grid_t.nc ]; then
-         chmod u+w $(readlink -f 1y_grid_t.nc)
-         ncks -A $(readlink -f 1y_grid_t.nc)  tstend.nc     # this order makes tstend.nc get the time from 1y_grid_t.nc
-         cp tstend.nc $(readlink -f 1y_grid_t.nc)
-         chmod u-w $(readlink -f 1y_grid_t.nc)
-         release 1y_grid_t.nc
-       else # 1y_grid_t does not exist if jobs shorter than 12mo
-         save tstend.nc mc_${runid}_${year}_m${fmon}_1y_grid_t.nc 
-       fi
-     else
-       bail "tstend.nc does not exist"
-     fi
    fi
 fi
 release orca_mesh_mask 
