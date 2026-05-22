@@ -865,14 +865,14 @@
           <field ref="EPCALC100" level="0" />
           <field ref="BUPOC"     level="4" />
           <field ref="BUCALC"    level="4" />
-          <field ref="Dpco2"     level="3" />
+          <field ref="Dpco2"     level="1" />
           <field ref="Dpo2"      level="3" />
           <field ref="spco2"     level="1" />
           <field ref="spco2a"    level="1" />
           <field ref="spco2n"    level="1" />
-          <field ref="LNnut"     level="3" />
-          <field ref="LNFe"      level="3" />
-          <field ref="LNlight"   level="3" />
+          <field ref="LNnut"     level="2" />
+          <field ref="LNFe"      level="2" />
+          <field ref="LNlight"   level="2" />
           <field ref="PAR"       level="0" />
           <field ref="Mumax"     level="4" />
           <field ref="oomask"    level="4" />
