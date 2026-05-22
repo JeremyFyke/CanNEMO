@@ -29,6 +29,7 @@ set -e
   mask_mon=$(echo $nemo_rtd_mons | awk '{printf "%02d", $1}')  # get last element of nemo_rtd_mons, printed as 2 digit number
   orca_grid_info=mc_${runid}_${fyear}_m${mask_mon}_mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info || bail "Failed to access $orca_grid_info"
+  [ -s basin_cmip6.nc ] || access basin_cmip6.nc $nemo_basin_cmip6 nocp=no || bail "Failed to access $nemo_basin_cmip6.nc"
 
 # Access the domain file for renaming as a "time-series" for cmorization
   orca_domain_info=mc_${runid}_${fyear}_m${mask_mon}_domain_cfg.nc
@@ -79,3 +80,5 @@ set -e
   save orca_mesh_mask sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_mesh_mask.nc
   save orca_domain sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_domain_cfg.nc
 
+  # Save cmip6 style basin file with somewhat consistent name as TS files
+  save basin_cmip6.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_custom_basin.nc

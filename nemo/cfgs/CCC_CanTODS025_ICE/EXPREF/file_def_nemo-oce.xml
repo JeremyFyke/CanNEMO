@@ -18,7 +18,7 @@
           <field field_ref="temptot"          name="bigthetaoga"   level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="saltot"           name="soga"          level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="sshtot"           name="zosga"         level="0" /> <!-- (Omon*) not in CMIP7, but in RTD -->
-          <field field_ref="sshthster"        name="zostoga"       level="4" /> <!-- (Omon*) reference state needs to be updated -->
+          <field field_ref="sshthster"        name="zostoga"       level="9" /> <!-- (Omon*) reference state needs to be updated -->
           <field field_ref="ssttot"           name="tosga"         level="1" /> <!-- (Omon*) -->
           <field field_ref="ssstot"           name="sosga"         level="1" /> <!-- (Omon*) -->
           <field field_ref="masstot"          name="masso"         level="1" /> <!-- (Omon*) -->
@@ -94,7 +94,7 @@
           <!-- <field field_ref="uoce_eiv"    name="uoce_eiv" level="0" /> --> <!-- N/A with ln_ldfeiv = .false. -->
           <field field_ref="utau"        name="tauuo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3u"         name="thkcelluo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
-          <field field_ref="aeiu_2d"     name="aeiu2d"   level="0" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="aeiu_2d"     name="aeiu2d"   level="4" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="xatrp"            name="xatrp"         level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
           <field field_ref="xmtrpice"         name="xmtrpice"      level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
@@ -117,7 +117,7 @@
           <!-- <field field_ref="voce_eiv"    name="voce_eiv" level="0" /> --> <!-- N/A with ln_ldfeiv = .false. -->
           <field field_ref="vtau"        name="tauvo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3v"         name="thkcellvo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
-          <field field_ref="aeiv_2d"     name="aeiv2d"   level="0" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="aeiv_2d"     name="aeiv2d"   level="4" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="yatrp"        name="yatrp"        level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
           <field field_ref="ymtrpice"     name="ymtrpice"     level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
@@ -143,27 +143,29 @@
           <field field_ref="emix_iwm"    name="emix_iwm"  level="9" />
           <field field_ref="av_ratio"    name="av_ratio"  level="9" /> <!-- (Omon*) we have Oyr.difvho and Oyr.difvso -->
           <field field_ref="bflx_iwm"    name="bflx_iwm"  level="9" />
-          <field field_ref="pcmap_iwm"   name="pcmap_iwm" level="9" />	      
+          <field field_ref="pcmap_iwm"   name="pcmap_iwm" level="9" />
           <field field_ref="bn2"         name="obvfsq"    level="1" /> <!-- (Omon*) -->
           <field field_ref="avt"         name="difvho"    level="3" /> <!-- (Omon*) but meanm2y converts to (Oyr*) -->
           <field field_ref="avs"         name="difvso"    level="3" /> <!-- (Omon*) but meanm2y converts to (Oyr*) -->
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
-          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtove is j-ward not northward -->
-          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sopstove is j-ward not northward -->
-          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtgyre is j-ward not northward -->
-          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sopstgyre is j-ward not northward -->
+          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
           <field field_ref="sophtbtr"    name="htbtr"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
           <field field_ref="sopstbtr"    name="sltbtr"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
           <field field_ref="sophtadv"    name="htadv"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sophtadv is j-ward heat transport by RESIDUAL (resolved + eiv + mle) advection, using model's ACTUAL advection scheme -->
           <field field_ref="sopstadv"    name="sltadv"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sopstadv is j-ward salt transport by RESIDUAL (resolved + eiv + mle) advection, using model's ACTUAL advection scheme -->
-          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtldf is j-ward not northward -->
-          <field field_ref="sopstldf"    name="sltldf"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sopstldf is j-ward not northward -->
-          <field field_ref="sophtvtr"    name="hfbasin"       grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophtvtr is j-ward not northward, and is just centred 2nd order advection by RESOLVED flow -->
-          <field field_ref="sopstvtr"    name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sopstvtr is j-ward not northward, and is just centred 2nd order advection by RESOLVED flow  -->
-          <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but NEMO's sophteiv is j-ward not northward -->
-          <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sopsteiv is j-ward not northward -->
+          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sopstldf"    name="sltldf"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. Note j-ward not northward -->
+          <field field_ref="sophtvtr"    name="sophtvtr"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: This is just centred 2nd order advection by RESOLVED flow. And note j-ward not northward -->
+          <field field_ref="sopstvtr"    name="sopstvtr"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: This is just centred 2nd order advection by RESOLVED flow. And note j-ward not northward -->
+          <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: level=1 in CMIP7, but not clear from code that this is correct. It comes through ldftra.F90 rather than advection schemes. And note j-ward not northward -->
+          <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. Note j-ward not northward -->
+          <field field_ref="sophtadvldf" name="hfbasin"       grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) sophtadv + sophtldf -->
+          <field field_ref="sopstadvldf" name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) sopstadv + sopstldf -->
           <field field_ref="zomsf"       name="msftyz"        grid_ref="grid_ptr_W_3D"  level="1"  /> <!-- (Omon*) -->
           <field field_ref="zotem"       name="znltem"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
           <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
@@ -201,11 +203,11 @@
             <field field_ref="sss"           name="sos"             level="0" /> <!-- (Oday*) -->
             <field field_ref="sss2"          name="sossq"           level="9" /> <!-- (Oday*) Not in CMIP7 -->
             <field field_ref="sshdyn"        name="zos"             level="0" /> <!-- (Oday*) -->
-            <field field_ref="sshthster"     name="zostoga"         level="4" /> <!-- (Oday*) reference state needs to be updated -->
+            <field field_ref="sshthster"     name="zostoga"         level="9" /> <!-- (Oday*) reference state needs to be updated -->
             <field field_ref="mldr10_3"      name="mlotst"          level="1" /> <!-- (Eday*) -->
             <field field_ref="qsr3d"         name="rsdo"            level="3" /> <!-- (Oday*) -->
             <field field_ref="mldkz5"        name="omldamax"        level="9" operation="maximum" /> <!-- (Oday*) Not in CMIP7 -->
-  	        <field field_ref="20d_pot"       name="t20d"            level="2" /> <!-- (Eday*) -->
+            <field field_ref="20d_pot"       name="t20d"            level="2" /> <!-- (Eday*) -->
             <field field_ref="tAt200_pot"    name="thetao200"       level="1" /> <!-- (Oday*) -->
             <field field_ref="tAt200"        name="bigthetao200"    level="1" /> <!-- (Oday*) -->
         </file>
@@ -244,7 +246,7 @@
           <!-- <field field_ref="ttrd_qsr_li"   name="rsdoabsorb"      level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 -->
           <!-- <field field_ref="eketrd_eiv"    name="tnkebto"       level="3" /> --> <!-- (Oyr*) in field* but not in NEMO4 --> 
         </file>
-        <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables" enabled=".TRUE." >
+        <file id="file62" name_suffix="_heat_budget" description="ocean heat budget variables" enabled=".FALSE." >
           <field field_ref="areacello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="volcello"   operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="masscello"  operation="instant"      level="0" /> <!-- instant => last occurence -->
@@ -272,7 +274,7 @@
           <field field_ref="qemp_oce"                            level="0" /> <!-- (Omon) -->
           <field field_ref="qemp_ice"                            level="0" /> <!-- (Omon) -->
         </file>
-        <file id="file63" name_suffix="_mass_budget" description="ocean mass budget variables" enabled=".TRUE." >
+        <file id="file63" name_suffix="_mass_budget" description="ocean mass budget variables" enabled=".FALSE." >
           <field field_ref="areacello" operation="instant"     level="0" /> <!-- instant => last occurence -->
           <field field_ref="volcello"  operation="instant"     level="0" /> <!-- instant => last occurence -->
           <field field_ref="masscello" operation="instant"     level="0" /> <!-- instant => last occurence -->
@@ -295,8 +297,8 @@
             <field field_ref="areacello"    name="areacello"       level="0" operation="once" /> <!-- (Ofx*) --> 
             <field field_ref="sftof"        name="sftof"           level="0" operation="once" /> <!-- (Ofx*) --> 
             <field field_ref="bathy"        name="deptho"          level="0" operation="once" /> <!-- (Ofx*) --> 
-            <field field_ref="basins"       name="basins"          level="0" operation="once" /> <!-- (Ofx*)--> 
-            <field field_ref="e3t_0"        name="thkcello"        level="0" operation="once" /> <!-- (Ofx*) -->
+            <field field_ref="basins"       name="subbasins"       level="0" operation="once" /> <!-- (Ofx*) --> 
+            <field field_ref="e3t_0"        name="thkcello"        level="9" operation="once" /> <!-- (Ofx*) -->
             <!-- <field field_ref="masscello"    name="masscello"       level="0" operation="once" /> --> <!-- inconsistent with e3t_0 --> 
             <!-- <field field_ref="volcello"     name="volcello"        level="0" operation="once" /> --> <!-- inconsistent with e3t_0 -->
             <field field_ref="hfgeou"       name="hfgeou"          level="0" operation="once" /> <!-- (Ofx*) -->
