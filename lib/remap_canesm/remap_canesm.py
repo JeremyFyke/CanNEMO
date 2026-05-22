@@ -108,11 +108,11 @@ print(args)
 #        args[jJ]=None
 if (not 'remap_method' in args.keys()) or (args['remap_method'] is None) or (args['remap_method'].lower()=='none'):
     args['remap_method']='remapbil'
-if (not 'variables' in args.keys()) or (args['variables'] is None) or (args['variables'].lower()=='none'):
+if (not 'variables' in args.keys()) or (args['variables'] is None) or (type(args['variables'])==str and args['variables'].lower()=='none'):
     args['variables']=None
     args['umult']=None
     args['varattrs']=None
-
+print(args)
 # write JSON file with all options if desired
 if (args['jout'] is not None) and (args['jout'].lower() != "none"):
     with open(args['jout'],'w') as jOut:
@@ -121,6 +121,7 @@ if (args['jout'] is not None) and (args['jout'].lower() != "none"):
         json.dump(args,jOut)
 arr=np.array(args.pop('variables'))
 s=np.shape(arr)
+print(arr)
 if len(s)==1: # not None and has only input variable names; assume input and output names are the same
     args['trdict']={el:el for el in arr}
     umult=None
@@ -155,6 +156,7 @@ elif args.type==0:
             args.trdict={'thetao':'temperature','so':'salinity'} # previously hardcoded vRep
         if args.umult is None:
             args.umult={}
+        print(args.trdict)
         ic_remap(args)
     else:
         # hot start
