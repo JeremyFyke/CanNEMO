@@ -2,6 +2,8 @@
 # nemo diagnostics & time mean (1d -> 1m)
 # D. Yang, Nov 2018, A. Shao, S.Kharin
 #
+# 2024-04 G Stanley: Delete tstend.nc code for T & S tendencies (opottemptend / ocontemptend & osalttend)
+#
 # This script is sourced in CanESM sequencing's (post-processing) diagnostic script
 #########################################################
 
