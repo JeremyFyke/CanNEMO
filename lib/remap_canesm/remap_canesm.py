@@ -75,71 +75,63 @@ parser.add_argument('-M','--mor',help='CMOR frequency/directory (e.g., 3hr or Am
 parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
 parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
 parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
-parser.add_argument('-O','--remap_method',help='cdo remap method name, eg remapdis, remapnn, remapbil')
-parser.add_argument('-T','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n varin: input variable name\n varout: output variable name \n c: constant multiplier for unit conversion \n \
-        attdict: dictionary mapping attribute names to values to be applied to the variable in the output netcdf file',type=json.loads) 
+parser.add_argument('-O','--remap_method',help='cdo remap method name, eg remapdis, remapnn, remapbil',default='remapbil')
+parser.add_argument('-T','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n \
+        varin: input variable name\n varout: output variable name \n c: constant multiplier for unit conversion \n \
+        attdict: dictionary mapping attribute names to values to be applied to the variable in the output netcdf file \n \
+        if missing, trailing list elements are filled with defaults-- varout=varin, c=1, attdict={}',type=json.loads,default="null") 
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())
-print(prs)
 # read JSON file
 if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfile(prs['json']):
     print(f"\nReading options from json file: {prs['json']}")
     with open(prs['json'],'r') as jFile:
-        args=json.load(jFile)
-    # replace JSON file values with value from command line argument if present
-    for jJ in args.keys():
-        if (jJ in prs.keys()) and (prs[jJ] is not None):
-            try:
-                # make sure string is not 'none'
-                if prs[jJ].lower()!='none':
-                    args[jJ]=prs[jJ]
-            except:
-                args[jJ]=prs[jJ]
-    for jJ in ['json','jout']:
-        args[jJ]=prs[jJ]    
+        args0=json.load(jFile)
+    args=prs.copy() # avoid modifying dict while looping through it
+    # prs (command line args, all args present) takes precedence unless it is None or '[Nn]one'
+    for jJ in prs.keys():
+        if (jJ in args0.keys()) and (prs[jJ] is None or str(prs[jJ]).lower=='none'): # arg was null from command line and is defined in file: take from file
+            args[jJ]=args0[jJ]
 else:
     # no JSON file, so just assign values from argument parser
     args=prs
-print(args)
-## make sure trdict, umult, and remap_method are included even if None
-#for jJ in ['trdict','umult']:
-#    if (not jJ in args.keys()) or (type(args[jJ])!=dict):
-#        args[jJ]=None
-if (not 'remap_method' in args.keys()) or (args['remap_method'] is None) or (args['remap_method'].lower()=='none'):
-    args['remap_method']='remapbil'
-if (not 'variables' in args.keys()) or (args['variables'] is None) or (type(args['variables'])==str and args['variables'].lower()=='none'):
-    args['variables']=None
-    args['umult']=None
-    args['varattrs']=None
-print(args)
 # write JSON file with all options if desired
 if (args['jout'] is not None) and (args['jout'].lower() != "none"):
     with open(args['jout'],'w') as jOut:
         args.pop('jout')
         args.pop('json')
         json.dump(args,jOut)
+
+## parse 'variables' to get  trdict, umult ##
+# homogenize possible null values
+if (not 'variables' in args.keys()) or (args['variables'] is None) or (type(args['variables'])==str and args['variables'].lower()=='none'):
+    args['variables']=None #homogenize
 arr=np.array(args.pop('variables'))
 s=np.shape(arr)
 print(arr)
+# case list of variable names
 if len(s)==1: # not None and has only input variable names; assume input and output names are the same
     args['trdict']={el:el for el in arr}
     umult=None
     args['varattrs']={el:{} for el in arr}
+# case list of lists
 elif len(s)>1: # output names specified
     args['trdict']={a:b for (a,b) in zip(arr[:,0],arr[:,1])}
     if s[1]>2: # multipliers specified
         args['umult']={a:b for (a,b) in zip(arr[:,0],arr[:,2])}
         if s[1]>3: # variable attributes specified
             args['varattrs']={a:dict(b) for (a,b) in zip(arr[:,0],arr[:,3])}
-            #args['varattrs']={a:b for (a,b) in zip(arr[:,0],arr[:,3])}
         else: 
             args['varattrs']={a:{} for a in arr[:,0]}
     else:
         args['umult']={a:1 for a in arr[:,0]}
         args['varattrs']={a:{} for a in arr[:,0]}
-else:
+else: # None or length 0, trigger default behaviour
     args['trdict']=None
+    args['umult']={} # empty dict 
+    args['varattrs']=None
+
 # convert args back to namespace object
 args=argparse.Namespace(**args)
 print(args)
@@ -154,9 +146,6 @@ elif args.type==0:
         # restart from rest using history/CMORized files
         if args.trdict is None:
             args.trdict={'thetao':'temperature','so':'salinity'} # previously hardcoded vRep
-        if args.umult is None:
-            args.umult={}
-        print(args.trdict)
         ic_remap(args)
     else:
         # hot start
@@ -167,8 +156,6 @@ elif args.type==1:
     # set default values for dictionaries trdict and uconv that may not be provided
     if args.trdict is None:
         args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
-    if args.umult is None:
-        args.umult={}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount=bdy_remap(args)
@@ -176,8 +163,6 @@ elif args.type==1:
 elif args.type==2:
     if args.trdict is None:
         args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
-    if args.umult is None:
-        args.umult={}
     fcount,fexpect=frc_slice(args)
     #fcount,fexpect=frc_remap(args)
     print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
