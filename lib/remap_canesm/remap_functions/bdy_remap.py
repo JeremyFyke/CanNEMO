@@ -79,7 +79,7 @@ def bdy_remap(args: Namespace) -> int:
     for iV,vV in enumerate(vars2interp):
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/gn/v20190429/')
         
         # identify and process file based on desired year
         # can be slow on first pass, but then much quicker on subsequent years if reading from same file
@@ -327,7 +327,7 @@ def bdy_slc(args: Namespace) -> int:
     for iV,vV in enumerate(vars2interp):
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/gn/v20190429/')
         
         # identify and process file based on desired year
         # slow on first pass, but then much quicker on subsequent years if reading from same file

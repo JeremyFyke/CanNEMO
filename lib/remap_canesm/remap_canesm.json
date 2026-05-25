@@ -23,5 +23,8 @@
  "mor": "${dada_forcing_freq}",
  "rvr": null,
  "his2cmor": 0,
- "flip_vel": 0
+ "flip_vel": 0,
+ "convert2teos10": 0,
+ "smooth_radius": 0,
+ "remap_bil": 0
 }

@@ -156,7 +156,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
     foundFile=False; sameFile=False; file=[]
 
     # get list of all files that match desired pattern
-    flist=np.array(sorted(glob.glob(pathPattern)))
+    flist=np.array(sorted(glob.glob(pathPattern,recursive=True)))
 
     # find file with either this year or a previous year in the name
     # not the most elegant, but it is pretty quick!
@@ -660,6 +660,8 @@ def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outF
     # Does N/S selection first to get rid of some extra points and then concatenates E&W portions
     lon1=np.mod(lon1,360.)
     lon2=np.mod(lon2,360.)
+    if np.abs(lon1)==180 and np.abs(lon2)==180:
+        lon1=int(-180)
     if ref == 360:
         if lon2 < lon1:
             # wraps meridian
@@ -770,7 +772,7 @@ def cleanTmp(pattern: str) -> None:
     Clean all files matching the desired pattern.
     """
     rmFiles="rm -f"
-    for fF in glob.glob(pattern):
+    for fF in glob.glob(pattern,recursive=True):
         rmFiles+=f" {fF}"
 
     err=subproc(rmFiles)
@@ -870,11 +872,11 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
     varPath=os.path.join(pPath,f"mc_{args.parent_name.replace('CanESM5-NEMO4-','')}_{fYear}_*{ftype[var4cmor]}.nc*")
     
     # find all files that match format
-    flist=np.array(sorted(glob.glob(varPath)))
+    flist=np.array(sorted(glob.glob(varPath,recursive=True)))
     if len(flist)==0 and 'glorys' in args.parent_name.lower():
       varPath=os.path.join(pPath,f"cmems_mod_glo_*{fYear}*.nc")
       print(varPath)
-      flist=np.array(sorted(glob.glob(varPath)))
+      flist=np.array(sorted(glob.glob(varPath,recursive=True)))
       # keep only files that contain variable name or "multi-var"
       flist=flist[np.array([np.logical_or(var4cmor in fle,'multi-var' in fle) for fle in flist])]
 

@@ -49,10 +49,10 @@ def ic_remap(args: Namespace) -> None:
         if int(args.his2cmor)==1:
             file=his2cmor(vV,startYear,outFile,args)
         else:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/gn/v20190429/')
             # find all files that match format in Omon
             # identify file based on desired year
-            file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc'))
+            file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
         if file is not None:
             # extract desired year from file
             if len(file) > 1:
@@ -104,6 +104,8 @@ def ic_remap(args: Namespace) -> None:
         subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
     # remove any remaining intermediate files
     subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
+    subscript(f"rm -f {outFile}.*")
+    subscript(f"rm -f {outFile}_*")
 
 def rs_remap(args: Namespace) -> None:
     """
