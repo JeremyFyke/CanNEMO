@@ -44,8 +44,8 @@ def bdy_remap(args: Namespace) -> int:
         outFile=args.outfile
 
     # get extent of boundaries
-    if args.bdyFile is not None:
-        bN,bS,bE,bW,bbase=checkBdyFile(args.bdyFile,args.meshfile)
+    if args.bdyfile is not None:
+        bN,bS,bE,bW,bbase=checkBdyFile(args.bdyfile,args.meshfile)
         blist=[bbase]
     else:
         # assumed boundary from grid
@@ -303,9 +303,9 @@ def bdy_slc(args: Namespace) -> int:
 
     # extract boundary indices from bdyFile
         # identify boundary with file name
-    bbase=os.path.basename(args.bdyFile).replace('.nc','')
+    bbase=os.path.basename(args.bdyfile).replace('.nc','')
     blist=[bbase]
-    with xr.open_dataset(args.bdyFile) as bdyFile:
+    with xr.open_dataset(args.bdyfile) as bdyFile:
         # write to temporary file
         msh=xr.Dataset.from_dict(
             {'nav_lon':{'dims':('y','x'),'data':bdyFile.nav_lon.values,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
@@ -315,7 +315,7 @@ def bdy_slc(args: Namespace) -> int:
         # write to temporary netCDF file
         msh.to_netcdf(f'bdy.{bbase}.nc')
     # get coordinates, include buffer zone, write to file
-    with xr.open_dataset(args.bdyFile) as bdyFile:
+    with xr.open_dataset(args.bdyfile) as bdyFile:
         # get range of i and j coordinates, padding by 2
         # max. is restricted later to be no more than the size of the variable
         iMin=np.nanmax([np.nanmin(bdyFile.nbit.values-1),0])
