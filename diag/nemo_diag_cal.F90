@@ -5,12 +5,12 @@ MODULE nemo_diag_cal
    !!                 nemo diagnostics calculations
    !!===============================================================
    !! 2018-08 (D. Yang):   Original code 
+   !! 2026-04 (G Stanley): Delete cmip6_tstend   : T & S tendencies (opottemptend / ocontemptend & osalttend)
    !!---------------------------------------------------------------
    !!
    !!---------------------------------------------------------------
    !! cmip6_mfo      : mass transports through sections (mfo)   
    !! cmip6_msftbarot: quasi-barotropic streamfunction (msftbarot)
-   !! cmip6_tstend   : T & S tendencies (opottemptend & osalttend)
    !!---------------------------------------------------------------
    USE nemo_diag_glovars
 
@@ -19,7 +19,6 @@ MODULE nemo_diag_cal
    PUBLIC cmip6_mfo                   ! Called by nemo_diag.F90
    PUBLIC cmip6_mfo_ice               ! Called by nemo_diag.F90
    PUBLIC cmip6_msftbarot             ! Called by nemo_diag.F90
-   PUBLIC cmip6_tstend                ! Called by nemo_diag.F90
 
    REAL, PARAMETER :: rho0 = 1026.    ! SI3 (1035. if LIM2)
 
@@ -277,49 +276,5 @@ CONTAINS
       ENDDO
 
    END SUBROUTINE cmip6_msftbarot
-
-   SUBROUTINE cmip6_tstend ( l )
-      !!
-      !!-------------------------------------------------------------
-      !! Purpose: Compute T & S tendencies (opottemptend & osalttend)
-      !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6: 
-      !!            experimental and diagnostic protocol for the 
-      !!            physical component of the Ocean Model Intercomparison 
-      !!            Project, p3282.
-      !! Input fields:
-      !!            3D: tnp, tnc, snp, snc, e3t, tmask
-      !! Output:    opottemptend in W m-2 & osalttend in kg m-2 s-1
-      !!-------------------------------------------------------------
-      INTEGER                 :: l                      ! time index
-      INTEGER, DIMENSION (1)  :: ierr                   ! local variable
-      REAL                    :: coeft, coefs           ! coefficients
-      !!----------------
-      !! Allocate Arrays
-      !!----------------
-      ALLOCATE( opottemptend(imt,jmt,km,ly), osalttend(imt,jmt,km,ly), STAT=ierr(1) )
-
-      IF (MAXVAL(ierr) /=0) THEN
-         STOP 'Memory allocation error in cmip6_tstend'
-      ENDIF
-      !!-------------------------
-      !! Compute T & S tendencies
-      !!-------------------------
-      ! rhozero=1026 kg/m3; cpocean=3991.86795711963 J/(kgC)
-      ! coeft=1035*4000/(365*24*3600)=0.13127854    ! LIM2
-      coeft=rho0*3991.86795711963/(365*24*3600)
-      ! coefs=1035/(1000*365*24*3600)=3.3*e-8       ! LIM2
-      coefs=rho0/(1000*365*24*3600)
-      !WRITE(*,*) 'tnp & tnc & snp & snc & e3t, tmask'
-      !WRITE(*,*) tnp(144,45,1), tnc(144,45,1), snp(144,45,1), snc(144,45,1), e3t(144,45,1), tmask(144,45,1)
-      opottemptend(:,:,:,l) = ( tnc(:,:,:) - tnp(:,:,:) ) * e3t(:,:,:,l*12) * tmask(:,:,:) * coeft
-      osalttend(:,:,:,l) = ( snc(:,:,:) - snp(:,:,:) ) * e3t(:,:,:,l*12) * tmask(:,:,:) * coefs
-      !WRITE(*,*) 'opottemptend'
-      !opottemptend(144,45,1,l)=1.756493546 [ Wm-2 ]
-      !WRITE(*,*) opottemptend(144,45,1,l)
-      !WRITE(*,*) 'osalttend'
-      !osalttend(144,45,1,l)=1.8e-8 [ kg m-2 s-1 ]
-      !WRITE(*,*) osalttend(144,45,1,l)
-
-   END SUBROUTINE cmip6_tstend
 
 END MODULE nemo_diag_cal
