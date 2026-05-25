@@ -430,7 +430,7 @@ CONTAINS
          ENDIF
       ENDIF
       !
-      z2d(:,:) = pvflx(:,:,1)
+      z2d(:,:) = 0._wp
       DO_3D( 0, 0, 0, 0, 1, jpkm1 )
          z2d(ji,jj) = z2d(ji,jj) + pvflx(ji,jj,jk)
       END_3D
