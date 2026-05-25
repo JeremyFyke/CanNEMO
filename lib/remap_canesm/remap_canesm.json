@@ -11,7 +11,7 @@
  "parent_grid": null,
  "outfile": null,
  "meshfile": "domain_cfg.nc",
- "bdyFile": null,
+ "bdyfile": null,
  "forcing": "CanESM",
  "ic_ind":  $dada_ic_min1,
  "hot_start": 0,
@@ -23,5 +23,8 @@
  "mor": "${dada_forcing_freq}",
  "rvr": null,
  "his2cmor": 0,
- "flip_vel": 0
+ "flip_vel": 0,
+ "convert2teos10": 0,
+ "smooth_radius": 0,
+ "remap_bil": 0
 }

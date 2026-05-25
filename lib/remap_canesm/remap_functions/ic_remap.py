@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, changeCoords, checkMeshFile, cleanTmp, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript, mulC
+from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript, mulC
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -53,10 +53,10 @@ def ic_remap(args: Namespace) -> None:
         if int(args.his2cmor)==1:
             file=his2cmor(vV,startYear,outFile,args)
         else:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/gn/v20190429/')
             # find all files that match format in Omon
             # identify file based on desired year
-            file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_Omon_*.nc'))
+            file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
         if file is not None:
             # extract desired year from file
             if len(file) > 1:
@@ -74,36 +74,50 @@ def ic_remap(args: Namespace) -> None:
 
             # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
             selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc")
+    # combine thetao and so files
+    if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc") or not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc"):
+        sys.exit("Error: missing IC files!")
+    else:
+        subproc(f"cdo --no_history merge {outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc")
+        # convert to teos10
+        if int(args.convert2teos10) == 1:
+            convert2teos10('thetao','so',f"{outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc")
+        else:
+            subproc(f"cp {outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc")
             
-            # fill any gaps in the sliced srcFile (two iterations)
-            #fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
-            smoothField(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc")
             # multiply by constant if required
             if um2[vV]==1:
                 err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
             else:
                 mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
-            setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc")
+            # fill any gaps in the sliced srcFile (two iterations)
+            #fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc")
+            setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc")
 
             # remap to child grid
-            remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.remapped.tmp.nc",args.remap_method)
+            remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc",args.remap_method)
 
-            # interpolate vertically (if not SSH or sea ice)
-            if vV in ['zos','siconc','sithick']:
-                # single level, so no interpolation required
-                err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.remapped.tmp.nc {outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{startYear}')}.nc")
-            else:
-                # interpolate vertically
-                getZ(args.meshfile,outFile)
-                intZ(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.remapped.tmp.nc", f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{startYear}')}", f"{outFile}.onlyz.tmp.nc")
-            fF=f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{startYear}')}"
-            if not vV==varNames[vV]:
-                err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
-            # remove intermediate variable files
-            cleanTmp(f"{outFile.replace('VAR','*')}*.tmp.nc*")
-            cleanTmp(f"{outFile}*{vV}.nc")
-    # # remove intermediate files
-    cleanTmp(f"*.tmp.*nc*")
+        # interpolate vertically (if not SSH or sea ice)
+        if vV in ['zos','siconc','sithick']:
+            # single level, so no interpolation required
+            err=subproc(f"ln -sf {outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc {outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}")
+        else:
+            # interpolate vertically
+            getZ(args.meshfile,outFile)
+            intZ(f"{outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc", f"{outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}", f"{outFile}.onlyz.tmp.nc")
+        fF=f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{startYear}')}"
+        if not vV==varNames[vV]:
+            err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
+
+        # add metadata to file
+        addMetaData(args,f"{outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}")
+
+        # remove intermediate variable files
+        subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
+    # remove any remaining intermediate files
+    subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
+    subscript(f"rm -f {outFile}.*")
+    subscript(f"rm -f {outFile}_*")
 
 def rs_remap(args: Namespace) -> None:
     """
@@ -198,7 +212,10 @@ def rs_remap(args: Namespace) -> None:
 
         if tT == 'restart' and int(args.flip_vel)==1:
             fixVelocities(f"{outFile.replace('TYPE',tT)}.nc",f"{outFile.replace('TYPE',tT)}.nc.velflip.nc")
-            err=subproc(f"rm -f {outFile.replace('TYPE',tT)}.nc ; mv {outFile.replace('TYPE',tT)}.nc.velflip.nc {outFile.replace('TYPE',tT)}.nc")
+            err=subproc(f"rm -f {outFile.replace('TYPE',tT)}.nc ; ln -sf {outFile.replace('TYPE',tT)}.nc.velflip.nc {outFile.replace('TYPE',tT)}.nc")
+
+        # add metadata to file
+        addMetaData(args,f"{outFile.replace('TYPE',tT)}.nc")
 
         # remove intermediate variable files
         cleanTmp(f"{outFile.replace('TYPE',tT)}*.tmp.nc*")

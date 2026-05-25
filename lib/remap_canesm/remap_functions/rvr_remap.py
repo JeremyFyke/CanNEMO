@@ -18,7 +18,7 @@ import os
 import sys
 import xarray as xr
 
-from remap_functions.remap_utils import cellAreas, cleanTmp, matchFileYear, offsetYear, parseArgYears, selYear, subproc
+from remap_functions.remap_utils import addMetaData, cellAreas, cleanTmp, matchFileYear, offsetYear, parseArgYears, selYear, subproc
 
 def rvr_remap(args: Namespace) -> None:
     """
@@ -45,7 +45,7 @@ def rvr_remap(args: Namespace) -> None:
 
     print(f'Finding river inputs forcing from {args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}.')
     # find all files that match format
-    rvrPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/friver/gn/v20190429/')
+    rvrPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/friver/**/gn/v20190429/')
     # find all files that match format
     fPattern=os.path.join(rvrPath,f'friver_*.nc')
 
@@ -207,6 +207,8 @@ def rvr_remap(args: Namespace) -> None:
             rset.to_netcdf(f"{outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc")
             # add to original file
             err=subproc(f"cdo --no_history merge {outFile.replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc {outFile.replace('yYYYY',f'y{year:04}')}.masked.nc")
+            # add meta data to file
+            addMetaData(args,f"{outFile.replace('yYYYY',f'y{year:04}')}.masked.nc")
             # delete temporary file
             cleanTmp(f"{outFile.replace('yYYYY',f'y{year:04}')}.rmask.nc")
     cleanTmp(f"*.tmp.nc")

@@ -62,7 +62,7 @@ parser.add_argument('-x','--parent_experiment',help='Experiment (e.g., piControl
 parser.add_argument('-g','--parent_grid',help='Parent meshfile. Only needed if remapping rivers.')
 parser.add_argument('-o','--outfile',help='Prefix for output file. If None, default name is created based on type of file being produced.')
 parser.add_argument('-m','--meshfile',help='Meshfile for remapping.')
-parser.add_argument('-B','--bdyFile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
+parser.add_argument('-B','--bdyfile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
 parser.add_argument('-F','--forcing',help='Type of forcing CanESM (default) or OMIP')
 parser.add_argument('-i','--ic_ind',help='Index in file of desired time for initial condition.')
 parser.add_argument('-H','--hot_start',help='If remapping IC, generate hotstart file from NEMO restart.')
@@ -75,14 +75,17 @@ parser.add_argument('-M','--mor',help='CMOR frequency/directory (e.g., 3hr or Am
 parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
 parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
 parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
-parser.add_argument('-O','--remap_method',help='cdo remap method name, eg remapdis, remapnn, remapbil',default='remapbil')
-parser.add_argument('-T','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n \
+parser.add_argument('-T','--convert2teos10',help='If 1, convert from pt and Sp to CT and S*')
+parser.add_argument('-b','--remap_method',help='cdo remap method name, eg remapdis, remapnn, remapbil',default='remapbil')
+parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0',type=float)
+parser.add_argument('-N','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n \
         varin: input variable name\n varout: output variable name \n c: constant multiplier for unit conversion \n \
         attdict: dictionary mapping attribute names to values to be applied to the variable in the output netcdf file \n \
         if missing, trailing list elements are filled with defaults-- varout=varin, c=1, attdict={}',type=json.loads,default="null") 
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())
+
 # read JSON file
 if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfile(prs['json']):
     print(f"\nReading options from json file: {prs['json']}")
@@ -96,6 +99,7 @@ if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfil
 else:
     # no JSON file, so just assign values from argument parser
     args=prs
+
 # write JSON file with all options if desired
 if (args['jout'] is not None) and (args['jout'].lower() != "none"):
     with open(args['jout'],'w') as jOut:
@@ -137,6 +141,7 @@ args=argparse.Namespace(**args)
 print(args)
 # keep track of how long it takes to remap
 start=time.time()
+
 # get necessary info about run
 print('\n')
 if args.type==-1:
@@ -156,8 +161,10 @@ elif args.type==1:
     # set default values for dictionaries trdict and uconv that may not be provided
     if args.trdict is None:
         args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
+        args.gridTypes={'thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
+        args.gridTypes={el:'t' for el in args.trdict.keys()}
     fcount=bdy_remap(args)
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:
@@ -178,7 +185,6 @@ elif args.type==11:
     bdy_slc(args)
     print(f'Done extracting file as boundary input!')
 elif args.type==22:
-    print('22')
     fcount,fexpect=frc_remap(args)
     print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
 else:
