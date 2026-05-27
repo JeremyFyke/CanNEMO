@@ -20,7 +20,7 @@ import xarray as xr
 import shlex
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript, mulC
+from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript, mulC, concatFiles
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -77,8 +77,11 @@ def bdy_remap(args: Namespace) -> int:
     # loop through each variable and interpolate to the regional boundaries
     #vars2interp=['thetao','so','uo','vo','zos']
     gridTypes=args.gridTypes
-    vars2interp=args.trdict.keys()
+    vars2interp=list(args.trdict.keys())
     um2={el:args.umult.get(el,1) for el in vars2interp}
+    if args.ts_var_in is not None:
+        t_in=args.ts_var_in[0]
+        s_in=args.ts_var_in[1]
     for iV,vV in enumerate(vars2interp):
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
@@ -147,36 +150,42 @@ def bdy_remap(args: Namespace) -> int:
             yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
         else:
             yr=int(year)
-      
-        # combine thetao and so files
-        if not os.path.isfile(f"{outFile}.thetao.sliced_{yr:04}.tmp.nc") or not os.path.isfile(f"{outFile}.so.sliced_{yr:04}.tmp.nc"):
-            sys.exit(f"Error: missing T and S BDY files for {yr:04}!")
-        else:
-            subproc(f"cdo --no_history merge {outFile}.thetao.sliced_{yr:04}.tmp.nc {outFile}.so.sliced_{yr:04}.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
-            # convert t and s to teos10
-            if int(args.convert2teos10) == 1:
-                subproc(f"mv {outFile}.ts.sliced_{yr:04}.tmp.nc {outFile}.ts.pre10.tmp.nc")
-                convert2teos10('thetao','so',f"{outFile}.ts.pre10.tmp.nc",f"{outFile}.ts.teos10.tmp.nc")
-                subproc(f"mv {outFile}.ts.teos10.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
-            vars2interp.remove('thetao'); vars2interp.remove('so'); vars2interp.append('ts') 
 
         # multiply by const if needed
-        for vV in vars2interp:
+        for vV in vars2interp: # only original list: variable specific
             # multiply by constant if required
             if um2[vV]==1:
-                err=subproc(f"mv {outFile}.{vV}.sliced2.tmp.nc {outFile}.{vV}.sliced2b.tmp.nc")
+                err=subproc(f"mv {outFile}.{vV}.sliced_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
             else:
-                mulC(um2[vV], f"{outFile}.{vV}.sliced2.tmp.nc", f"{outFile}.{vV}.sliced2b.tmp.nc")
-
-            if (args.smooth_radius > 0):
-                smoothField(f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc",f"{outFile}.{vV}.smoothed.tmp.nc",radius=args.smooth_radius)
-            else:
-                subproc(f"ln -sf {outFile}.{vV}.sliced_{yr:04}.tmp.nc {outFile}.{vV}.smoothed.tmp.nc")
+                mulC(um2[vV], f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc", f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
             for attr in args.varattrs[vV].keys():
                 print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
-                print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.smoothed.tmp.nc {outFile}.{vV}.smoothed.tmp2.nc")
-                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.smoothed.tmp.nc {outFile}.{vV}.smoothed.tmp2.nc")
-                err=subproc(f"mv {outFile}.{vV}.smoothed.tmp2.nc {outFile}.{vV}.smoothed.tmp.nc")
+                print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{year:04}.tmp.nc")
+                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{year:04}.tmp.nc")
+                err=subproc(f"mv {outFile}.{vV}.sliced3_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
+        
+        if int(args.convert2teos10)==1:
+            # combine thetao and so files
+            if not os.path.isfile(f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc") or not os.path.isfile(f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc"):
+                sys.exit(f"Error: missing T and S BDY files for {yr:04}!")
+            else:
+                subproc(f"cdo --no_history merge {outFile}.{t_in}.sliced2_{yr:04}.tmp.nc {outFile}.{s_in}.sliced2_{yr:04}.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
+                # convert t and s to teos10
+                subproc(f"mv {outFile}.ts.sliced_{yr:04}.tmp.nc {outFile}.ts.pre10.tmp.nc")
+                convert2teos10(t_in,s_in,f"{outFile}.ts.pre10.tmp.nc",f"{outFile}.ts.sliced2_{yr:04}.tmp.nc")
+                #subproc(f"mv {outFile}.ts.teos10.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
+                vars2interp.remove(t_in); vars2interp.remove(s_in); 
+                args.trdict={**args.trdict,'conservative_temperature':'conservative_temperature','preformed_salinity':'sstar'}
+                concatlist=[*vars2interp, 'ts']
+        else:
+            concatlist=vars2interp
+
+        for vV in concatlist: # include ts file
+
+            if (args.smooth_radius > 0):
+                smoothField(f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc",f"{outFile}.{vV}.smoothed.tmp.nc",radius=args.smooth_radius)
+            else:
+                subproc(f"ln -sf {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.smoothed.tmp.nc")
 
             # fill any gaps in the sliced srcFile (two iterations)
             setMiss2nn(f"{outFile}.{vV}.smoothed.tmp.nc",f"{outFile}.{vV}.filled.tmp.nc")
@@ -193,45 +202,31 @@ def bdy_remap(args: Namespace) -> int:
             # remap to boundaries
             for bdy in blist:
                 remap(f"bdy.{gridTypes[vV]}.{bdy}.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",args.remap_method)
-                #subproc(f"ncrename -h -v longitude,glam{gridTypes[vV]} -v latitude,gphi{gridTypes[vV]} {outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc -O {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
+                subproc(f"ncrename -h -v longitude,glam{gridTypes[vV]} -v latitude,gphi{gridTypes[vV]} {outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc -O {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
 
         # remove intermediate variable files
         cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc*")
             
         # now concatenate physical variables and rename currents
-        print(f'\rConcatenating files')
         for bdy in blist:
             outFileBdy=f"{outFile.replace('BDY',bdy)}"
             for year in years:
-                flist=''; ccount=0
-                for vV in vars2interp:
-                    if os.path.isfile(f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc"):
-                        print(f"Adding: {outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc")
-                        flist+=f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc "
-                        ccount+=1
-                    else:
-                        print(f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc does not exist")
-                if ccount > 0:
-                    if os.path.isfile(f"{outFileBdy.replace('YYYY',f'{year:04}')}"):
-                        err=subproc(f"rm -f  {outFileBdy.replace('YYYY',f'{year:04}')}")
-                    err=subproc(f"cdo merge {flist.strip()} {outFileBdy.replace('YYYY',f'{year:04}')}")
-                    # remove individual variable files
-                    err=subproc(f"rm -f {flist}")
+                print(f'\rConcatenating files')
+                ftemplate=f"{outFileBdy.replace('YYYY',f'{year}')}.VV.nc"
+                print(concatlist)
+                err=concatFiles(concatlist,ftemplate,outFileBdy.replace('YYYY',f'{year:04}'))
             
             # rename variables, dimensions, etc. for NEMO
             dimNames={'time':'t','lev':'z','i':'x','j':'y'}
             #varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
             #        'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig',
-            teos10names={'conservative_temperature':'conservative_temperature','practical_salinity':'sstar'}
-            varNames={**args.trdict,**teos10names,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y',}
+            varNames={**args.trdict,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y',}
             fcount=0
             for fF in sorted(glob.glob(f"{outFileBdy.replace('YYYY','*')}")):
                 # rename depth variable (shouldn't matter since all the same depth...)
                 # and add attributes
-                if int(args.convert2teos10) == 1:
-                    err=subproc(f"cdo --no_history setattribute,thetao@grid=T,so@grid=T,zos@grid=T,uo@grid=U,vo@grid=V,conservative_temperature@grid=T,practical_salinity@grid=T {fF} {fF}2")
-                else:
-                    err=subproc(f"cdo --no_history setattribute,thetao@grid=T,so@grid=T,zos@grid=T,uo@grid=U,vo@grid=V {fF} {fF}2")
+                vat=",".join([f"{iv}@grid={gridTypes.get(iv,'t').upper()}" for iv in args.trdict.keys()])
+                err=subproc(f"cdo --no_history setattribute,{vat} {fF} {fF}2")
                 err=subproc(f"ncrename -h -v .lev,deptht {fF}2 -O {fF}")
                 err=subproc(f"rm -f {fF}2")
     
@@ -271,24 +266,6 @@ def bdy_remap(args: Namespace) -> int:
                         err=subproc(f"ncks -h -x -v {vV} {fF} -O {fF}")
                     for vV in vcoord:
                         err=subscript(f'ncatted -h -a coordinates,{vV},a,c,"nav_lat nav_lon" {fF} -O {fF}')
-            
-        # rename variables, dimensions, etc. for NEMO
-        dimNames={'time':'t','lev':'z','i':'x','j':'y'}
-        # varNames={'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y','thetao':'votemper',
-        #         'so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
-        varNames={**args.trdict,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y'}
-        fcount=0
-        for fF in sorted(glob.glob(f"{outFileBdy.replace('YYYY','*')}")):
-            # rename depth variable (shouldn't matter since all the same depth...)
-            # and add attributes
-            err=subproc(f"cdo --no_history setattribute,thetao@grid=T,so@grid=T,zos@grid=T,uo@grid=U,vo@grid=V {fF} {fF}2")
-            err=subproc(f"ncrename -h -v .lev,deptht {fF}2 -O {fF}")
-            err=subproc(f"rm -f {fF}2")
-                    print(f"{outFileBdy.replace('YYYY',f'{year}')}.{vV}.nc does not exist")
-            if ccount > 0:
-                err=subproc(f"cdo merge {flist.strip()} {outFileBdy.replace('YYYY',f'{year:04}')}")
-                # remove individual variable files
-                err=subproc(f"rm -f {flist}")
             
                 # count files
                 fcount+=1

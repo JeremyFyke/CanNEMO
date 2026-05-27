@@ -18,6 +18,7 @@ import subprocess
 import sys
 from typing import List, Optional, Tuple, Union
 import xarray as xr
+import socket
 
 #####################
 # GENERAL PROCESSING
@@ -384,7 +385,10 @@ def addMetaData(args: Namespace, outFile: str) -> None:
     err=subscript(f"ncatted -h -a remap_history,global,c,c,'File remapped using remap_canesm on {dt.now()} according to following args-*' {outFile} -O {outFile}")
     aDict=args.__dict__
     for aA, aV in vars(args).items():
-        err=subscript(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
+        if not aA in {'varattrs',}: # set of keys to exclude
+            print(aA,aV)
+            print(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
+            err=subscript(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
 
     return
 
@@ -517,7 +521,6 @@ def subproc(cmd: Union[str, List[str]]) -> bytes:
     Runs:
         sbpr=subprocess.run(cmd.split(' '),capture_output=True)
     """
-
     if type(cmd) is list or (".sh" in cmd and " " not in cmd):
         # list or shell script passed
         sbpr=subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -747,9 +750,9 @@ def setMiss2nn(inFile: str, outFile: str) -> None:
 
     return
 
-def remap(grdFile: str, inFile: str, outFile: str, method: Optional[str] = 'remapdis') -> None:
+def remap(grdFile: str, inFile: str, outFile: str, method: Optional[str] = 'remapbil') -> None:
     """
-    Use cdo with optionally specified method (defaults to remapdis) to remap from input file to a new grid.
+    Use cdo with optionally specified method (defaults to remapbil) to remap from input file to a new grid.
 
     Inputs:
         grdFile - path grid file to which you want to remap
@@ -857,7 +860,7 @@ def convert2teos10(tIn: str, sIn: str, fileIn: str, fileOut: str) -> None:
         fout['conservative_temperature']=CT
         fout['preformed_salinity']=Sstar
         fout.to_netcdf(fileOut, encoding={"conservative_temperature": {"dtype": "float32"},"preformed_salinity": {"dtype": "float32"}})
-
+        print('written')
     return
 
 
@@ -968,6 +971,34 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
             cmfile=[f'{cmfile}.ij.tmp.nc']
 
     return cmfile
+
+def concatFiles(catvarlist: list, ftemplateIn: str, fnameOut: str):
+    """
+    Move concatenation to function for re-use
+    Inputs:
+        catvarlist - list of variable names to combine (list)
+        ftemplateIn - format of files to look for, where VV will be replaced by each variable name in turn (str)
+        fnameOut - output file name (str)
+    Output:
+        Writes a new file to fnameOut and returns error from merge step
+    """
+    
+    flist=[]; ccount=0
+    for vV in catvarlist:
+        fname=ftemplateIn.replace('VV',vV) 
+        if os.path.isfile(fname):
+            print(f"Adding: {fname}")
+            flist.append(fname)
+            ccount+=1
+        else:
+            print(f"{fname} does not exist")
+    if ccount > 0:
+        if os.path.isfile(fnameOut):
+            err=subproc(f"rm -f  {fnameOut}")
+        err1=subproc(f"cdo merge {' '.join(flist)} {fnameOut}")
+        # remove individual variable files
+        err=subproc(f"rm -f {' '.join(flist)}")
+    return err1 
 
 def oras5files(vV: str, year: int, args: Namespace) -> list:
     fls=sorted(glob.glob(os.path.join(args.parent_path,f"{args.trdict[vV]}_ORAS5_1m_{int(year):04}??_grid_*_02.nc")))

@@ -75,16 +75,20 @@ parser.add_argument('-M','--mor',help='CMOR frequency/directory (e.g., 3hr or Am
 parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
 parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
 parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
-parser.add_argument('-T','--convert2teos10',help='If 1, convert from pt and Sp to CT and S*')
-parser.add_argument('-b','--remap_method',help='cdo remap method name, eg remapdis, remapnn, remapbil',default='remapbil')
-parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0',type=float)
+parser.add_argument('-T','--convert2teos10',help='If 1, convert from pt and Sp to CT and S*',default=0)
+parser.add_argument('-z','--ts_var_in',help='Array containing names of temperature and salinity in input variables, eg [thetao, so]',type=json.loads,default="[\"thetao\",\"so\"]")
+parser.add_argument('-b','--remap_method',help='cdo remap method name, one of remapdis, remapnn, remapbil',choices=['remapdis', 'remapnn', 'remapbil'],default='remapbil')
+parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0',type=float,default=0)
 parser.add_argument('-N','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n \
         varin: input variable name\n varout: output variable name \n c: constant multiplier for unit conversion \n \
         attdict: dictionary mapping attribute names to values to be applied to the variable in the output netcdf file \n \
         if missing, trailing list elements are filled with defaults-- varout=varin, c=1, attdict={}',type=json.loads,default="null") 
+parser.add_argument('-G','--gridTypes',help='dictionary mapping variable source names to the grids to which they should be remapped (t, u , v) in the form {"varin":"grid"} \n \
+        if gridTypes is missing and variable names are supplied, t grid is assumed',type=json.loads,default="null") 
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())
+
 
 # read JSON file
 if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfile(prs['json']):
@@ -99,6 +103,12 @@ if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfil
 else:
     # no JSON file, so just assign values from argument parser
     args=prs
+
+# check value on gridTypes if it is set:
+if prs['gridTypes'] is not None:
+    for el in prs['gridTypes'].keys():
+        if not prs['gridTypes'] in {'t','u','v'}:
+            raise Exception('incorrect value in grid type dictionary; must be t, u or v')
 
 # write JSON file with all options if desired
 if (args['jout'] is not None) and (args['jout'].lower() != "none"):
@@ -135,6 +145,8 @@ else: # None or length 0, trigger default behaviour
     args['trdict']=None
     args['umult']={} # empty dict 
     args['varattrs']=None
+if args['trdict'] is not None and args['gridTypes'] is None:
+    args['gridTypes']={el:'t' for el in args['trdict'].keys()}
 
 # convert args back to namespace object
 args=argparse.Namespace(**args)
@@ -164,7 +176,6 @@ elif args.type==1:
         args.gridTypes={'thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
-        args.gridTypes={el:'t' for el in args.trdict.keys()}
     fcount=bdy_remap(args)
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:

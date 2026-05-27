@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript, mulC
+from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript, mulC, concatFiles
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -74,17 +74,16 @@ def ic_remap(args: Namespace) -> None:
 
             # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
             selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc")
-    # combine thetao and so files
-    if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc") or not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc"):
-        sys.exit("Error: missing IC files!")
-    else:
-        subproc(f"cdo --no_history merge {outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc")
-        # convert to teos10
-        if int(args.convert2teos10) == 1:
-            convert2teos10('thetao','so',f"{outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc")
+    if int(args.convert2teos10) == 1:
+        # combine thetao and so files
+        if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc") or not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc"):
+            sys.exit("Error: missing IC files!")
         else:
-            subproc(f"cp {outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc")
-            
+            subproc(f"cdo --no_history merge {outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc")
+            # convert to teos10
+            convert2teos10('thetao','so',f"{outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc")
+
+           ################## 
             # multiply by constant if required
             if um2[vV]==1:
                 err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
