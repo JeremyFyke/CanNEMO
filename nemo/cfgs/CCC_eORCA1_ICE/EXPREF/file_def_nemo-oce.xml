@@ -149,6 +149,10 @@
           <field field_ref="avs"         name="difvso"    level="3" /> <!-- (Omon*) but meanm2y converts to (Oyr*) -->
         </file>
 
+        <file id="file19" name_suffix="_grid_F" description="ocean F grid variables">
+          <field field_ref="e3f"         name="thkcellvf" level="2" /> <!-- (Omon*) needed to provide F-coordinates for msftbarot -->
+        </file>
+
         <file id="file39" name_suffix="_icbvar" description="iceberg variables">
           <field field_ref="berg_melt"          name="berg_melt"          level="9" /> 
           <field field_ref="berg_melt_qlat"     name="berg_melt_qlat"     level="9" />

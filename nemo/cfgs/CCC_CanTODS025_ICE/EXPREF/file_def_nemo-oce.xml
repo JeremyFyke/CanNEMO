@@ -149,6 +149,10 @@
           <field field_ref="avs"         name="difvso"    level="3" /> <!-- (Omon*) but meanm2y converts to (Oyr*) -->
         </file>
 
+        <file id="file19" name_suffix="_grid_F" description="ocean F grid variables">
+          <field field_ref="e3f"         name="thkcellvf" level="2" /> <!-- (Omon*) needed to provide F-coordinates for msftbarot -->
+        </file>
+
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
           <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
           <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
