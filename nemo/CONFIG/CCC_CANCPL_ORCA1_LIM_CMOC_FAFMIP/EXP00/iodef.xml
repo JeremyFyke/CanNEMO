@@ -843,7 +843,7 @@
           <field ref="cfc11"    level="3" />
           <field ref="cfc12"    level="3" />
           <field ref="sf6"      level="3" />
-          <field ref="DI14C"    level="4" />
+          <field ref="DI14C"    level="3" />
           <field ref="Tad"      name="pathetao" description="sea_water_additional_potential_temperature"    level="1" />
           <field ref="Tre"      name="prthetao" description="sea_water_redistributed_potential_temperature" level="1" />
        </file>
@@ -858,7 +858,7 @@
           <field ref="Cflx_abio" level="4" />
           <field ref="Cflx_nat"  level="4" />
           <field ref="Oflx_abio" level="4" />
-          <field ref="Cflx_14C"  level="4"/>
+          <field ref="Cflx_14C"  level="3"/>
           <field ref="Nfix"      level="0" />
           <field ref="Denit"     level="3" />
           <field ref="EPC100"    level="0" />

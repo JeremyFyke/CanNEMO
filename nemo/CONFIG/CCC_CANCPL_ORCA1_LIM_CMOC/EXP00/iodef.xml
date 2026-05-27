@@ -842,7 +842,7 @@
           <field ref="cfc11"    level="3" />
           <field ref="cfc12"    level="3" />
           <field ref="sf6"      level="3" />
-          <field ref="DI14C"    level="4" />
+          <field ref="DI14C"    level="3" />
        </file>
 
         <file id="1m_diad_T" name="auto" description="additional cmoc diagnostic variables" >
@@ -855,7 +855,7 @@
           <field ref="Cflx_abio" level="4" />
           <field ref="Cflx_nat"  level="4" />
           <field ref="Oflx_abio" level="4" />
-          <field ref="Cflx_14C"  level="4"/>
+          <field ref="Cflx_14C"  level="3"/>
           <field ref="Nfix"      level="0" />
           <field ref="Denit"     level="3" />
           <field ref="EPC100"    level="0" />
