@@ -115,9 +115,8 @@ CONTAINS
 
                         ! Pacific equatorial under-current is 0-350m and eastward only
                         IF ( zchar .eq. 'f' ) THEN
-                           IF ( u(i,j,k,l) < 0 )      zmask = 0.
+                           IF ( u(i,j,k,l) < 0 )    zmask = 0.
                            IF ( depthw(k+1) > 350 ) zmask = 0.
-                           write(*,*), 'DEBUG', k, deptht(k), depthw(k)
                         ENDIF
 
                         ! Adjacent F-point along the i-direction is crossing a V-point
