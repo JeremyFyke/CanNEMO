@@ -105,7 +105,7 @@
           <field field_ref="udiff_heattr" name="hfxint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="uadv_salttr"  name="sfxint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="udiff_salttr" name="sfxint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
-          <field field_ref="hfxint"       name="hfxint"       level="9" /> <!-- (Omon*) lev3el = 1 in CMIP7, but don't provide both this and hfx. -->
+          <field field_ref="hfxint"       name="hfxint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and hfx. -->
           <field field_ref="sfxint"       name="sfxint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and sfx. -->
           <field field_ref="hfx"          name="hfx"          level="1" /> <!-- (Omon*) -->
           <field field_ref="sfx"          name="sfx"          level="1" /> <!-- (Omon*) -->
