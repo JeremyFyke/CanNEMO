@@ -18,8 +18,8 @@ MODULE nemo_diag_glovars
       REAL, DIMENSION(:,:), ALLOCATABLE       :: e2u, e1v
       REAL, DIMENSION(:), ALLOCATABLE         :: depthw
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: e3u, e3v, e3t
-      REAL, DIMENSION(:,:,:), ALLOCATABLE     :: umask, vmask, tmask
-      REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: u, v
+      REAL, DIMENSION(:,:,:), ALLOCATABLE     :: umask, vmask
+      REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: u
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: umo, vmo            ! X and Y-ward mass transport from residual mean (resolved plus parameterized) advective transport (kg/s)
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: sfx, sfy            ! 3D Ocean Salt Mass X- and Y-Transport (kg/s)
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: hfx, hfy            ! 3D Ocean Heat X- and Y-Transport (W)

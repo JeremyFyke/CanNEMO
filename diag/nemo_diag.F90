@@ -53,11 +53,9 @@ PROGRAM nemo_diag
    !INTEGER   :: strlen
    INTEGER, DIMENSION(13)            :: ierr
    REAL, DIMENSION(:), ALLOCATABLE   :: time
-   REAL, DIMENSION(:), ALLOCATABLE   :: ytime
    REAL, DIMENSION(nline)            :: line
    REAL, DIMENSION(nline_ice)            :: line_ice
    REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
-   REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_t, nav_lat_t
    REAL, DIMENSION(:,:), ALLOCATABLE :: time_bnds
    !!-------------------------------------
    !! Establish grid size from input files.
@@ -79,14 +77,14 @@ PROGRAM nemo_diag
    !!----------------
    !! Allocate Arrays
    !!----------------
+   ierr(:) = 0
    ALLOCATE( e2u(imt,jmt), e1v(imt,jmt), STAT=ierr(1) )
    ALLOCATE( e3u(imt,jmt,km,lm), e3v(imt,jmt,km,lm), e3t(imt,jmt,km,lm),    &
              umask(imt,jmt,km), vmask(imt,jmt,km), tmask(imt,jmt,km), STAT=ierr(2) )
    ALLOCATE( time(lm), STAT=ierr(3) )
    ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
-   ALLOCATE( nav_lon_t(imt,jmt), nav_lat_t(imt,jmt), STAT=ierr(5) )
-   ALLOCATE( ssh(imt,jmt,lm), u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
-   ALLOCATE( u(imt,jmt,km,lm), v(imt,jmt,km,lm), STAT=ierr(7) )
+   ALLOCATE( u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
+   ALLOCATE( u(imt,jmt,km,lm), STAT=ierr(7) )
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
    ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
    ALLOCATE( ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm), STAT=ierr(11)  )
@@ -96,7 +94,7 @@ PROGRAM nemo_diag
    ALLOCATE( depthw(km), STAT=ierr(13) )
 
    IF (MAXVAL(ierr) /=0) THEN
-      STOP 'Memory allocation error in cmip6_nemo_offl'
+      STOP 'Memory allocation error in nemo_diag'
    ENDIF
       
    iou1 =0
@@ -139,7 +137,7 @@ PROGRAM nemo_diag
    CALL getvara ('thkcello', iou4, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
    CALL getvara ('umask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),umask , 1., 0.)
    CALL getvara ('vmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),vmask , 1., 0.)
-   CALL getvara ('tmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),tmask , 1., 0.)
+   ! CALL getvara ('tmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),tmask , 1., 0.)
    CALL getvara ('gdepw_1d', iou1, km, (/1,1/), (/km,1/), depthw , 1., 0.)
 
    !!-------------------------------------
@@ -174,7 +172,6 @@ PROGRAM nemo_diag
    CALL getvara ('xmtrpsnw', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpsnw, 1., 0.)
    CALL getvara ('xatrp', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xatrp, 1., 0.)
    ! v-velocity 
-   CALL getvara ('vo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), v, 1., 0.)
    ! j-direction ocean transport
    CALL getvara ('vmo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), vmo, 1., 0.)
    CALL getvara ('sfy', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), sfy, 1., 0.)
@@ -184,14 +181,10 @@ PROGRAM nemo_diag
    CALL getvara ('ymtrpsnw', iou3, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ymtrpsnw, 1., 0.)
    CALL getvara ('yatrp', iou3, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), yatrp, 1., 0.)
    ! nav_lon on grid_T
-   CALL getvara ('nav_lon', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_t, 1., 0.)
+   ! CALL getvara ('nav_lon', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_t, 1., 0.)
    ! nav_lat on grid_T
-   CALL getvara ('nav_lat', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_t, 1., 0.)
-   ! ssh
-   CALL getvara ('zos', iou4, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ssh, 1., 0.)
-   ! WRITE(*,*) 'zos'
-   ! ssh(144,45,1,1)=-1.77589 m
-   ! WRITE(*,*) ssh(144,45,1)
+   ! CALL getvara ('nav_lat', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_t, 1., 0.)
+   ! CALL getvara ('zos', iou4, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ssh, 1., 0.)
 
    print*, '-------------------'
    print*, 'Input data read OK!'
