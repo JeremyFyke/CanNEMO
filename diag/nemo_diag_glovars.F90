@@ -32,7 +32,7 @@ MODULE nemo_diag_glovars
       REAL, DIMENSION(:,:), ALLOCATABLE       :: hfacrossline        ! Ocean Heat Transport across Lines
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: msftbarot ! quasi-barotropic streamfuction
       ! ice transport 
-      REAL, DIMENSION(:,:,:), ALLOCATABLE     :: xmtrpice,xmtrpsnw,xatrp ! i-direction inputs (not deeded in our sections)
+      REAL, DIMENSION(:,:,:), ALLOCATABLE     :: xmtrpice,xmtrpsnw,xatrp ! i-direction inputs
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: ymtrpice,ymtrpsnw,yatrp ! j-direction inputs
       REAL, DIMENSION(:,:), ALLOCATABLE       :: simassacrossline, snmassacrossline, siareaacrossline  ! transport through ice-transects
 

@@ -14,20 +14,22 @@ PROGRAM nemo_diag
    !!
    !!---------------------------------------------------------------
    !! INPUT FIELDS
-   !! 2D: e2u, e1v   
-   !! 3D: e3u, e3v, e3t, umask, vmask, tmask
-   !! 2D: ssh, u_masstr_vint
-   !! 4D: u, v
+   !! 1D: gdepw_1d
+   !! 2D: e2u, e1v
+   !! 2D: u_masstr_vint
+   !! 3D: e3u, e3v, umask, vmask
+   !! 3D: xmtrpice, xmtrpsnw, xatrp, ymtrpice, ymtrpsnw, yatrp
+   !! 4D: umo, vmo, sfx, sfy, hfx, hfy, 
    !! 
    !! OUTPUT FIELDS
-   !! 2D: mfo
-   !! 2D: msftbarot
+   !! 2D: mfo, sfacrossline, hfacrossline, siareaacrossline, simassacrossline, snmassacrossline
+   !! 3D: msftbarot
    !!
    !! INPUT FILES
+   !! orca_mesh_mask
    !! grid_u
    !! grid_v
-   !! grid_t
-   !! orca_mesh_mask
+   !! grid_t -- Note, grid_t is not currently used, but some code is left in here to possibly help with future work
    !!
    !! OUTPUT FILES
    !! mfo.nc
@@ -212,11 +214,11 @@ PROGRAM nemo_diag
 
    DO l = 1,lm
        WRITE(*,*) '--- mfo (Sv) --- time indice l=',l
-       WRITE(*,'(15f10.2)')(mfo(i,l) / rho0 * 1e-6, i=1,15)
+       WRITE(*,'(15f10.2)')(mfo(i,l) / rho0 * 1e-6, i=1,nline)
        WRITE(*,*) '--- sfacrossline( 1e9 kg/s) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(sfacrossline(i,l) * 1e-9, i=1,15)
+       WRITE(*,'(15f10.5)')(sfacrossline(i,l) * 1e-9, i=1,nline)
        WRITE(*,*) '--- hfacrossline (PW) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(hfacrossline(i,l) * 1e-15, i=1,15)
+       WRITE(*,'(15f10.5)')(hfacrossline(i,l) * 1e-15, i=1,nline)
    END DO
 
 
@@ -232,11 +234,11 @@ PROGRAM nemo_diag
 
    DO l = 1,lm
        WRITE(*,*) '---  siareaacrossline (km2/year) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(siareaacrossline(i,l) * 3600*24*365.25 / 1e6, i=1,15)
+       WRITE(*,'(15f10.5)')(siareaacrossline(i,l) * 3600*24*365 / 1e6, i=1,nline_ice)
        WRITE(*,*) '--- simassacrossline (km3/year) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(simassacrossline(i,l) / 917 * 3600*24*365.25 / 1e9, i=1,15)
+       WRITE(*,'(15f10.5)')(simassacrossline(i,l) / 917 * 3600*24*365 / 1e9, i=1,nline_ice)
        WRITE(*,*) '--- snmassacrossline (km3/year) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(snmassacrossline(i,l) / 300 * 3600*24*365.25 / 1e9, i=1,15)
+       WRITE(*,'(15f10.5)')(snmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, i=1,nline_ice)
    END DO
 
    CALL cmip6_msftbarot
@@ -376,7 +378,7 @@ PROGRAM nemo_diag
       ! msftbarot
       CALL defvar ('msftbarot', iou, 3, (/id_x, id_y, id_time/), 0., 0., ' ', 'F', &
                    'Ocean Barotropic Mass Streamfunction', 'ocean_barotropic_mass_streamfunction', 'kg/s')
-      CALL putatttext (iou, 'msftbarot', 'comment', 'written on u grid')
+      CALL putatttext (iou, 'msftbarot', 'comment', 'written on f grid')
       CALL putatttext (iou, 'msftbarot', 'coordinates', 'time_counter nav_lat nav_lon')
       CALL enddef (iou)
       !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_u(:,:), 1., 0.)

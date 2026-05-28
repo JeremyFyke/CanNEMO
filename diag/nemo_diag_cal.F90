@@ -6,10 +6,12 @@ MODULE nemo_diag_cal
    !!===============================================================
    !! 2018-08 (D. Yang):   Original code 
    !! 2026-04 (G Stanley): Delete cmip6_tstend   : T & S tendencies (opottemptend / ocontemptend & osalttend)
+   !! 2026-06 (J Sterlin, G Stanley): Overhaul transport through straits calculation, using the f grid
    !!---------------------------------------------------------------
    !!
    !!---------------------------------------------------------------
-   !! cmip6_mfo      : mass transports through sections (mfo)   
+   !! cmip6_oce_transport      : transports through ocean sections (mfo, hfacrossline, sfacrossline)
+   !! cmip6_ice_transport      : transports through sea ice sections (simassacrossline, siareaacrossline, snmassacrossline)
    !! cmip6_msftbarot: quasi-barotropic streamfunction (msftbarot)
    !!---------------------------------------------------------------
    USE nemo_diag_glovars
@@ -26,15 +28,15 @@ CONTAINS
    SUBROUTINE cmip6_oce_transport( utrp, vtrp, transport )
       !!
       !!-------------------------------------------------------------
-      !! Purpose:   Compute transport of heat, salt or water mass through sectionss (e.g., mfo)
+      !! Purpose:   Compute transport of heat, salt or water mass through sections (e.g., mfo, hfacrossline, sfacrossline)
       !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6:
       !!            experimental and diagnostic protocol for the
       !!            physical component of the Ocean Model Intercomparison
       !!            Project, p3269-3270.
-      !! Section mask file (mfo_line_mask): Provided by O. Saenko
+      !! Section mask file (mfo_line_mask) is defined on the f grid
       !!            transport(1) - "1" - barents_opening
       !!            transport(2) - "2" - bering_strait
-      !!            transport(3) - "3" - windward_passage
+      !!            transport(3) - "3" - caribbean_windward_passage
       !!            transport(4) - "4" - davis_strait
       !!            transport(5) - "5" - denmark_strait
       !!            transport(6) - "6" - drake_passage
@@ -48,13 +50,12 @@ CONTAINS
       !!            transport(14) - "e" - mozambique_channel
       !!            transport(15) - "f" - pacific_equatorial_undercurrent
       !!            transport(16) - "g" - taiwan_luzon_straits
-      !!            (*) negative means net inflow to South China Sea
       !! Input fields:
-      !!            3D: utrp, vtrp, umask, vmask, u, e3u
-      !! Output:    transport(15)
+      !!            3D: utrp, vtrp = total flux (eg of mass, salt, or heat) in u and v directions.
+      !! Output:    1D: transport(16) = total flux (eg of mass, salt, or heat) across 16 prescribed transects.
       !!-------------------------------------------------------------
-      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  utrp ! 3D Ocean transport at U-point of water mass, salt mass or heat
-      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  vtrp ! 3D Ocean transport at V-point of water mass, salt mass or heat
+      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  utrp ! 3D Ocean transport at U-point of seawater mass, salt mass or heat
+      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  vtrp ! 3D Ocean transport at V-point of seawater mass, salt mass or heat
       REAL, DIMENSION(nline,lm),      INTENT(OUT)   ::  transport
 
       INTEGER                       :: s, i, j, k, l, i0   ! dummy loop indices
@@ -99,7 +100,7 @@ CONTAINS
       ! For each transect character, we walk along the i and j points of secmask (mfo_line_mask) to find the position of the transect
       ! segment end-points (F-points). When a transect character is found, we evaluate the preceding adjacent F-points along the i- and
       ! j-directions. Finding another identical transect character at either or both of these adjacent points tell the direction of
-      ! the transect segments. Using these directions, we add the zonal or/and meridional tranports to the transects. No identical adjacent
+      ! the transect segments. Using these directions, we add the u or/and v transports to the transects. No identical adjacent
       ! transect characters means no transport contribution
 
       DO l=1,lm ! loop over time indices
@@ -152,8 +153,8 @@ CONTAINS
       !!        ** used the file mfo_line_mask for now, but it needs to
       !!        ** be separate from the physics in the future
       !! Input fields:
-      !!            2D: ymtrpice,ymtrpsnw,yatrp
-      !! Output:    simassacrossline,snmassacrossline,siareaacrossline
+      !!            2D: utrp,vtrp = flux (of sea ice mass, sea ice area, snow mass) in u and v directions
+      !! Output:    1D: transport(4) = total flux across prescribed transects
       !!-------------------------------------------------------------
       REAL, DIMENSION(imt,jmt,lm), INTENT(IN)    ::  utrp ! 2D sea ice transport at U-point of ice area, ice mass or snow mass
       REAL, DIMENSION(imt,jmt,lm), INTENT(IN)    ::  vtrp ! 2D sea ice transport at V-point of ice area, ice mass or snow mass
@@ -200,7 +201,7 @@ CONTAINS
       ! For each transect character, we walk along the i and j points of secmask (mfo_line_mask) to find the position of the transect
       ! segment end-points (F-points). When a transect character is found, we evaluate the preceding adjacent F-points along the i- and
       ! j-directions. Finding another identical transect character at either or both of these adjacent points tell the direction of
-      ! the transect segments. Using these directions, we add the zonal or/and meridional tranports to the transects. No identical adjacent
+      ! the transect segments. Using these directions, we add the u or/and v transports to the transects. No identical adjacent
       ! transect characters means no transport contribution
 
       DO l=1,lm ! loop over time indices
