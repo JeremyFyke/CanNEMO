@@ -2,64 +2,65 @@
 # nemo merge 1y script
 # N. Lambert, Sept 2022
 #
-# Merge sub-yearly files inot a full 1y file
+# Merge split-yearly files into a full 1y file, and save f
 #
 #########################################################
 
 set -e
 
-  # ======================================================
-  # Make sure we have necessary variables from parent code
-  # ======================================================
-  is_defined $nemo_diag_file_suffix_list   || bail "nemo_merge_1h.sh: nemo_diag_file_suffix_list must be defined!"
+# ======================================================
+# Make sure we have necessary variables from parent code
+# ======================================================
+is_defined $nemo_diag_file_suffix_list   || bail "nemo_merge_1h.sh: nemo_diag_file_suffix_list must be defined!"
 
-# First and last month/year of 12-month period
-  fmon=`echo $nemo_rtd_mons | cut -f1 -d' '`
-  nmon=`echo $nemo_rtd_mons | wc -w` # number of chunks in 12-month period
-  if [ $fmon -eq 1 ] ; then
-    fyear=$year
-    lyear=$year
-    lmon=12
-  else
-    fyear=`echo $year | awk '{printf "%04d", $1 - 1}'`
-    lyear=$year
-    lmon=`echo $fmon | awk '{printf "%02d", $1 - 1}'`
-  fi
+# Set nemo dates - first and last calendar date YYYYMMDD determined from user input start/stop
+start_date=$(printf "%04d%02d%02d" $job_start_YYYY $job_start_MM $job_start_DD)
+stop_date=$(printf "%04d%02d%02d" $job_stop_YYYY $job_stop_MM $job_stop_DD)
 
- # Access the history files (and add the mesh_grid)
-   nemo_diag_file_suffix_list_array_save=($nemo_diag_file_suffix_list mesh_mask)
-    n_suffix=${#nemo_diag_file_suffix_list_array_save[@]}
-   for ifile in $(seq 0 $(($n_suffix-1))); do
-     sfx=${nemo_diag_file_suffix_list_array_save[$ifile]}
-     [ $sfx == "1ts_cfg" ] || [ $sfx == "mesh_mask" ] && continue # skip the files (without temporal records)
-     yr=$fyear
-     mp=0
-     for mm in $nemo_rtd_mons ; do
-       if [ $mm -lt $mp ] ; then
-         # increment year by 1 if the current month is smaller than the previous month
-         yr=`echo $yr | awk '{printf "%04d", $1 + 1}'`;
-       fi
-       diag_hist="mc_${runid}_${yr}_m${mm}_${sfx}.nc"
-       access ${sfx}_${mm} $diag_hist na
-       mp=$mm
-     done
- # Merge sub-yearly files and save it (delete the sub-year files)
-     if [ $nmon -gt 1 -a -e "${sfx}_$fmon" ] ; then
-       diag_hist="mc_${runid}_${yr}_m${fmon}_${sfx}.nc"
-       if [ $with_delhist -eq 0 -a $with_nemo_compress -eq 1 ] ; then
-         # if history files will be saved, compress as well as merge
-         #cdo -f nc4c -z zip_2 mergetime  ${sfx}_?? ${sfx}_merged 
-         ncrcat -4 -L 2 ${sfx}_?? ${sfx}_merged
-       else
-         # otherwise, just merge
-         #cdo mergetime ${sfx}_?? ${sfx}_merged 
-         ncrcat ${sfx}_?? ${sfx}_merged
-       fi
-       for dfile in $(ls  ${sfx}_??)
-       do
-          delete ${dfile}
-       done
-       save ${sfx}_merged $diag_hist
+# Access the history files (and add the mesh_grid)
+nemo_hist_file_suffix_list_array_save=($nemo_hist_file_suffix_list $nemo_hist_file_1y_suffix_list)
+n_suffix=${#nemo_hist_file_suffix_list_array_save[@]}
+nemo_file_suffixes_array=()
+nemo_file_freqs_array=()
+for i in $(seq 0 $((n_suffix-1))); do
+    fs=${nemo_hist_file_suffix_list_array_save[$i]}
+    IFS='_' read -r freq param <<< $fs
+    if [[ $freq =~ ^[0-9]+[hdmyt] ]]; then
+        nemo_file_suffixes_array+=("$param")
+        nemo_file_freqs_array+=("$freq")
+    else
+        echo "file list entry does not match required format {\$freq_\$suffix}; skipping: $a"
+    fi
+done
+
+access nemo_hist_output ${model1}_nemo_hist na
+nemo_hist_output_dir=${PWD}/nemo_hist_output
+
+if [ -d ${nemo_hist_output_dir} ] ; then
+  # Loop over the list of history files/freqs to concatenate and save
+  for i in $(seq 0 $(($n_suffix-1))); do
+     # Get the directory with the tiles, and extract them
+     sfx=${nemo_file_suffixes_array[$i]}
+     freq=${nemo_file_freqs_array[$i]}
+     lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
+
+     pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
+     cd ${nemo_hist_output_dir}
+     # Merge chunked model run output, if necessary
+     if (( number_of_model_internal_chunks > 1 )) ; then
+        if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
+           histfile=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
+        else
+           rm -f ${pfx}_merged
+           ncrcat $(echo ${runid}_${freq}"_*_"$sfx".nc") ${pfx}_merged
+           histfile=${pfx}_merged
+        fi
+     else
+        histfile=${pfx}.nc
      fi
-   done
 
+     save $histfile ${uxxx}_${runid}_${start_date}_${stop_date}_${freq}_$lsfx.nc
+     cd $wrkdir
+  done
+  delete nemo_hist_output
+fi

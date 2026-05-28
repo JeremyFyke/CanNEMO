@@ -23,7 +23,7 @@ function rebuild_nemo_tiles(){
       # Do the rbld
       [ -s rebuild_nemo.exe ] && ./rebuild_nemo.exe || bail "rebuild_nemo.exe not available"
       [ -s ${pfx}.nc ] || bail "Failed to rebuild file ${pfx}.nc"
-  
+
       # preserve time stamp from tiles
       touch -r $fnpatt ${pfx}.nc
 
@@ -46,25 +46,9 @@ export OMP_NUM_THREADS=2
 # the tmpdir we are working in
 wrkdir=$(pwd)
 
-# Figure out NEMO dates. We are operating 1 month at a time in coupled mode.
-# Determine run start and stop dates in YYYYMMDD format
-
-# Currently start_day is always 1
-start_day=1
-
-# Determine the number of days in the last month of the run
-monlast=$(echo $mon $months_gcm | awk '{printf "%02d",$1+$2-1}')
-if [ $monlast -gt 12 ] ; then
-  monlast=$(echo $monlast | awk '{printf "%02d",$1-12}')
-  yearlast=$(echo $year | awk '{printf "%04d",$1+1}')
-else
-  yearlast=$year
-fi
-stop_day=$( days_in_month $monlast )
-
-# First and last calendar date YYYYMMDD determined from user input start/stop
-start_date=$(echo $year $mon $start_day|awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
-stop_date=$(echo $yearlast $monlast $stop_day|awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
+# Set nemo dates - first and last calendar date YYYYMMDD determined from user input start/stop
+start_date=$(echo $job_start_YYYY $job_start_MM $job_start_DD | awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
+stop_date=$(echo $job_stop_YYYY $job_stop_MM $job_stop_DD | awk '{printf "%04d%02d%02d",$1,$2,$3}' -)
 
 # History file suffix and frequency lists
 # Get bash arrays with the freq and suffix list
@@ -112,11 +96,12 @@ for i in $(seq 0 $(($n_suffix-1))); do
         cd $wrkdir
         rm -rf $indir
     fi
+
 done
 
 # Rebuild the mesh_mask file created by the model
 indir=${model1}_mesh_mask
-access $indir $indir nocp=off
+access $indir $indir nocp=off na
 cd $indir
 
 # Define the pattern and do the rebld
@@ -136,13 +121,14 @@ rm -rf $indir
 #   - note that we expect to use tiled_nemors for most executions,
 #       but at the beginning of a run, we may have a restart that has tiled files
 #       but is still using the nemors suffix
-modellast="mc_${runid}_${yearlast}_m${monlast}";
-if fdb exists ${modellast}_tiled_nemors; then
-    inrs=${modellast}_tiled_nemors
+produced_restart_prefix=$(printf "mc_%s_%04d_m%02d" $runid $job_stop_YYYY $job_stop_MM)
+produced_restart_prefix=$(echo "${model_rs_ocn}tiled_nemors" | tr '[:upper:]' '[:lower:]')
+if fdb exists ${produced_restart_prefix}; then
+    inrs=${produced_restart_prefix}
 else
-    inrs=${modellast}_nemors
+    inrs=$(echo "${model_rs_ocn}nemors" | tr '[:upper:]' '[:lower:]')
 fi
-outrs=${modellast}_nemors
+outrs=${model_rs_ocn}nemors
 
 # Access the restart directory, and cd into it.
 #   - we add "in_*" to the input directory to differentiate
@@ -156,7 +142,7 @@ ln -sf ../rebuild_nemo.exe .
 time_step_file=$(find . -name *time.step) #for compatibility with config-canesm system
 nn_itend=$(cat ${time_step_file})
 namelist_file=$(find . -name *namelist_cfg) #for compatibility with config-canesm system
-start_step=$(grep -m 1 -w nn_it000 ${namelist_file} | awk '{printf "%8.8d",$3 - 1}')
+start_step=$(printf "%08d" 0) #$(grep -m 1 -w nn_it000 ${namelist_file} | awk '{printf "%8.8d",$3 - 1}')
 end_step=$(echo $nn_itend | awk '{printf "%8.8d",$1}')
 
 # The initial ice state files
@@ -235,7 +221,7 @@ fi
 
 # The physics init file
 pfx=output.init
-# Check if the init files are present 
+# Check if the init files are present
 fnpatt=${pfx}_0000.nc
 if [ -s "$fnpatt" ]; then
    rebuild_nemo_tiles
@@ -244,7 +230,7 @@ fi
 
 # The trc init file
 pfx=output_trc.init
-# Check if the init files are present 
+# Check if the init files are present
 fnpatt=${pfx}_0000.nc
 if [ -s "$fnpatt" ]; then
    rebuild_nemo_tiles
