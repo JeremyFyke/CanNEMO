@@ -84,7 +84,6 @@ PROGRAM nemo_diag
    ALLOCATE( time(lm), STAT=ierr(3) )
    ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
    ALLOCATE( u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
-   ALLOCATE( u(imt,jmt,km,lm), STAT=ierr(7) )
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
    ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
    ALLOCATE( ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm), STAT=ierr(11)  )
@@ -159,8 +158,6 @@ PROGRAM nemo_diag
    CALL getvara ('nav_lon', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_u, 1., 0.)
    ! nav_lat on grid_U
    CALL getvara ('nav_lat', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_u, 1., 0.)
-   ! u-velocity
-   CALL getvara ('uo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), u, 1., 0.)
    ! i-direction ocean transport
    CALL getvara ('umo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), umo, 1., 0.)
    CALL getvara ('sfx', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), sfx, 1., 0.)
