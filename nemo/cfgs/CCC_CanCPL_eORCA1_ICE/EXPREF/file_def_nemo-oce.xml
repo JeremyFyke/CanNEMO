@@ -152,7 +152,7 @@
         </file>
 
         <file id="file19" name_suffix="_grid_F" description="ocean F grid variables">
-          <field field_ref="e3f"         name="thkcellvf" level="2" /> <!-- (Omon*) needed to provide F-coordinates for msftbarot -->
+          <field field_ref="e3f"         name="thkcellvf" level="1" /> <!-- (Omon*) needed to provide F-coordinates for msftbarot -->
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
