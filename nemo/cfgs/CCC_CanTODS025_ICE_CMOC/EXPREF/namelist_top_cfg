@@ -88,14 +88,14 @@
 !-----------------------------------------------------------------------
 !                !  file name          ! frequency (hours) ! variable  ! time interp. !  clim  ! 'yearly'/ ! weights  ! rotation ! land/sea mask !
 !                !                     !  (if <0  months)  !   name    !   (logical)  !  (T/F) ! 'monthly' ! filename ! pairing  ! filename      !
-   sn_trcdta(1)  = 'data_DIC_init'     ,        -1         ,  'DIC'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
-   sn_trcdta(2)  = 'data_Alkalini_init',        -1         ,  'Alkalini',    .true.   , .false., 'monthly' , ''       , ''   , ''
-   sn_trcdta(3)  = 'data_O2_init'      ,        -1         ,  'O2'      ,    .true.   , .false., 'monthly' , ''       , ''   , ''
-   sn_trcdta(4)  = 'data_NO3_init'     ,        -1         ,  'NO3'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
-   sn_trcdta(5)  = 'data_POC_init'     ,        -1         ,  'POC'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
-   sn_trcdta(6)  = 'data_PHY_init'     ,        -1         ,  'PHY'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
-   sn_trcdta(7)  = 'data_ZOO_init'     ,        -1         ,  'ZOO'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
-   sn_trcdta(8)  = 'data_NCHL_init'    ,        -1         ,  'NCHL'    ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(1)  = 'data_trc_init'     ,        -1         ,  'DIC'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(2)  = 'data_trc_init'     ,        -1         ,  'Alkalini',    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(3)  = 'data_trc_init'     ,        -1         ,  'O2'      ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(4)  = 'data_trc_init'     ,        -1         ,  'NO3'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(5)  = 'data_trc_init'     ,        -1         ,  'POC'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(6)  = 'data_trc_init'     ,        -1         ,  'PHY'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(7)  = 'data_trc_init'     ,        -1         ,  'ZOO'     ,    .true.   , .false., 'monthly' , ''       , ''   , ''
+   sn_trcdta(8)  = 'data_trc_init'     ,        -1         ,  'NCHL'    ,    .true.   , .false., 'monthly' , ''       , ''   , ''
    cn_dir        =  './'     !  root directory for the location of the data files
    rn_trfac(1)   =   1.0      !  multiplicative factor
    rn_trfac(2)   =   1.0      !  -      -      -     -

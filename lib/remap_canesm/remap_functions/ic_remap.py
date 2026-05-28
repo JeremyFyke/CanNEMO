@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript, mulC, concatFiles
+from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, convertS2teos10, convertT2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript, mulC, concatFiles
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -33,20 +33,21 @@ def ic_remap(args: Namespace) -> None:
     # loop through each variable
     print(f'Finding and processing data from {args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}.')
 
-    # get mesh file in correct format and find lat/lon bounds
-    bN,bS=checkMeshFile(args.meshfile)
-
     # set output file name if not already
     if args.outfile is None:
         outFile='data_1m_VAR_nomask.nc'
     else:
         outFile=args.outfile
-    #vRep={'thetao':'temperature','so':'salinity'}
+
+    # get mesh file in correct format and find lat/lon bounds
+    bN,bS=checkMeshFile(args.meshfile)
+
     # set default values for dictionaries trdict and umult that may not be provided
-    vars2interp=args.trdict.keys()
+    vars2interp=list(args.trdict.keys())
     um2={el:args.umult.get(el,1) for el in vars2interp}
-    vRep=args.trdict
-    varNames={**args.trdict,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y'}
+    if args.ts_var_in is not None:
+        t_in=args.ts_var_in[0]
+        s_in=args.ts_var_in[1]
     for iV,vV in enumerate(vars2interp):
         print(f'{vV}')
         startYear=min(args.years)
@@ -64,59 +65,91 @@ def ic_remap(args: Namespace) -> None:
                 fstr=''
                 for fle in file:
                     fstr+=f'{fle} '
-                err=subproc(f"ncrcat -h {fstr} -O {outFile}_y{fdates}_{vV}.nc")
-                selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.nc", f"{outFile}_y{startYear}_{vV}.nc")
+                err=subproc(f"ncrcat -h {fstr} -O {outFile}_y{fdates}_{vV}.tmp.nc")
+                selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
                 cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
             else:
-                selYear(startYear, startYear, file[0], f"{outFile}_y{startYear}_{vV}.nc")
+                selYear(startYear, startYear, file[0], f"{outFile}_y{startYear}_{vV}.tmp.nc")
             # get desired index/month
-            err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {outFile}_y{startYear}_{vV}.nc -O {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.nc")
+            err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {outFile}_y{startYear}_{vV}.tmp.nc -O {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc")
 
             # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
-            selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc")
-    if int(args.convert2teos10) == 1:
-        # combine thetao and so files
-        if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc") or not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc"):
-            sys.exit("Error: missing IC files!")
-        else:
-            subproc(f"cdo --no_history merge {outFile}_y{startYear}{args.ic_ind+1:02}_thetao.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_so.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc")
-            # convert to teos10
-            convert2teos10('thetao','so',f"{outFile}_y{startYear}{args.ic_ind+1:02}.combined.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc")
+            selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc", 
+                    f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc")
 
-           ################## 
             # multiply by constant if required
             if um2[vV]==1:
-                err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
+                err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
             else:
-                mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
-            # fill any gaps in the sliced srcFile (two iterations)
-            #fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc")
-            setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}.teos10.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc")
+                mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
+    
+    # teos10 conversions
+    if int(args.convertS2teos10)==1:
+        if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc"):
+            sys.exit(f"Error: missing S IC file!")
+        convertS2teos10(s_in,f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",
+                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc")
+        if int(args.convertT2teos10)==1:
+            print('T convert')
+            if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc"):
+                sys.exit(f"Error: missing T IC file!")
+            convertT2teos10(t_in,f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",
+                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc", 
+                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_conservative_temperature.sliced2.tmp.nc")
+            # replace original T with converted one
+            vars2interp.remove(t_in)
+            vars2interp.append('conservative_temperature')
+            for dd in (args.trdict, ):
+                dd['conservative_temperature']=dd.pop(t_in)
+            args.varattrs.pop(t_in,None)
+        # replace original S with converted one
+        vars2interp.remove(s_in)
+        vars2interp.append('preformed_salinity')
+        for dd in (args.trdict, ):
+            dd['preformed_salinity']=dd.pop(s_in)
+        args.varattrs.pop(s_in,None)
 
-            # remap to child grid
-            remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc",args.remap_method)
+    for vV in vars2interp: # proceed
+
+        # fill any gaps in the sliced srcFile (two iterations)
+        #fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc")
+        setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.filled.tmp.nc")
+
+        # remap to child grid
+        remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.filled.tmp.nc", 
+                f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.remapped.tmp.nc",args.remap_method)
 
         # interpolate vertically (if not SSH or sea ice)
         if vV in ['zos','siconc','sithick']:
             # single level, so no interpolation required
-            err=subproc(f"ln -sf {outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc {outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}")
+            err=subproc(f"ln -sf {outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.remapped.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc")
         else:
             # interpolate vertically
             getZ(args.meshfile,outFile)
-            intZ(f"{outFile}_y{startYear}{args.ic_ind+1:02}.remapped.tmp.nc", f"{outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}", f"{outFile}.onlyz.tmp.nc")
-        fF=f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{startYear}')}"
+            intZ(f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.remapped.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc", 
+                    f"{outFile}.onlyz.tmp.nc") 
+
+        # rename variables
+        fF=f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc"
+        varNames={**args.trdict,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y'}
         if not vV==varNames[vV]:
             err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
 
-        # add metadata to file
-        addMetaData(args,f"{outFile.replace('VAR','ts').replace('yYYYY',f'y{startYear}')}")
+    # combine files
+    print(f'\rConcatenating files')
+    ftemplate=f"{outFile}_y{startYear}{args.ic_ind+1:02}.VV.iz.tmp.nc"
+    fFinal=outFile.replace('YYYY',f'{startYear:04}')
+    err=concatFiles(vars2interp,ftemplate,fFinal)
 
-        # remove intermediate variable files
-        subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
-    # remove any remaining intermediate files
-    subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
-    subscript(f"rm -f {outFile}.*")
-    subscript(f"rm -f {outFile}_*")
+    # add metadata to file
+    addMetaData(args,fFinal)
+
+    # remove intermediate variable files
+    #subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
+    cleanTmp(f"*.tmp.nc")
+
+    return
+
 
 def rs_remap(args: Namespace) -> None:
     """

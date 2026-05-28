@@ -794,6 +794,114 @@ def cleanTmp(pattern: str) -> None:
 
     return
 
+def convertS2teos10(sIn: str, SfileIn: str, fileOut: str) -> None:
+    """
+    Convert salinity to preformed salinity (S*).
+
+    Inputs:
+      sIn - name of salinity variable in fileIn
+      SfileIn - full path to input salinity file
+      fileOut - full path to output file for S*
+
+    Outputs:
+      Writes fileOut.
+    """
+
+    rho_bsq = 1035.0  # Boussinesq reference density, kg.m-3
+    grav = 9.81  # gravitational acceleration, m.s-2
+    Pa2dbar = 1e-4  # conversion factor, dbar.Pa-1
+    with xr.open_dataset(SfileIn) as fin:
+        # get longitude/latitude coordinate variables
+        try:
+          latvar,lonvar=fin[tIn].encoding['coordinates'].split()
+        except:
+          # find coordinate variables
+          foundLon=False ; foundLat=False
+          for lnv in ['longitude','nav_lon','lon']:
+            if lnv in fin.keys():
+              lonvar=lnv
+              foundLon=True
+              break
+          for ltv in ['latitude','nav_lat','lat']:
+            if ltv in fin.keys():
+              latvar=ltv
+              foundLat=True
+              break
+          if not foundLon or not foundLat:
+            sys.exit(f"Cannot perform teos10 conversion: no coordinates found in {fin.keys()}")
+
+        # get depth and convert to pressure
+        foundDepth=False
+        for zV in ['depth','deptht','lev','nav_lev']:
+          if zV in fin.keys():
+            P = grav * rho_bsq * Pa2dbar * fin[zV]  # [dbar]
+            foundDepth=True
+        if not foundDepth:
+            sys.exit(f"Cannot perform teos10 conversion: no depth variable found in {fin.keys()}")
+
+        # convert using GSW
+        Sstar = gsw.Sstar_from_SP(fin[sIn], P, fin[lonvar], fin[latvar]).rename('preformed_salinity')
+
+        # add metadata
+        Sattrs={'units':'g/kg','long_name':f"Preformed Salinity converted by GSW v{gsw.__version__} `Sstar_from_SP` from sea_water_practical_salinity and standard depth levels converted to Pressure using a Boussinesq reference density of {rho_bsq:.4f} kg/m3 and gravitational acceleration of {grav:.4f} m/s2.", \
+                'standard_name':'sea_water_preformed_salinity','coordinates':f'{latvar} {lonvar}'}
+        for aA in Sattrs.keys():
+          Sstar.attrs[aA]=Sattrs[aA]
+
+        # combine into single dataset and write to file
+        fout=fin.copy()
+        fout['preformed_salinity']=Sstar
+        fout=fout.drop_vars([sIn])
+        fout.to_netcdf(fileOut, encoding={"preformed_salinity": {"dtype": "float32"}})
+        print('written')
+    return
+
+def convertT2teos10(tIn: str, TfileIn: str, SfileIn: str, fileOut: str) -> None:
+    """
+    Convert potential temperature and salinity to conservative temperature (CT) and preformed salinity (S*).
+
+    Inputs:
+      tIn - name of potential temperature variable in fileIn
+      TfileIn - full path to input file containing potential temperature
+      sfileIn - full path to input file containing S*; must contain "preformed_salinity"
+      fileOut - full path to output files for CT
+
+    Outputs:
+      Writes fileOut.
+    """
+    with xr.open_dataset(TfileIn) as fin, xr.open_dataset(SfileIn) as Sfin:
+        # get longitude/latitude coordinate variables
+        try:
+          latvar,lonvar=fin[tIn].encoding['coordinates'].split()
+        except:
+          # find coordinate variables
+          foundLon=False ; foundLat=False
+          for lnv in ['longitude','nav_lon','lon']:
+            if lnv in fin.keys():
+              lonvar=lnv
+              foundLon=True
+              break
+          for ltv in ['latitude','nav_lat','lat']:
+            if ltv in fin.keys():
+              latvar=ltv
+              foundLat=True
+              break
+        # convert using GSW
+        CT = gsw.CT_from_pt(Sfin["preformed_salinity"], fin[tIn]).rename('conservative_temperature')
+        # add metadata
+        Tattrs={'units':'degC','long_name':f"Conservative Temperature  converted by GSW v{gsw.__version__} `CT_from_pt` from sea_water_Preformed_Salinity and sea_water_potential_temperature.", \
+                'standard_name':'sea_water_Conservative_Temperature','coordinates':f'{latvar} {lonvar}'}
+        for aA in Tattrs.keys():
+          CT.attrs[aA]=Tattrs[aA]
+
+        # combine into single dataset and write to file
+        fout=fin.copy()
+        fout['conservative_temperature']=CT
+        fout=fout.drop_vars([tIn])
+        fout.to_netcdf(fileOut, encoding={"conservative_temperature": {"dtype": "float32"}})
+        print('written')
+    return
+
 def convert2teos10(tIn: str, sIn: str, fileIn: str, fileOut: str) -> None:
     """
     Convert potential temperature and salinity to conservative temperature (CT) and preformed salinity (S*).

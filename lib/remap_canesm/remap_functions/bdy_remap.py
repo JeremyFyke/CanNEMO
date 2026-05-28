@@ -20,7 +20,7 @@ import xarray as xr
 import shlex
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript, mulC, concatFiles
+from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, convertS2teos10, convertT2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript, mulC, concatFiles
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -163,24 +163,46 @@ def bdy_remap(args: Namespace) -> int:
                 print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{year:04}.tmp.nc")
                 err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{year:04}.tmp.nc")
                 err=subproc(f"mv {outFile}.{vV}.sliced3_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
-        
-        if int(args.convert2teos10)==1:
-            # combine thetao and so files
-            if not os.path.isfile(f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc") or not os.path.isfile(f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc"):
-                sys.exit(f"Error: missing T and S BDY files for {yr:04}!")
-            else:
-                subproc(f"cdo --no_history merge {outFile}.{t_in}.sliced2_{yr:04}.tmp.nc {outFile}.{s_in}.sliced2_{yr:04}.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
-                # convert t and s to teos10
-                subproc(f"mv {outFile}.ts.sliced_{yr:04}.tmp.nc {outFile}.ts.pre10.tmp.nc")
-                convert2teos10(t_in,s_in,f"{outFile}.ts.pre10.tmp.nc",f"{outFile}.ts.sliced2_{yr:04}.tmp.nc")
-                #subproc(f"mv {outFile}.ts.teos10.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
-                vars2interp.remove(t_in); vars2interp.remove(s_in); 
-                args.trdict={**args.trdict,'conservative_temperature':'conservative_temperature','preformed_salinity':'sstar'}
-                concatlist=[*vars2interp, 'ts']
-        else:
-            concatlist=vars2interp
 
-        for vV in concatlist: # include ts file
+        # teos10 conversions
+        if int(args.convertS2teos10)==1:
+            if not os.path.isfile(f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc"):
+                sys.exit(f"Error: missing S BDY files for {yr:04}!")
+            convertS2teos10(s_in,f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc",f"{outFile}.preformed_salinity.sliced2_{yr:04}.tmp.nc")
+            if int(args.convertT2teos10)==1:
+                if not os.path.isfile(f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc"):
+                    sys.exit(f"Error: missing T BDY files for {yr:04}!")
+                convertT2teos10(t_in,f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc",f"{outFile}.preformed_salinity.sliced2_{yr:04}.tmp.nc",f"{outFile}.conservative_temperature.sliced2_{yr:04}.tmp.nc")
+                # replace original T variable with converted one
+                vars2interp.remove(t_in)
+                vars2interp.append('conservative_temperature')
+                for dd in (args.trdict, args.gridTypes):
+                    dd['conservative_temperature']=dd.pop(t_in)
+                args.varattrs.pop(t_in,None)
+            # replace original S with converted one
+            vars2interp.remove(s_in)
+            vars2interp.append('preformed_salinity')
+            for dd in (args.trdict, args.gridTypes):
+                dd['preformed_salinity']=dd.pop(s_in)
+            args.varattrs.pop(s_in,None)
+
+        #if Vint(args.convert2teos10)==1:
+        #    # combine thetao and so files
+        #    if not os.path.isfile(f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc") or not os.path.isfile(f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc"):
+        #        sys.exit(f"Error: missing T and S BDY files for {yr:04}!")
+        #    else:
+        #        subproc(f"cdo --no_history merge {outFile}.{t_in}.sliced2_{yr:04}.tmp.nc {outFile}.{s_in}.sliced2_{yr:04}.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
+        #        # convert t and s to teos10
+        #        subproc(f"mv {outFile}.ts.sliced_{yr:04}.tmp.nc {outFile}.ts.pre10.tmp.nc")
+        #        convert2teos10(t_in,s_in,f"{outFile}.ts.pre10.tmp.nc",f"{outFile}.ts.sliced2_{yr:04}.tmp.nc")
+        #        #subproc(f"mv {outFile}.ts.teos10.tmp.nc {outFile}.ts.sliced_{yr:04}.tmp.nc")
+        #        vars2interp.remove(t_in); vars2interp.remove(s_in); 
+        #        args.trdict={**args.trdict,'conservative_temperature':'conservative_temperature','preformed_salinity':'sstar'}
+        #        concatlist=[*vars2interp, 'ts']
+        #else:
+        #    concatlist=vars2interp
+
+        for vV in vars2interp: # proceed 
 
             if (args.smooth_radius > 0):
                 smoothField(f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc",f"{outFile}.{vV}.smoothed.tmp.nc",radius=args.smooth_radius)
@@ -213,8 +235,7 @@ def bdy_remap(args: Namespace) -> int:
             for year in years:
                 print(f'\rConcatenating files')
                 ftemplate=f"{outFileBdy.replace('YYYY',f'{year}')}.VV.nc"
-                print(concatlist)
-                err=concatFiles(concatlist,ftemplate,outFileBdy.replace('YYYY',f'{year:04}'))
+                err=concatFiles(vars2interp,ftemplate,outFileBdy.replace('YYYY',f'{year:04}'))
             
             # rename variables, dimensions, etc. for NEMO
             dimNames={'time':'t','lev':'z','i':'x','j':'y'}
