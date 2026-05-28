@@ -146,7 +146,7 @@ CONTAINS
       !!            simulations.  doi.org/10.5194/gmd-9-3427-2016
       !! Section mask file (mfo_line_mask): Provided by O. Saenko
       !!            transport(1) - "a" - Fram Strait
-      !!            transport(2) - "4" - Canadian Archipelago
+      !!            transport(2) - "h" - Canadian Archipelago
       !!            transport(3) - "1" - Barents Opening
       !!            transport(4) - "2" - Bering Strait
       !!        ** used the file mfo_line_mask for now, but it needs to
@@ -170,7 +170,7 @@ CONTAINS
       transport(:,:) = 0.
 
       ! Sequence of transect characeters defining the order of the transports.
-      sec_chars(1:nline_ice) = 'a412'
+      sec_chars(1:nline_ice) = 'ah12'
 
       !!-------------------------------------------------------------
       !! Read in ASCII mfo_line_mask file which defines the sections
