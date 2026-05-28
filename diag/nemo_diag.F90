@@ -55,7 +55,7 @@ PROGRAM nemo_diag
    REAL, DIMENSION(:), ALLOCATABLE   :: time
    REAL, DIMENSION(nline)            :: line
    REAL, DIMENSION(nline_ice)            :: line_ice
-   REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
+   !REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
    REAL, DIMENSION(:,:), ALLOCATABLE :: time_bnds
    !!-------------------------------------
    !! Establish grid size from input files.
@@ -79,10 +79,10 @@ PROGRAM nemo_diag
    !!----------------
    ierr(:) = 0
    ALLOCATE( e2u(imt,jmt), e1v(imt,jmt), STAT=ierr(1) )
-   ALLOCATE( e3u(imt,jmt,km,lm), e3v(imt,jmt,km,lm), e3t(imt,jmt,km,lm),    &
-             umask(imt,jmt,km), vmask(imt,jmt,km), tmask(imt,jmt,km), STAT=ierr(2) )
+   ALLOCATE( e3u(imt,jmt,km,lm), e3v(imt,jmt,km,lm),    &
+             umask(imt,jmt,km), vmask(imt,jmt,km), STAT=ierr(2) )
    ALLOCATE( time(lm), STAT=ierr(3) )
-   ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
+   !ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
    ALLOCATE( u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
    ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
@@ -133,7 +133,7 @@ PROGRAM nemo_diag
    CALL getvara ('e1v', iou1, imt*jmt, (/1,1,1/), (/imt,jmt,1/),e1v , 1., 0.)
    CALL getvara ('thkcelluo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3u , 1., 0.)
    CALL getvara ('thkcellvo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3v , 1., 0.)
-   CALL getvara ('thkcello', iou4, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
+   !CALL getvara ('thkcello', iou4, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
    CALL getvara ('umask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),umask , 1., 0.)
    CALL getvara ('vmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),vmask , 1., 0.)
    ! CALL getvara ('tmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),tmask , 1., 0.)
@@ -155,9 +155,9 @@ PROGRAM nemo_diag
    ! time_counter_bounds
    CALL getvara ('time_counter_bounds', iou2, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
    ! nav_lon on grid_U
-   CALL getvara ('nav_lon', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_u, 1., 0.)
+   !CALL getvara ('nav_lon', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_u, 1., 0.)
    ! nav_lat on grid_U
-   CALL getvara ('nav_lat', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_u, 1., 0.)
+   !CALL getvara ('nav_lat', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_u, 1., 0.)
    ! i-direction ocean transport
    CALL getvara ('umo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), umo, 1., 0.)
    CALL getvara ('sfx', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), sfx, 1., 0.)
