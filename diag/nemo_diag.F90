@@ -45,7 +45,7 @@ PROGRAM nemo_diag
    CHARACTER(len=100) :: axis, standard_name, units, calendar
    CHARACTER(len=100) :: long_name, time_origin, bounds
    CHARACTER(len=100) :: dimnm
-   INTEGER   :: iou, iou1, iou2, iou3, iou4, iou5, iou6, iou7, iou8
+   INTEGER   :: iou, iou1, iou2, iou3, iou4
    INTEGER   :: ntrec, id_time, id_tbnds, id_li,id_l, id_s, id_x, id_y, id_z
    INTEGER   :: ntbnds, ndim, ntdim
    INTEGER   :: i, l
@@ -99,11 +99,7 @@ PROGRAM nemo_diag
    iou1 =0
    iou2 =0
    iou3 =0
-   iou4 =0
-   iou5 =0
-   iou6 =0
-   iou7 =0
-   iou8 =0
+   ! iou4 =0
 
    !!--------------------
    !! Define NetCDF files   
@@ -112,7 +108,7 @@ PROGRAM nemo_diag
    fname01='orca_mesh_mask'
    fname02='grid_u'
    fname03='grid_v'
-   fname04='grid_t'
+   !fname04='grid_t'
    
    !!------------------------------
    !! Open the defined NetCDF files   
@@ -122,7 +118,7 @@ PROGRAM nemo_diag
    ! ocean physical variables
    CALL openfile (fname02,iou2)
    CALL openfile (fname03,iou3)
-   CALL openfile (fname04,iou4)
+   ! CALL openfile (fname04,iou4)
      
     
 
