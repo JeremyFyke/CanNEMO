@@ -160,8 +160,9 @@ def bdy_remap(args: Namespace) -> int:
                 mulC(um2[vV], f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc", f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
             for attr in args.varattrs[vV].keys():
                 print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
-                print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{year:04}.tmp.nc")
-                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{year:04}.tmp.nc")
+                print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
+                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
+                print(err)
                 err=subproc(f"mv {outFile}.{vV}.sliced3_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
 
         # teos10 conversions

@@ -149,7 +149,7 @@ elif len(s)>1: # output names specified
 else: # None or length 0, trigger default behaviour
     args['trdict']=None
     args['umult']={} # empty dict 
-    args['varattrs']={}
+    args['varattrs']=None
 if args['trdict'] is not None and args['gridTypes'] is None:
     args['gridTypes']={el:'t' for el in args['trdict'].keys()}
 
@@ -168,6 +168,8 @@ elif args.type==0:
         # restart from rest using history/CMORized files
         if args.trdict is None:
             args.trdict={'thetao':'temperature','so':'salinity'} # previously hardcoded vRep
+        if args.varattrs is None:
+            args.varattrs={el:{} for el in args.trdict.keys()}
         ic_remap(args)
     else:
         # hot start
@@ -186,6 +188,8 @@ elif args.type==1:
 elif args.type==2:
     if args.trdict is None:
         args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+    if args.varattrs is None:
+        args.varattrs={el:{} for el in args.trdict.keys()}
     fcount,fexpect=frc_slice(args)
     #fcount,fexpect=frc_remap(args)
     print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
