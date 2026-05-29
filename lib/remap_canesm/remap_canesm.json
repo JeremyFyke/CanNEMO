@@ -1,6 +1,6 @@
 {
  "runid": "${runid}",
- "type": 0,
+ "type": null,
  "years": [0, 1],
  "iaf_year_offset": ${dada_year_offset},
  "iaf_loop_year": ${dada_loop_year},
@@ -24,7 +24,8 @@
  "rvr": null,
  "his2cmor": 0,
  "flip_vel": 0,
- "convert2teos10": 0,
- "smooth_radius": 0,
- "remap_bil": 0
+ "remap_method": "${dada_remap_method}",
+ "convertT2teos10": ${dada_convertT2teos10},
+ "convertS2teos10": ${dada_convertS2teos10},
+ "smooth_radius": ${dada_smooth_radius}
 }

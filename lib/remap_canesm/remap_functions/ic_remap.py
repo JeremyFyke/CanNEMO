@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, convertS2teos10, convertT2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, remap, selBox, selYear, setMiss2nn, subproc, subscript, mulC, concatFiles
+from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, mulC, remap, selBox, selYear, setMiss2nn, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -87,15 +87,15 @@ def ic_remap(args: Namespace) -> None:
     if int(args.convertS2teos10)==1:
         if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc"):
             sys.exit(f"Error: missing S IC file!")
-        convertS2teos10(s_in,f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",
-                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc")
+        convert2teos10(t_in,s_in,None,f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",
+                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc",convertS=True)
         if int(args.convertT2teos10)==1:
             print('T convert')
             if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc"):
                 sys.exit(f"Error: missing T IC file!")
-            convertT2teos10(t_in,f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",
+            convertT2teos10(t_in,"preformed_salinity",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",
                             f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc", 
-                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_conservative_temperature.sliced2.tmp.nc")
+                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_conservative_temperature.sliced2.tmp.nc",convertT=True)
             # replace original T with converted one
             vars2interp.remove(t_in)
             vars2interp.append('conservative_temperature')
