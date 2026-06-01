@@ -795,16 +795,29 @@ def cleanTmp(pattern: str) -> None:
 
     return
 
-def convert2teos10(tIn: str, sIn: str, tfileIn: str, sfileIn: str, fileOut: str, convertS: Optional[bool] = False, convertT: Optional[bool] = False) -> None:
+def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: Optional[str]=None, sfileIn: Optional[str]=None, tfileOut: Optional[str]=None, sfileOut: Optional[str]=None, convertT: Optional[bool] = False, convertS: Optional[bool] = False) -> None:
     """
-    Convert potential temperature and salinity to conservative temperature (CT) and preformed salinity (S*).
+    Convert potential temperature and/or salinity to conservative temperature (CT) and/or preformed salinity (S*).
+   
+    Flag-based behavior: 
+    convertT=True and convertS=True:
+      convert potential temperature to CT and practical salinity to S*
+    convertT=True and convertS=False:
+      input salinity must be S*
+      convert from potential temperature to CT
+    convertT=False and convertS=True:
+      T inputs not required (None)
+      convert from psu to S*
+    convertT=False and convertS=False:
+      do nothing
 
     Inputs:
-      tIn - name of potential temperature variable in fileIn
+      tIn - name of potential temperature variable in fileIn or None if only converting S
       sIn - name of salinity variable in fileIn
-      tfileIn - full path to input file containig tIn
+      tfileIn - full path to input file containig tIn or None
       sfileIn - full path to input file containing sIn
-      fileOut - full path to output files
+      tfileOut - full path to output files or None
+      sfileOut - full path to output files or None
       convertT - convert tIn to conservative temperature
       convertS - convert sIn to preformed salinity
 
@@ -813,40 +826,41 @@ def convert2teos10(tIn: str, sIn: str, tfileIn: str, sfileIn: str, fileOut: str,
     """
 
     if not convertT and not convertS:
-      print("Not converting to TEOS10 as both temperature and salinity are False")
-      return
+        print("Not converting to TEOS10 as both temperature and salinity are False")
+        return
 
     rho_bsq = 1035.0  # Boussinesq reference density, kg.m-3
     grav = 9.81  # gravitational acceleration, m.s-2
     Pa2dbar = 1e-4  # conversion factor, dbar.Pa-1
     with xr.open_dataset(sfileIn) as sfin:
         encoding={}
-        fout=sfin.copy()
-        fout=fout.drop_vars([sIn])
+        # get longitude/latitude coordinate variables
         try:
-            fout=fout.drop_vars([tIn])
+            latvar,lonvar=sfin[sIn].encoding['coordinates'].split()
         except:
-            pass
-        if convertS:
-            # get longitude/latitude coordinate variables
-            try:
-                latvar,lonvar=sfin[sIn].encoding['coordinates'].split()
-            except:
-                # find coordinate variables
-                foundLon=False ; foundLat=False
-            for lnv in ['longitude','nav_lon','lon']:
-                if lnv in sfin.keys():
-                    lonvar=lnv
-                    foundLon=True
-                    break
-            for ltv in ['latitude','nav_lat','lat']:
-                if ltv in fin.keys():
-                    latvar=ltv
-                    foundLat=True
-                    break
-            if not foundLon or not foundLat:
-                sys.exit(f"Cannot perform teos10 salinity conversion: no coordinates found in {sfin.keys()}")
+            # find coordinate variables
+            foundLon=False ; foundLat=False
+        for lnv in ['longitude','nav_lon','lon']:
+            if lnv in sfin.keys():
+                lonvar=lnv
+                foundLon=True
+                break
+        for ltv in ['latitude','nav_lat','lat']:
+            if ltv in fin.keys():
+                latvar=ltv
+                foundLat=True
+                break
+        if not foundLon or not foundLat:
+            sys.exit(f"Cannot perform teos10 salinity conversion: no coordinates found in {sfin.keys()}")
 
+        if convertS:
+            # create S output dataset
+            Sfout=sfin.copy()
+            Sfout=Sfout.drop_vars([sIn])
+            try:
+                Sfout=Sfout.drop_vars([tIn])
+            except:
+                pass
 
             # get depth and convert to pressure
             foundDepth=False
@@ -864,24 +878,35 @@ def convert2teos10(tIn: str, sIn: str, tfileIn: str, sfileIn: str, fileOut: str,
                 'standard_name':'sea_water_preformed_salinity','coordinates':f'{latvar} {lonvar}'}
             for aA in Sattrs.keys():
                 Sstar.attrs[aA]=Sattrs[aA]
-            fout['preformed_salinity']=Sstar
+            Sfout['preformed_salinity']=Sstar
             encoding['preformed_salinity']={"dtype": "float32"}
-        else
+            # write to file
+            Sfout.to_netcdf(SfileOut, encoding=encoding)
+        else:
             Sstar = sfin[sIn]
 
         if convertT:
             with xr.open_dataset(tfileIn) as tfin:
+                # create T output dataset
+                Tfout=tfin.copy()
+                Tfout=Tfout.drop_vars([tIn])
+                try:
+                    Tfout=Tfout.drop_vars([sIn])
+                except:
+                    pass
+
+                # convert using GSW
                 CT = gsw.CT_from_pt(Sstar, tfin[tIn]).rename('conservative_temperature')
 
             Tattrs={'units':'degC','long_name':f"Conservative Temperature  converted by GSW v{gsw.__version__} `CT_from_pt` from sea_water_Preformed_Salinity and sea_water_potential_temperature.", \
                 'standard_name':'sea_water_Conservative_Temperature','coordinates':f'{latvar} {lonvar}'}
             for aA in Tattrs.keys():
                 CT.attrs[aA]=Tattrs[aA]
-            fout['conservative_temperature']=CT
+            Tfout['conservative_temperature']=CT
             encoding['conservative_temperature']={"dtype": "float32"}
+            # write to file
+            Tfout.to_netcdf(TfileOut, encoding=encoding)
 
-        # write to file
-        fout.to_netcdf(fileOut, encoding=encoding)
     return
 
 

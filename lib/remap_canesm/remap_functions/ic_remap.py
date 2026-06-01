@@ -87,21 +87,22 @@ def ic_remap(args: Namespace) -> None:
     if int(args.convertS2teos10)==1:
         if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc"):
             sys.exit(f"Error: missing S IC file!")
-        convert2teos10(t_in,s_in,None,f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",
-                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc",convertS=True)
-        if int(args.convertT2teos10)==1:
-            print('T convert')
+        if int(args.convertS2teos10)==1: # T and S
             if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc"):
                 sys.exit(f"Error: missing T IC file!")
-            convertT2teos10(t_in,"preformed_salinity",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",
-                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc", 
-                            f"{outFile}_y{startYear}{args.ic_ind+1:02}_conservative_temperature.sliced2.tmp.nc",convertT=True)
+            convert2teos10(tIn=t_in,sIn=s_in,tfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",
+                            sfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc", 
+                            tfileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_conservative_temperature.sliced2.tmp.nc",
+                            sfileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",convertT=True,convertS=True)
             # replace original T with converted one
             vars2interp.remove(t_in)
             vars2interp.append('conservative_temperature')
             for dd in (args.trdict, ):
                 dd['conservative_temperature']=dd.pop(t_in)
             args.varattrs.pop(t_in,None)
+        else: #S only
+            convert2teos10(sIn=s_in,sfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",
+                            sileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc",convertT=False,convertS=True)
         # replace original S with converted one
         vars2interp.remove(s_in)
         vars2interp.append('preformed_salinity')
