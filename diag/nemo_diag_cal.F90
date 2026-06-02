@@ -6,174 +6,68 @@ MODULE nemo_diag_cal
    !!===============================================================
    !! 2018-08 (D. Yang):   Original code 
    !! 2026-04 (G Stanley): Delete cmip6_tstend   : T & S tendencies (opottemptend / ocontemptend & osalttend)
-   !! 2026-06 (J Sterlin, G Stanley): Overhaul transport through straits calculation, using the f grid
    !!---------------------------------------------------------------
    !!
    !!---------------------------------------------------------------
-   !! cmip6_oce_transport      : transports through ocean sections (mfo, hfacrossline, sfacrossline)
-   !! cmip6_ice_transport      : transports through sea ice sections (simassacrossline, siareaacrossline, snmassacrossline)
+   !! cmip6_mfo      : mass transports through sections (mfo)   
    !! cmip6_msftbarot: quasi-barotropic streamfunction (msftbarot)
    !!---------------------------------------------------------------
    USE nemo_diag_glovars
 
    IMPLICIT NONE
    PRIVATE      
-   PUBLIC cmip6_oce_transport         ! Called by nemo_diag.F90
-   PUBLIC cmip6_ice_transport         ! Called by nemo_diag.F90
+   PUBLIC cmip6_mfo                   ! Called by nemo_diag.F90
+   PUBLIC cmip6_mfo_ice               ! Called by nemo_diag.F90
    PUBLIC cmip6_msftbarot             ! Called by nemo_diag.F90
 
+   REAL, PARAMETER :: rho0 = 1026.    ! SI3 (1035. if LIM2)
 
 CONTAINS
 
-   SUBROUTINE cmip6_oce_transport( utrp, vtrp, transport )
+   SUBROUTINE cmip6_mfo
       !!
       !!-------------------------------------------------------------
-      !! Purpose:   Compute transport of heat, salt or water mass through sections (e.g., mfo, hfacrossline, sfacrossline)
-      !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6:
-      !!            experimental and diagnostic protocol for the
-      !!            physical component of the Ocean Model Intercomparison
+      !! Purpose:   Compute mass transports through sections (mfo)
+      !! Reference: Griffies et al, 2016: OMIP contribution to CMIP6: 
+      !!            experimental and diagnostic protocol for the 
+      !!            physical component of the Ocean Model Intercomparison 
       !!            Project, p3269-3270.
-      !! Section mask file (mfo_line_mask) is defined on the f grid
-      !!            transport(1) - "1" - barents_opening
-      !!            transport(2) - "2" - bering_strait
-      !!            transport(3) - "3" - caribbean_windward_passage
-      !!            transport(4) - "4" - davis_strait
-      !!            transport(5) - "5" - denmark_strait
-      !!            transport(6) - "6" - drake_passage
-      !!            transport(7) - "7" - english_channel
-      !!            transport(8) - "8" - faroe_scotland_channel
-      !!            transport(9) - "9" - florida_bahamas_strait
-      !!            transport(10) - "a" - fram_strait
-      !!            transport(11) - "b" - gibraltar_strait
-      !!            transport(12) - "c" - iceland_faroe_channel
-      !!            transport(13) - "d" - indonesian_throughflow
-      !!            transport(14) - "e" - mozambique_channel
-      !!            transport(15) - "f" - pacific_equatorial_undercurrent
-      !!            transport(16) - "g" - taiwan_luzon_straits
-      !! Input fields:
-      !!            3D: utrp, vtrp = total flux (eg of mass, salt, or heat) in u and v directions.
-      !! Output:    1D: transport(16) = total flux (eg of mass, salt, or heat) across 16 prescribed transects.
-      !!-------------------------------------------------------------
-      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  utrp ! 3D Ocean transport at U-point of seawater mass, salt mass or heat
-      REAL, DIMENSION(imt,jmt,km,lm), INTENT(IN)    ::  vtrp ! 3D Ocean transport at V-point of seawater mass, salt mass or heat
-      REAL, DIMENSION(nline,lm),      INTENT(OUT)   ::  transport
-
-      INTEGER                       :: s, i, j, k, l, i0   ! dummy loop indices
-      CHARACTER, DIMENSION(imt,jmt) :: secmask          ! section mask for transports
-      CHARACTER(len=nline)          :: sec_chars        ! sequence of characters found in mfo_line_mask
-      CHARACTER(len=1)              :: zchar            ! temporary placeholder for transect character
-      REAL                          :: zmask            ! dummy mask
-      !!----------------
-      !! Initialize arrays
-      !!----------------
-      transport(:,:) = 0.
-
-      ! Sequence of transect characeters defining the order of the transports.
-      ! "f" is booked for the Pacific Equatorial Undercurrent
-      sec_chars(1:nline) = '123456789abcdefg'
-
-      !!-------------------------------------------------------------
-      !! Read in ASCII mfo_line_mask file which defines the sections
-      !!-------------------------------------------------------------
-      OPEN (10, file='mfo_line_mask', status='unknown')
-      if (jmt.eq.292) then
-        i0=1
-      elseif (jmt.eq.331) then
-        i0=41
-      else
-        Print*, 'WARNING: mfo_line_mask made for ORCA1 and eORCA1 only for now. "transport" is empty.'
-        return
-      endif
-      secmask='#'
-      DO j=jmt,i0,-1
-        READ(10,'(362A1)')(secmask(i,j),i=1,imt)
-      ENDDO
-      CLOSE(10)
-      !!-----------------------------------------
-      !! Compute mass transports through sections
-      !!-----------------------------------------
-      WRITE(*,*) 'transport: nber of time indices: lm=', lm
-      WRITE(*,*) 'transport: nber of sections: nline=', nline
-
-      ! Transports are calculated along segments connecting the F-points of the Arakawa C-grid
-
-      ! For each transect character, we walk along the i and j points of secmask (mfo_line_mask) to find the position of the transect
-      ! segment end-points (F-points). When a transect character is found, we evaluate the preceding adjacent F-points along the i- and
-      ! j-directions. Finding another identical transect character at either or both of these adjacent points tell the direction of
-      ! the transect segments. Using these directions, we add the u or/and v transports to the transects. No identical adjacent
-      ! transect characters means no transport contribution
-
-      DO l=1,lm ! loop over time indices
-         DO j=2,jmt
-            DO i=2,imt
-               DO s=1,nline ! loop over transect characters
-                  zchar = trim(sec_chars(s:s))
-
-                  ! Check if the character in mfo_line_mask corresponds to a known transect
-                  IF ( secmask(i,j) .eq. zchar ) THEN
-                     DO k=1,km-1 ! Loop over the vertical indices; k=km is land
-                        zmask = 1.
-
-                        ! Pacific equatorial under-current is 0-350m and eastward only
-                        IF ( zchar .eq. 'f' ) THEN
-                           IF ( umo(i,j,k,l) < 0 .OR. depthw(k+1) > 350 ) zmask = 0.
-                        ENDIF
-
-                        ! Adjacent F-point along the i-direction is crossing a V-point
-                        IF (secmask(i-1,j) .eq. zchar ) THEN
-                           transport(s,l) = transport(s,l) + vtrp(i,j,k,l) * zmask * vmask(i,j,k)
-                        ENDIF
-
-                        ! Adjacent F-point along the j-direction is crossing a U-point
-                        IF ( secmask(i,j-1) .eq. zchar ) THEN
-                           transport(s,l) = transport(s,l) + utrp(i,j,k,l) * zmask * umask(i,j,k)
-                        ENDIF
-                     ENDDO
-                  ENDIF
-               ENDDO
-            ENDDO
-         ENDDO
-      ENDDO
-      !
-   END SUBROUTINE cmip6_oce_transport
-
-   SUBROUTINE cmip6_ice_transport( utrp, vtrp, transport )
-      !!
-      !!-------------------------------------------------------------
-      !! Purpose:   Compute sea ice area (siareaacrossline), sea ice mass (simassacrossline) and snow mass () transport throug sections (mfo_ice)
-      !! Reference: Notz et al. 2016: The CMIP6 Sea-Ice Model Intercomparison
-      !!            Project (SIMIP): understanding sea ice through climate-model
-      !!            simulations.  doi.org/10.5194/gmd-9-3427-2016
       !! Section mask file (mfo_line_mask): Provided by O. Saenko
-      !!            transport(1) - "a" - Fram Strait
-      !!            transport(2) - "h" - Canadian Archipelago
-      !!            transport(3) - "1" - Barents Opening
-      !!            transport(4) - "2" - Bering Strait
-      !!        ** used the file mfo_line_mask for now, but it needs to
-      !!        ** be separate from the physics in the future
-      !! Input fields:
-      !!            2D: utrp,vtrp = flux (of sea ice mass, sea ice area, snow mass) in u and v directions
-      !! Output:    1D: transport(4) = total flux across prescribed transects
+      !!            mfo(1) - Barents Opening            (pseudo-north) 
+      !!            mfo(2) - Bering Strait              (pseudo-north)
+      !!            mfo(3) - Canadian Archipelago       (pseudo-south)
+      !!            mfo(4) - Caribbean Windward Passage (pseudo-north)
+      !!            mfo(5) - Denmark Strait             (pseudo-south)  
+      !!            mfo(6) - Drake Passage              (east)  
+      !!            mfo(7) - English Channel            (pseudo-north)
+      !!            mfo(8) - Faroe-Scotland Channel     (pseudo-east)
+      !!            mfo(9) - Florida-Bahamas Strait     (pseudo-east)  
+      !!            mfo(10)- Fram Strait                (pseudo-south)  
+      !!            mfo(11)- Iceland Faroe Channel      (pseudo-north) 
+      !!            mfo(12)- Indonesian Throughflow     (south)   
+      !!            mfo(13)- Mozambique Channel         (south)   
+      !!            mfo(14)- Pacific Eq. Undercurrent   (east)   
+      !!            mfo(15)- Taiwan-Luzon Straits       (*) 
+      !!            (*) negative means net inflow to South China Sea 
+      !! Input fields: 
+      !!            2D: e1v, e2u
+      !!            3D: u, v, umask, vmask, e3u, e3v
+      !! Output:    mfo(15) in kg/s 
       !!-------------------------------------------------------------
-      REAL, DIMENSION(imt,jmt,lm), INTENT(IN)    ::  utrp ! 2D sea ice transport at U-point of ice area, ice mass or snow mass
-      REAL, DIMENSION(imt,jmt,lm), INTENT(IN)    ::  vtrp ! 2D sea ice transport at V-point of ice area, ice mass or snow mass
-      REAL, DIMENSION(nline_ice,lm), INTENT(OUT) ::  transport
-
-      INTEGER                       :: s, i, j, k, l, i0    ! dummy loop indices
-      CHARACTER(len=nline_ice)      :: sec_chars            ! sequence of characters found in mfo_line_mask
-      CHARACTER(len=1)              :: zchar                ! temporary placeholder for transect character
-      CHARACTER, DIMENSION(imt,jmt) :: secmask              ! section mask for transports
+      INTEGER                       :: i, j, k, l, i0   ! dummy loop indices
+      INTEGER, DIMENSION (1)        :: ierr             ! local variable
+      CHARACTER, DIMENSION(imt,jmt) :: secmask          ! section mask for transports
       !!----------------
       !! Allocate Arrays
       !!----------------
+      ALLOCATE( mfo(nline,lm), STAT=ierr(1) )
+      mfo(:,:) =0. 
 
-      transport(:,:) = 0.
-
-      ! Sequence of transect characeters defining the order of the transports.
-      sec_chars(1:nline_ice) = 'ah12'
-
+      IF (MAXVAL(ierr) /=0) THEN
+         STOP 'Memory allocation error in cmip6_mfo'
+      ENDIF
       !!-------------------------------------------------------------
-      !! Read in ASCII mfo_line_mask file which defines the sections
+      !! Read in ASCII mfo_line_mask file which defines the sections  
       !!-------------------------------------------------------------
       OPEN (10, file='mfo_line_mask', status='unknown')
       if (jmt.eq.292) then
@@ -185,7 +79,125 @@ CONTAINS
         return
       endif
       secmask='#'
-      DO j=jmt,i0,-1
+      DO j=jmt,41,-1 
+         READ(10,'(362A1)')(secmask(i,j),i=1,imt)
+      ENDDO
+      CLOSE(10)
+      !!-----------------------------------------
+      !! Compute mass transports through sections
+      !!-----------------------------------------
+      WRITE(*,*) 'mfo', lm
+      DO l=1,lm
+         DO j=1,jmt
+            DO i=1,imt
+               DO k=1,km
+                  IF (secmask(i,j).eq.'1') THEN !  Barents opening 
+                     mfo(1,l) = mfo(1,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'2') THEN !  Bering Strait  
+                     mfo(2,l) = mfo(2,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'3') THEN !  Canadian Archipelago  
+                     mfo(3,l) = mfo(3,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'4') THEN ! Caribbean Windward Passage 
+                     mfo(4,l) = mfo(4,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'5') THEN ! Denmark Strait  
+                     mfo(5,l) = mfo(5,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'6') THEN ! Drake Passage   
+                     mfo(6,l) = mfo(6,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'7') THEN ! English Channel   
+                     mfo(7,l) = mfo(7,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'8') THEN ! Faroe-Scotland Channel    
+                     mfo(8,l) = mfo(8,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'9') THEN !  Florida-Bahamas Strait   
+                     mfo(9,l) = mfo(9,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'a') THEN ! Fram Strait  
+                     mfo(10,l)= mfo(10,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'b') THEN ! Iceland Faroe Channel    
+                     mfo(11,l)= mfo(11,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'c') THEN ! Indonesian Throughflow  
+                     mfo(12,l)= mfo(12,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'d') THEN ! Mozambique Channel  
+                     mfo(13,l)= mfo(13,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                  ENDIF 
+                  IF (secmask(i,j).eq.'e'.and.k.le.16) THEN ! Pacific Eq. Undercurrent   
+                     IF (u(i,j,k,l).gt.0.) THEN ! only eastward transport 
+                        mfo(14,l)= mfo(14,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
+                     ENDIF 
+                  ENDIF 
+                  IF (secmask(i,j).eq.'f'.or.secmask(i,j).eq.'g') THEN 
+                     IF (secmask(i,j).eq.'f') THEN ! Taiwan Strait  
+                        mfo(15,l)= mfo(15,l)+v(i,j,k,l)*e1v(i,j)*e3v(i,j,k,l)*vmask(i,j,k)*rho0
+                     ELSE                      ! Luzon Strait  
+                        mfo(15,l)=mfo(15,l)+u(i,j,k,l)*e2u(i,j)*e3u(i,j,k,l)*umask(i,j,k)*rho0
+                     ENDIF 
+                  ENDIF       
+               ENDDO
+            ENDDO
+         ENDDO
+         WRITE(*,*) '-----',l
+         WRITE(*,'(15f10.2)')(mfo(i,l)*1.e-9, i=1,15)   !  Sv 
+      ENDDO
+      ! 
+   END SUBROUTINE cmip6_mfo
+
+   SUBROUTINE cmip6_mfo_ice
+      !!
+      !!-------------------------------------------------------------
+      !! Purpose:   Compute sea ice area (siareaacrossline), sea ice mass (simassacrossline) and snow mass () transport throug sections (mfo_ice)
+      !! Reference: Notz et al. 2016: The CMIP6 Sea-Ice Model Intercomparison 
+      !!            Project (SIMIP): understanding sea ice through climate-model 
+      !!            simulations.  doi.org/10.5194/gmd-9-3427-2016
+      !! Section mask file (mfo_line_mask): Provided by O. Saenko
+      !!            mfo(10)- Fram Strait                (pseudo-south)  
+      !!            mfo(3) - Canadian Archipelago       (pseudo-south)
+      !!            mfo(1) - Barents Opening            (pseudo-north) 
+      !!            mfo(2) - Bering Strait              (pseudo-north)
+      !!        ** used the file mfo_line_mask for now, but it needs to
+      !!        ** be separate from the physics in the future
+      !! Input fields: 
+      !!            2D: ymtrpice,ymtrpsnw,yatrp
+      !! Output:    simassacrossline,snmassacrossline,siareaacrossline
+      !!-------------------------------------------------------------
+      INTEGER                       :: i, j, k, l, i0   ! dummy loop indices
+      INTEGER, DIMENSION (1)        :: ierr             ! local variable
+      CHARACTER, DIMENSION(imt,jmt) :: secmask          ! section mask for transports
+      !!----------------
+      !! Allocate Arrays
+      !!----------------
+      ALLOCATE( simassacrossline(nline_ice,lm),snmassacrossline(nline_ice,lm),siareaacrossline(nline_ice,lm), STAT=ierr(1) )
+
+      siareaacrossline(:,:) =0.
+      simassacrossline(:,:) =0.
+      snmassacrossline(:,:) =0.
+
+      IF (MAXVAL(ierr) /=0) THEN
+         STOP 'Memory allocation error in cmip6_mfo'
+      ENDIF
+      !!-------------------------------------------------------------
+      !! Read in ASCII mfo_line_mask file which defines the sections  
+      !!-------------------------------------------------------------
+      OPEN (10, file='mfo_line_mask', status='unknown')
+      if (jmt.eq.292) then
+        i0=1
+      elseif (jmt.eq.331) then
+        i0=41
+      else
+        Print*, 'WARNING: mfo_line_mask made for ORCA1 and eORCA1 only for now. mfo is empty.'
+        return
+      endif
+      secmask='#'
+      DO j=jmt,41,-1 
          READ(10,'(362A1)')(secmask(i,j),i=1,imt)
       ENDDO
       CLOSE(10)
@@ -193,41 +205,34 @@ CONTAINS
       !! Compute mass transports through sections
       !!-----------------------------------------
 
-      WRITE(*,*) 'transport: nber of ice sections: nline_ice=', nline_ice
-
-      ! Transports are calculated along segments connecting the F-points of the Arakawa C-grid
-
-      ! For each transect character, we walk along the i and j points of secmask (mfo_line_mask) to find the position of the transect
-      ! segment end-points (F-points). When a transect character is found, we evaluate the preceding adjacent F-points along the i- and
-      ! j-directions. Finding another identical transect character at either or both of these adjacent points tell the direction of
-      ! the transect segments. Using these directions, we add the u or/and v transports to the transects. No identical adjacent
-      ! transect characters means no transport contribution
-
-      DO l=1,lm ! loop over time indices
-         DO j=2,jmt
-            DO i=2,imt
-               DO s=1,nline_ice ! loop over transect characters
-                  zchar = trim(sec_chars(s:s))
-
-                  ! Check if the character in mfo_line_mask corresponds to a known transect
-                  IF ( secmask(i,j) .eq. zchar ) THEN
-
-                     ! Adjacent F-point along the i-direction is crossing a V-point
-                     IF (secmask(i-1,j) .eq. zchar ) THEN
-                        transport(s,l) = transport(s,l) + vtrp(i,j,l) * vmask(i,j,1)
-                     ENDIF
-
-                     ! Adjacent F-point along the j-direction is crossing a U-point
-                     IF ( secmask(i,j-1) .eq. zchar ) THEN
-                        transport(s,l) = transport(s,l) + utrp(i,j,l) * umask(i,j,1)
-                     ENDIF
-                  ENDIF
-               ENDDO
+      DO l=1,lm
+         DO j=1,jmt
+            DO i=1,imt
+                  IF (secmask(i,j).eq.'1') THEN !  Barents opening 
+                     siareaacrossline(3,l) = siareaacrossline(3,l)+yatrp(i,j,l)
+                     simassacrossline(3,l) = simassacrossline(3,l)+ymtrpice(i,j,l)
+                     snmassacrossline(3,l) = snmassacrossline(3,l)+ymtrpsnw(i,j,l)
+                  ENDIF 
+                  IF (secmask(i,j).eq.'2') THEN !  Bering Strait  
+                     siareaacrossline(4,l) = siareaacrossline(4,l)+yatrp(i,j,l)
+                     simassacrossline(4,l) = simassacrossline(4,l)+ymtrpice(i,j,l)
+                     snmassacrossline(4,l) = snmassacrossline(4,l)+ymtrpsnw(i,j,l)
+                  ENDIF 
+                  IF (secmask(i,j).eq.'3') THEN !  Canadian Archipelago  
+                     siareaacrossline(2,l) = siareaacrossline(2,l)+yatrp(i,j,l)
+                     simassacrossline(2,l) = simassacrossline(2,l)+ymtrpice(i,j,l)
+                     snmassacrossline(2,l) = snmassacrossline(2,l)+ymtrpsnw(i,j,l)
+                  ENDIF 
+                  IF (secmask(i,j).eq.'a') THEN ! Fram Strait  
+                     siareaacrossline(1,l) = siareaacrossline(1,l)+yatrp(i,j,l)
+                     simassacrossline(1,l) = simassacrossline(1,l)+ymtrpice(i,j,l)
+                     snmassacrossline(1,l) = snmassacrossline(1,l)+ymtrpsnw(i,j,l)
+                  ENDIF 
             ENDDO
          ENDDO
       ENDDO
-      !
-   END SUBROUTINE cmip6_ice_transport
+      ! 
+   END SUBROUTINE cmip6_mfo_ice
 
    SUBROUTINE cmip6_msftbarot
       !!
