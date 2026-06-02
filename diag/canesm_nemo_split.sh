@@ -18,12 +18,20 @@ set -e
   [ -s basin_cmip6.nc ] || access basin_cmip6.nc $nemo_basin_cmip6 nocp=no || bail "Failed to access $nemo_basin_cmip6.nc"
 
 # Access the domain file for renaming as a "time-series" for cmorization
-  orca_domain_info=mc_${runid}_${fyear}_m${mask_mon}_domain_cfg.nc
+  orca_domain_info=${model}domain_cfg.nc
   [ -s orca_domain ] || access orca_domain $orca_domain_info || bail "Failed to access $orca_domain_info"
 
 ##################################################
 # Split historical files to time series and save #
 ##################################################
+  if (( with_del_tse==0 || with_dump_tser==1 )) && (( with_nc_compress>0 )) ; then
+    echo "Compressing sc_* files."
+    dflt="-L ${with_nc_compress}"
+  else
+    echo "NOT compressing sc_* files."
+    dflt=""
+  fi
+
   for usfx in $nemo_hist_file_suffix_list $nemo_hist_file_1y_suffix_list ; do
     sfx=$(echo "$usfx" | tr '[:upper:]' '[:lower:]')
     diag_hist="${model1}${sfx}.nc"
@@ -38,8 +46,8 @@ set -e
     for var in $vars_list; do
         # produce one file per variables (3 times because the file system can failed)
       ncks -v $var ${sfx}_${fmon} xxx-${sfx}_${var}.nc || \
-          (sleep 5 && ncks -v $var ${sfx}_${fmon} xxx-${sfx}_${var}.nc) || \
-          (sleep 5 && ncks -v $var ${sfx}_${fmon} xxx-${sfx}_${var}.nc)
+          (sleep 5 && ncks $dflt -v $var ${sfx}_${fmon} xxx-${sfx}_${var}.nc) || \
+          (sleep 5 && ncks $dflt -v $var ${sfx}_${fmon} xxx-${sfx}_${var}.nc)
     done
     # release the history files
     release  ${sfx}_${fmon}

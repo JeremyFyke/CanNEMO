@@ -90,8 +90,9 @@ if [[ $output_level -ge 3 ]]; then
      access grid_v ${model1}1m_grid_v.nc || bail "Failed to access ${model1}1m_grid_t.nc"
      # Run offline computation of tendency terms only if starting from January and yearly chunk
      # Access the nemo restart files
-     model_without_date=$(echo "${model_rs_ocn%_}")
-     model_rs_prev=$(echo "${model_without_date%_*}")${job_restart_YYYY}${job_restart_MM}${job_restart_DD}
+     sep="_"
+     model_without_date=$(echo "${model_rs_ocn%${sep}}")
+     model_rs_prev=$(echo "${model_without_date%${sep}*}")_${job_restart_YYYY}${job_restart_MM}${job_restart_DD}
      diag_rs1="${model_rs_prev}_nemors" # previous year
      diag_rs2="${model_rs_ocn}nemors"   # current year
      access rsp $diag_rs1 || bail "Failed to access $diag_rs1"
@@ -125,21 +126,6 @@ if [[ $output_level -ge 3 ]]; then
      release grid_v
      release rsp
      release rsc
-     # Append tstend.nc to 1y_grid_t_${fmon} if existing
-     if [ -s tstend.nc ]; then
-       access 1y_grid_t.nc ${model1}1y_grid_t.nc na
-       if [ -s 1y_grid_t.nc ]; then
-         chmod u+w $(readlink -f 1y_grid_t.nc)
-         ncks -A $(readlink -f 1y_grid_t.nc)  tstend.nc     # this order makes tstend.nc get the time from 1y_grid_t.nc
-         cp tstend.nc $(readlink -f 1y_grid_t.nc)
-         chmod u-w $(readlink -f 1y_grid_t.nc)
-         release 1y_grid_t.nc
-       else # 1y_grid_t does not exist if jobs shorter than 12mo
-         save tstend.nc ${model1}1y_grid_t.nc
-       fi
-     else
-       bail "tstend.nc does not exist"
-     fi
    fi
 fi
 release orca_mesh_mask 
