@@ -38,6 +38,14 @@ set -e
 ##################################################
 # Split historical files to time series and save #
 ##################################################
+  if (( with_del_tse==0 || with_dump_tser==1 )) && (( with_nc_compress>0 )) ; then
+    echo "Compressing sc_* files."
+    dflt="-L ${with_nc_compress}"
+  else
+    echo "NOT compressing sc_* files."
+    dflt=""
+  fi
+
   for sfx in $nemo_diag_file_suffix_list $nemo_diag_file_1y_suffix_list ; do
     yr=$fyear
     mp=0
@@ -58,9 +66,9 @@ set -e
       [ -z "$vars_list" ] && bail 'error: fail to make var_lists'
       for var in $vars_list; do
           # produce one file per variables (3 times because the file system can failed)
-        ncks -v $var ${sfx}_${mm} xxx-${sfx}_${var}.nc || \
-            (sleep 5 && ncks -v $var ${sfx}_${mm} xxx-${sfx}_${var}.nc) || \
-            (sleep 5 && ncks -v $var ${sfx}_${mm} xxx-${sfx}_${var}.nc)
+        ncks $dflt -v $var ${sfx}_${mm} xxx-${sfx}_${var}.nc || \
+            (sleep 5 && ncks $dflt -v $var ${sfx}_${mm} xxx-${sfx}_${var}.nc) || \
+            (sleep 5 && ncks $dflt -v $var ${sfx}_${mm} xxx-${sfx}_${var}.nc)
       done
       # release the history files
       release  ${sfx}_${mm}
