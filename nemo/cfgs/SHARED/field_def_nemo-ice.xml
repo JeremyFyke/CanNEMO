@@ -240,7 +240,7 @@
       <field id="icehlid_iceapndm"                              standard_name="icelid depth ice area masked"  unit="m of melt water" > icehlid * iceapndm </field>
       <!-- <field id="sirdgthick_iceconcm"                           standard_name="sirdgthick ice area masked"              > sirdgthick * iceconcm </field> --> <!-- rjs000: available in NEMO5 -->
       <field id="vfxice_icemask"                                standard_name="vfxice masked"                           > vfxice * icemaskb </field>
-      <field id="vfxsum_vfxsnwsum_icemask"                      standard_name="vfxsum + vfxsnwsum masked"               > ( vfxsum + vfxsnw_sum ) * icemaskb </field>
+      <field id="vfxdrain_ice_snw_pnd_icemask"                  standard_name="vfxsum + vfxsnwsum + vfxpnd masked"      > ( vfxsum + vfxsnw_sum + vfxpnd ) * icemaskb </field>
       <field id="hfxsensib_icemask"                             standard_name="hfxsensib masked"                        > hfxsensib * icemaskb </field>
       <field id="hfxcndtop_icemask"                             standard_name="hfxcndtop masked"                        > hfxcndtop * icemaskb </field>
       <field id="hfxcndbot_icemask"                             standard_name="hfxcndbot masked"                        > hfxcndbot * icemaskb </field>

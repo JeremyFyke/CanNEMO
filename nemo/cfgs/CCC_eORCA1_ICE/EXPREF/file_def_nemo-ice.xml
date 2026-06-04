@@ -60,7 +60,7 @@
        -->
         <!-- freshwater and salt fluxes -->
        <field field_ref="vfxice_cmip"      name="siflfwbot"     level="2"     freq_op="1mo" detect_missing_value="true" > @vfxice_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
-       <field field_ref="vfxsum_cmip"      name="siflfwdrain"   level="2"     freq_op="1mo" detect_missing_value="true" > @vfxsum_vfxsnwsum_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
+       <field field_ref="vfxsum_cmip"      name="siflfwdrain"   level="2"     freq_op="1mo" detect_missing_value="true" > @vfxdrain_ice_snw_pnd_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
        <field field_ref="sfxice_cmip"      name="siflsaltbot"   level="2"     freq_op="1mo" detect_missing_value="true" > @sfxice_icemask / @iceconcbm </field> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
         <!-- area balance -->
        <field field_ref="afxthd"           name="sidconcth"     level="1"  /> <!-- (SImon*) --> <!-- Was Not in our CMIP6 but available in NEMO4 -->
