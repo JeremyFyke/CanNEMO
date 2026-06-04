@@ -51,7 +51,7 @@
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <!-- <field field_ref="Age"              name="Age"            level="0" /> --> <!-- (Omon*) Age is a duplicate of agessc -->
           <field field_ref="agessc"           name="agessc"         level="0" /> <!-- (Omon*) -->
-          <field field_ref="runoffs"          name="friver"         level="1" /> <!-- (Omon*) -->
+          <field field_ref="runoffs"          name="friver"         level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but wanted for CanTODS -->
           <field field_ref="17d_pot"          name="t17d"           level="2" /> <!-- (Emon*) -->
           <field field_ref="20d_pot"          name="t20d"           level="1" /> <!-- (Emon*) -->
           <field field_ref="t300_pot"         name="thetaot300"     level="1" /> <!-- (Emon*) -->
