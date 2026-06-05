@@ -494,7 +494,7 @@ CONTAINS
       ! --------------------------------------- !
       iktem(:,:) = 1
       DO_3D( 1, 1, 1, 1, 1, jpkm1 )   ! beware temperature is not always decreasing with depth => loop from top to bottom
-         zztmp = ts(ji,jj,jk,jp_tem,Kmm)
+         zztmp = pt(ji,jj,jk)
          IF( zztmp >= ptem )   iktem(ji,jj) = jk
       END_3D
 
