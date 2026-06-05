@@ -30,8 +30,8 @@
 	       ["talk",   "Alkalini", 1e-3,           {"units":"mol eq L-1"}],
 	       ["o2",     "O2",       1e-3,           {"units":"mol O2 L-1"}],
 	       ["no3",    "NO3",      6.625e-3,       {"units":"mol C L-1", "long_name":"NO3 in C units"}],
-	       ["detoc",  "POC",      0.150943*1e-3,  {"units":"mol C L-1"}],
-	       ["phyc",   "PHY",      0.150943*1e-3,  {"units":"mol C L-1"}],
-	       ["zooc",   "ZOO",      0.150943*1e-3,  {"units":"mol C L-1"}],
+	       ["detoc",  "POC",      0.150943e-3,    {"units":"mol C L-1"}],
+	       ["phyc",   "PHY",      0.150943e-3,    {"units":"mol C L-1"}],
+	       ["zooc",   "ZOO",      0.150943e-3,    {"units":"mol C L-1"}],
 	       ["chl",    "NCHL",        1,           {"units":"g L-1"}]]
 }
