@@ -114,8 +114,8 @@ CONTAINS
             &    iom_use( '14d'      ) .OR. iom_use( '17d'      ) .OR. iom_use( 't300'     )    .OR. iom_use( 's300' ) .OR.  &    
             &    iom_use( '17d_pot'  ) .OR. iom_use( '20d_pot'  )                               .OR.  & 
             &    iom_use( 'tAt200_pot').OR. iom_use( 'tAt200'   )                               .OR.  &
-            &    iom_use( 'chcint'   ) .OR. iom_use( 'pfscint'  ) .OR. iom_use( 'phcint'   )    .OR. iom_use( 'scint' ) .OR. & 
-            &    iom_use( 't300_pot' ) .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' )   .OR.  & 
+            &    iom_use( 'chcint'   ) .OR. iom_use( 'pfscint'  ) .OR. iom_use( 'phcint'   )    .OR. iom_use( 'scint' )      .OR. & 
+            &    iom_use( 't300_pot' ) .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' )   .OR. iom_use( 'tall_pot' )   .OR. &
             &    iom_use( 'hc300'    ) .OR. iom_use( 'hc700'    ) .OR. iom_use( 'hc2000'   )    .OR.  &    
             &    iom_use( 'pycndep'  ) .OR. iom_use( 'tinv'     ) .OR. iom_use( 'depti'    )
          !
@@ -254,7 +254,7 @@ CONTAINS
          ! ---------------------- !
          IF( ln_teos10 ) THEN        ! ! potential temperature (TEOS-10 case)
             IF(  iom_use( '17d_pot') .OR. iom_use( '20d_pot')  .OR.   &
-               & iom_use( 't300_pot') .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' ) .OR. &
+               & iom_use( 't300_pot') .OR. iom_use( 't700_pot' ) .OR. iom_use( 't2000_pot' ) .OR. iom_use( 'tall_pot' ) .OR. &
                & iom_use( 'tAt200_pot') .OR. iom_use( 'phcint' ) ) THEN 
                DO jk = 1, jpkm1
                   ztpot(:,:,jk) = eos_pt_from_ct( CASTSP(ts(:,:,jk,jp_tem,Kmm)), CASTSP(ts(:,:,jk,jp_sal,Kmm)) )
@@ -393,6 +393,14 @@ CONTAINS
             zzdep = 2000.
             CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar, zr1_wch )
             CALL iom_put( 't2000_pot', zvar * zr1_wch )  ! vertically integrated temperature divided by depth
+         ENDIF
+         ! -------------------------------------------------------------------- !
+         !  Vertically averaged potential temperature over the full water column!
+         ! -------------------------------------------------------------------- !
+         IF( iom_use ('tall_pot') ) THEN
+            zzdep = 9999999. ! target depth exceeds deepest (known) ocean point
+            CALL dia_hth_htc( Kmm, zzdep, ztpot(:,:,:), zvar, zr1_wch )
+            CALL iom_put( 'tall_pot', zvar * zr1_wch )  ! vertically integrated temperature divided by depth
          ENDIF
          !
          ! ----------------------------- !

@@ -173,9 +173,7 @@ that are available in the tidal-forcing implementation (see
     <field id="tosmint_pot"  long_name="vertical integral of potential temperature times density"   standard_name="integral_wrt_depth_of_product_of_density_and_potential_temperature"  unit="(kg m2) degree_C" />
     <field id="sst2_pot"     long_name="square of potential sea surface temperature"  standard_name="square_of_sea_surface_temperature" unit="degC*degC"  > sst_pot * sst_pot </field>
 
-    <field id="toce_pot_e3t" long_name="potential temperature (thickness weighted)"                                                     unit="degC*m"    grid_ref="grid_T_3D"   > toce_pot * e3t </field>
-    <field id="toce_pot_vsum"  field_ref="toce_pot_e3t"                                                                                 unit="degC*m"    grid_ref="grid_T_vsum"/> 
-    <field id="thetaot"      long_name="Vertically Averaged Sea Water Potential Temperature"                                            unit="degC"      grid_ref="grid_T_vsum" > toce_pot_vsum / e3t_vsum </field>
+    <field id="tall_pot"     long_name="Vertically Averaged Sea Water Potential Temperature"                                            unit="degC"             />
 
     <field id="ht"           long_name="water column height at T point"                     standard_name="water_column_height_T"                      unit="m" />
     <field id="ssh"          long_name="sea surface height"                                 standard_name="sea_surface_height_above_geoid"             unit="m" />

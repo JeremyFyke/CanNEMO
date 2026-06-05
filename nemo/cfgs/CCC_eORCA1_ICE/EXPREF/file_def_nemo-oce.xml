@@ -54,7 +54,7 @@
           <field field_ref="t300_pot"         name="thetaot300"     level="1" /> <!-- (Emon*) -->
           <field field_ref="t700_pot"         name="thetaot700"     level="1" /> <!-- (Emon*) -->
           <field field_ref="t2000_pot"        name="thetaot2000"    level="1" /> <!-- (Emon*) -->
-          <field field_ref="thetaot"          name="thetaot"        level="1" /> <!-- (Emon*) -->
+          <field field_ref="tall_pot"         name="thetaot"        level="1" /> <!-- (Emon*) -->
           <field field_ref="apr"              name="pso"            level="1" /> <!-- (Omon*) -->
           <field field_ref="botpres_tot"      name="pbo"            level="1" /> <!-- (Omon*) -->
           <field field_ref="tpt_dep"          name="zfullo"         level="1" /> <!-- (Omon*) Need to update with meanm2y to get as Eyr -->
