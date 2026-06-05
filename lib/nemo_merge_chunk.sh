@@ -1,9 +1,9 @@
 #########################################################
-# nemo merge 1y script
+# 
 # N. Lambert, Sept 2022
 #
-# Merge split-yearly files into a full 1y file, and save f
-#
+# Merge chunk files in a full file
+# 
 #########################################################
 
 set -e
@@ -11,7 +11,7 @@ set -e
 # ======================================================
 # Make sure we have necessary variables from parent code
 # ======================================================
-is_defined $nemo_hist_file_suffix_list   || bail "nemo_merge_1h.sh: nemo_hist_file_suffix_list must be defined!"
+is_defined $nemo_hist_file_suffix_list   || bail "nemo_merge_chunk.sh: nemo_hist_file_suffix_list must be defined!"
 
 # Set nemo dates - first and last calendar date YYYYMMDD determined from user input start/stop
 start_date=$(printf "%04d%02d%02d" $job_start_YYYY $job_start_MM $job_start_DD)
@@ -47,30 +47,27 @@ access nemo_hist_output ${model1}_nemo_hist na
 nemo_hist_output_dir=${PWD}/nemo_hist_output
 
 if [ -d ${nemo_hist_output_dir} ] ; then
-  # Loop over the list of history files/freqs to concatenate and save
+  # Loop over the list of history files/freqs to concatenate
   for i in $(seq 0 $(($n_suffix-1))); do
      # Get the directory with the tiles, and extract them
      sfx=${nemo_file_suffixes_array[$i]}
      freq=${nemo_file_freqs_array[$i]}
-     lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
 
      pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
      cd ${nemo_hist_output_dir}
      # Merge chunked model run output, if necessary
      if (( number_of_model_internal_chunks > 1 )) ; then
-        if [ $freq == "1ts" ] ; then  # skip the files (without temporal records)
-           histfile=$(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1)
+        rm -f ${pfx}_merged
+        if [ $freq == "1ts" ] ; then  # without temporal records, keep only the last one
+           mv $(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1) ${pfx}_merged
         else
-           rm -f ${pfx}_merged
-           ncrcat ${dflt} $(echo ${runid}_${freq}"_*_"$sfx".nc") ${pfx}_merged
-           histfile=${pfx}_merged
+           ncrcat ${dflt} ${runid}_${freq}_*_${sfx}.nc ${pfx}_merged
         fi
-     else
-        histfile=${pfx}.nc
+        rm ${runid}_${freq}_*_$sfx.nc
+        mv ${pfx}_merged ${runid}_${start_date}_${stop_date}_${freq}_$sfx.nc
      fi
 
-     save $histfile ${uxxx}_${runid}_${start_date}_${stop_date}_${freq}_$lsfx.nc
      cd $wrkdir
   done
-  delete nemo_hist_output
+  release nemo_hist_output
 fi
