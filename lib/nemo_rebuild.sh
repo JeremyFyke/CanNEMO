@@ -102,10 +102,12 @@ for i in $(seq 0 $(($n_suffix-1))); do
         rebuild_nemo_tiles
         # compress files before saving if desired and not subsequently merging into yearly files
         ncsave=${model1}_${freq}_${sfx}.nc
-        if (( with_delhist==0 )) && (( with_merge_1y_nemo==0 )) && (( with_nemo_compress==1 )); then
-          cdo -f nc4c -z zip_2 ${pfx}.nc $ncsave.zip2
+        if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress>0 )); then
+          echo "Compressing history files in rebuild"
+          ncks -L ${with_nc_compress} ${pfx}.nc -O $ncsave.zip2
           save ${ncsave}.zip2 $ncsave
         else
+          echo "NOT compressing history files in rebuild"
           save ${pfx}.nc $ncsave
         fi
         # Move back up and cleanup
@@ -262,11 +264,11 @@ if [[ ${inrs} == ${outrs} ]]; then
 fi
 
 # Compress restart files if desired
-if  (( with_nemo_compress == 1 )) ; then
+if  (( with_nc_compress > 0 )) ; then
   # loop over restarts and compress
   cd in_${inrs}
   for fF in *_restart*.nc ; do
-     ncks -4 -L 2 $fF -O $fF
+     ncks -4 -L ${with_nc_compress} $fF -O $fF
   done
   cd -
 fi
