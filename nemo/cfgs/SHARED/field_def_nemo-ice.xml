@@ -233,7 +233,7 @@
       <field id="vice_iceconcvm"                                standard_name="vice ice area masked v-point"            > vice * iceconcvm </field>
       <field id="icetsni_iceconcm"                              standard_name="icetsni ice area masked"        unit="K" > (icetsni + 273.15) * iceconcm </field>
       <field id="icetbot_iceconcm"                              standard_name="icetbot ice area masked"        unit="K" > (icetbot + 273.15) * iceconcm </field>
-      <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"         unit="s" > iceage * 3600 * iceconcm15 </field>
+      <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"         unit="s" > iceage * 24 * 3600 * iceconcm15 </field>
       <field id="icesalt_iceconcm"                              standard_name="icesalt ice area masked"                 > icesalt * iceconcm </field>
       <field id="icefrb_iceconcm"                               standard_name="icefrb ice area masked"                  > icefrb * iceconcm </field>
       <field id="icehpnd_iceapndm"                              standard_name="icehpnd ice area masked"       unit="m of melt water" > icehpnd * iceapndm </field>
