@@ -833,7 +833,6 @@ def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: 
     grav = 9.81  # gravitational acceleration, m.s-2
     Pa2dbar = 1e-4  # conversion factor, dbar.Pa-1
     with xr.open_dataset(sfileIn) as sfin:
-        encoding={}
         # get longitude/latitude coordinate variables
         try:
             latvar,lonvar=sfin[sIn].encoding['coordinates'].split()
@@ -846,7 +845,7 @@ def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: 
                 foundLon=True
                 break
         for ltv in ['latitude','nav_lat','lat']:
-            if ltv in fin.keys():
+            if ltv in sfin.keys():
                 latvar=ltv
                 foundLat=True
                 break
@@ -879,9 +878,9 @@ def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: 
             for aA in Sattrs.keys():
                 Sstar.attrs[aA]=Sattrs[aA]
             Sfout['preformed_salinity']=Sstar
-            encoding['preformed_salinity']={"dtype": "float32"}
+            sencoding={'preformed_salinity':{"dtype": "float32"}}
             # write to file
-            Sfout.to_netcdf(SfileOut, encoding=encoding)
+            Sfout.to_netcdf(sfileOut, encoding=sencoding)
         else:
             Sstar = sfin[sIn]
 
@@ -903,9 +902,9 @@ def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: 
             for aA in Tattrs.keys():
                 CT.attrs[aA]=Tattrs[aA]
             Tfout['conservative_temperature']=CT
-            encoding['conservative_temperature']={"dtype": "float32"}
+            tencoding={'conservative_temperature':{"dtype": "float32"}}
             # write to file
-            Tfout.to_netcdf(TfileOut, encoding=encoding)
+            Tfout.to_netcdf(tfileOut, encoding=tencoding)
 
     return
 

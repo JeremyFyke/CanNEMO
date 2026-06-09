@@ -93,7 +93,7 @@ def ic_remap(args: Namespace) -> None:
             convert2teos10(tIn=t_in,sIn=s_in,tfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",
                             sfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc", 
                             tfileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_conservative_temperature.sliced2.tmp.nc",
-                            sfileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",convertT=True,convertS=True)
+                            sfileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc",convertT=True,convertS=True)
             # replace original T with converted one
             vars2interp.remove(t_in)
             vars2interp.append('conservative_temperature')

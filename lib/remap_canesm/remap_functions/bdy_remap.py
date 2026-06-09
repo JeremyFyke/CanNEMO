@@ -168,7 +168,7 @@ def bdy_remap(args: Namespace) -> int:
         if int(args.convertS2teos10)==1:
             if not os.path.isfile(f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc"):
                 sys.exit(f"Error: missing S BDY files for {yr:04}!")
-            if int(args.convertS2teos10)==1: # T and S
+            if int(args.convertT2teos10)==1: # T and S
                 if not os.path.isfile(f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc"):
                     sys.exit(f"Error: missing T BDY files for {yr:04}!")
                 convert2teos10(tIn=t_in,sIn=s_in,tfileIn=f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc",sfileIn=f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc",tfileOut=f"{outFile}.conservative_temperature.sliced2_{yr:04}.tmp.nc",
