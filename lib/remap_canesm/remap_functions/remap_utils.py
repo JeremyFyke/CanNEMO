@@ -409,7 +409,7 @@ def getZ(meshFile: str, outFile: str) -> None:
     """
     if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
         # look for a 3D variable that is related to depth
-        dVrs=['nav_lev','e3t_0','tmask','gdept_0','votemper','thetao', 'temperature'] # EO: is it ok to put nav_lev in front?
+        dVrs=['nav_lev','depth','e3t_0','tmask','gdept_0','votemper','thetao', 'temperature'] 
         with xr.open_dataset(meshFile) as mF:
             for dV in dVrs:
               if dV in mF.keys():
