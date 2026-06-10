@@ -48,7 +48,7 @@ def ic_remap(args: Namespace) -> None:
     if args.ts_var_in is not None:
         t_in=args.ts_var_in[0]
         s_in=args.ts_var_in[1]
-    for iV,vV in enumerate(vars2interp):
+    for vV in vars2interp:
         print(f'{vV}')
         startYear=min(args.years)
         if int(args.his2cmor)==1:
@@ -82,6 +82,12 @@ def ic_remap(args: Namespace) -> None:
                 err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
             else:
                 mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
+            for attr in args.varattrs[vV].keys():
+                print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
+                #print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
+                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced3.tmp.nc")
+                #print(err)
+                err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced3.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
     
     # teos10 conversions
     if int(args.convertS2teos10)==1:
