@@ -173,9 +173,7 @@ that are available in the tidal-forcing implementation (see
     <field id="tosmint_pot"  long_name="vertical integral of potential temperature times density"   standard_name="integral_wrt_depth_of_product_of_density_and_potential_temperature"  unit="(kg m2) degree_C" />
     <field id="sst2_pot"     long_name="square of potential sea surface temperature"  standard_name="square_of_sea_surface_temperature" unit="degC*degC"  > sst_pot * sst_pot </field>
 
-    <field id="toce_pot_e3t" long_name="potential temperature (thickness weighted)"                                                     unit="degC*m"    grid_ref="grid_T_3D"   > toce_pot * e3t </field>
-    <field id="toce_pot_vsum"  field_ref="toce_pot_e3t"                                                                                 unit="degC*m"    grid_ref="grid_T_vsum"/> 
-    <field id="thetaot"      long_name="Vertically Averaged Sea Water Potential Temperature"                                            unit="degC"      grid_ref="grid_T_vsum" > toce_pot_vsum / e3t_vsum </field>
+    <field id="tall_pot"     long_name="Vertically Averaged Sea Water Potential Temperature"                                            unit="degC"             />
 
     <field id="ht"           long_name="water column height at T point"                     standard_name="water_column_height_T"                      unit="m" />
     <field id="ssh"          long_name="sea surface height"                                 standard_name="sea_surface_height_above_geoid"             unit="m" />
@@ -522,6 +520,7 @@ that are available in the tidal-forcing implementation (see
       <field id="rain"          long_name="Liquid precipitation"                                     standard_name="rainfall_flux"                                                                 unit="kg/m2/s"  />
       <field id="rain_ao_cea"   long_name="Liquid precipitation over ice-free ocean (cell average)"  standard_name="rainfall_flux"                                                                 unit="kg/m2/s"  />
       <field id="evap_ao_cea"   long_name="Evaporation over ice-free ocean (cell average)"           standard_name="water_evaporation_flux"                                                        unit="kg/m2/s"  />
+      <field id="evs"           long_name="Water Evaporation Flux Where Ice Free Ocean over Sea"     standard_name="water_evapotranspiration_flux"                                                 unit="kg/m2/s"   > - evap_ao_cea </field>
       <field id="isnwmlt_cea"   long_name="Snow over Ice melting (cell average)"                     standard_name="surface_snow_melt_flux"                                                        unit="kg/m2/s"  />
       <field id="fsal_virt_cea" long_name="Virtual salt flux due to ice formation (cell average)"    standard_name="virtual_salt_flux_into_sea_water_due_to_sea_ice_thermodynamics"                unit="kg/m2/s"  />
       <field id="fsal_real_cea" long_name="Real salt flux due to ice formation (cell average)"       standard_name="downward_sea_ice_basal_salt_flux"                                              unit="kg/m2/s"  />

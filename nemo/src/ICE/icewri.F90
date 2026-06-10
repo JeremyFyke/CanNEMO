@@ -54,7 +54,7 @@ CONTAINS
       REAL(wp) ::   zmiss_val       ! missing value retrieved from xios 
       REAL(wp), DIMENSION(jpi,jpj)     ::   z2d                            ! 2D workspace
       REAL(wp), DIMENSION(jpi,jpj)     ::   zmsk00, zmsk05, zmsk15, zmsksn ! O%, 5% and 15% concentration mask and snow mask
-      REAL(wp), DIMENSION(jpi,jpj,jpl) ::   zmsk00l, zmsksnl               ! cat masks
+      REAL(wp), DIMENSION(jpi,jpj,jpl) ::   zmsk00l, zmsksnl, zmsksic      ! cat masks
       REAL(wp), DIMENSION(:,:), ALLOCATABLE ::   zfast, zalb, zmskalb      ! 2D workspace
       !
       ! Global ice diagnostics (SIMIP)
@@ -81,6 +81,7 @@ CONTAINS
          DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
             zmsk00l(ji,jj,jl)  = MAX( 0._wp , SIGN( 1._wp , a_i(ji,jj,jl) - epsi03 ) )
             zmsksnl(ji,jj,jl)  = MAX( 0._wp , SIGN( 1._wp , v_s(ji,jj,jl) - epsi03 ) )
+            zmsksic(ji,jj,jl)  = zmsk00(ji,jj)
          END_2D
       END DO
 
@@ -111,6 +112,7 @@ CONTAINS
                                   CALL iom_put( 'icefrb' , z2d * zmsk00         )
       ENDIF
       IF( iom_use('sncover'  ) )  CALL iom_put( 'sncover', zmsk00*zmsksn)                                                   ! Ice area fraction cover by snow
+      IF( iom_use('sncover_cmip'  ) )  CALL iom_put( 'sncover_cmip', zmsk00*zmsksn * 100. + zmiss_val * (1._wp - zmsk00 ) ) ! Ice area fraction cover by snow - CMIP
       ! melt ponds
       IF( iom_use('iceapnd' ) )   CALL iom_put( 'iceapnd', at_ip  * zmsk00      )                                           ! melt pond total fraction per unit area (with ice lid)
       IF( iom_use('iceapeff') )   CALL iom_put( 'iceapeff', SUM( a_ip_eff * a_i * zmsk00l, dim=3 ) * zmsk00 )               ! melt pond effective frac per unit area (exposed to the atmosphere)
@@ -190,6 +192,9 @@ CONTAINS
       IF( iom_use('icealb_cat'  ) )   CALL iom_put( 'icealb_cat'  ,   alb_ice      * zmsk00l + zmiss_val * ( 1._wp - zmsk00l ) ) ! ice albedo for categories
       IF( iom_use('icehc_cat'   ) )   CALL iom_put( 'icehc_cat'  ,  -sum(e_i, dim=3 ) * r1_nlay_i * zmsk00l )                    ! ice heat content for categories
       IF( iom_use('snwhc_cat'   ) )   CALL iom_put( 'snwhc_cat'  ,  -sum(e_s, dim=3 ) * r1_nlay_s * zmsksnl )                    ! snow heat content for categories
+
+      IF( iom_use('iceconc_cat_cmip') ) CALL iom_put( 'iceconc_cat_cmip', a_i * 100. * zmsk00l * zmsksic + zmiss_val * ( 1._wp - zmsksic ) ) ! ice area percentage per cat. where at_i > 0
+      IF( iom_use('sncover_cat_cmip') ) CALL iom_put( 'sncover_cat_cmip', zmsk00l * zmsksnl * 100.       + zmiss_val * ( 1._wp - zmsk00l ) ) ! snow cover for categories where a_i > 0
 
       !------------------
       ! Add-ons for SIMIP
