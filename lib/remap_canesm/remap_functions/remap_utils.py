@@ -170,7 +170,12 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
     if len(file) > 0:
         foundFile=True
         sameFile=file[0]==file0
-        fdates=file[0].split('_')[-1].split('-')[0]+'-'+file[-1].split('_')[-1].split('-')[1]
+        try:
+            fdates=file[0].split('_')[-1].split('-')[0]+'-'+file[-1].split('_')[-1].split('-')[1]
+        except:
+            s0=[ii for ii in file[0].split('_') if re.match(r'\d{6}',ii)][0]
+            s1=[ii for ii in file[-1].split('_') if re.match(r'\d{6}',ii)][-1]
+            fdates=f"{s0}-{s1}"
     else:
         for tryYear in range(year-1,-1,-1):
             if not foundFile:
@@ -404,7 +409,7 @@ def getZ(meshFile: str, outFile: str) -> None:
     """
     if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
         # look for a 3D variable that is related to depth
-        dVrs=['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']
+        dVrs=['nav_lev','e3t_0','tmask','gdept_0','votemper','thetao', 'temperature'] # EO: is it ok to put nav_lev in front?
         with xr.open_dataset(meshFile) as mF:
             for dV in dVrs:
               if dV in mF.keys():

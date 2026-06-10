@@ -54,13 +54,21 @@ def ic_remap(args: Namespace) -> None:
         if int(args.his2cmor)==1:
             file=his2cmor(vV,startYear,outFile,args)
         else:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/gn/v20190429/')
+            varPath=os.path.join(*[args.parent_path,args.parent_experiment if args.parent_experiment is not None else '', args.parent_ensemble if args.parent_ensemble is not None else '', 
+                f'**/*mon/{vV}/**/gn/v20190429/' if args.parent_ensemble is not None else ''])
             # find all files that match format in Omon
             # identify file based on desired year
             file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
         if file is not None:
             # extract desired year from file
-            if len(file) > 1:
+            if len(file)==12: # monthly files; select one rather than joining and re-slicing
+                file2=[ii for ii in file if f"{startYear:04}{args.ic_ind+1:02}" in ii]
+                if not len(file2)==1:
+                    raise Exception(f"monthly files are not as expected; file={file}")
+                else:
+                    err=subproc(f"cp {file2[0]} {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc")
+                
+            elif len(file) > 1:
                 # concatenate multiple files
                 fstr=''
                 for fle in file:
@@ -68,10 +76,11 @@ def ic_remap(args: Namespace) -> None:
                 err=subproc(f"ncrcat -h {fstr} -O {outFile}_y{fdates}_{vV}.tmp.nc")
                 selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
                 cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
+                err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {outFile}_y{startYear}_{vV}.tmp.nc -O {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc")
             else:
                 selYear(startYear, startYear, file[0], f"{outFile}_y{startYear}_{vV}.tmp.nc")
+                err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {outFile}_y{startYear}_{vV}.tmp.nc -O {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc")
             # get desired index/month
-            err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {outFile}_y{startYear}_{vV}.tmp.nc -O {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc")
 
             # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
             selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc", 
@@ -145,7 +154,7 @@ def ic_remap(args: Namespace) -> None:
     # combine files
     print(f'\rConcatenating files')
     ftemplate=f"{outFile}_y{startYear}{args.ic_ind+1:02}.VV.iz.tmp.nc"
-    fFinal=outFile.replace('YYYY',f'{startYear:04}')
+    fFinal=outFile.replace('YYYY',f'{startYear:04}').replace('mMM',f'm{args.ic_ind+1:02}')
     err=concatFiles(vars2interp,ftemplate,fFinal)
 
     # add metadata to file

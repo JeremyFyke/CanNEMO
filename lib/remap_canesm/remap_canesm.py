@@ -140,7 +140,7 @@ print(arr)
 # case list of variable names
 if len(s)==1: # not None and has only input variable names; assume input and output names are the same
     args['trdict']={el:el for el in arr}
-    umult=None
+    args['umult']={}
     args['varattrs']={el:{} for el in arr}
 # case list of lists
 elif len(s)>1: # output names specified
