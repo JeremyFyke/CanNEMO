@@ -28,6 +28,7 @@ access nemo_hist_output ${model1}_nemo_hist na
 nemo_hist_output_dir=${PWD}/nemo_hist_output
 
 if [ -d ${nemo_hist_output_dir} ] ; then
+  cd ${nemo_hist_output_dir}
   # Loop over the list of history files/freqs to save
   for i in $(seq 0 $(($n_suffix-1))); do
      # Get the directory with the tiles, and extract them
@@ -35,14 +36,13 @@ if [ -d ${nemo_hist_output_dir} ] ; then
      lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
      freq=${nemo_file_freqs_array[$i]}
 
-     cd ${nemo_hist_output_dir}
      histfile=$(ls ${runid}_*_${freq}_${sfx}.nc)
      for file in $histfile; do
          save $file ${uxxx}_${file/$sfx/$lsfx}
          release $file
      done
 
-     cd $wrkdir
   done
+  cd $wrkdir
   delete nemo_hist_output
 fi

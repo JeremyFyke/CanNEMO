@@ -34,11 +34,11 @@ for i in $(seq 0 $((n_suffix-1))); do
 done
 
 if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress>0 )) ; then
-  echo "Compressing history files in merge_1y"
+  echo "Compressing history files in nemo_merge_chunk"
   # if history files will be saved, compress as well as merge
   dflt="-4 -L ${with_nc_compress}"
 else
-  echo "NOT compressing history files in merge_1y"
+  echo "NOT compressing history files in nemo_merge_chunk"
   # otherwise, just merge
   dflt=""
 fi
@@ -47,27 +47,35 @@ access nemo_hist_output ${model1}_nemo_hist na
 nemo_hist_output_dir=${PWD}/nemo_hist_output
 
 if [ -d ${nemo_hist_output_dir} ] ; then
+  cd ${nemo_hist_output_dir}
   # Loop over the list of history files/freqs to concatenate
   for i in $(seq 0 $(($n_suffix-1))); do
      # Get the directory with the tiles, and extract them
      sfx=${nemo_file_suffixes_array[$i]}
      freq=${nemo_file_freqs_array[$i]}
 
-     pfx=${runid}_${freq}_${start_date}_${stop_date}_$sfx
-     cd ${nemo_hist_output_dir}
-     # Merge chunked model run output, if necessary
-     if (( number_of_model_internal_chunks > 1 )) ; then
-        rm -f ${pfx}_merged
-        if [ $freq == "1ts" ] ; then  # without temporal records, keep only the last one
-           mv $(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1) ${pfx}_merged
+     pfx=${runid}_${start_date}_${stop_date}_${freq}_$sfx
+     #skip the following if the final product already exists
+     if [ ! -s ${pfx}.nc ] ; then
+        # Merge chunked model run output, if necessary
+        if (( number_of_model_internal_chunks > number_of_model_chunks )) ; then
+           rm -f ${pfx}_merged
+           if [ $freq == "1ts" ] ; then  # without temporal records, keep only the last one
+              mv $(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1) ${pfx}_merged
+           else
+              ncrcat ${dflt} ${runid}_${freq}_*_${sfx}.nc ${pfx}_merged
+              rm ${runid}_${freq}_*_$sfx.nc
+           fi
+           mv ${pfx}_merged ${pfx}.nc
+        elif [ -n "$dflt" ] ; then
+           # Deflate non-chunked model output, if compression is set
+           ncks ${dflt} ${runid}_${freq}_${start_date}_${stop_date}_${sfx}.nc -O ${pfx}.nc
         else
-           ncrcat ${dflt} ${runid}_${freq}_*_${sfx}.nc ${pfx}_merged
+           mv ${runid}_${freq}_${start_date}_${stop_date}_${sfx}.nc ${pfx}.nc
         fi
-        rm ${runid}_${freq}_*_$sfx.nc
-        mv ${pfx}_merged ${runid}_${start_date}_${stop_date}_${freq}_$sfx.nc
      fi
 
-     cd $wrkdir
   done
+  cd $wrkdir
   release nemo_hist_output
 fi

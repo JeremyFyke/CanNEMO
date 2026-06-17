@@ -72,7 +72,7 @@ if [[ $output_level -ge 1 ]]; then
      # Append msftbarot.nc to 1m_grid_f_${fmon} if existing
      if [ -s msftbarot.nc ]; then
        chmod u+w msftbarot.nc
-       access 1m_grid_f.nc ${model1}_1m_grid_f.nc || bail "Failed to access ${model1}_1m_grid_f.nc"
+       access 1m_grid_f.nc ${model1}1m_grid_f.nc || bail "Failed to access ${model1}_1m_grid_f.nc"
        chmod u+w $(readlink -f 1m_grid_f.nc)
        ncks -A msftbarot.nc $(readlink -f 1m_grid_f.nc)
        chmod u-w $(readlink -f 1m_grid_f.nc)
