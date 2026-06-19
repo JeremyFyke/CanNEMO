@@ -34,6 +34,7 @@
           <field field_ref="e3t"              name="thkcello"       level="0" /> <!-- (Omon*) -->
           <field field_ref="sshdyn"           name="zos"            level="0" /> <!-- (Omon*) -->
           <field field_ref="wfo"              name="wfo"            level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
+          <field field_ref="fsitherm"         name="fsitherm"       level="2" /> <!-- (Omon*) -->
           <field field_ref="mldr10_1"         name="mldr10_1"       level="0" /> <!-- (Omon*) not in CMIP7, but desired by cccma. Needs add_cccma_vars=1 -->
           <field field_ref="mldr10_3"         name="mlotst"         level="0" /> <!-- (Omon*) -->
           <field field_ref="snow_ai_cea"      name="sndmasssnf"     level="0" /> <!-- (SImon*) HIGH=1 in CMIP7, but in RTD -->
@@ -47,14 +48,14 @@
           <field field_ref="qt_oce_ai"        name="hfds"           level="0" /> <!-- (Omon*) -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <!-- <field field_ref="Age"              name="Age"            level="0" /> --> <!-- (Omon*) Age is a duplicate of agessc -->
-          <field field_ref="agessc"           name="agessc"         level="0" /> <!-- (Omon*) -->
+          <field field_ref="agessc"           name="agessc"         level="1" /> <!-- (Omon*) -->
           <field field_ref="runoffs"          name="friver"         level="1" /> <!-- (Omon*) -->
           <field field_ref="17d_pot"          name="t17d"           level="2" /> <!-- (Emon*) -->
           <field field_ref="20d_pot"          name="t20d"           level="1" /> <!-- (Emon*) -->
           <field field_ref="t300_pot"         name="thetaot300"     level="1" /> <!-- (Emon*) -->
           <field field_ref="t700_pot"         name="thetaot700"     level="1" /> <!-- (Emon*) -->
           <field field_ref="t2000_pot"        name="thetaot2000"    level="1" /> <!-- (Emon*) -->
-          <field field_ref="thetaot"          name="thetaot"        level="1" /> <!-- (Emon*) -->
+          <field field_ref="tall_pot"         name="thetaot"        level="1" /> <!-- (Emon*) -->
           <field field_ref="apr"              name="pso"            level="1" /> <!-- (Omon*) -->
           <field field_ref="botpres_tot"      name="pbo"            level="1" /> <!-- (Omon*) -->
           <field field_ref="tpt_dep"          name="zfullo"         level="1" /> <!-- (Omon*) Need to update with meanm2y to get as Eyr -->
@@ -76,7 +77,7 @@
           <field field_ref="sst2_pot"         name="tossq"          level="3" /> <!-- (Omon*) -->
           <field field_ref="sss2"             name="sossq"          level="3" /> <!-- (Omon*) -->
           <!-- <field field_ref="volcello"                            level="1" /> --> <!-- (Omon*) removed for CMIP7, use masscello instead -->
-          <!-- <field field_ref=""             name="evs"           level="1" /> --> <!--(Omon*)  not avaialble in NEMO4(need to code it?) -->
+          <field field_ref="evs"              name="evs"            level="2" /> <!-- (Omon*) -->
           <field field_ref="sfdsi"            name="sfdsi"          level="2" /> <!-- (Omon*) --> 
           <!-- <field field_ref=""             name="vsf"           level="1" /> --> <!-- (Omon*)  not avaialble in  NEMO4(need to code it?) -->
           <!-- <field field_ref=""             name="msftbarot"     level="1" /> --> <!-- (Omon*) in diag (cannot be done with XIOS when land processors are masked ) -->
@@ -149,6 +150,10 @@
           <field field_ref="avs"         name="difvso"    level="3" /> <!-- (Omon*) but meanm2y converts to (Oyr*) -->
         </file>
 
+        <file id="file19" name_suffix="_grid_F" description="ocean F grid variables">
+          <field field_ref="e3f"         name="thkcellvf" level="1" /> <!-- (Omon*) needed to provide F-coordinates for msftbarot -->
+        </file>
+
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
           <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) Note j-ward not northward -->
           <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) Note j-ward not northward -->
@@ -184,7 +189,7 @@
           <field field_ref="sst_pot"          name="tos"            level="1" /> <!-- (3hr*) -->
           <field field_ref="runoffs"          name="friver"         level="1" /> <!-- (3hr*) -->
           <field field_ref="qt_oce_ai"        name="hfds"           level="1" /> <!-- (3hr*) -->
-          <field field_ref="empmr"            name="wfo"            level="1" /> <!-- (3hr*) -->
+          <field field_ref="wfo"              name="wfo"            level="1" /> <!-- (3hr*) -->
           <field field_ref="qsr"              name="rsntds"         level="1" /> <!-- (3hr*) -->
           <field field_ref="sfdsi"            name="sfdsi"          level="1" /> <!-- (3hr*) -->
         </file>
