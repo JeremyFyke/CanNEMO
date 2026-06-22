@@ -199,33 +199,33 @@ PROGRAM nemo_diag
    CALL cmip6_oce_transport( hfx, hfy, hfacrossline )
    CALL cmip6_oce_transport( sfx, sfy, sfacrossline )
 
-   DO l = 1,lm
-       WRITE(*,*) '--- mfo (Sv) --- time indice l=',l
-       WRITE(*,'(15f10.2)')(mfo(i,l) / rho0 * 1e-6, i=1,nline)
-       WRITE(*,*) '--- sfacrossline( 1e9 kg/s) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(sfacrossline(i,l) * 1e-9, i=1,nline)
-       WRITE(*,*) '--- hfacrossline (PW) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(hfacrossline(i,l) * 1e-15, i=1,nline)
+   DO i = 1,nline
+      WRITE(*,*) '--- mfo (Sv) --- ocean section indice i=',i
+      WRITE(*,'(15f10.3)')(mfo(i,l) / rho0 * 1e-6, l=1,lm)
+      WRITE(*,*) '--- sfacrossline( 1e9 kg/s) --- ocean section indice i=',i
+      WRITE(*,'(15f10.5)')(sfacrossline(i,l) * 1e-9, l=1,lm)
+      WRITE(*,*) '--- hfacrossline (PW) --- ocean section indice i=',i
+      WRITE(*,'(15f10.5)')(hfacrossline(i,l) * 1e-15, l=1,lm)
    END DO
 
 
    ALLOCATE( siareaacrossline(nline,lm), simassacrossline(nline,lm), snmassacrossline(nline,lm), STAT=ierr(1) )
 
    IF (MAXVAL(ierr) /=0) THEN
-       STOP 'Memory allocation error for cmip6_ice_transport'
+      STOP 'Memory allocation error for cmip6_ice_transport'
    ENDIF
 
    CALL cmip6_ice_transport( xatrp,    yatrp,    siareaacrossline )
    CALL cmip6_ice_transport( xmtrpice, ymtrpice, simassacrossline )
    CALL cmip6_ice_transport( xmtrpsnw, ymtrpsnw, snmassacrossline )
 
-   DO l = 1,lm
-       WRITE(*,*) '---  siareaacrossline (km2/year) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(siareaacrossline(i,l) * 3600*24*365 / 1e6, i=1,nline_ice)
-       WRITE(*,*) '--- simassacrossline (km3/year) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(simassacrossline(i,l) / 917 * 3600*24*365 / 1e9, i=1,nline_ice)
-       WRITE(*,*) '--- snmassacrossline (km3/year) --- time indice l=',l
-       WRITE(*,'(15f10.5)')(snmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, i=1,nline_ice)
+   DO i = 1,nline_ice
+      WRITE(*,*) '---  siareaacrossline (km2/year) --- ice section indice i=',i
+      WRITE(*,'(15f10.5)')(siareaacrossline(i,l) * 3600*24*365 / 1e6, l=1,lm)
+      WRITE(*,*) '--- simassacrossline (km3/year) --- ice section indice i=',i
+      WRITE(*,'(15f10.5)')(simassacrossline(i,l) / 917 * 3600*24*365 / 1e9, l=1,lm)
+      WRITE(*,*) '--- snmassacrossline (km3/year) --- ice section indice i=',i
+      WRITE(*,'(15f10.5)')(snmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, l=1,lm)
    END DO
 
    CALL cmip6_msftbarot
