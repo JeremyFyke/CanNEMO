@@ -152,8 +152,6 @@ CONTAINS
       !!            transport(2) - "h" - Canadian Archipelago
       !!            transport(3) - "1" - Barents Opening
       !!            transport(4) - "2" - Bering Strait
-      !!        ** used the file mfo_line_mask for now, but it needs to
-      !!        ** be separate from the physics in the future
       !! Input fields:
       !!            2D: utrp,vtrp = flux (of sea ice mass, sea ice area, snow mass) in u and v directions
       !! Output:    1D: transport(4) = total flux across prescribed transects

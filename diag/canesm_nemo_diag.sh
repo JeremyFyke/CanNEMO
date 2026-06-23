@@ -54,8 +54,6 @@ set -e
   orca_grid_info=mc_${runid}_${fyear}_m${mask_mon}_mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info
 
-# Access file containing mfo line mask
-  [ -s mfo_line_mask ] || access mfo_line_mask mfo_line_mask || bail "Failed to access $mfo_line_mask"
 
 ##########################################################################
 # 1. Access input files/variables                                        #
@@ -147,5 +145,4 @@ if [[ $output_level -ge 3 ]]; then
    fi
 fi
 release orca_mesh_mask 
-release mfo_line_mask 
 exit 0
