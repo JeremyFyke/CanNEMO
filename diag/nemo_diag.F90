@@ -221,11 +221,11 @@ PROGRAM nemo_diag
 
    DO i = 1,nline_ice
       WRITE(*,*) '---  siareaacrossline (km2/year) --- ice section indice i=',i
-      WRITE(*,'(15f10.5)')(siareaacrossline(i,l) * 3600*24*365 / 1e6, l=1,lm)
+      WRITE(*,'(15E15.4)')(siareaacrossline(i,l) * 3600*24*365 / 1e6, l=1,lm)
       WRITE(*,*) '--- simassacrossline (km3/year) --- ice section indice i=',i
-      WRITE(*,'(15f10.5)')(simassacrossline(i,l) / 917 * 3600*24*365 / 1e9, l=1,lm)
-      WRITE(*,*) '--- snmassacrossline (km3/year) --- ice section indice i=',i
-      WRITE(*,'(15f10.5)')(snmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, l=1,lm)
+      WRITE(*,'(15E15.4)')(simassacrossline(i,l) / 917 * 3600*24*365 / 1e9, l=1,lm)
+      WRITE(*,*) '--- snmassacrossline (km3/years) --- ice section indice i=',i
+      WRITE(*,'(15E15.4)')(snmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, l=1,lm)
    END DO
 
    CALL cmip6_msftbarot
