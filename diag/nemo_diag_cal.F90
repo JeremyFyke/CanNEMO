@@ -112,7 +112,7 @@ CONTAINS
                   ! positive flux is to the right of the transect moving from start to end.
                   IF ( i .eq. im1 ) THEN
                      ! Pacific equatorial under-current is 0-350m and eastward only
-                     IF ( ( secs(jsec)%section_name ==  'pacific_equatorial_undercurrent' ) .and. ( uo(i,j,k,l) < 0 .or. depthw(k+1) > 350 ) ) THEN
+                     IF ( ( secs(jsec)%section_name ==  'pacific_equatorial_undercurrent' ) .and. ( umo(i,j,k,l) < 0 .or. depthw(k+1) > 350 ) ) THEN
                         zmask = 0.
                      ELSE
                         zmask = 1.

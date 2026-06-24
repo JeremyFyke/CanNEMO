@@ -87,7 +87,7 @@ PROGRAM nemo_diag
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
    ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
    ALLOCATE( ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm), STAT=ierr(11)  )
-   ALLOCATE( uo(imt,jmt,km,lm),  umo(imt,jmt,km,lm), vmo(imt,jmt,km,lm),  &
+   ALLOCATE( umo(imt,jmt,km,lm), vmo(imt,jmt,km,lm),  &
      &       sfx(imt,jmt,km,lm), sfy(imt,jmt,km,lm),  &
      &       hfx(imt,jmt,km,lm), hfy(imt,jmt,km,lm), STAT=ierr(12) )
    ALLOCATE( depthw(km), STAT=ierr(13) )
