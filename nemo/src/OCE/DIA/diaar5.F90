@@ -505,7 +505,7 @@ CONTAINS
 
          IF( iom_use( 'sshthster' ) ) THEN
             CALL iom_open ( 'tsrefdata.nc', inum )
-            CALL iom_get  ( inum, jpdom_global, 'thetao' , tsn0(:,:,:,jp_tem)  )
+            CALL iom_get  ( inum, jpdom_global, 'bigthetao' , tsn0(:,:,:,jp_tem)  )
             CALL iom_get  ( inum, jpdom_global, 'so' , tsn0(:,:,:,jp_sal)  )
             CALL iom_close( inum )
            
