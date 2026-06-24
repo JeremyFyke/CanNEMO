@@ -600,7 +600,7 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace) -> str:
 
     # find correct file
     pPath=args.parent_path.split('nc_output')[0]
-    varPath=os.path.join(pPath,f"mc_{args.parent_name.replace('CanESM5-NEMO4-','')}_{fYear}_*{ftype[var4cmor]}.nc*")
+    varPath=os.path.join(pPath,f"mc_{args.parent_name.replace('CanESM6-0-MR-','')}_{fYear}_*{ftype[var4cmor]}.nc*")
     
     # find all files that match format
     flist=np.array(sorted(glob.glob(varPath)))
