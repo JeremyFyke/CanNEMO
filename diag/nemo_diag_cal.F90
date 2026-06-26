@@ -118,18 +118,18 @@ CONTAINS
                         zmask = 1.
                      ENDIF
                      IF ( j .eq. jm1 + 1 ) THEN
-                        ! Previous F-point at (i, j+1), so add +U
+                        ! Previous F-point at (i, j+1), so add +U from the current grid cell
                         transport(jsec,l) = transport(jsec,l) + utrp(i,j,k,l) * zmask * umask(i,j,k)
                      ELSEIF ( j .eq. jm1 - 1 ) THEN
-                        ! Previous F-point at (i, j-1), so add -U
-                        transport(jsec,l) = transport(jsec,l) - utrp(i,j,k,l) * zmask * umask(i,j,k)
+                        ! Previous F-point at (i, j-1), so add -U from the previous grid cell
+                        transport(jsec,l) = transport(jsec,l) - utrp(im1,jm1,k,l) * zmask * umask(im1,jm1,k)
                      ENDIF
                   ELSEIF ( j .eq. jm1 ) THEN
                      IF ( i .eq. im1 - 1 ) THEN
-                        ! Previous F-point at (i-1, j), so add +V
-                        transport(jsec,l) = transport(jsec,l) + vtrp(i,j,k,l) * vmask(i,j,k)
+                        ! Previous F-point at (i-1, j), so add +V from the previous grid cell
+                        transport(jsec,l) = transport(jsec,l) + vtrp(im1,jm1,k,l) * vmask(im1,jm1,k)
                      ELSEIF ( i .eq. im1 + 1 ) THEN
-                        ! Previous F-point at (i+1, j), so add -V
+                        ! Previous F-point at (i+1, j), so add -V from the current grid cell
                         transport(jsec,l) = transport(jsec,l) - vtrp(i,j,k,l) * vmask(i,j,k)
                      ENDIF
                   ENDIF
@@ -209,18 +209,18 @@ CONTAINS
                ! positive flux is to the right of the transect moving from start to end.
                IF ( i .eq. im1 ) THEN
                   IF ( j .eq. jm1 + 1 ) THEN
-                     ! Previous F-point at (i, j+1), so add +U
+                     ! Previous F-point at (i, j+1), so add +U from the current grid cell
                      transport(jsec,l) = transport(jsec,l) + utrp(i,j,l) * zmask * umask(i,j,1)
                   ELSEIF ( j .eq. jm1 - 1 ) THEN
-                     ! Previous F-point at (i, j-1), so add -U
-                     transport(jsec,l) = transport(jsec,l) - utrp(i,j,l) * zmask * umask(i,j,1)
+                     ! Previous F-point at (i, j-1), so add -U from the previous grid cell
+                     transport(jsec,l) = transport(jsec,l) - utrp(im1,jm1,l) * zmask * umask(im1,jm1,1)
                   ENDIF
                ELSEIF ( j .eq. jm1 ) THEN
                   IF ( i .eq. im1 - 1 ) THEN
-                     ! Previous F-point at (i-1, j), so add +V
-                     transport(jsec,l) = transport(jsec,l) + vtrp(i,j,l) * vmask(i,j,1)
+                     ! Previous F-point at (i-1, j), so add +V from the previous grid cell
+                     transport(jsec,l) = transport(jsec,l) + vtrp(im1,jm1,l) * vmask(im1,jm1,1)
                   ELSEIF ( i .eq. im1 + 1 ) THEN
-                     ! Previous F-point at (i+1, j), so add -V
+                     ! Previous F-point at (i+1, j), so add -V from the current grid cell
                      transport(jsec,l) = transport(jsec,l) - vtrp(i,j,l) * vmask(i,j,1)
                   ENDIF
                ENDIF
