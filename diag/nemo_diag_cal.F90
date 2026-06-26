@@ -64,7 +64,6 @@ CONTAINS
       !INTEGER                       :: s, i, j, k, l, i0   ! dummy loop indices
       INTEGER                       :: l, k              ! dummy loop indices
       INTEGER                       :: i, j, im1, jm1   ! dummy loop indices
-      REAL                          :: zmask            ! dummy mask
 
       TYPE(SECTION), DIMENSION(nline)  :: secs             ! ocean sections
       INTEGER                          :: jsec, jpoint     ! dummy loop indice for sections and grid points
@@ -97,6 +96,7 @@ CONTAINS
 
       ! Transports are calculated along segments connecting the F-points of the Arakawa C-grid
 
+
       DO l=1,lm ! loop over time indices
          DO jsec=1,nline ! transect loop
             DO jpoint=2,secs(jsec)%nber_points ! F-grid points loop
@@ -108,33 +108,40 @@ CONTAINS
                ip = secs(jsec)%ni(jpoint - 1)
                jp = secs(jsec)%nj(jpoint - 1)
 
-               DO k=1,km-1   ! loop over vertical levels
-                  ! Accumulate flux along transect, following a right-hand rule in which
-                  ! positive flux is to the right of the transect moving from start to end.
-                  IF ( ic .eq. ip ) THEN
-                     ! Pacific equatorial under-current is 0-350m and eastward only
-                     IF ( ( secs(jsec)%section_name ==  'pacific_equatorial_undercurrent' ) .and. ( umo(ic,jc,k,l) < 0 .or. depthw(k+1) > 350 ) ) THEN
-                        zmask = 0.
-                     ELSE
-                        zmask = 1.
-                     ENDIF
-                     IF ( jc .eq. jp + 1 ) THEN
-                        ! Previous F-point at (ic, jc-1), so add +U from the current grid cell
-                        transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,k,l) * zmask * umask(ic,jc,k)
-                     ELSEIF ( jc .eq. jp - 1 ) THEN
-                        ! Previous F-point at (ic, jc+1), so add -U from the previous grid cell
-                        transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,k,l) * zmask * umask(ip,jp,k)
-                     ENDIF
-                  ELSEIF ( jc .eq. jp ) THEN
-                     IF ( ic .eq. ip - 1 ) THEN
-                        ! Previous F-point at (ic+1, jc), so add +V from the previous grid cell
-                        transport(jsec,l) = transport(jsec,l) + vtrp(ip,jp,k,l) * vmask(ip,jp,k)
-                     ELSEIF ( ic .eq. ip + 1 ) THEN
-                        ! Previous F-point at (ic-1, jc), so add -V from the current grid cell
-                        transport(jsec,l) = transport(jsec,l) - vtrp(ic,jc,k,l) * vmask(ic,jc,k)
-                     ENDIF
+               ! Accumulate flux along transect, following a right-hand rule in which
+               ! positive flux is to the right of the transect moving from start to end.
+               IF ( ic .eq. ip ) THEN
+                  ! Pacific equatorial under-current is 0-350m and eastward only
+                  IF ( jc .eq. jp + 1 ) THEN
+                     ! Previous F-point at (ic, jc-1), so add +U from the current grid cell (ic,jc)
+                     DO k=1,km-1   ! loop over vertical levels
+                        ! Pacific equatorial under-current is 0-350m and eastward only;
+                        ! its indices start are all at constant i, and start in the south (low j) 
+                        ! and end in the north (high j)
+                        IF ( ( secs(jsec)%section_name ~= 'pacific_equatorial_undercurrent' ) .or. &
+                           & ( umo(ic,jc,k,l) > 0 .and. depthw(k+1) <= 350 ) ) THEN
+                           transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,k,l) * umask(ic,jc,k)
+                        ENDIF
+                     ENDDO
+                  ELSEIF ( jc .eq. jp - 1 ) THEN
+                     ! Previous F-point at (ic, jc+1), so add -U from the previous grid cell (ip,jp)
+                     DO k=1,km-1   ! loop over vertical levels
+                        transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,k,l) * umask(ip,jp,k)
+                     ENDDO
                   ENDIF
-               ENDDO
+               ELSEIF ( jc .eq. jp ) THEN
+                  IF ( ic .eq. ip - 1 ) THEN
+                     ! Previous F-point at (ic+1, jc), so add +V from the previous grid cell (ip,jp)
+                     DO k=1,km-1   ! loop over vertical levels
+                        transport(jsec,l) = transport(jsec,l) + vtrp(ip,jp,k,l) * vmask(ip,jp,k)
+                     ENDDO
+                  ELSEIF ( ic .eq. ip + 1 ) THEN
+                     ! Previous F-point at (ic-1, jc), so add -V from the current grid cell (ic,jc)
+                     DO k=1,km-1   ! loop over vertical levels
+                        transport(jsec,l) = transport(jsec,l) - vtrp(ic,jc,k,l) * vmask(ic,jc,k)
+                     ENDDO
+                  ENDIF
+               ENDIF
             ENDDO
          ENDDO
       ENDDO
@@ -163,7 +170,6 @@ CONTAINS
 
       INTEGER                       :: l                ! dummy loop indices
       INTEGER                       :: i, j, im1, jm1   ! dummy loop indices
-      REAL                          :: zmask            ! dummy mask
 
       TYPE(SECTION), DIMENSION(nline)  :: secs             ! ocean sections
       INTEGER                          :: jsec, jpoint     ! dummy loop indice for sections and grid points
@@ -199,10 +205,11 @@ CONTAINS
       DO l=1,lm ! loop over time indices
          DO jsec=1,nline_ice ! transect loop
             DO jpoint=2,secs(jsec)%nber_points ! F-grid points loop
+               ! current grid point on the transect
                ic = secs(jsec)%ni(jpoint)
                jc = secs(jsec)%nj(jpoint)
 
-               ! preceding gridpoint on the transect
+               ! previous grid point on the transect
                ip = secs(jsec)%ni(jpoint - 1)
                jp = secs(jsec)%nj(jpoint - 1)
 
@@ -210,18 +217,18 @@ CONTAINS
                ! positive flux is to the right of the transect moving from start to end.
                IF ( ic .eq. ip ) THEN
                   IF ( jc .eq. jp + 1 ) THEN
-                     ! Previous F-point at (ic, jc-1), so add +U from the current grid cell
-                     transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,l) * zmask * umask(ic,jc,1)
+                     ! Previous F-point at (ic, jc-1), so add +U from the current grid cell (ic,jc)
+                     transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,l) * umask(ic,jc,1)
                   ELSEIF ( jc .eq. jp - 1 ) THEN
-                     ! Previous F-point at (ic, jc+1), so add -U from the previous grid cell
-                     transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,l) * zmask * umask(ip,jp,1)
+                     ! Previous F-point at (ic, jc+1), so add -U from the previous grid cell (ip,jp)
+                     transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,l) * umask(ip,jp,1)
                   ENDIF
                ELSEIF ( jc .eq. jp ) THEN
                   IF ( ic .eq. ip - 1 ) THEN
-                     ! Previous F-point at (ic+1, jc), so add +V from the previous grid cell
+                     ! Previous F-point at (ic+1, jc), so add +V from the previous grid cell (ip,jp)
                      transport(jsec,l) = transport(jsec,l) + vtrp(ip,jp,l) * vmask(ip,jp,1)
                   ELSEIF ( ic .eq. ip + 1 ) THEN
-                     ! Previous F-point at (ic-1, jc), so add -V from the current grid cell
+                     ! Previous F-point at (ic-1, jc), so add -V from the current grid cell (ic,jc)
                      transport(jsec,l) = transport(jsec,l) - vtrp(ic,jc,l) * vmask(ic,jc,1)
                   ENDIF
                ENDIF
