@@ -63,7 +63,7 @@ CONTAINS
 
       !INTEGER                       :: s, i, j, k, l, i0   ! dummy loop indices
       INTEGER                       :: l, k              ! dummy loop indices
-      INTEGER                       :: i, j, im1, jm1   ! dummy loop indices
+      INTEGER                       :: ic, jc, ip, jp    ! dummy loop indices
 
       TYPE(SECTION), DIMENSION(nline)  :: secs             ! ocean sections
       INTEGER                          :: jsec, jpoint     ! dummy loop indice for sections and grid points
@@ -118,7 +118,7 @@ CONTAINS
                         ! Pacific equatorial under-current is 0-350m and eastward only;
                         ! its indices start are all at constant i, and start in the south (low j) 
                         ! and end in the north (high j)
-                        IF ( ( secs(jsec)%section_name ~= 'pacific_equatorial_undercurrent' ) .or. &
+                        IF ( ( secs(jsec)%section_name /= 'pacific_equatorial_undercurrent' ) .or. &
                            & ( umo(ic,jc,k,l) > 0 .and. depthw(k+1) <= 350 ) ) THEN
                            transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,k,l) * umask(ic,jc,k)
                         ENDIF
@@ -169,7 +169,7 @@ CONTAINS
       REAL, DIMENSION(nline_ice,lm), INTENT(OUT) ::  transport
 
       INTEGER                       :: l                ! dummy loop indices
-      INTEGER                       :: i, j, im1, jm1   ! dummy loop indices
+      INTEGER                       :: ic, jc, ip, jp   ! dummy loop indices
 
       TYPE(SECTION), DIMENSION(nline)  :: secs             ! ocean sections
       INTEGER                          :: jsec, jpoint     ! dummy loop indice for sections and grid points
