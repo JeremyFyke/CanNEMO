@@ -33,7 +33,7 @@ MODULE nemo_diag_glovars
       ! ice transport
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: xmtrpice,xmtrpsnw,xatrp ! i-direction inputs
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: ymtrpice,ymtrpsnw,yatrp ! j-direction inputs
-      REAL, DIMENSION(:,:), ALLOCATABLE       :: simassacrossline, snmassacrossline, siareaacrossline  ! transport through ice-transects
+      REAL, DIMENSION(:,:), ALLOCATABLE       :: simassacrossline, sisnmassacrossline, siareaacrossline  ! transport through ice-transects
 
       ! Strutures for ocean and sea ice transects
       TYPE COORD_SECTION

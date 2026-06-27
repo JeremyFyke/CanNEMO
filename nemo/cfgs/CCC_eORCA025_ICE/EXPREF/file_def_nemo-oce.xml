@@ -99,7 +99,7 @@
           <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="xatrp"            name="xatrp"         level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
           <field field_ref="xmtrpice"         name="xmtrpice"      level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
-          <field field_ref="xmtrpsnw"         name="xmtrpsnw"      level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for snmassacrossline in nemo_diag -->
+          <field field_ref="xmtrpsnw"         name="xmtrpsnw"      level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for sisnmassacrossline in nemo_diag -->
           <field field_ref="uadv_heattr"  name="hfxint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="udiff_heattr" name="hfxint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="uadv_salttr"  name="sfxint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
@@ -122,7 +122,7 @@
           <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="yatrp"        name="yatrp"        level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
           <field field_ref="ymtrpice"     name="ymtrpice"     level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
-          <field field_ref="ymtrpsnw"     name="ymtrpsnw"     level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for snmassacrossline in nemo_diag -->
+          <field field_ref="ymtrpsnw"     name="ymtrpsnw"     level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for sisnmassacrossline in nemo_diag -->
           <field field_ref="vadv_heattr"  name="hfyint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="vdiff_heattr" name="hfyint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="vadv_salttr"  name="sfyint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
