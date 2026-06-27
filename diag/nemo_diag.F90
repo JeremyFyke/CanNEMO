@@ -10,6 +10,7 @@ PROGRAM nemo_diag
    !!                    makes the unwanted change from tbnds to bnds.
    !! 2020-03 (D. Yang): Add getdimnm to accommodate both tbnds & bnds
    !! 2024-04 (G Stanley): Remove T and S trends (not valid with VVL)
+   !! 2026-06 (J Sterlin, G Stanley): Overhaul transport through straits calculation, using the f grid
    !!---------------------------------------------------------------
    !!
    !!---------------------------------------------------------------
@@ -22,7 +23,7 @@ PROGRAM nemo_diag
    !! 4D: umo, vmo, sfx, sfy, hfx, hfy, 
    !! 
    !! OUTPUT FIELDS
-   !! 2D: mfo, sfacrossline, hfacrossline, siareaacrossline, simassacrossline, snmassacrossline
+   !! 2D: mfo, sfacrossline, hfacrossline, siareaacrossline, simassacrossline, sisnmassacrossline
    !! 3D: msftbarot
    !!
    !! INPUT FILES
@@ -209,7 +210,7 @@ PROGRAM nemo_diag
    END DO
 
 
-   ALLOCATE( siareaacrossline(nline,lm), simassacrossline(nline,lm), snmassacrossline(nline,lm), STAT=ierr(1) )
+   ALLOCATE( siareaacrossline(nline,lm), simassacrossline(nline,lm), sisnmassacrossline(nline,lm), STAT=ierr(1) )
 
    IF (MAXVAL(ierr) /=0) THEN
       STOP 'Memory allocation error for cmip6_ice_transport'
@@ -217,15 +218,15 @@ PROGRAM nemo_diag
 
    CALL cmip6_ice_transport( xatrp,    yatrp,    siareaacrossline )
    CALL cmip6_ice_transport( xmtrpice, ymtrpice, simassacrossline )
-   CALL cmip6_ice_transport( xmtrpsnw, ymtrpsnw, snmassacrossline )
+   CALL cmip6_ice_transport( xmtrpsnw, ymtrpsnw, sisnmassacrossline )
 
    DO i = 1,nline_ice
       WRITE(*,*) '---  siareaacrossline (km2/year) --- ice section indice i=',i
       WRITE(*,'(15E15.4)')(siareaacrossline(i,l) * 3600*24*365 / 1e6, l=1,lm)
       WRITE(*,*) '--- simassacrossline (km3/year) --- ice section indice i=',i
       WRITE(*,'(15E15.4)')(simassacrossline(i,l) / 917 * 3600*24*365 / 1e9, l=1,lm)
-      WRITE(*,*) '--- snmassacrossline (km3/years) --- ice section indice i=',i
-      WRITE(*,'(15E15.4)')(snmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, l=1,lm)
+      WRITE(*,*) '--- sisnmassacrossline (km3/years) --- ice section indice i=',i
+      WRITE(*,'(15E15.4)')(sisnmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, l=1,lm)
    END DO
 
    CALL cmip6_msftbarot
@@ -298,11 +299,11 @@ PROGRAM nemo_diag
                    'Sea-Ice Area Flux Through Straits', 'sea_ice_area_transport_across_line', 'm2/s')
       CALL putatttext (iou, 'siareaacrossline', 'coordinates', "time_counter line_ice")
       CALL defvar ('simassacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
-                   'Sea-Ice Mass Transport Through Straits', 'sea_ice_transport_across_line', 'kg/s')
+                   'Sea-Ice Mass Flux Through Straits', 'sea_ice_transport_across_line', 'kg/s')
       CALL putatttext (iou, 'simassacrossline', 'coordinates', "time_counter line_ice")
-      CALL defvar ('snmassacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
-                   'Snow Mass Transport Through Straits', 'snow_transport_across_line_due_to_sea_ice_dynamics', 'kg/s')
-      CALL putatttext (iou, 'snmassacrossline', 'coordinates', "time_counter line_ice")
+      CALL defvar ('sisnmassacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
+                   'Snow Mass Flux Through Straits', 'snow_transport_across_line_due_to_sea_ice_dynamics', 'kg/s')
+      CALL putatttext (iou, 'sisnmassacrossline', 'coordinates', "time_counter line_ice")
       CALL enddef (iou)
       ! define the section axis
       !CALL putvara ('passage', iou, nline, (/1/), (/nline/)           &
@@ -320,7 +321,7 @@ PROGRAM nemo_diag
       CALL putvara ('hfacrossline', iou, nline*lm, (/1,1/), (/nline, lm/), hfacrossline(:,:), 1., 0.)
       CALL putvara ('siareaacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), siareaacrossline(:,:), 1., 0.)
       CALL putvara ('simassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), simassacrossline(:,:), 1., 0.)
-      CALL putvara ('snmassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), snmassacrossline(:,:), 1., 0.)
+      CALL putvara ('sisnmassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), sisnmassacrossline(:,:), 1., 0.)
       !ENDDO
       print*, '------------------'
       print*, 'mfo.nc written OK!'
