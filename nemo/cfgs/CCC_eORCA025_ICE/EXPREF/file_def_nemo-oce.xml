@@ -155,22 +155,22 @@
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
-          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
-          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
-          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
-          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sophtove"    name="htovovrt"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sopstove"    name="sltovovrt"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sophtgyre"   name="htovgyre"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sopstgyre"   name="sltovgyre"     grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) Note j-ward not northward -->
           <field field_ref="sophtbtr"    name="htbtr"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
           <field field_ref="sopstbtr"    name="sltbtr"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
           <field field_ref="sophtadv"    name="htadv"         grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sophtadv is j-ward heat transport by RESIDUAL (resolved + eiv + mle) advection, using model's ACTUAL advection scheme -->
           <field field_ref="sopstadv"    name="sltadv"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. GS: NEMO's sopstadv is j-ward salt transport by RESIDUAL (resolved + eiv + mle) advection, using model's ACTUAL advection scheme -->
-          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Note j-ward not northward -->
+          <field field_ref="sophtldf"    name="hfbasinpmdiff" grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) Note j-ward not northward -->
           <field field_ref="sopstldf"    name="sltldf"        grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7. Note j-ward not northward -->
           <field field_ref="sophtvtr"    name="sophtvtr"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: This is just centred 2nd order advection by RESOLVED flow. And note j-ward not northward -->
           <field field_ref="sopstvtr"    name="sopstvtr"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) GS: This is just centred 2nd order advection by RESOLVED flow. And note j-ward not northward -->
           <field field_ref="sophteiv"    name="hfbasinpmadv"  grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) HIGH=1 in CMIP7. GS: This comes through ldftra.F90 rather than advection schemes, presumably to avoid aliasing with non-linear aspect of advection schemes. And note j-ward not northward -->
           <field field_ref="sopsteiv"    name="sltbasinpmadv" grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) Not in CMIP7.    GS: This comes through ldftra.F90 rather than advection schemes, presumably to avoid aliasing with non-linear aspect of advection schemes. And note j-ward not northward -->
-          <field field_ref="sophtadvldf" name="hfbasin"       grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) sophtadv + sophtldf -->
-          <field field_ref="sopstadvldf" name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="8"  /> <!-- (Omon*) sopstadv + sopstldf -->
+          <field field_ref="sophtadvldf" name="hfbasin"       grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) sophtadv + sophtldf -->
+          <field field_ref="sopstadvldf" name="sltbasin"      grid_ref="grid_ptr_T_2D"  level="1"  /> <!-- (Omon*) sopstadv + sopstldf -->
           <field field_ref="zomsf"       name="msftyz"        grid_ref="grid_ptr_W_3D"  level="1"  /> <!-- (Omon*) -->
           <field field_ref="zotem"       name="znltem"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
           <field field_ref="zosal"       name="znlsal"        grid_ref="grid_ptr_T_3D"  level="8"  /> <!-- (Omon*) Not in CMIP7 -->
