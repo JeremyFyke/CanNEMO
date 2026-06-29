@@ -34,7 +34,7 @@
       <field id="icemass"      long_name="Sea-ice mass per gridcell area"                          standard_name="sea_ice_amount"                            unit="kg/m2"/>
       <field id="snwmass"      long_name="Snow mass per area"                                      standard_name="liquid_water_content_of_surface_snow"      unit="kg/m2"/>
       <field id="iceconc"      long_name="Sea-ice area fraction"                                   standard_name="sea_ice_area_fraction"                     unit=""     />
-      <field id="sncover"     long_name="Sea-ice cover by snow area fraction"                      standard_name="snow_cover"                                unit=""      />
+      <field id="sncover"      long_name="Sea-ice cover by snow area fraction"                     standard_name="snow_cover"                                unit=""      />
       <field id="icevolu"      long_name="Sea-ice volume per area"                                 standard_name="sea_ice_thickness"                         unit="m"    />
       <field id="icethic"      long_name="Sea-ice thickness"                                       standard_name="sea_ice_thickness"                         unit="m"    />
       <field id="snwthic"      long_name="Snow thickness"                                          standard_name="snow_thickness"                            unit="m"    />
@@ -233,21 +233,21 @@
       <field id="vice_iceconcvm"                                standard_name="vice ice area masked v-point"            > vice * iceconcvm </field>
       <field id="icetsni_iceconcm"                              standard_name="icetsni ice area masked"        unit="K" > (icetsni + 273.15) * iceconcm </field>
       <field id="icetbot_iceconcm"                              standard_name="icetbot ice area masked"        unit="K" > (icetbot + 273.15) * iceconcm </field>
-      <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"                  > iceage * iceconcm15 </field>
+      <field id="iceage_iceconcm15"                             standard_name="iceage ice area masked"         unit="s" > iceage * 24 * 3600 * iceconcm15 </field>
       <field id="icesalt_iceconcm"                              standard_name="icesalt ice area masked"                 > icesalt * iceconcm </field>
       <field id="icefrb_iceconcm"                               standard_name="icefrb ice area masked"                  > icefrb * iceconcm </field>
       <field id="icehpnd_iceapndm"                              standard_name="icehpnd ice area masked"       unit="m of melt water" > icehpnd * iceapndm </field>
       <field id="icehlid_iceapndm"                              standard_name="icelid depth ice area masked"  unit="m of melt water" > icehlid * iceapndm </field>
       <!-- <field id="sirdgthick_iceconcm"                           standard_name="sirdgthick ice area masked"              > sirdgthick * iceconcm </field> --> <!-- rjs000: available in NEMO5 -->
       <field id="vfxice_icemask"                                standard_name="vfxice masked"                           > vfxice * icemaskb </field>
-      <field id="vfxsum_icemask"                                standard_name="vfxsum masked"                           > vfxsum * icemaskb </field>
+      <field id="vfxdrain_ice_snw_pnd_icemask"                  standard_name="vfxsum + vfxsnwsum + vfxpnd masked"      > ( vfxsum + vfxsnw_sum + vfxpnd ) * icemaskb </field>
       <field id="hfxsensib_icemask"                             standard_name="hfxsensib masked"                        > hfxsensib * icemaskb </field>
       <field id="hfxcndtop_icemask"                             standard_name="hfxcndtop masked"                        > hfxcndtop * icemaskb </field>
       <field id="hfxcndbot_icemask"                             standard_name="hfxcndbot masked"                        > hfxcndbot * icemaskb </field>
       <field id="sfxice_icemask"                                standard_name="sfxice masked"                           > sfxice * icemaskb </field>
       <field id="utau_oi_icemask"                               standard_name="utau_oi masked"                          > utau_oi * icemasku </field>
       <field id="vtau_oi_icemask"                               standard_name="vtau_oi masked"                          > vtau_oi * icemaskv </field>
-      <field id="icestr_iceconcm"                               standard_name="icestr ice area masked"                  > icestr * iceconcm </field>
+      <field id="icestr_icemask"                                standard_name="icestr ice masked"                       > icestr * icemask </field>
       <field id="dssh_dx_icemask"                               standard_name="dssh_dx masked"                          > dssh_dx * icemasku </field>
       <field id="dssh_dy_icemask"                               standard_name="dssh_dy masked"                          > dssh_dy * icemaskv </field>
       <field id="corstrx_icemask"                               standard_name="corstrx masked"                          > corstrx * icemasku </field>
@@ -261,9 +261,9 @@
       <field id="icethic_cmip" long_name="Sea-ice thickness"                                       standard_name="sea_ice_thickness"                                                   unit="m"     />
       <field id="snwmass_cmip" long_name="Snow mass per area"                                      standard_name="liquid_water_content_of_surface_snow"                                unit="kg/m2"  > snwmass * icemask    </field>
       <field id="snwthic_cmip" long_name="Snow thickness"                                          standard_name="surface_snow_thickness"                                              unit="m"     />
-      <field id="iceconc_pct"  long_name="Sea-ice area fraction in percent"                        standard_name="sea_ice_area_fraction_in_percent"                                    unit="%"      > iceconc * 100.                                  </field>
-      <field id="sncover_cmip" long_name="Sea-ice cover by snow area fraction"                     standard_name="snow_cover"                                                          unit="%"      > sncover * 100.                                  </field>
-      <field id="iceage_cmip"  long_name="Age of sea ice"                                          standard_name="age_of_sea_ice"                                                      unit="days"  />
+      <field id="iceconc_pct"  long_name="Sea-ice area fraction in percent"                        standard_name="sea_ice_area_fraction_in_percent"                                    unit="%"      > iceconc * 100.        </field>
+      <field id="sncover_cmip" long_name="Sea-ice cover by snow area fraction"                     standard_name="snow_cover"                          detect_missing_value="true"     unit="%"     />
+      <field id="iceage_cmip"  long_name="Age of sea ice"                                          standard_name="age_of_sea_ice"                                                      unit="s"     />
       <field id="icesalt_cmip" long_name="Sea ice salinity"                                        standard_name="sea_ice_salinity"                                                    unit="g/kg"  />
       <field id="icefrb_cmip"  long_name="Sea-ice freeboard"                                       standard_name="sea_ice_freeboard"                                                   unit="m"     />
       <field id="icepnd_depth_cmip" long_name="Melt Pond Depth"                                    standard_name="sea_ice_melt_pond_thickness"                                         unit="m"     />
@@ -394,11 +394,10 @@
       <field id="icethic_iceconc_catm"                          standard_name="icethic_cat ice area masked"                 unit="m" > icethic_cat * iceconc_catm </field>
       <field id="snwthic_sncover_catm"                          standard_name="snwthic_cat ice area masked"                 unit="m" > snwthic_cat * sncover_catm </field>
 
-      <field id="iceconc_cat_cmip"     long_name="Sea-ice area fractions in thickness categories"  standard_name="sea_ice_area_fraction_over_categories"                             unit=""   > iceconc_cat      * icemask_cat  </field>
-      <field id="sncover_cat_cmip"     long_name="Sea-ice cover by snow in thickness categories"   standard_name="sea_ice_area_fraction_over_categories"                             unit=""   > sncover_cat*100. * icemask_cat</field>
+      <field id="iceconc_cat_cmip"     long_name="Sea-ice area fractions in thickness categories"  standard_name="sea_ice_area_fraction_over_categories" detect_missing_value="true" unit="%" />
+      <field id="sncover_cat_cmip"     long_name="Sea-ice cover by snow in thickness categories"   standard_name="sea_ice_area_fraction_over_categories" detect_missing_value="true" unit="%" />
       <field id="icethic_cat_cmip"     long_name="Sea-ice thickness in thickness categories"       standard_name="sea_ice_thickness_over_categories"                                 unit="m" />
       <field id="snwthic_cat_cmip"     long_name="Snow thickness in thickness categories"          standard_name="snow_thickness_over_categories"                                    unit="m" />
-      <field id="iceconc_cat_pct_cmip" long_name="Sea-ice area fractions in thickness categories"  standard_name="sea_ice_area_fraction_over_categories"                             unit="%"  > iceconc_cat*100. * icemask_cat  </field>
 
       <!-- heat diffusion convergence tests -->
       <field id="tice_cvgerr" long_name="sea ice temperature convergence error"      standard_name="sea_ice_temperature_convergence_err" unit="K" />
