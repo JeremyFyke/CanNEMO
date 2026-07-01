@@ -141,9 +141,8 @@ def ic_remap(args: Namespace) -> None:
             err=subproc(f"ln -sf {outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.remapped.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc")
         else:
             # interpolate vertically
-            getZ(args.meshfile,outFile)
-            intZ(f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.remapped.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc", 
-                    f"{outFile}.onlyz.tmp.nc") 
+            zs=getZ(args.meshfile,outFile)
+            intZ(f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.remapped.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc",zs) 
 
         # rename variables
         fF=f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc"
@@ -163,6 +162,7 @@ def ic_remap(args: Namespace) -> None:
     # remove intermediate variable files
     #subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
     cleanTmp(f"*.tmp.nc")
+    cleanTmp(f"*.tmp.txt")
 
     return
 

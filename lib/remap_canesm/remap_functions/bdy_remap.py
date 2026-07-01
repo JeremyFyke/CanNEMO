@@ -205,8 +205,8 @@ def bdy_remap(args: Namespace) -> int:
                 # interpolate filled src file to boundary points
                 err=subproc(f"ln -sf {outFile}.{vV}.filled.tmp.nc {outFile}.{vV}.z.tmp.nc")
             else:
-                getZ(args.meshfile,outFile)
-                intZ(f"{outFile}.{vV}.filled.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile}.onlyz.tmp.nc")
+                zs=getZ(args.meshfile,outFile)
+                intZ(f"{outFile}.{vV}.filled.tmp.nc", f"{outFile}.{vV}.z.tmp.nc",zs) 
 
             # remap to boundaries
             for bdy in blist:
@@ -288,6 +288,7 @@ def bdy_remap(args: Namespace) -> int:
     for bdy in blist:
         cleanTmp(f"rm -f bdy.*.{bdy}.nc")
     cleanTmp(f"*.tmp.nc")
+    cleanTmp(f"*.tmp.txt")
 
     return fcount
 

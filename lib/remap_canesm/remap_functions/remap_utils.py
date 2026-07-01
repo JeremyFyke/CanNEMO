@@ -405,55 +405,61 @@ def getZ(meshFile: str, outFile: str) -> None:
         meshFile - path to netCDF file containing grid coordiantes (str)
         outFile - path/name of desired output file (str)
     Output:
-        Writes outFile with only vertical coordinate variables
+        zz - Depth array
+        Writes outFile with depths for re-use
     """
-    if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
+    if not os.path.isfile(f'{outFile}.onlyz.tmp.txt'):
         # look for a 3D variable that is related to depth
-        dVrs=['nav_lev','depth','e3t_0','tmask','gdept_0','votemper','thetao', 'temperature'] 
+        dVrs=['nav_lev','depth','lev','deptht','gdept_1d']
+        zz=None
+        # first look for 1d depth variable:
         with xr.open_dataset(meshFile) as mF:
             for dV in dVrs:
               if dV in mF.keys():
-                err=subproc(f"ncks -h -v {dV} {meshFile} -O {outFile}.onlyz.tmp.nc")
+                if len(np.shape(np.squeeze(mF[dV].values)))==1:
+                   zz=np.squeeze(mF[dV].values)
                 break
-              elif dV==dVrs[-1]:
-                raise RuntimeError(f"Cannot find depth coordinate in {mF.keys()}.")
-    return
+            if zz is None: # depths not yet found; check 3d(4d) variable coordinates, assuming typical dimension order ([t,]z,y,x)
+                for dV in ['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']:
+                    if dV in mF.keys():
+                        dims=mF[dV].dims
+                        zdim=None
+                        if len(dims)==4:
+                            zdim=dims[1]
+                        elif len(dims)==3:
+                            zdim=dims[0]
+                        if (zdim is not None) and (len(np.shape(np.squeeze(mF[dV][zdim]))))==1:
+                            if zdim in dVrs:
+                                zz=np.squeeze(mF[dV][zdim].values)
+                                break
+                            else:
+                                print(f'remap_utils.getZ: Unexpected depth variable candidate in {meshFile}:\n name:{zdim}\n'
+                                        f' contents:{mF[dV][zdim].values}\n If OK, add to dVrs list; continuing search')
+            if zz is not None:
+                zout=','.join([str(el) for el in zz])
+                with open(f'{outFile}.onlyz.tmp.txt','w') as ff:
+                    ff.write(zout)
+            else:
+                raise RuntimeError(f"Cannot find depth coordinate in {meshFile}: {mF.keys()}.")
+    else:
+        with open(f'{outFile}.onlyz.tmp.txt','r') as ff:
+            zout=ff.read()
+    return zout
 
-def intZ(inFile: str, outFile: str, zFile: str) -> None:
+def intZ(inFile: str, outFile: str, dpth_txt: str) -> None:
     """
     Interpolate in z-coordinates.
 
     Inputs:
         inFile - original path/name of file to be interpolated (str)
         outFile - path/name of desired output file (str)
-        zFile - file containing z coordiantes (e.g., output from getZ) (str)
+        dpth_txt - comma separated z coordiantes (e.g., output from getZ) (str)
     Output:
         Writes outFile interpolated to zFile coordinates
     """
 
-    # check if depths are given already; if so, simply proceed with those
-    # otherwise get the z-value associated with the file variable
-    with xr.open_dataset(zFile) as zF:
-      if 'nav_lev' in zF.keys():
-        dpth_txt=''
-        dpth_txt+=f"{zF['nav_lev'].values[0]}"
-        for iD in range(1,len(zF['nav_lev'])):
-          dpth_txt+=f",{zF['nav_lev'].values[iD]}"
-        depths=True
-      else:
-        depths=False
-    
-    # have to use nested CDO command, so write to shell script
-    if depths:
-      cmd=f"cdo -w --no_history intlevelx,{dpth_txt} {inFile} {outFile}.int.tmp.nc"
-    else:
-      cmd=f"cdo -w --no_history intlevelx$(cdo -s showlevel {zFile} | tr ' ' ',') {inFile} {outFile}.int.tmp.nc"
-    with open("intz.tmp.sh","w") as shFile:
-      shFile.write(f"#!/bin/bash\n\nsource ~/.profile\n\n{cmd}")
-    err=subproc("chmod +x intz.tmp.sh")
-    err=subproc("./intz.tmp.sh")          # run temporary shell script
-    err=subproc("rm -f intz.tmp.sh")    # remove temporary shell script
-
+    cmd=f"cdo -w --no_history intlevelx,{dpth_txt} {inFile} {outFile}.int.tmp.nc"
+    err=subproc(cmd)
     # fill any missing values vertically
     subproc(f"cdo -w --no_history vertfillmiss {outFile}.int.tmp.nc {outFile}")
     
