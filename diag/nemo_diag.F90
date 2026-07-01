@@ -10,24 +10,27 @@ PROGRAM nemo_diag
    !!                    makes the unwanted change from tbnds to bnds.
    !! 2020-03 (D. Yang): Add getdimnm to accommodate both tbnds & bnds
    !! 2024-04 (G Stanley): Remove T and S trends (not valid with VVL)
+   !! 2026-06 (J Sterlin, G Stanley): Overhaul transport through straits calculation, using the f grid
    !!---------------------------------------------------------------
    !!
    !!---------------------------------------------------------------
    !! INPUT FIELDS
-   !! 2D: e2u, e1v   
-   !! 3D: e3u, e3v, e3t, umask, vmask, tmask
-   !! 2D: ssh, u_masstr_vint
-   !! 4D: u, v
+   !! 1D: gdepw_1d
+   !! 2D: e2u, e1v
+   !! 2D: u_masstr_vint
+   !! 3D: e3u, e3v, umask, vmask
+   !! 3D: xmtrpice, xmtrpsnw, xatrp, ymtrpice, ymtrpsnw, yatrp
+   !! 4D: umo, vmo, sfx, sfy, hfx, hfy, 
    !! 
    !! OUTPUT FIELDS
-   !! 2D: mfo
-   !! 2D: msftbarot
+   !! 2D: mfo, sfacrossline, hfacrossline, siareaacrossline, simassacrossline, sisnmassacrossline
+   !! 3D: msftbarot
    !!
    !! INPUT FILES
+   !! orca_mesh_mask
    !! grid_u
    !! grid_v
-   !! grid_t
-   !! orca_mesh_mask
+   !! grid_t -- Note, grid_t is not currently used, but some code is left in here to possibly help with future work
    !!
    !! OUTPUT FILES
    !! mfo.nc
@@ -43,18 +46,17 @@ PROGRAM nemo_diag
    CHARACTER(len=100) :: axis, standard_name, units, calendar
    CHARACTER(len=100) :: long_name, time_origin, bounds
    CHARACTER(len=100) :: dimnm
-   INTEGER   :: iou, iou1, iou2, iou3, iou4, iou5, iou6, iou7, iou8
+   INTEGER   :: iou, iou1, iou2, iou3, iou4
    INTEGER   :: ntrec, id_time, id_tbnds, id_li,id_l, id_s, id_x, id_y, id_z
    INTEGER   :: ntbnds, ndim, ntdim
    INTEGER   :: i, l
    LOGICAL   :: exists
    !INTEGER   :: strlen
-   INTEGER, DIMENSION(10)            :: ierr
+   INTEGER, DIMENSION(13)            :: ierr
    REAL, DIMENSION(:), ALLOCATABLE   :: time
    REAL, DIMENSION(nline)            :: line
    REAL, DIMENSION(nline_ice)            :: line_ice
-   REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
-   REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_t, nav_lat_t
+   !REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
    REAL, DIMENSION(:,:), ALLOCATABLE :: time_bnds
    !!-------------------------------------
    !! Establish grid size from input files.
@@ -76,30 +78,29 @@ PROGRAM nemo_diag
    !!----------------
    !! Allocate Arrays
    !!----------------
+   ierr(:) = 0
    ALLOCATE( e2u(imt,jmt), e1v(imt,jmt), STAT=ierr(1) )
-   ALLOCATE( e3u(imt,jmt,km,lm), e3v(imt,jmt,km,lm), e3t(imt,jmt,km,lm),    &
-             umask(imt,jmt,km), vmask(imt,jmt,km), tmask(imt,jmt,km), STAT=ierr(2) )
+   ALLOCATE( e3u(imt,jmt,km,lm), e3v(imt,jmt,km,lm),    &
+             umask(imt,jmt,km), vmask(imt,jmt,km), STAT=ierr(2) )
    ALLOCATE( time(lm), STAT=ierr(3) )
-   ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
-   ALLOCATE( nav_lon_t(imt,jmt), nav_lat_t(imt,jmt), STAT=ierr(5) )
-   ALLOCATE( ssh(imt,jmt,lm), u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
-   ALLOCATE( u(imt,jmt,km,lm), v(imt,jmt,km,lm), STAT=ierr(7) )
+   !ALLOCATE( nav_lon_u(imt,jmt), nav_lat_u(imt,jmt), STAT=ierr(4) )
+   ALLOCATE( u_masstr_vint(imt,jmt,lm), STAT=ierr(6) )
    ALLOCATE( time_bnds(ntbnds,lm), STAT=ierr(10) )
-   !ALLOCATE(xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
-   ALLOCATE(ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm)  )
-      
+   ALLOCATE( xmtrpice(imt,jmt,lm), xmtrpsnw(imt,jmt,lm), xatrp(imt,jmt,lm)  )
+   ALLOCATE( ymtrpice(imt,jmt,lm), ymtrpsnw(imt,jmt,lm), yatrp(imt,jmt,lm), STAT=ierr(11)  )
+   ALLOCATE( umo(imt,jmt,km,lm), vmo(imt,jmt,km,lm),  &
+     &       sfx(imt,jmt,km,lm), sfy(imt,jmt,km,lm),  &
+     &       hfx(imt,jmt,km,lm), hfy(imt,jmt,km,lm), STAT=ierr(12) )
+   ALLOCATE( depthw(km), STAT=ierr(13) )
+
    IF (MAXVAL(ierr) /=0) THEN
-      STOP 'Memory allocation error in cmip6_nemo_offl'
+      STOP 'Memory allocation error in nemo_diag'
    ENDIF
       
    iou1 =0
    iou2 =0
    iou3 =0
-   iou4 =0
-   iou5 =0
-   iou6 =0
-   iou7 =0
-   iou8 =0
+   ! iou4 =0
 
    !!--------------------
    !! Define NetCDF files   
@@ -108,7 +109,7 @@ PROGRAM nemo_diag
    fname01='orca_mesh_mask'
    fname02='grid_u'
    fname03='grid_v'
-   fname04='grid_t'
+   !fname04='grid_t'
    
    !!------------------------------
    !! Open the defined NetCDF files   
@@ -118,7 +119,7 @@ PROGRAM nemo_diag
    ! ocean physical variables
    CALL openfile (fname02,iou2)
    CALL openfile (fname03,iou3)
-   CALL openfile (fname04,iou4)
+   ! CALL openfile (fname04,iou4)
      
     
 
@@ -129,10 +130,11 @@ PROGRAM nemo_diag
    CALL getvara ('e1v', iou1, imt*jmt, (/1,1,1/), (/imt,jmt,1/),e1v , 1., 0.)
    CALL getvara ('thkcelluo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3u , 1., 0.)
    CALL getvara ('thkcellvo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3v , 1., 0.)
-   CALL getvara ('thkcello', iou4, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
+   !CALL getvara ('thkcello', iou4, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
    CALL getvara ('umask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),umask , 1., 0.)
    CALL getvara ('vmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),vmask , 1., 0.)
-   CALL getvara ('tmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),tmask , 1., 0.)
+   ! CALL getvara ('tmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),tmask , 1., 0.)
+   CALL getvara ('gdepw_1d', iou1, km, (/1,1/), (/km,1/), depthw , 1., 0.)
 
    !!-------------------------------------
    !! Read in the monthly data from NetCDF
@@ -150,32 +152,33 @@ PROGRAM nemo_diag
    ! time_counter_bounds
    CALL getvara ('time_counter_bounds', iou2, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
    ! nav_lon on grid_U
-   CALL getvara ('nav_lon', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_u, 1., 0.)
+   !CALL getvara ('nav_lon', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_u, 1., 0.)
    ! nav_lat on grid_U
-   CALL getvara ('nav_lat', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_u, 1., 0.)
-   ! u-velocity
-   CALL getvara ('uo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), u, 1., 0.)
+   !CALL getvara ('nav_lat', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_u, 1., 0.)
+   ! i-direction ocean transport
+   CALL getvara ('umo', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), umo, 1., 0.)
+   CALL getvara ('sfx', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), sfx, 1., 0.)
+   CALL getvara ('hfx', iou2, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), hfx, 1., 0.)
    ! vertically integrated mass transport along i-direction (kg/s)
    CALL getvara ('u_masstr_vint', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), u_masstr_vint, 1., 0.)
    ! i-direction ice transport (not needed for our ice-section)
-   !CALL getvara ('xmtrpice', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpice, 1., 0.)
-   !CALL getvara ('xmtrpsnw', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpsnw, 1., 0.)
-   !CALL getvara ('xatrp', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xatrp, 1., 0.)
+   CALL getvara ('xmtrpice', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpice, 1., 0.)
+   CALL getvara ('xmtrpsnw', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xmtrpsnw, 1., 0.)
+   CALL getvara ('xatrp', iou2, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), xatrp, 1., 0.)
    ! v-velocity 
-   CALL getvara ('vo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), v, 1., 0.)
+   ! j-direction ocean transport
+   CALL getvara ('vmo', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), vmo, 1., 0.)
+   CALL getvara ('sfy', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), sfy, 1., 0.)
+   CALL getvara ('hfy', iou3, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/), hfy, 1., 0.)
    ! j-direction ice transport 
    CALL getvara ('ymtrpice', iou3, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ymtrpice, 1., 0.)
    CALL getvara ('ymtrpsnw', iou3, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ymtrpsnw, 1., 0.)
    CALL getvara ('yatrp', iou3, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), yatrp, 1., 0.)
    ! nav_lon on grid_T
-   CALL getvara ('nav_lon', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_t, 1., 0.)
+   ! CALL getvara ('nav_lon', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_t, 1., 0.)
    ! nav_lat on grid_T
-   CALL getvara ('nav_lat', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_t, 1., 0.)
-   ! ssh
-   CALL getvara ('zos', iou4, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ssh, 1., 0.)
-   ! WRITE(*,*) 'zos'
-   ! ssh(144,45,1,1)=-1.77589 m
-   ! WRITE(*,*) ssh(144,45,1)
+   ! CALL getvara ('nav_lat', iou4, imt*jmt, (/1,1/), (/imt,jmt/), nav_lat_t, 1., 0.)
+   ! CALL getvara ('zos', iou4, imt*jmt*lm, (/1,1,1/), (/imt,jmt,lm/), ssh, 1., 0.)
 
    print*, '-------------------'
    print*, 'Input data read OK!'
@@ -183,11 +186,49 @@ PROGRAM nemo_diag
 
    CALL closeall
 
-   !!-------------------------------
-   !! Computations of mfo, msftbarot
-   !!-------------------------------
-   CALL cmip6_mfo
-   CALL cmip6_mfo_ice
+
+   !!---------------------------------------------------------
+   !! Computations of mfo, msftbarot, opottemptend & osalttend
+   !!---------------------------------------------------------
+   ALLOCATE( mfo(nline,lm), hfacrossline(nline,lm), sfacrossline(nline,lm), STAT=ierr(1) )
+
+   IF (MAXVAL(ierr) /=0) THEN
+       STOP 'Memory allocation error for cmip6_oce_transport'
+   ENDIF
+
+   CALL cmip6_oce_transport( umo, vmo, mfo )
+   CALL cmip6_oce_transport( hfx, hfy, hfacrossline )
+   CALL cmip6_oce_transport( sfx, sfy, sfacrossline )
+
+   DO i = 1,nline
+      WRITE(*,*) '--- mfo (Sv) --- ocean section indice i=',i
+      WRITE(*,'(15f10.3)')(mfo(i,l) / rho0 * 1e-6, l=1,lm)
+      WRITE(*,*) '--- sfacrossline( 1e9 kg/s) --- ocean section indice i=',i
+      WRITE(*,'(15f10.5)')(sfacrossline(i,l) * 1e-9, l=1,lm)
+      WRITE(*,*) '--- hfacrossline (PW) --- ocean section indice i=',i
+      WRITE(*,'(15f10.5)')(hfacrossline(i,l) * 1e-15, l=1,lm)
+   END DO
+
+
+   ALLOCATE( siareaacrossline(nline,lm), simassacrossline(nline,lm), sisnmassacrossline(nline,lm), STAT=ierr(1) )
+
+   IF (MAXVAL(ierr) /=0) THEN
+      STOP 'Memory allocation error for cmip6_ice_transport'
+   ENDIF
+
+   CALL cmip6_ice_transport( xatrp,    yatrp,    siareaacrossline )
+   CALL cmip6_ice_transport( xmtrpice, ymtrpice, simassacrossline )
+   CALL cmip6_ice_transport( xmtrpsnw, ymtrpsnw, sisnmassacrossline )
+
+   DO i = 1,nline_ice
+      WRITE(*,*) '---  siareaacrossline (km2/year) --- ice section indice i=',i
+      WRITE(*,'(15E15.4)')(siareaacrossline(i,l) * 3600*24*365 / 1e6, l=1,lm)
+      WRITE(*,*) '--- simassacrossline (km3/year) --- ice section indice i=',i
+      WRITE(*,'(15E15.4)')(simassacrossline(i,l) / 917 * 3600*24*365 / 1e9, l=1,lm)
+      WRITE(*,*) '--- sisnmassacrossline (km3/years) --- ice section indice i=',i
+      WRITE(*,'(15E15.4)')(sisnmassacrossline(i,l) / 330 * 3600*24*365 / 1e9, l=1,lm)
+   END DO
+
    CALL cmip6_msftbarot
 
    !!---------------------------------------
@@ -240,20 +281,29 @@ PROGRAM nemo_diag
      !&            , 'ocean passage', 'region', ' ')
       CALL defvar ('line', iou, 1, (/id_l/), 1, 16, ' ', 'I'     &
      &             , 'sections', 'sections', ' ')
+
       CALL defvar ('mfo', iou, 2, (/id_l, id_time/), 0., 0., ' ', 'F',  &
                    'Sea Water Transport', 'sea_water_transport_across_line', 'kg/s')
-      CALL putatttext (iou, 'mfo', 'coordinates', "time_counter line")
+      CALL defvar ('sfacrossline', iou, 2, (/id_l, id_time/), 0., 0., ' ', 'F',  &
+                   'Ocean Salt Mass Transport across Lines', 'ocean_salt_transport_across_line', 'kg/s')
+      CALL defvar ('hfacrossline', iou, 2, (/id_l, id_time/), 0., 0., ' ', 'F',  &
+                   'Ocean Heat Transport across Lines', 'ocean_heat_transport_across_line', 'W')
+
+      CALL putatttext (iou, 'mfo',          'coordinates', "time_counter line")
+      CALL putatttext (iou, 'sfacrossline', 'coordinates', "time_counter line")
+      CALL putatttext (iou, 'hfacrossline', 'coordinates', "time_counter line")
+
       CALL defvar ('line_ice', iou, 1, (/id_li/), 1, 5, ' ', 'I'     &
      &             , 'sections', 'sections', ' ')
       CALL defvar ('siareaacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
                    'Sea-Ice Area Flux Through Straits', 'sea_ice_area_transport_across_line', 'm2/s')
       CALL putatttext (iou, 'siareaacrossline', 'coordinates', "time_counter line_ice")
       CALL defvar ('simassacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
-                   'Sea-Ice Mass Transport Through Straits', 'sea_ice_transport_across_line', 'kg/s')
+                   'Sea-Ice Mass Flux Through Straits', 'sea_ice_transport_across_line', 'kg/s')
       CALL putatttext (iou, 'simassacrossline', 'coordinates', "time_counter line_ice")
-      CALL defvar ('snmassacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
-                   'Snow Mass Transport Through Straits', 'snow_transport_across_line_due_to_sea_ice_dynamics', 'kg/s')
-      CALL putatttext (iou, 'snmassacrossline', 'coordinates', "time_counter line_ice")
+      CALL defvar ('sisnmassacrossline', iou, 2, (/id_li, id_time/), 0., 0., ' ', 'F',  &
+                   'Snow Mass Flux Through Straits', 'snow_transport_across_line_due_to_sea_ice_dynamics', 'kg/s')
+      CALL putatttext (iou, 'sisnmassacrossline', 'coordinates', "time_counter line_ice")
       CALL enddef (iou)
       ! define the section axis
       !CALL putvara ('passage', iou, nline, (/1/), (/nline/)           &
@@ -267,9 +317,11 @@ PROGRAM nemo_diag
       CALL putvara ('time_counter_bounds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       ! mfo    
       CALL putvara ('mfo', iou, nline*lm, (/1,1/), (/nline, lm/), mfo(:,:), 1., 0.)
+      CALL putvara ('sfacrossline', iou, nline*lm, (/1,1/), (/nline, lm/), sfacrossline(:,:), 1., 0.)
+      CALL putvara ('hfacrossline', iou, nline*lm, (/1,1/), (/nline, lm/), hfacrossline(:,:), 1., 0.)
       CALL putvara ('siareaacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), siareaacrossline(:,:), 1., 0.)
       CALL putvara ('simassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), simassacrossline(:,:), 1., 0.)
-      CALL putvara ('snmassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), snmassacrossline(:,:), 1., 0.)
+      CALL putvara ('sisnmassacrossline', iou, nline_ice*lm, (/1,1/), (/nline_ice, lm/), sisnmassacrossline(:,:), 1., 0.)
       !ENDDO
       print*, '------------------'
       print*, 'mfo.nc written OK!'
