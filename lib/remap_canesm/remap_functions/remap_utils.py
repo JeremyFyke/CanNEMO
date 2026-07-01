@@ -458,7 +458,8 @@ def intZ(inFile: str, outFile: str, dpth_txt: str) -> None:
         Writes outFile interpolated to zFile coordinates
     """
 
-    cmd=f"cdo -w --no_history intlevelx,{dpth_txt} {inFile} {outFile}.int.tmp.nc"
+    cmd=f"cdo -w --no_history intlevel,extrapolate=True,level={dpth_txt} {inFile} {outFile}.int.tmp.nc"
+    print(cmd)
     err=subproc(cmd)
     # fill any missing values vertically
     subproc(f"cdo -w --no_history vertfillmiss {outFile}.int.tmp.nc {outFile}")
