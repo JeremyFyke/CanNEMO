@@ -5,6 +5,9 @@
 # Change annual mean computation from cdo yearmean to
 # cdo yearmonmean (weighted) - D. Yang, 23/NOV/2020
 #
+# THIS SCRIPT IS NO LONGER USED!!!!! K. Rutherford has
+# removed the sourcing to this script
+#
 # This script is sourced in CanESM sequencing's (post-processing) diagnostic script
 #########################################################
 
