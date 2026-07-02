@@ -311,7 +311,7 @@ for index in $(seq 1 $inner_loop_count); do
         access $remapFile $dada_river_remap
         access dpg.nc $dada_parent_grid || ln -s $dada_parent_grid dpg.nc # get parent grid for remapping
         # rescale
-        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o rvr_dada_scaled_yYYYY -y $( fileYear ${year} ) -t 3 -v $remapFile -g dpg.nc >> rvr_status
+        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o rvr_dada_yYYYY -y $( fileYear ${year} ) -t 3 -v $remapFile -g dpg.nc >> rvr_status
         # remove temporary files
         release -f $remapFile
         release -f dpg.nc
