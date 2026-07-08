@@ -1050,7 +1050,7 @@ CONTAINS
       !!----------------------------------------------------------------------
       CHARACTER(len=6),DIMENSION( 8) ::   clsuff                   ! suffix name
       CHARACTER(len=1),DIMENSION( 3) ::   clgrd                    ! suffix name
-      CHARACTER(len=50)              ::   clname                   ! file name
+      CHARACTER(len=100)              ::   clname                   ! file name
       CHARACTER(len=1)               ::   cl1                      ! 1 character
       CHARACTER(len=2)               ::   cl2                      ! 1 character
       INTEGER                        ::   idt                      ! time-step in seconds
