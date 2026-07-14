@@ -245,16 +245,5 @@ set -e
         echo ---------------------
       fi
 
-  # ************************************ delete older rtd files
-      if [ "$keep_old_rtdiag" != "on" ] ; then
-        release old oldi oldc
-        access  old  $physical_rtdfileo na
-        access  oldi $ice_rtdfileo      na
-        access  oldc $carbon_rtdfileo   na
-
-        delete old  na
-        delete oldi na
-        delete oldc na
-      fi   
   fi
 
