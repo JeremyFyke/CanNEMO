@@ -55,7 +55,7 @@ def ic_remap(args: Namespace) -> None:
             file=his2cmor(vV,startYear,outFile,args)
         else:
             varPath=os.path.join(*[args.parent_path,args.parent_experiment if args.parent_experiment is not None else '', args.parent_ensemble if args.parent_ensemble is not None else '', 
-                f'**/*mon/{vV}/**/gn/v20190429/' if args.parent_ensemble is not None else ''])
+                f'**/*mon/{vV}/**/' if args.parent_ensemble is not None else ''])
             # find all files that match format in Omon
             # identify file based on desired year
             file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
