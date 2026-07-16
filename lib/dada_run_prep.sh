@@ -114,23 +114,23 @@ for index in $(seq 1 $inner_loop_count); do
           # generate new files since at least one is not available
           # remap to a template rather than the domain because eORCA grids have an extra row in the y-direction
           with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 0 -o dada_ic_trc_yYYYYm01.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc > ic_status
-	        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 11 -o dada_ic_trc_yYYYYm12.nc -y $((dada_ic_year-1)) -t 0 -m dada_ic_template.nc >> ic_status
-	        cat ic_status
+	  with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 11 -o dada_ic_trc_yYYYYm12.nc -y $((dada_ic_year-1)) -t 0 -m dada_ic_template.nc >> ic_status
+	  cat ic_status
           if [[ -z "$(ls ./dada_ic_*y*m*.nc)" && -z "$(ls ./restart*.nc)" ]] ; then
             echo "ERROR: No BGC IC files generated!"
             exit 29
-	        fi
+	  fi
 	  # save newly created bgc files to database
-	        for ic_file in $(ls dada_ic_*y$( fileYear ${dada_ic_year} )m01.nc) ; do
-	          echo $ic_file
-            if [[ ! -L $ic_file ]] ; then
-	            save $ic_file ${ic_file/y$( fileYear ${dada_ic_year} )/y$( fileYear ${run_start_year} )} >> ic_status
-            fi
+	  for ic_file in $(ls dada_ic_*y$( fileYear ${dada_ic_year} )m01.nc) ; do
+	     echo $ic_file
+             if [[ ! -L $ic_file ]] ; then
+	        save $ic_file ${ic_file/y$( fileYear ${dada_ic_year} )/y$( fileYear ${run_start_year} )} >> ic_status
+             fi
           done
-	        for ic_file in $(ls dada_ic_*y$( fileYear $((dada_ic_year-1)) )m12.nc) ; do
-	          echo $ic_file
-            if [[ ! -L $ic_file ]] ; then
-	            save $ic_file ${ic_file/y$( fileYear $((dada_ic_year-1)) )/y$( fileYear $((run_start_year-1)) )} >> ic_status
+	  for ic_file in $(ls dada_ic_*y$( fileYear $((dada_ic_year-1)) )m12.nc) ; do
+	     echo $ic_file
+             if [[ ! -L $ic_file ]] ; then
+	        save $ic_file ${ic_file/y$( fileYear $((dada_ic_year-1)) )/y$( fileYear $((run_start_year-1)) )} >> ic_status
             fi
           done
         fi
