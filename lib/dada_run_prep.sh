@@ -68,7 +68,7 @@ for index in $(seq 1 $inner_loop_count); do
   export dada_ic_min1=$(( $dada_ic_month - 1 ))
   export dada_freq_chunks=$(echo ${model_chunk_size} |tr -d [A-Z][a-z])
   envsubst < ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.json > remap_canesm.json
-  if [[ "${EXPNAME,,}" == *"cmoc"* ]] ; then
+  if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
     envsubst < ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/${dada_bgc_json} > remap_bgc.json # set file name from yaml to allow flexibility?
   fi
 
@@ -93,7 +93,7 @@ for index in $(seq 1 $inner_loop_count); do
         release dada_ic_ts.nc  # release links in case one of the files exist
         with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ts.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc > ic_status
       fi
-      if [[ "${EXPNAME,,}" == *"cmoc"* ]] ; then
+      if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
 	      bgclist=("DIC" "Alkalini" "O2" "NO3" "POC" "PHY" "ZOO" "NCHL") # EO: files to check not vars to process
 	      inDBBGC=1
 	      for bvar in $bgclist ; do
@@ -192,7 +192,7 @@ for index in $(seq 1 $inner_loop_count); do
       echo "ERROR: No OBC files!"
       exit 10
     fi
-    if [[ "${EXPNAME,,}" == *"cmoc"* ]] ; then
+    if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
       DnebgcB=0
       for year in $( seq $year1 $year2 ); do
         # attempt to access files in database in case they already exist
