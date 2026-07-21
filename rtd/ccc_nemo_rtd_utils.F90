@@ -64,43 +64,37 @@ contains
       END SUBROUTINE area_ave_flx
 
       !=========================================================
-      ! Global meridional overturning (Sv) (valid only south of 20N)  
+      ! Global meridional overturning (Sv) (true zonal mean only south of 20N)  
       !=========================================================
-      SUBROUTINE moc(e1v, e3v, mask, v, imt, jmt, km, over_psi)
+      SUBROUTINE moc(mask, v, imt, jmt, km, over_psi)
             implicit none
-            integer imt, jmt, km, i, j, k
-            REAL, DIMENSION(imt, jmt) :: e1v
-            REAL, DIMENSION(imt, jmt, km) :: e3v, v, mask
-            REAL, DIMENSION(jmt, km) :: over_tran, over_psi
+            integer imt, jmt, km   ! dimensions of v and mask
+            integer i, j, k        ! local vars for looping
+            REAL, DIMENSION(imt, jmt) :: mask   ! mask; include v where mask > 0.5
+            REAL, DIMENSION(imt, jmt, km) :: v  ! volume flux [m3 s-1]
+            REAL, DIMENSION(jmt, km) :: over_tran, over_psi  ! transport, overturning streamfunction [Sv]
             REAL s
 
-
-            do j = 1, jmt
-                do k = km, 1, -1
+            ! Definite integral of v over i, and convert to Sv
+            do k = 1, km
+                do j = 1, jmt
                     s=0.
                     do i = 1, imt
-                      if (mask(i,j,k).gt.0.5) then  ! mask the region of interst
-                        s = s + v(i, j, k)*e1v(i, j)*e3v(i, j, k) 
+                      if (mask(i,j).gt.0.5) then  ! Apply 2D mask
+                        s = s + v(i, j, k)
                       endif  
                     enddo
-                    over_tran(j, k) = s
-                    over_psi(j, k)  = 0.
+                    over_tran(j, k) = s * 1.e-6
                 enddo
             enddo
 
+            ! Indefinite integral of -over_tran from bottom up
             do j = 1, jmt
-                do k = km, 1, -1
-                    if (k.eq.km) then
-                        over_psi(j,k) = -over_tran(j,k)
-                    else
-                        over_psi(j,k) = over_psi(j, k + 1) - over_tran(j,k)
-                    endif
-                enddo
+                over_psi(j,km) = -over_tran(j,km)
             enddo
-
-            do j = 1, jmt
-                do k = 1, km
-                    over_psi(j, k)  =  over_psi(j, k)*1.e-6 ! to Sv                      
+            do k = km-1, 1, -1
+                do j = 1, jmt
+                    over_psi(j,k) = over_psi(j, k + 1) - over_tran(j,k)
                 enddo
             enddo
 
