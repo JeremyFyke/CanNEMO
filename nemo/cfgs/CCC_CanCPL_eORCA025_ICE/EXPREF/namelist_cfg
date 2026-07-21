@@ -463,7 +463,7 @@ sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,       
                                !        = 0 none ; = 1 add a tke source below the ML
                                !        = 2 add a tke source just at the base of the ML
                                !        = 3 as = 1 applied on HF part of the stress           (ln_cpl=T)
-      nn_htau     =   1       !  type of exponential decrease of tke penetration below the ML
+      nn_htau     =   0       !  type of exponential decrease of tke penetration below the ML
       !                       !        = 0  constant 10 m length scale
       !                       !        = 1  0.5m at the equator to 30m poleward of 40 degrees
    nn_eice     =   1       !  attenutaion of langmuir & surface wave breaking under ice
