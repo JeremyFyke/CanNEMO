@@ -78,22 +78,24 @@ if [[ $output_level -ge 1 ]]; then
      release grid_u
      release grid_v
      # Append mfo.nc to 1m_scalar_${fmon} if existing
+     # variables in 1m_scalar_${fmon} take precedence over mfo.nc to preserve time_counter
      if [ -s mfo.nc ]; then
        chmod u+w mfo.nc
        access 1m_scalar.nc mc_${runid}_${year}_m${fmon}_1m_scalar.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_scalar.nc"
        chmod u+w $(readlink -f 1m_scalar.nc)
-       ncks -A mfo.nc $(readlink -f 1m_scalar.nc)
+       ncks -A $(readlink -f 1m_scalar.nc) mfo.nc && mv mfo.nc $(readlink -f 1m_scalar.nc)
        chmod u-w $(readlink -f 1m_scalar.nc)
        release 1m_scalar.nc
      else
        bail "mfo.nc does not exist"
      fi
      # Append msftbarot.nc to 1m_grid_f_${fmon} if existing
+     # variables in 1m_grid_f_${fmon} take precedence over mfo.nc to preserve time_counter
      if [ -s msftbarot.nc ]; then
        chmod u+w msftbarot.nc
        access 1m_grid_f.nc mc_${runid}_${year}_m${fmon}_1m_grid_f.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_grid_f.nc"
        chmod u+w $(readlink -f 1m_grid_f.nc)
-       ncks -A msftbarot.nc $(readlink -f 1m_grid_f.nc)
+       ncks -A $(readlink -f 1m_grid_f.nc) msftbarot.nc && mv msftbarot.nc $(readlink -f 1m_grid_f.nc) 
        chmod u-w $(readlink -f 1m_grid_f.nc)
        release 1m_grid_f.nc
      else
