@@ -90,7 +90,7 @@ if [[ $output_level -ge 1 ]]; then
        bail "mfo.nc does not exist"
      fi
      # Append msftbarot.nc to 1m_grid_f_${fmon} if existing
-     # variables in 1m_grid_f_${fmon} take precedence over mfo.nc to preserve time_counter
+     # variables in 1m_grid_f_${fmon} take precedence over msftbarot.nc to preserve time_counter
      if [ -s msftbarot.nc ]; then
        chmod u+w msftbarot.nc
        access 1m_grid_f.nc mc_${runid}_${year}_m${fmon}_1m_grid_f.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_grid_f.nc"
