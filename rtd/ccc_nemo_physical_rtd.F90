@@ -865,17 +865,17 @@ PROGRAM nemo_ocean_diag
     ! Upper Southern Ocean MOC
           do k = 1, km 
               do j =1, jmt   
-                  if (lat2d(i,j).le.-40.) then ! south of 40S  ! GJS: this steals the value of i from elsewhere... just use i=1
-                    if (v_mask(i,j,k).gt.0.5) then  ! GJS: this should not be here...
+                  if (lat2d(1,j) .le. -40.) then ! south of 40S ! GJS: assumes lat2d is uniform over i around 40S
+                    if (v_mask(i,j,k).gt.0.5) then  ! GJS: this should not be here. Leaving it in for old metrics only.
                       if (over_rslvdgm(j, k) .gt. over_rslvdgm_maxSO(l)) then      
                           over_rslvdgm_maxSO(l) = over_rslvdgm(j, k) 
-                      endif
-                      if (over_net(j, k) .gt. over_net_maxSO(l)) then
-                          over_net_maxSO(l) = over_net(j, k)
                       endif
                       if (over_gm(j, k) .lt. over_gm_minSO(l)) then  
                           over_gm_minSO(l) = over_gm(j, k)
                       endif
+                    endif
+                    if (over_net(j, k) .gt. over_net_maxSO(l)) then
+                        over_net_maxSO(l) = over_net(j, k)
                     endif
                   endif
               enddo 
