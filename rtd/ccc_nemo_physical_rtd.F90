@@ -5,7 +5,8 @@ PROGRAM nemo_ocean_diag
 !
 ! HISTORY
 !--------
-! 2026/07  G. Stanley       Add MOC from vmo and basin mask
+! 2026/07  G. Stanley       Add MOC from vmo and basin mask. Use *maskutil to 
+!                           not double count the north fold.
 ! D. Yang  Jun 26 2023      Revise to use vol, tvol & svol from model
 ! D. Yang  Mar 17 2023      Furthe adjust computations for vol, tvol & svol 
 !                           (exclude ssh portion)
@@ -487,8 +488,9 @@ PROGRAM nemo_ocean_diag
       sst_sh(:)           = 0.0_dp
 
     ! ---------------------------- total area    
-      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_mask(:, :, 1)
-      area_tot = SUM(tarea(:, :))  ! GJS: incorrect; double counting duplicated points. 
+    ! GJS: use tmaskutil to avoid double counting at the north fold
+      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_maskutil(:, :, 1)
+      area_tot = SUM(tarea(:, :))
 
     ! Main loop over all months
       do l = 1, lm 
@@ -609,37 +611,36 @@ PROGRAM nemo_ocean_diag
     ! (1) Global mean T(z) and S(z)
     !---------------------------------------------------
           do k = 1, km
-              call area_ave(e1t, e2t, e3t, t_mask(:, :, k)             &
+              call area_ave(e1t, e2t, e3t, t_mask(:, :, k) * t_maskutil(:,:) &
                 &           , temp(:, :, k), imt, jmt              &
                 &           , km, temp_z(k,l), dvol, k)
-              call area_ave(e1t, e2t, e3t, t_mask(:, :, k)             &
+              call area_ave(e1t, e2t, e3t, t_mask(:, :, k) * t_maskutil(:,:) &
                 &           , salt(:, :, k), imt, jmt               &
                 &           , km, salt_z(k,l), dvol, k)
           enddo
 
           ! mean SST in NH
-          g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, lat2d(:,:)))
+          g_mask(:,:) = t_maskutil * max(0._dp, sign(1._dp, lat2d(:,:)))
           call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
             &               , jmt, sst_nh(l), dum)
 
           ! mean SST in SH
-          g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, -lat2d(:,:)))
+          g_mask(:,:) = t_maskutil * max(0._dp, sign(1._dp, -lat2d(:,:)))
           call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
             &               , jmt, sst_sh(l), dum)
 
     !---------------------------------------------------
     ! (2) Global surface fields (fluxes, SSH, etc...)  
     !---------------------------------------------------
-          g_mask(:,:) = t_mask(:,:,1)
-          call area_ave_flx(e1t, e2t, g_mask, qns_ice+qsr_ice, imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, qns_ice+qsr_ice, imt      &
             &               , jmt, hgli(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflux_o(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflux_o(:, :), imt      &
             &               , jmt, hglo(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflux_t(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflux_t(:, :), imt      &
             &               , jmt, hglt(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, wflux(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, wflux(:, :), imt      &
             &              , jmt, wglo(l), dum)
-    !DY      call area_ave_flx (e1t,e2t,g_mask,ssh_ann,sshglo,dum)
+    !DY      call area_ave_flx (e1t,e2t,t_maskutil,ssh_ann,sshglo,dum)
           wglo(l)   = wglo(l)*1.e+7   !  1.e-7 kg/m2/s
           sshglo(l) = sshglo(l)*1.e+2 ! cm         
 
@@ -647,12 +648,9 @@ PROGRAM nemo_ocean_diag
     ! (3) Energetics
     !---------------------------------------------------
     !  Global Ocean 
-          g_mask1(:, :) = u_mask(:, :, 1)  ! GJS: should switch to u_maskutil, v_maskutil
-          g_mask2(:, :) = v_mask(:, :, 1)
-
-          call area_ave_flx(e1u, e2u, g_mask1, wind_x(:, :), imt, jmt &
+          call area_ave_flx(e1u, e2u, u_maskutil, wind_x(:, :), imt, jmt &
             &               , w_meanx, area1)
-          call area_ave_flx(e1v, e2v, g_mask2, wind_y(:, :), imt      &
+          call area_ave_flx(e1v, e2v, v_maskutil, wind_y(:, :), imt      &
             &               , jmt, w_meany, area2)
           wind_work_glb(l) = (w_meanx*area1 + w_meany*area2) *1.e-12 ! TW 
 
@@ -662,8 +660,8 @@ PROGRAM nemo_ocean_diag
                g_mask1(i,j) = 0.
                g_mask2(i,j) = 0.
                if (lat2d(i, j).le.-40.) then ! south of 40S 
-                   g_mask1(i, j) = u_mask(i, j, 1)
-                   g_mask2(i, j) = v_mask(i, j, 1)
+                   g_mask1(i, j) = u_maskutil(i, j)
+                   g_mask2(i, j) = v_maskutil(i, j)
                endif
             enddo
           enddo
@@ -761,8 +759,8 @@ PROGRAM nemo_ocean_diag
     !      over grid cells where MLD > 200m, and similar for `Aug mean MLD = win_mld[8] = sum_mld[8] `.
           do i =1, imt
               do j =1, jmt
-                  g_mask1(i,j) = t_mask(i,j,1)
-                  g_mask2(i,j) = t_mask(i,j,1)
+                  g_mask1(i,j) = t_maskutil(i,j)
+                  g_mask2(i,j) = t_maskutil(i,j)
                   if (mld10_win(i,j).lt.200.) then  ! mask for NH MLD > 200m
                       g_mask1(i,j) = 0.
                   endif  
@@ -774,7 +772,7 @@ PROGRAM nemo_ocean_diag
 
           do i=1,imt
               do j=1,jmt
-                  if (t_mask(i,j,1).gt.0.5) then 
+                  if (t_maskutil(i,j).gt.0.5) then 
     ! Winter max MLD
                       if (mld10_win(i, j).gt.win_mld_max(l)) then
                           win_mld_max(l) = mld10_win(i, j)
@@ -912,32 +910,31 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     
     ! Heat flux from snow over open ocean
-          g_mask(:,:) = t_mask(:,:,1)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_snow_ao_cea(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_snow_ao_cea(:, :), imt      &
             &                  , jmt, hflx_snow(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_snow_ai_cea(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_snow_ai_cea(:, :), imt      &
             &                  , jmt, hflx_snow_ice(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_oce_ice_cea(:,:), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_oce_ice_cea(:,:), imt      &
             &                  , jmt, hflx_ice(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_rnf_cea(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_rnf_cea(:, :), imt      &
             &                  , jmt, hflx_rnf(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_evap_cea(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_evap_cea(:, :), imt      &
             &                  , jmt, hflx_evap(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_rain_cea(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_rain_cea(:, :), imt      &
             &                  , jmt, hflx_rain(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, snow_ao_cea(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, snow_ao_cea(:, :), imt      &
             &                  , jmt, snow_ao(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, snow_ai_cea(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, snow_ai_cea(:, :), imt      &
             &                  , jmt, snow_ai(l), dum)
 
           ! Coupler fluxes
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qsr_tot(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qsr_tot(:, :), imt      &
             &                  , jmt, hflx_qsr_tot_ave(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qns_tot(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qns_tot(:, :), imt      &
             &                  , jmt, hflx_qns_tot_ave(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qsr_ice(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qsr_ice(:, :), imt      &
             &                  , jmt, hflx_qsr_ice_ave(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qns_ice(:, :), imt      &
+          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qns_ice(:, :), imt      &
             &                  , jmt, hflx_qns_ice_ave(l), dum)
 
     !---------------------------------------------------
@@ -958,7 +955,7 @@ PROGRAM nemo_ocean_diag
       print*,'BEGT (O_QnsMIX+O_QsrMix)', hflx_qsr_tot_ave(l)+hflx_qns_tot_ave(l)+hflx_snow(l)+hflx_snow_ice(l)
       print*,'BEGT (qt_atm_oi)', hglt(l)+hflx_rnf(l)
       print*,'BEGO (O_QnsOCE+O_QsrOCE)', hflx_qsr_tot_ave(l)-hflx_qsr_ice_ave(l)+hflx_qns_tot_ave(l)-hflx_qns_ice_ave(l)+hflx_snow(l)+hflx_snow_ice(l)
-      print*,'BEGO (qt_atm_oi-qt_ice)',  hglo(l)+hflx_rnf(l)
+      print*,'BEGO (qt_atm_oi-qt_ice)  (probably wrong: hflx_rnf counted twice!)',  hglo(l)+hflx_rnf(l)  ! GJS: hflx_rnf was already added above... 
       print*,'BEGI (O_QnsICE+O_QsrICE)', hflx_qsr_ice_ave(l)+hflx_qns_ice_ave(l)
       print*,'BEGI (qt_ice)', hgli(l)
       print*,'Snow on ocean', hflx_snow(l)
