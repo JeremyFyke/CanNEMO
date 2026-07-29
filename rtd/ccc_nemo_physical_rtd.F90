@@ -121,8 +121,6 @@ PROGRAM nemo_ocean_diag
 !     t,u,v masks 
       REAL, DIMENSION(:, :), ALLOCATABLE  :: t_maskutil, u_maskutil, v_maskutil, v_maskutil_atl
       REAL, DIMENSION(:, :, :), ALLOCATABLE  :: t_mask, u_mask, v_mask
-!     Winter and summer MLD
-      REAL, DIMENSION(:, :), ALLOCATABLE ::  mld10_win, mld10_sum
 !     Wind energy input 
       REAL, DIMENSION(:, :), ALLOCATABLE ::  wind_x, wind_y
 !     Global meridional overturning circulation (MOC)
@@ -180,12 +178,9 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:), ALLOCATABLE :: be_tran2 ! Net transport across 20N in Pacific
                     ! (can be used as proxies to Bering Strait tran.)                  
 ! (7) Mixed layer depth ( for values > 200m) 
-      REAL, DIMENSION(:), ALLOCATABLE :: win_mld      ! mean February MLD (m)     
-      REAL, DIMENSION(:), ALLOCATABLE :: sum_mld      ! mean August MLD (m)
-      REAL, DIMENSION(:), ALLOCATABLE :: win_mld_max  ! max. February MLD (m)  
-      REAL, DIMENSION(:), ALLOCATABLE :: sum_mld_max  ! max. August MLD (m)      
-      REAL, DIMENSION(:), ALLOCATABLE :: win_area     ! area of February MLD (1.e+14 m2)
-      REAL, DIMENSION(:), ALLOCATABLE :: sum_area     ! area of February MLD (1.e+14 m2)
+      REAL, DIMENSION(:), ALLOCATABLE :: mld_max      ! max MLD (m)  
+      REAL, DIMENSION(:), ALLOCATABLE :: mld_mean200  ! mean MLD where MLD > 200m (m)     
+      REAL, DIMENSION(:), ALLOCATABLE :: mld_area     ! area where MLD > 200m (1.e+14 m2)
 ! (8) Meridional overturning circulation (MOC)   
 !     Maximum upper ocean MOC (resolved+GM) at 20N and 20S (Sv)
       REAL, DIMENSION(:), ALLOCATABLE :: over_rslvdgm_max20n, over_rslvdgm_max20s
@@ -244,7 +239,6 @@ PROGRAM nemo_ocean_diag
          &      gmv(imt,jmt,km), gmw(imt,jmt,km), vmo(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
          &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt),          &
-         &      mld10_win(imt,jmt), mld10_sum(imt,jmt),                &
          &      wind_x(imt,jmt), wind_y(imt,jmt), STAT=ierr(5) )
       ALLOCATE(snow_ai_cea(imt,jmt), snow_ao_cea(imt,jmt), hflx_rain_cea(imt,jmt), &
          &     hflx_snow_ao_cea(imt,jmt), hflx_oce_ice_cea(imt,jmt), &
@@ -259,9 +253,8 @@ PROGRAM nemo_ocean_diag
       ALLOCATE( tvol(lm), svol(lm), hglt(lm),hglo(lm),hgli(lm), wglo(lm), sshglo(lm),             &
          &      wind_work_glb(lm), wind_work_so(lm), trp_up(lm), t_nino3(lm),   &
          &      t_nino34(lm), t_nino4(lm), euc_max(lm), dp_tran(lm),            &
-         &      pi_tran(lm), be_tran(lm), be_tran2(lm), win_mld(lm),            &
-         &      sum_mld(lm), win_mld_max(lm), sum_mld_max(lm), win_area(lm),    &
-         &      sum_area(lm),                                                   &
+         &      pi_tran(lm), be_tran(lm), be_tran2(lm),                         &
+         &      mld_max(lm), mld_mean200(lm), mld_area(lm),                     &
          &      over_rslvdgm_max20n(lm), over_rslvdgm_max20s(lm),               &
          &      over_rslvdgm_min20n(lm), over_rslvdgm_min20s(lm), over_rslvdgm_maxSO(lm), &
          &      over_net_atl_max20n(lm), over_net_atl_max20s(lm),               &
@@ -462,12 +455,9 @@ PROGRAM nemo_ocean_diag
       pi_tran(:)       = 0.0_dp 
       be_tran(:)       = 0.0_dp
       be_tran2(:)      = 0.0_dp 
-      win_mld(:)       = 0.0_dp
-      sum_mld(:)       = 0.0_dp
-      win_mld_max(:)   = 0.0_dp
-      sum_mld_max(:)   = 0.0_dp
-      win_area(:)      = 0.0_dp
-      sum_area(:)      = 0.0_dp
+      mld_max(:)       = 0.0_dp
+      mld_mean200(:)   = 0.0_dp
+      mld_area(:)      = 0.0_dp
       over_rslvdgm_max20n(:) = 0.0_dp 
       over_rslvdgm_max20s(:) = 0.0_dp
       over_rslvdgm_min20n(:) = 0.0_dp 
@@ -573,11 +563,6 @@ PROGRAM nemo_ocean_diag
          ! Wind enery input
           wind_x =  tau_x(:,:)*u(:,:,1)* u_maskutil(:, :)
           wind_y =  tau_y(:,:)*v(:,:,1)* v_maskutil(:, :)
-         ! MLD
-         ! Seasonal separation doesnt make sense with monthly RTDs, but define both (as the same),
-         ! in order to maintain backwards compatibility in the plotting routine.
-          mld10_win(:,:)    =  mld10(:,:)
-          mld10_sum(:,:)    =  mld10(:,:)
 
 
     ! start DY, 11/OCT/2013
@@ -753,43 +738,32 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (6) Mixed layer depth  
     !---------------------------------------------------
-    ! GJS: Note the "winter" and "summer" arrays actually contain all months, and are identical to each other. 
-    !      Should delete one of them, rename appropriately, and update rtd_browser's rtdplot_agcm/server_read.R
-    !      Note misleading names: `Feb mean MLD` = win_mld[2] = sum_mld[2]` is actually the mean MLD in Feb only
-    !      over grid cells where MLD > 200m, and similar for `Aug mean MLD = win_mld[8] = sum_mld[8] `.
-          do i =1, imt
-              do j =1, jmt
-                  g_mask1(i,j) = t_maskutil(i,j)
-                  g_mask2(i,j) = t_maskutil(i,j)
-                  if (mld10_win(i,j).lt.200.) then  ! mask for NH MLD > 200m
-                      g_mask1(i,j) = 0.
+    ! GJS: Note misleading names: `Feb mean MLD` = mld_mean200[2]` is actually the mean MLD in Feb but only
+    !      over grid cells where MLD > 200m; similar for `Aug mean MLD = mld_mean200[8] `.
+          do i = 1, imt
+              do j = 1, jmt
+                  g_mask(i,j) = t_maskutil(i,j)
+                  if (mld10(i,j).lt.200.) then  ! mask for MLD > 200m
+                      g_mask(i,j) = 0.
                   endif  
-                  if (mld10_sum(i,j).lt.200.) then  ! mask for SH MLD > 200m
-                      g_mask2(i,j) = 0.
-                  endif              
               enddo
           enddo
 
+            ! max MLD globally
           do i=1,imt
               do j=1,jmt
                   if (t_maskutil(i,j).gt.0.5) then 
-    ! Winter max MLD
-                      if (mld10_win(i, j).gt.win_mld_max(l)) then
-                          win_mld_max(l) = mld10_win(i, j)
-                      endif
-    ! Summer max MLD 
-                      if (mld10_sum(i, j).gt.sum_mld_max(l)) then
-                          sum_mld_max(l) = mld10_sum(i, j)
+                      if (mld10(i, j).gt.mld_max(l)) then
+                          mld_max(l) = mld10(i, j)
                       endif
                   endif       
               enddo
           enddo
-          call area_ave_flx(e1t, e2t, g_mask1, mld10(:, :), imt &
-            &               , jmt, win_mld(l), win_area(l))
-          call area_ave_flx(e1t, e2t, g_mask2, mld10(:, :), imt &
-            &               , jmt, sum_mld(l), sum_area(l))          
-          win_area(l) = win_area(l)*1.e-14 ! 1.e+14 m2
-          sum_area(l) = sum_area(l)*1.e-14 ! 1.e+14 m2
+
+          ! mean MLD where > 200m,  area of MLD where > 200m.
+          call area_ave_flx(e1t, e2t, g_mask, mld10(:, :), imt &
+            &               , jmt, mld_mean200(l), mld_area(l))
+          mld_area(l) = mld_area(l)*1.e-14 ! 1.e+14 m2
 
     !---------------------------------------------------
     ! (7) Meridional overturning circulation (MOC) 
@@ -1032,12 +1006,9 @@ PROGRAM nemo_ocean_diag
 !      print*,'------------------------------------'
 !      print*,'    Deep (>200m) mixed layer        '  
 !      print*,'------------------------------------'
-!      print*,' Winter MLD, mean       (m) ', win_mld
-!      print*,' Summer MLD, mean       (m)' , sum_mld
-!      print*,' Winter MLD area (m2)*1.e+14', win_area
-!      print*,' Summer MLD area (m2)*1.e+14', sum_area
-!      print*,' Winter MLD, max        (m)' , win_mld_max
-!      print*,' Summer MLD, max        (m)' , sum_mld_max
+!      print*,' MLD, max                         (m) ', mld_max
+!      print*,' MLD, mean where MLD>200m         (m) ', mld_mean200
+!      print*,' MLD, area where MLD>200m (1.e+14 m2) ', mld_area
 !      print*,'------------------------------------'
 !      print*,'    Wind energy input (TW)          '  
 !      print*,'------------------------------------'
@@ -1295,28 +1266,28 @@ PROGRAM nemo_ocean_diag
      &        , 'wind_work_so', 'TW')
 !-----------------------------------------------------------------
 !        
-!        MLD MEAN WINTER (M)
+!        MLD MEAN WHERE MLD>200m (m)
           call defvar ('feb_mld_mean', iou, 1, (/id_time/), -1.e4              &
      &        , 1.e4,' ', 'F', 'February mean mixed layer depth '              &
      &        , 'feb_mld_mean', 'm')
-!        MLD MEAN SUMMER
+!        MLD MEAN WHERE MLD>200m  (duplicate for RTD)
           call defvar ('aug_mld_mean', iou, 1, (/id_time/), -1.e4              &
      &        , 1.e4,' ', 'F', 'August mean mixed layer depth '                &
      &        , 'aug_mld', 'm')
-!        MLD MAX WINTER (M) 
+!        MLD MAX (M) 
           call defvar ('feb_mld_max', iou, 1, (/id_time/), -1.e4               &
      &        , 1.e4,' ', 'F', 'February max. mixed layer depth '              &  
      &        , 'feb_mld_max', 'm')
-!        MLD MAX SUMMER (M) 
+!        MLD MAX (M)  (duplicate for RTD)
           call defvar ('aug_mld_max', iou, 1, (/id_time/), -1.e4               &
      &        , 1.e4,' ', 'F', 'August max. mixed layer depth '                &
      &        , 'aug_mld_max', 'm')
-!        MLD MEAN WINTER AREA>200M (M^2)
+!        AREA WHERE MLD>200M (1e14 M^2)
           call defvar ('feb_mld_area', iou, 1, (/id_time/), -1.e4              &
      &        , 1.e4,' ', 'F'                                                  & 
      &         , 'February area of mixed layer depth > 200 m'                  &
      &        , 'feb_mld_area', '10^{14} m^2')                                 
-!        MLD MEAN SUMMER AREA>200M (M^2)
+!        AREA WHERE MLD>200M (1e14 M^2)  (duplicate for RTD)
           call defvar ('aug_mld_area', iou, 1, (/id_time/), -1.e4              & 
      &        , 1.e4,' ', 'F'                                                  &
      &        , 'August area of mixed layer depth > 200 m'                     &
@@ -1448,18 +1419,18 @@ PROGRAM nemo_ocean_diag
 !        WIND ENERGY INPUT SOU OF 40S (TW)
         call putvars ('wind_work_so', iou, ntrec2, wind_work_so(l), 1., 0.)
 !--------------------------------------------------------------------------
-!         MLD MEAN WINTER (M)
-        call putvars ('feb_mld_mean', iou, ntrec2, win_mld(l), 1., 0.)
-!         MLD MEAN SUMMER
-        call putvars ('aug_mld_mean', iou, ntrec2, sum_mld(l), 1., 0.)
-!         MLD MAX WINTER (M)
-        call putvars ('feb_mld_max', iou, ntrec2, win_mld_max(l), 1., 0.)
-!         MLD MAX SUMMER (M)
-        call putvars ('aug_mld_max', iou, ntrec2, sum_mld_max(l), 1., 0.)
-!         MLD MEAN WINTER AREA>200M (M^2)
-        call putvars ('feb_mld_area', iou, ntrec2, win_area(l), 1., 0.)
-!         MLD MEAN WINTER AREA>200M (M^2)
-        call putvars ('aug_mld_area', iou, ntrec2, sum_area(l), 1., 0.)
+!         MLD MEAN WHERE MLD > 200 m
+        call putvars ('feb_mld_mean', iou, ntrec2, mld_mean200(l), 1., 0.)
+!         MLD MEAN WHERE MLD > 200 m (duplicate for RTD R code)
+        call putvars ('aug_mld_mean', iou, ntrec2, mld_mean200(l), 1., 0.)
+!         MLD GLOBAL MAX
+        call putvars ('feb_mld_max', iou, ntrec2, mld_max(l), 1., 0.)
+!         MLD GLOBAL MAX (duplicate for RTD R code)
+        call putvars ('aug_mld_max', iou, ntrec2, mld_max(l), 1., 0.)
+!         AREA WHERE MLD > 200 m (1e14 m^2)
+        call putvars ('feb_mld_area', iou, ntrec2, mld_area(l), 1., 0.)
+!         AREA WHERE MLD > 200 m (duplicate for RTD R code)
+        call putvars ('aug_mld_area', iou, ntrec2, mld_area(l), 1., 0.)
 !--------------------------------------------------------------------------
 !        NINO3 SST (C) 
         call putvars ('nino3', iou, ntrec2, t_nino3(l), 1., 0.)
