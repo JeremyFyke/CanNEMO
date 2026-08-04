@@ -5,8 +5,11 @@
 # Change annual mean computation from cdo yearmean to
 # cdo yearmonmean (weighted) - D. Yang, 23/NOV/2020
 #
-# This script is sourced in CanESM/CCCma_tools/cccjob_dir/
-# lib/jobdefs/canesm_nemo_bgc_diag_jobdef
+# THIS SCRIPT IS NOT LONGER USED!!!!! K. Rutherford has 
+# removed the sourcing to this script 
+#
+# This script is sourced in 
+# CanESM/CCCma_tools/maestro-suite/default-*/modules/postproc/diagnostics_loop/ocean_diag.tsk
 #########################################################
 
 set -e
