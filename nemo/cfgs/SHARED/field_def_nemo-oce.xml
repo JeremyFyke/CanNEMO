@@ -109,6 +109,8 @@ that are available in the tidal-forcing implementation (see
   <!-- T grid -->
 
   <field_group id="grid_T" grid_ref="grid_T_2D" >
+    <field id="e1t"          long_name="Cell Length in the X Direction at t-points"  standard_name="cell_x_length" unit="m" />
+    <field id="e2t"          long_name="Cell Length in the Y Direction at t-points"  standard_name="cell_y_length" unit="m" />
     <field id="e3t"          long_name="T-cell thickness"                    standard_name="cell_thickness"        unit="m"   grid_ref="grid_T_3D" />
     <field id="e3ts"         long_name="T-cell thickness"   field_ref="e3t"  standard_name="cell_thickness"        unit="m"   grid_ref="grid_T_SFC"/>
     <field id="e3t_0"        long_name="Initial T-cell thickness"            standard_name="ref_cell_thickness"    unit="m"   grid_ref="grid_T_3D" />
@@ -638,6 +640,8 @@ that are available in the tidal-forcing implementation (see
   <!-- U grid -->
 
   <field_group id="grid_U"   grid_ref="grid_U_2D">
+    <field id="e1u"           long_name="Cell Length in the X Direction at u-points"             standard_name="cell_x_length"               unit="m"                              />
+    <field id="e2u"           long_name="Cell Length in the Y Direction at u-points"             standard_name="cell_y_length"               unit="m"                              />
     <field id="hu"            long_name="water column height at U point"                         standard_name="water_column_height_U"       unit="m" />
     <field id="e2u"           long_name="U-cell width in meridional direction"                   standard_name="cell_width"                  unit="m"                               />
     <field id="e3u"           long_name="U-cell thickness"                                       standard_name="cell_thickness"              unit="m"          grid_ref="grid_U_3D" />
@@ -722,7 +726,8 @@ that are available in the tidal-forcing implementation (see
   <!-- V grid -->
 
   <field_group id="grid_V"   grid_ref="grid_V_2D">
-    <field id="e1v"          long_name="V-cell width in longitudinal direction"                 standard_name="cell_width"                  unit="m"                              />
+    <field id="e1v"          long_name="Cell Length in the X Direction at v-points"             standard_name="cell_x_length"               unit="m"                               />
+    <field id="e2v"          long_name="Cell Length in the Y Direction at v-points"             standard_name="cell_y_length"               unit="m"                               />
     <field id="e3v"          long_name="V-cell thickness"                                       standard_name="cell_thickness"              unit="m"          grid_ref="grid_V_3D" />
     <field id="e3v_0"        long_name="Initial V-cell thickness"                               standard_name="ref_cell_thickness"          unit="m"          grid_ref="grid_V_3D" />
     <field id="hv"            long_name="water column height at V point"                        standard_name="water_column_height_V"       unit="m" />
@@ -1000,7 +1005,7 @@ that are available in the tidal-forcing implementation (see
     <field id="bathy"       long_name="Sea floor depth below geoid"               standard_name="sea_floor_depth_below_geoid"               unit="m"/>
     <field id="areacello"   long_name="Horizontal area of ocean grid cells"       standard_name="cell_area"                                 unit="m2" />
     <field id="hfgeou"      long_name="Upward geothermal heat flux at sea floor"  standard_name="upward_geothermal_heat_flux_at_sea_floor"  unit="W/m2"/>
-    <field id="basins"      long_name="ocean tracer region integer"                 standard_name="ocean_tracer_region_integer"                 unit="none" />
+    <field id="basins"      long_name="ocean tracer region integer"               standard_name="ocean_tracer_region_integer"               unit="none" />
   </field_group>
 
 
