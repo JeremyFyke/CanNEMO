@@ -479,7 +479,7 @@ PROGRAM nemo_ocean_diag
 
     ! ---------------------------- total area    
     ! GJS: use tmaskutil to avoid double counting at the north fold
-      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_maskutil(:, :, 1)
+      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_maskutil(:, :)
       area_tot = SUM(tarea(:, :))
 
     ! Main loop over all months
