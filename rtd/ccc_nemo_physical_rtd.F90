@@ -117,6 +117,7 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflx_rain_cea, hflx_snow_ao_cea, hflx_oce_ice_cea, hflx_rnf_cea, hflx_evap_cea
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflx_snow_ai_cea
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflx_qsr_tot, hflx_qns_tot, hflx_qsr_ice, hflx_qns_ice
+      REAL, DIMENSION(:, :, :), ALLOCATABLE  :: hfy
 ! ======================================================================
 !     Pre-computed data  
 ! ======================================================================
@@ -197,10 +198,10 @@ PROGRAM nemo_ocean_diag
 !     Upper Southern Ocean MOC (net) south of 40S (Sv)
       REAL, DIMENSION(:), ALLOCATABLE :: over_net_maxSO
 ! (9) Heat transport  (PW)   
-!     across 20N, global ocean and Atlantic 
-      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20N, h_tran_20NA
-!     across 20S, global ocean and Atlantic
-      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20S, h_tran_20SA
+!     across 20N, global ocean and Atlantic, offline and online
+      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20N, h_tran_20NA, h_tran_20N_online, h_tran_20NA_online
+!     across 20S, global ocean and Atlantic, offline and online
+      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20S, h_tran_20SA, h_tran_20S_online, h_tran_20SA_online
 !----------------
 !  NetCDF-output specific
       INTEGER :: id_time, id_z, iou, ntrec, ntrec2, iyear, imon
@@ -239,7 +240,8 @@ PROGRAM nemo_ocean_diag
       ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),              &
          &      v(imt,jmt,km), w(imt,jmt,km),                                   &
          &      gmu(imt,jmt,km), gmv(imt,jmt,km), gmw(imt,jmt,km),              &
-         &      umo(imt,jmt,km), vmo(imt,jmt,km), STAT=ierr(4) )
+         &      umo(imt,jmt,km), vmo(imt,jmt,km), 
+         &      hfy(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
          &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt),          &
          &      wind_x(imt,jmt), wind_y(imt,jmt), STAT=ierr(5) )
@@ -262,8 +264,10 @@ PROGRAM nemo_ocean_diag
          &      over_rslvdgm_min20n(lm), over_rslvdgm_min20s(lm), over_rslvdgm_maxSO(lm), &
          &      over_net_atl_max20n(lm), over_net_atl_max20s(lm),               &
          &      over_net_atl_min20n(lm), over_net_atl_min20s(lm), over_net_maxSO(lm), &
-         &      over_gm_minSO(lm), h_tran_20N(lm), h_tran_20NA(lm),            &
-         &      h_tran_20S(lm), h_tran_20SA(lm), hflx_ice(lm), hflx_snow(lm),     &
+         &      over_gm_minSO(lm),                                              &
+         &      h_tran_20N(lm), h_tran_20NA(lm), h_tran_20N_online(lm), h_tran_20NA_online(lm), &
+         &      h_tran_20S(lm), h_tran_20SA(lm), h_tran_20S_online(lm), h_tran_20SA_online(lm), &
+         &      hflx_ice(lm), hflx_snow(lm),                                      &
          &      hflx_snow_ice(lm), hflx_rain(lm), hflx_rnf(lm),hflx_evap(lm),     & 
          &      snow_ao(lm), snow_ai(lm),                                         &
          &      hflx_qsr_tot_ave(lm), hflx_qns_tot_ave(lm),                       &
@@ -476,6 +480,10 @@ PROGRAM nemo_ocean_diag
       h_tran_20S(:)       = 0.0_dp
       h_tran_20NA(:)      = 0.0_dp
       h_tran_20SA(:)      = 0.0_dp
+      h_tran_20N_online(:)  = 0.0_dp
+      h_tran_20S_online(:)  = 0.0_dp
+      h_tran_20NA_online(:) = 0.0_dp
+      h_tran_20SA_online(:) = 0.0_dp
       wind_work_so(:)     = 0.0_dp
       sst_nh(:)           = 0.0_dp
       sst_sh(:)           = 0.0_dp
@@ -514,6 +522,8 @@ PROGRAM nemo_ocean_diag
           CALL getvara ('wo', iou4, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), w, 1., 0.)
           ! total y volume transport (converted from kg/s to m3/s)
           CALL getvara ('vmo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), vmo, 1.0 / rho0, 0.)
+          ! total y-ward heat flux
+          CALL getvara ('hfy', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), hfy, 1.0, 0.)
           gmu = 0.0_dp; gmv = 0.0_dp; gmw = 0.0_dp
           ! EI u-velocity (only if present in the file)
           status = nf_inq_varid(iou2, "uoce_eiv", varid)
@@ -857,9 +867,13 @@ PROGRAM nemo_ocean_diag
               enddo 
           enddo    
     !---------------------------------------------------
-    ! (8) Heat transport (PW) 
+    ! (8a) Heat transport (PW) offline method
+    ! This uses the monthly temperature, resolved velocity, and layer thicknesses, 
+    ! together with a centered second order advection scheme. 
+    ! It misses correlations between these terms, it misses fluxes due to parameterized advection, 
+    ! and it does not necessarily use the same advection scheme as the model. 
+    ! For these reasons, the online method (8b) below is preferred.
     !---------------------------------------------------
-    ! GJS: Note that v here is resolved + GM transport. Should update this to access `hfy` or `hfy_int`.
           do k = 1, km
               do i = 1, imt
     ! Global ocean at 20N 
@@ -878,10 +892,50 @@ PROGRAM nemo_ocean_diag
                   endif
               enddo
           enddo 
-          h_tran_20N(l)  = Cp*h_tran_20N(l)  *1.e-15 ! PW       
-          h_tran_20NA(l) = Cp*h_tran_20NA(l) *1.e-15 ! PW  
-          h_tran_20S(l)  = Cp*h_tran_20S(l)  *1.e-15 ! PW       
-          h_tran_20SA(l) = Cp*h_tran_20SA(l) *1.e-15 ! PW  
+          h_tran_20N(l)  = Cp*h_tran_20N(l)  *1.e-15 ! PW
+          h_tran_20S(l)  = Cp*h_tran_20S(l)  *1.e-15 ! PW
+          h_tran_20NA(l) = Cp*h_tran_20NA(l) *1.e-15 ! PW
+          h_tran_20SA(l) = Cp*h_tran_20SA(l) *1.e-15 ! PW
+
+    !---------------------------------------------------
+    ! (8b) Heat transport (PW) online method
+    !---------------------------------------------------
+        do k = 1, km
+            do i = 1, imt
+                ! Global ocean at 20N 
+                h_tran_20N_online(l) = h_tran_20N_online(l) + hfy(i, j_20N, k) * vmaskutil(i, j_20N)
+                ! Global ocean at 20S 
+                h_tran_20S_online(l) = h_tran_20S_online(l) + hfy(i, j_20S, k) * vmaskutil(i, j_20S)
+                ! Atlantic at 20N
+                if (i.ge.i_AN_E.and.i.le.i_AN_W) then
+                    h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfy(i, j_20N, k) * vmaskutil(i, j_20N)
+                endif
+                ! Atlantic at 20S
+                if (i.ge.i_AS_E.and.i.le.i_AS_W) then
+                    h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfy(i, j_20S, k) * vmaskutil(i, j_20S)
+                endif
+            enddo
+        enddo
+
+        ! GJS: If we prefer to output hfyint instead of hfy, then do the following:
+        ! do i = 1, imt
+        !     ! Global ocean at 20N 
+        !     h_tran_20N_online(l) = h_tran_20N_online(l) + hfyint(i, j_20N) * vmaskutil(i, j_20N)
+        !     ! Global ocean at 20S 
+        !     h_tran_20S_online(l) = h_tran_20S_online(l) + hfyint(i, j_20S) * vmaskutil(i, j_20S)
+        !     ! Atlantic at 20N
+        !     if (i.ge.i_AN_E.and.i.le.i_AN_W) then
+        !         h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfyint(i, j_20N) * vmaskutil(i, j_20N)
+        !     endif
+        !     ! Atlantic at 20S
+        !     if (i.ge.i_AS_E.and.i.le.i_AS_W) then
+        !         h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfyint(i, j_20S) * vmaskutil(i, j_20S)
+        !     endif
+        ! enddo
+        h_tran_20N_online(l)  = h_tran_20N_online(l)  * 1.e-15 ! PW
+        h_tran_20S_online(l)  = h_tran_20S_online(l)  * 1.e-15 ! PW
+        h_tran_20NA_online(l) = h_tran_20NA_online(l) * 1.e-15 ! PW
+        h_tran_20SA_online(l) = h_tran_20SA_online(l) * 1.e-15 ! PW
 
     !---------------------------------------------------
     ! (9) Fluxes for budgets  
@@ -1025,6 +1079,10 @@ PROGRAM nemo_ocean_diag
 !      print*,' Atlantic Ocean at 20N ', h_tran_20NA
 !      print*,' Global Ocean   at 20S ', h_tran_20S 
 !      print*,' Atlantic Ocean at 20S ', h_tran_20SA 
+!      print*,' Global Ocean   at 20N online', h_tran_20N_online
+!      print*,' Atlantic Ocean at 20N online', h_tran_20NA_online
+!      print*,' Global Ocean   at 20S online', h_tran_20S_online
+!      print*,' Atlantic Ocean at 20S online', h_tran_20SA_online
 !
 !          print*,''             
 !          print*,'Done'
@@ -1204,6 +1262,23 @@ PROGRAM nemo_ocean_diag
           call defvar ('h_tran_20SA', iou, 1, (/id_time/), -1.e4               & 
      &        , 1.e4,' ', 'F', 'Atlantic heat transport at 20S'                &
      &        , 'h_tran_20SA', 'PW')
+
+!          HEAT TRANS GLOBAL AT 20N (PW) online method
+          call defvar ('h_tran_20N_online', iou, 1, (/id_time/), -1.e4        &
+     &        , 1.e4,' ', 'F', 'Global heat transport at 20N, online'         & 
+     &        , 'h_tran_20N_online', 'PW')
+!          HEAT TRANS GLOBAL AT 20S (PW) online method
+          call defvar ('h_tran_20S_online', iou, 1, (/id_time/), -1.e4        &
+     &        , 1.e4,' ', 'F', 'Global heat transport at 20S, online'         &
+     &        , 'h_tran_20S_online', 'PW')
+!          Atlantic HEAT TRANS AT 20N (PW) online method
+          call defvar ('h_tran_20NA_online', iou, 1, (/id_time/), -1.e4       &
+     &        , 1.e4,' ', 'F', 'Atlantic heat transport at 20N, online'       &  
+     &        , 'h_tran_20NA_online', 'PW')
+!          Atlantic HEAT TRANS AT 20S (PW) online method
+          call defvar ('h_tran_20SA_online', iou, 1, (/id_time/), -1.e4       & 
+     &        , 1.e4,' ', 'F', 'Atlantic heat transport at 20S, online'       &
+     &        , 'h_tran_20SA_online', 'PW')
 !-----------------------------------------------------------------
 !        
 !       MEAN HEAT FLUX SURFACE (W/M^2)
@@ -1399,6 +1474,15 @@ PROGRAM nemo_ocean_diag
         call putvars ('h_tran_20NA', iou, ntrec2, h_tran_20NA(l), 1., 0.)
 !       Atlantic HEAT TRANS AT 20S (PW)
         call putvars ('h_tran_20SA', iou, ntrec2, h_tran_20SA(l), 1., 0.)
+
+!       HEAT TRANS GLOBAL AT 20N (PW), online
+        call putvars ('h_tran_20N_online', iou, ntrec2, h_tran_20N_online(l), 1., 0.)
+!       HEAT TRANS GLOBAL AT 20S (PW), online
+        call putvars ('h_tran_20S_online', iou, ntrec2, h_tran_20S_online(l), 1., 0.)
+!       Atlantic HEAT TRANS AT 20N (PW), online
+        call putvars ('h_tran_20NA_online', iou, ntrec2, h_tran_20NA_online(l), 1., 0.)
+!       Atlantic HEAT TRANS AT 20S (PW), online
+        call putvars ('h_tran_20SA_online', iou, ntrec2, h_tran_20SA_online(l), 1., 0.)
 !--------------------------------------------------------------------------
 !       MEAN HEAT FLUX SURFACE (W/M^2)
         call putvars ('hglo', iou, ntrec2, hglo(l), 1., 0.)

@@ -129,7 +129,7 @@
           <field field_ref="vdiff_salttr" name="sfyint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="hfyint"       name="hfyint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and hfy. -->
           <field field_ref="sfyint"       name="sfyint"       level="9" /> <!-- (Omon*) level = 1 in CMIP7, but don't provide both this and sfy. -->
-          <field field_ref="hfy"          name="hfy"          level="1" /> <!-- (Omon*) -->
+          <field field_ref="hfy"          name="hfy"          level="-1"/> <!-- (Omon*) level = 1 in CMIP7, and in RTD -->
           <field field_ref="sfy"          name="sfy"          level="1" /> <!-- (Omon*) -->
           <field field_ref="ymtrptot"     name="sidmasstrany" level="2" /> <!-- (SImon*) Was Not in our CMIP6 but available in NEMO4 -->
         </file>
