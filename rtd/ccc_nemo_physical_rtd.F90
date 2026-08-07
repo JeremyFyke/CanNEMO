@@ -5,6 +5,8 @@ PROGRAM nemo_ocean_diag
 !
 ! HISTORY
 !--------
+! 2026/08  G. Stanley       Switch to use umo, vmo for transports (captures 
+!                           thickness + velocity correlations)
 ! 2026/07  G. Stanley       Add MOC from vmo and basin mask. Use *maskutil to 
 !                           not double count the north fold.
 ! D. Yang  Jun 26 2023      Revise to use vol, tvol & svol from model
@@ -102,10 +104,10 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:, :), ALLOCATABLE    :: e1t, e2t, e1u, e2u, e1v, e2v
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3t, e3u, e3v
       REAL, DIMENSION(:), ALLOCATABLE       :: depthw, deptht
-!     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; vmo
+!     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; umo,vmo
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: temp, salt, u, v, w
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: gmu, gmv, gmw
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: vmo
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: umo, vmo
 !     Monthly fluxes of heat, water, and momentum, sea surface height, 
 !     and mixed layer depth (MLD) 
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflux_t,hflux_o, wflux, tau_x, tau_y
@@ -234,9 +236,10 @@ PROGRAM nemo_ocean_diag
          &      t_mask(imt,jmt,km), u_mask(imt,jmt,km), v_mask(imt,jmt,km),     &
          &      STAT=ierr(2) )    
       ALLOCATE( depthw(km), deptht(km), STAT=ierr(3) )
-      ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),    &
-         &      v(imt,jmt,km), w(imt,jmt,km), gmu(imt,jmt,km),         &
-         &      gmv(imt,jmt,km), gmw(imt,jmt,km), vmo(imt,jmt,km), STAT=ierr(4) )
+      ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),              &
+         &      v(imt,jmt,km), w(imt,jmt,km),                                   &
+         &      gmu(imt,jmt,km), gmv(imt,jmt,km), gmw(imt,jmt,km),              &
+         &      umo(imt,jmt,km), vmo(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
          &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt),          &
          &      wind_x(imt,jmt), wind_y(imt,jmt), STAT=ierr(5) )
@@ -503,11 +506,13 @@ PROGRAM nemo_ocean_diag
           CALL getvara ('wfo', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), wflux, 1., 0.)
          ! u-velocity 
           CALL getvara ('uo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), u, 1., 0.)
+         ! total x volume transport (converted from kg/s to m3/s)
+          CALL getvara ('umo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), umo, 1.0 / rho0, 0.)
          ! v-velocity 
           CALL getvara ('vo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), v, 1., 0.)
          ! w-velocity 
           CALL getvara ('wo', iou4, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), w, 1., 0.)
-          ! total y mass transport, converted from kg/s to m3/s
+          ! total y volume transport (converted from kg/s to m3/s)
           CALL getvara ('vmo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), vmo, 1.0 / rho0, 0.)
           gmu = 0.0_dp; gmv = 0.0_dp; gmw = 0.0_dp
           ! EI u-velocity (only if present in the file)
@@ -678,7 +683,9 @@ PROGRAM nemo_ocean_diag
                    do k = 1, k500 
                      if (u_mask(i,j_eq,k).gt.0.5) then
                        if (u(i, j_eq, k).gt. euc_max(l)) then
-                           euc_max(l) = u(i, j_eq, k)  ! GJS: probably should use umo / (rho0 * e2u * e3u) instead
+                           ! GJS: could use `umo / (rho0 * e2u * e3u)` instead of `u` here, 
+                           ! but we leave it as `u` for better comparison to observational current meters
+                           euc_max(l) = u(i, j_eq, k)  
                        endif
                      endif  
                    enddo 
@@ -687,13 +694,14 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (5) Transports through key passages 
     !---------------------------------------------------
-    ! GJS: Note, these transports could be replaced with vmo and umo (divided by rho0, exclude the area multiplication)
-    ! and the results _should_ be the same. 
+    ! GJS: Changed to use total transports umo,vmo. The only difference should be
+    ! that these account for the correlations of layer thicknesses and velocity.
+    ! With the z* coordinate, these are expected to be small, so new variables
+    ! were not made; the old ones were simply updated.
     ! Drake Passage
           do j = j_DP_S, j_DP_N
               do k = 1, km
-                  arc = e2u(i_DP, j)*e3u(i_DP, j, k)*u_mask(i_DP, j, k)
-                  dp_tran(l) = dp_tran(l) + u(i_DP, j, k)*arc
+                  dp_tran(l) = dp_tran(l) + umo(i_DP, j, k) * u_maskutil(i_DP, j)
               enddo
           enddo
           dp_tran(l) = dp_tran(l) * 1.e-6 ! Sv         
@@ -703,16 +711,14 @@ PROGRAM nemo_ocean_diag
     !       From index 1 to Australia         
           do i = i_IN_E1, i_IN_W1
               do k = 1, km
-                  arc = e1v(i, j_20S)*e3v(i, j_20S ,k )*v_mask(i, j_20S, k)
-                  pi_tran(l) = pi_tran(l) + v(i, j_20S, k)*arc
+                  pi_tran(l) = pi_tran(l) + vmo(i, j_20S, k) * v_maskutil(i, j_20S)
               enddo
           enddo
     !       From Africa to the edge of the domain 
     !      (excluding the periodic boundary )         
           do i = i_IN_E2, i_IN_W2
               do k = 1, km
-                  arc = e1v(i, j_20S)*e3v(i, j_20S ,k )*v_mask(i, j_20S, k)
-                  pi_tran(l) = pi_tran(l) + v(i, j_20S, k)*arc
+                  pi_tran(l) = pi_tran(l) + vmo(i, j_20S, k) * v_maskutil(i, j_20S)
               enddo
           enddo
 
@@ -723,13 +729,11 @@ PROGRAM nemo_ocean_diag
           do k = 1, km
     ! Atlantic, 20N
               do i = i_AN_E, i_AN_W
-                  arc = e1v(i, j_20N)*e3v(i, j_20N, k)*v_mask(i, j_20N, k)
-                  be_tran(l) = be_tran(l) + v(i, j_20N, k)*arc
+                  be_tran(l) = be_tran(l) + vmo(i, j_20N, k) * v_maskutil(i, j_20N)
              enddo
     ! Pacific , 20N
               do i = i_PN_E, i_PN_W
-                  arc = e1v(i, j_20N)*e3v(i, j_20N, k)*v_mask(i, j_20N, k)
-                  be_tran2(l) = be_tran2(l) + v(i, j_20N, k)*arc
+                  be_tran2(l) = be_tran2(l) + vmo(i, j_20N, k) * v_maskutil(i, j_20N)
               enddo
           enddo
           be_tran(l)  = be_tran(l)  * 1.e-6 ! Sv       
