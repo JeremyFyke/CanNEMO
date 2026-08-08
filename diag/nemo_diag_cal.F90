@@ -120,25 +120,25 @@ CONTAINS
                         ! and end in the north (high j)
                         IF ( ( secs(jsec)%section_name /= 'pacific_equatorial_undercurrent' ) .or. &
                            & ( umo(ic,jc,k,l) > 0 .and. depthw(k+1) <= 350 ) ) THEN
-                           transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,k,l) * umask(ic,jc,k)
+                           transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,k,l) * umask(ic,jc,k) * umaskutil(ic,jc)
                         ENDIF
                      ENDDO
                   ELSEIF ( jc .eq. jp - 1 ) THEN
                      ! Previous F-point at (ic, jc+1), so add -U from the previous grid cell (ip,jp)
                      DO k=1,km-1   ! loop over vertical levels
-                        transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,k,l) * umask(ip,jp,k)
+                        transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,k,l) * umask(ip,jp,k) * umaskutil(ip,jp)
                      ENDDO
                   ENDIF
                ELSEIF ( jc .eq. jp ) THEN
                   IF ( ic .eq. ip - 1 ) THEN
                      ! Previous F-point at (ic+1, jc), so add +V from the previous grid cell (ip,jp)
                      DO k=1,km-1   ! loop over vertical levels
-                        transport(jsec,l) = transport(jsec,l) + vtrp(ip,jp,k,l) * vmask(ip,jp,k)
+                        transport(jsec,l) = transport(jsec,l) + vtrp(ip,jp,k,l) * vmask(ip,jp,k) * vmaskutil(ip,jp)
                      ENDDO
                   ELSEIF ( ic .eq. ip + 1 ) THEN
                      ! Previous F-point at (ic-1, jc), so add -V from the current grid cell (ic,jc)
                      DO k=1,km-1   ! loop over vertical levels
-                        transport(jsec,l) = transport(jsec,l) - vtrp(ic,jc,k,l) * vmask(ic,jc,k)
+                        transport(jsec,l) = transport(jsec,l) - vtrp(ic,jc,k,l) * vmask(ic,jc,k) * vmaskutil(ic,jc)
                      ENDDO
                   ENDIF
                ENDIF
@@ -218,18 +218,18 @@ CONTAINS
                IF ( ic .eq. ip ) THEN
                   IF ( jc .eq. jp + 1 ) THEN
                      ! Previous F-point at (ic, jc-1), so add +U from the current grid cell (ic,jc)
-                     transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,l) * umask(ic,jc,1)
+                     transport(jsec,l) = transport(jsec,l) + utrp(ic,jc,l) * umask(ic,jc,1) * umaskutil(ic,jc)
                   ELSEIF ( jc .eq. jp - 1 ) THEN
                      ! Previous F-point at (ic, jc+1), so add -U from the previous grid cell (ip,jp)
-                     transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,l) * umask(ip,jp,1)
+                     transport(jsec,l) = transport(jsec,l) - utrp(ip,jp,l) * umask(ip,jp,1) * umaskutil(ip,jp)
                   ENDIF
                ELSEIF ( jc .eq. jp ) THEN
                   IF ( ic .eq. ip - 1 ) THEN
                      ! Previous F-point at (ic+1, jc), so add +V from the previous grid cell (ip,jp)
-                     transport(jsec,l) = transport(jsec,l) + vtrp(ip,jp,l) * vmask(ip,jp,1)
+                     transport(jsec,l) = transport(jsec,l) + vtrp(ip,jp,l) * vmask(ip,jp,1) * vmaskutil(ip,jp)
                   ELSEIF ( ic .eq. ip + 1 ) THEN
                      ! Previous F-point at (ic-1, jc), so add -V from the current grid cell (ic,jc)
-                     transport(jsec,l) = transport(jsec,l) - vtrp(ic,jc,l) * vmask(ic,jc,1)
+                     transport(jsec,l) = transport(jsec,l) - vtrp(ic,jc,l) * vmask(ic,jc,1) * vmaskutil(ic,jc)
                   ENDIF
                ENDIF
             ENDDO
