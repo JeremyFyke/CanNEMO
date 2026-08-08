@@ -240,7 +240,7 @@ PROGRAM nemo_ocean_diag
       ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),              &
          &      v(imt,jmt,km), w(imt,jmt,km),                                   &
          &      gmu(imt,jmt,km), gmv(imt,jmt,km), gmw(imt,jmt,km),              &
-         &      umo(imt,jmt,km), vmo(imt,jmt,km), 
+         &      umo(imt,jmt,km), vmo(imt,jmt,km),                               &
          &      hfy(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
          &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt),          &
@@ -903,16 +903,16 @@ PROGRAM nemo_ocean_diag
         do k = 1, km
             do i = 1, imt
                 ! Global ocean at 20N 
-                h_tran_20N_online(l) = h_tran_20N_online(l) + hfy(i, j_20N, k) * vmaskutil(i, j_20N)
+                h_tran_20N_online(l) = h_tran_20N_online(l) + hfy(i, j_20N, k) * v_maskutil(i, j_20N)
                 ! Global ocean at 20S 
-                h_tran_20S_online(l) = h_tran_20S_online(l) + hfy(i, j_20S, k) * vmaskutil(i, j_20S)
+                h_tran_20S_online(l) = h_tran_20S_online(l) + hfy(i, j_20S, k) * v_maskutil(i, j_20S)
                 ! Atlantic at 20N
                 if (i.ge.i_AN_E.and.i.le.i_AN_W) then
-                    h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfy(i, j_20N, k) * vmaskutil(i, j_20N)
+                    h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfy(i, j_20N, k) * v_maskutil(i, j_20N)
                 endif
                 ! Atlantic at 20S
                 if (i.ge.i_AS_E.and.i.le.i_AS_W) then
-                    h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfy(i, j_20S, k) * vmaskutil(i, j_20S)
+                    h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfy(i, j_20S, k) * v_maskutil(i, j_20S)
                 endif
             enddo
         enddo
@@ -920,16 +920,16 @@ PROGRAM nemo_ocean_diag
         ! GJS: If we prefer to output hfyint instead of hfy, then do the following:
         ! do i = 1, imt
         !     ! Global ocean at 20N 
-        !     h_tran_20N_online(l) = h_tran_20N_online(l) + hfyint(i, j_20N) * vmaskutil(i, j_20N)
+        !     h_tran_20N_online(l) = h_tran_20N_online(l) + hfyint(i, j_20N) * v_maskutil(i, j_20N)
         !     ! Global ocean at 20S 
-        !     h_tran_20S_online(l) = h_tran_20S_online(l) + hfyint(i, j_20S) * vmaskutil(i, j_20S)
+        !     h_tran_20S_online(l) = h_tran_20S_online(l) + hfyint(i, j_20S) * v_maskutil(i, j_20S)
         !     ! Atlantic at 20N
         !     if (i.ge.i_AN_E.and.i.le.i_AN_W) then
-        !         h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfyint(i, j_20N) * vmaskutil(i, j_20N)
+        !         h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfyint(i, j_20N) * v_maskutil(i, j_20N)
         !     endif
         !     ! Atlantic at 20S
         !     if (i.ge.i_AS_E.and.i.le.i_AS_W) then
-        !         h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfyint(i, j_20S) * vmaskutil(i, j_20S)
+        !         h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfyint(i, j_20S) * v_maskutil(i, j_20S)
         !     endif
         ! enddo
         h_tran_20N_online(l)  = h_tran_20N_online(l)  * 1.e-15 ! PW
