@@ -5,10 +5,12 @@ PROGRAM nemo_ocean_diag
 !
 ! HISTORY
 !--------
-! 2026/08  G. Stanley       Switch to use umo, vmo for transports (captures 
-!                           thickness + velocity correlations)
-! 2026/07  G. Stanley       Add MOC from vmo and basin mask. Use *maskutil to 
-!                           not double count the north fold.
+! 2026/07-08  G. Stanley  1. New MOC vars, from vmo and basin mask. 
+!                         2. Use *maskutil to not double count the north fold. 
+!                         3. Use umo, vmo for volume transports
+!                         4. Use hfy for heat transports.
+!                         5. Remove duplicate MLD variables.
+!                         6. Use rho0 specific to NEMO version
 ! D. Yang  Jun 26 2023      Revise to use vol, tvol & svol from model
 ! D. Yang  Mar 17 2023      Furthe adjust computations for vol, tvol & svol 
 !                           (exclude ssh portion)
@@ -106,7 +108,7 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:), ALLOCATABLE       :: depthw, deptht
 !     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; umo,vmo
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: temp, salt, u, v, w
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: gmu, gmv, gmw
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: gmv
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: umo, vmo
 !     Monthly fluxes of heat, water, and momentum, sea surface height, 
 !     and mixed layer depth (MLD) 
@@ -239,7 +241,7 @@ PROGRAM nemo_ocean_diag
       ALLOCATE( depthw(km), deptht(km), STAT=ierr(3) )
       ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),              &
          &      v(imt,jmt,km), w(imt,jmt,km),                                   &
-         &      gmu(imt,jmt,km), gmv(imt,jmt,km), gmw(imt,jmt,km),              &
+         &      gmv(imt,jmt,km),                                                &
          &      umo(imt,jmt,km), vmo(imt,jmt,km),                               &
          &      hfy(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
@@ -287,8 +289,6 @@ PROGRAM nemo_ocean_diag
          iou5 =0
          recn =12.
          nrecon = int(recn + 0.001)
-         rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
-         Cp = 4.09565652400474e+6 ! J/m3/K  = 3991.86795711963 * 1026
 
 ! ======================================================================
 !  Determine resolution and set parameters
@@ -296,6 +296,7 @@ PROGRAM nemo_ocean_diag
 !     ORCA2 (182 X 149)
       if ( imt == 182 ) then
         print *, "Using ORCA2 configuration"
+        rho0 = 1035.0            ! kg/m3   [NEMO3 with LIM2]
         j_20N   =  92; j_20S   = 56; j_eq    = 74
         k60     =   7; k500    = 20; k2000   = 24
         i_DP    = 107; j_DP_S  = 17; j_DP_N  = 34
@@ -307,6 +308,8 @@ PROGRAM nemo_ocean_diag
 !     ORCA1 (with ln_use_jattr = .true., 362 X 292)
       else if ( imt == 362.and.jmt == 292 ) then
         print *, "Using ORCA1 configuration (cut)"
+        ! GJS: for ORCA1 with 46 levels, depthw(k500 = 39) = 4.01478946e+03 -- over 4000 m!
+        rho0 = 1035.0            ! kg/m3   [NEMO3 with LIM2]
         j_20N   = 222-40; j_20S   = 152-40; j_eq    = 187-40
         k60     =  20; k500    =  39; k2000   =  54
         i_DP    = 221; j_DP_S  =  81-40; j_DP_N  = 106-40
@@ -318,6 +321,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA1 (standard, 362 X 332)
       else if ( imt == 362.and.jmt == 332 ) then
         print *, "Using eORCA1 configuration"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   = 222; j_20S   = 152; j_eq    = 187
         k60     =  20; k500    =  39; k2000   =  54
         i_DP    = 221; j_DP_S  =  81; j_DP_N  = 106
@@ -329,6 +334,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA1 (standard, 360 X 331)
       else if ( imt == 360.and.jmt == 331 ) then
         print *, "Using eORCA1 configuration (NEMO4.2)"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   = 222; j_20S   = 152; j_eq    = 187
         k60     =  20; k500    =  39; k2000   =  54
         i_DP    = 220; j_DP_S  =  81; j_DP_N  = 106
@@ -340,6 +347,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA025 (1442 X 1207)
       else if ( imt == 1442 ) then
         print *, "Using eORCA025 configuration"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   =  767; j_20S  =  603; j_eq    = 685
         k60     =   20; k500    =  39; k2000   =  54
         i_DP    =  880; j_DP_S  = 318; j_DP_N  = 424
@@ -351,6 +360,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA025 (1440 X 1206)
       else if ( imt == 1440 ) then
         print *, "Using eORCA025 configuration"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   =  767; j_20S  =  603; j_eq    = 685
         k60     =   20; k500    =  39; k2000   =  54
         i_DP    =  879; j_DP_S  = 318; j_DP_N  = 424
@@ -364,6 +375,8 @@ PROGRAM nemo_ocean_diag
         print *, "Only ORCA2, ORCA1 and eORCA025 compatible"
         stop
       endif
+
+      Cp = 3991.86795711963 * rho0 ! J/m3/K
 
 !---------------------------------------------------
 !    Define NetCDF files   
@@ -489,7 +502,6 @@ PROGRAM nemo_ocean_diag
       sst_sh(:)           = 0.0_dp
 
     ! ---------------------------- total area    
-    ! GJS: use tmaskutil to avoid double counting at the north fold
       tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_maskutil(:, :)
       area_tot = SUM(tarea(:, :))
 
@@ -524,19 +536,14 @@ PROGRAM nemo_ocean_diag
           CALL getvara ('vmo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), vmo, 1.0 / rho0, 0.)
           ! total y-ward heat flux
           CALL getvara ('hfy', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), hfy, 1.0, 0.)
-          gmu = 0.0_dp; gmv = 0.0_dp; gmw = 0.0_dp
-          ! EI u-velocity (only if present in the file)
-          status = nf_inq_varid(iou2, "uoce_eiv", varid)
-          IF (status.eq.nf90_noerr) THEN 
-              CALL getvara ('uoce_eiv', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmu, 1., 0.)
-          ELSE; print*,'WARNING: Eddy induced velocity not found (normal if ln_ldfeiv = .FALSE.)'
-          ENDIF
+          gmv = 0.0_dp;
           ! EI v-velocity (only if present in the file)
           status = nf_inq_varid(iou3, "voce_eiv", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('voce_eiv', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmv, 1., 0.)
-          ! EI w-velocity (only if present in the file)
-          status = nf_inq_varid(iou4, "woce_eiv", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('woce_eiv', iou4, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmw, 1., 0.)
+          IF (status.eq.nf90_noerr) THEN
+              CALL getvara ('voce_eiv', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmv, 1., 0.)
+          ELSE
+              print*,'WARNING: Eddy induced velocity not found (normal if ln_ldfeiv = .FALSE.)'
+          ENDIF
          ! Wind Stress along i-axis
           CALL getvara ('tauuo', iou2, imt*jmt, (/1,1,l/), (/imt,jmt,1/), tau_x, 1., 0.)
          ! Wind Stress along j-axis
