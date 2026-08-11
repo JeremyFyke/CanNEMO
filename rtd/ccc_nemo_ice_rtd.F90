@@ -28,13 +28,12 @@ PROGRAM nemo_ice_diag
 ! 
 ! History:
 !
-! Version    Date         Comment
-! -------    ----         -------
-!            Dec 15/15   Abstract all calculations to ccc_nemo_rtd_utils
-!                        module, which is shared between all rtd.
-!
-!            OCT 29/15    Initial implementation based on physical RTD
-!                         <Neil Swart>
+! Author      Date         Comment
+! ------      ----         -------
+! G. Stanley  Aug 2026    Switch tmask -> tmaskutil to not double count
+!             Dec 15/15   Abstract all calculations to ccc_nemo_rtd_utils
+!                         module, which is shared between all rtd.
+! N. Swart    OCT 29/15   Initial implementation based on physical RTD
 !
 ! ======================================================================
       IMPLICIT NONE 
@@ -64,7 +63,7 @@ SUBROUTINE calc (imt, jmt, lm)
 ! ======================================================================
 !     Grid-related arrays
       REAL, DIMENSION(imt, jmt)     :: lon2d, lat2d
-      REAL, DIMENSION(imt, jmt)     :: e1t, e2t, t_mask
+      REAL, DIMENSION(imt, jmt)     :: e1t, e2t, t_maskutil
 !     Monthly ice fraction, thickness, surface temp, i-vel, j-vel
       REAL, DIMENSION(imt, jmt, lm) :: soicecov, iicethic, &
           & iicetemp, iicevelu, iicevelv
@@ -141,11 +140,10 @@ SUBROUTINE calc (imt, jmt, lm)
           &         , e1t, 1., 0.)
       call getvara ('e2t', iou2, imt*jmt, (/1,1,1/), (/imt,jmt,1/)     &
           &         , e2t , 1., 0.)
-      call getvara ('tmask', iou2, imt*jmt, (/1,1,1,1/)             &
-          &         , (/imt,jmt,1,1/),t_mask , 1., 0.)
+      call getvara ('tmaskutil', iou2, imt*jmt, (/1,1,1/), (/imt,jmt,1/), t_maskutil , 1., 0.)
 
 ! compute total grid cell area for valid ocean points   
-      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_mask(:, :)
+      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_maskutil(:, :)
 !---------------------------------------------------
 !    Construct masks for NH and SH sub-regions   
 !---------------------------------------------------
@@ -158,8 +156,8 @@ SUBROUTINE calc (imt, jmt, lm)
           sh_mask = 1.0_dp
       endwhere
 
-      nh_mask = nh_mask * t_mask
-      sh_mask = sh_mask * t_mask
+      nh_mask = nh_mask * t_maskutil
+      sh_mask = sh_mask * t_maskutil
 
       print*,'NH ocean area (x10**6 km**2): ', SUM(nh_mask*tarea)/1e12
       print*,'SH ocean area (x10**6 km**2): ', SUM(sh_mask*tarea)/1e12
@@ -290,8 +288,8 @@ SUBROUTINE calc (imt, jmt, lm)
 !
 
 ! Construct masks to make sure averages only where sea ice is present
-          ipres_mask_nh = ipres_mask(:, :, cur_mon) * nh_mask * t_mask
-          ipres_mask_sh = ipres_mask(:, :, cur_mon) * sh_mask * t_mask
+          ipres_mask_nh = ipres_mask(:, :, cur_mon) * nh_mask
+          ipres_mask_sh = ipres_mask(:, :, cur_mon) * sh_mask
 
 ! calculate sea-ice thickness 
           CALL area_ave_flx(e1t, e2t, ipres_mask_nh*soicecov(:,:,cur_mon)                     &
@@ -342,7 +340,7 @@ SUBROUTINE calc (imt, jmt, lm)
           CALL area_ave_flx(e1t, e2t, ipres_mask_sh*soicecov(:,:,cur_mon),                    &
               & iicestrv(:, :, cur_mon), imt, jmt,                      &
               & itauv_sh(cur_mon), ss)
-! calculate oceanic heat flux at ice base  (remove for now, variable not in SI3 , NL)
+! calculate oceanic heat flux at ice base
          CALL area_ave_flx(e1t, e2t, ipres_mask_nh*soicecov(:,:,cur_mon),                    &
              &  qt_ice_oce(:, :, cur_mon), imt, jmt                      &
              &            , iohflx_nh(cur_mon), ss)
@@ -350,23 +348,23 @@ SUBROUTINE calc (imt, jmt, lm)
              & qt_ice_oce(:, :, cur_mon), imt, jmt,                      &
              & iohflx_sh(cur_mon), ss)
 !  Solar and non solar heat fluxes from atmosphere
-          CALL area_ave_flx(e1t, e2t, t_mask,                    &
+          CALL area_ave_flx(e1t, e2t, t_maskutil,                &
               & aicenflx(:, :, cur_mon), imt, jmt,                      &
               & aicenflx_ave(cur_mon), ss)
-          CALL area_ave_flx(e1t, e2t, t_mask,                    &
+          CALL area_ave_flx(e1t, e2t, t_maskutil,                &
               & hflx_snow_ai_cea(:, :, cur_mon), imt, jmt,                      &
               & hflx_snow_ai_cea_ave(cur_mon), ss)
-          CALL area_ave_flx(e1t, e2t, t_mask,                    &
+          CALL area_ave_flx(e1t, e2t, t_maskutil,                &
               & hflx_err(:, :, cur_mon), imt, jmt,                      &
               & hflx_err_ave(cur_mon), ss)
-          CALL area_ave_flx(e1t, e2t, t_mask,                    &
+          CALL area_ave_flx(e1t, e2t, t_maskutil,                &
               & aicesflx(:, :, cur_mon), imt, jmt,                      &
               & aicesflx_ave(cur_mon), ss)
 !  Solar and non solar heat fluxes from ice to ocean 
-          CALL area_ave_flx(e1t, e2t, t_mask,                    &
+          CALL area_ave_flx(e1t, e2t, t_maskutil,                &
               & qt_ice_oce(:, :, cur_mon), imt, jmt,                      &
               & iicetflx_ave(cur_mon), ss)
-          CALL area_ave_flx(e1t, e2t, t_mask,                    &
+          CALL area_ave_flx(e1t, e2t, t_maskutil,                &
               & iicesflx(:, :, cur_mon), imt, jmt,                      &
               & iicesflx_ave(cur_mon), ss)
           iicenflx_ave(cur_mon) = iicetflx_ave(cur_mon) - iicesflx_ave(cur_mon)

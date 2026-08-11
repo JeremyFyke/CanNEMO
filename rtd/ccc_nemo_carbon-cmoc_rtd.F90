@@ -4,6 +4,7 @@ PROGRAM nemo_ocean_diag
 !  Obsolete purpose: Run-time diagnostics for NEMO (ORCA2) 
 !
 ! HISTORY:
+! G. Stanley    Aug  2026   Use tmaskutil to not double count
 ! K. Rutherford Dec  2025   Updated to only open variables one month at a time, as in 
 !                           physical ocean rtd calculations.
 !
@@ -88,7 +89,7 @@ PROGRAM nemo_ocean_diag
       INTEGER i, j, k, l
 
 !     Grid-related arrays
-      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t
+      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t, t_maskutil
       REAL, DIMENSION(:),       ALLOCATABLE ::   deptht
       REAL, DIMENSION(:, :, :), ALLOCATABLE ::    t_mask
       REAL, DIMENSION(:, :, :, :), ALLOCATABLE :: e3t
@@ -160,7 +161,7 @@ PROGRAM nemo_ocean_diag
           call getdimlen ('time_counter', iou, lm)
 
       ALLOCATE( lon2d(imt,jmt), lat2d(imt,jmt), e1t(imt,jmt), e2t(imt,jmt),     &
-         &      g_mask(imt,jmt), STAT=ierr(1) ) 
+         &      g_mask(imt,jmt), t_maskutil(imt,jmt), STAT=ierr(1) ) 
       ALLOCATE( e3t(imt,jmt,km,lm), t_mask(imt,jmt,km), STAT=ierr(2) )    
       ALLOCATE( deptht(km), STAT=ierr(3) )
       ALLOCATE( dic(imt, jmt, km), caco3(imt, jmt, km),                 &
@@ -220,6 +221,7 @@ PROGRAM nemo_ocean_diag
       CALL getvara ('e1t', iou4, imt*jmt, (/1,1,1/), (/imt,jmt,1/),e1t , 1., 0.)
       CALL getvara ('e2t', iou4, imt*jmt, (/1,1,1/),  (/imt,jmt,1/),e2t , 1., 0.)
       CALL getvara ('tmask', iou4, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/), t_mask , 1., 0.)
+      call getvara ('tmaskutil', iou4, imt*jmt, (/1,1,1/), (/imt,jmt,1/), t_maskutil , 1., 0.)
       CALL closefile (iou4)
 
 !     get some more grid information
@@ -323,7 +325,7 @@ PROGRAM nemo_ocean_diag
 
          vol = 0.0_dp
          do k = 1, km   
-             g_mask(:, :)  = t_mask(:, :, k) 
+             g_mask(:, :)  = t_mask(:, :, k) * t_maskutil(:, :)
              print*,'doing area averages...'
     !        DIC, TA, PH, O2 
              CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, dic(:, :, k), imt, jmt, km, dicz,   dvol, k)  
@@ -419,22 +421,17 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (2) Global surface fields (fluxes, etc...)  
     !---------------------------------------------------
-          do i=1,imt
-              do j=1,jmt
-                  g_mask(i,j) = t_mask(i,j,1)
-              enddo
-          enddo
 
           if (exists) then 
     !        EPC100, EPCAL100  
-             CALL area_ave_flx(e1t, e2t, g_mask, epc100(:,:),   imt, jmt,   epc100glo(l), dum) 
-             CALL area_ave_flx(e1t, e2t, g_mask, epcal100(:,:), imt, jmt, epcal100glo(l), dum) 
+             CALL area_ave_flx(e1t, e2t, t_maskutil, epc100(:,:),   imt, jmt,   epc100glo(l), dum) 
+             CALL area_ave_flx(e1t, e2t, t_maskutil, epcal100(:,:), imt, jmt, epcal100glo(l), dum) 
 
     !        Cflux, Oflux, Nfix, Irondep  
-             CALL area_ave_flx (e1t, e2t, g_mask, cflux(:,:),   imt, jmt, cglo(l),       dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, nfix(:,:),    imt, jmt, nfixglo(l),   dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, denit(:,:),   imt, jmt, denitglo(l),  dum) !<CMOC code OR 15/01/2016> denitrification
+             CALL area_ave_flx (e1t, e2t, t_maskutil, cflux(:,:),   imt, jmt, cglo(l),       dum) 
+             CALL area_ave_flx (e1t, e2t, t_maskutil, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
+             CALL area_ave_flx (e1t, e2t, t_maskutil, nfix(:,:),    imt, jmt, nfixglo(l),   dum) 
+             CALL area_ave_flx (e1t, e2t, t_maskutil, denit(:,:),   imt, jmt, denitglo(l),  dum) !<CMOC code OR 15/01/2016> denitrification
 
     !        convert into PgC/yr 
              cglo(l)         = cglo(l)        * dum * 12.e-15 * 86400 * 365
