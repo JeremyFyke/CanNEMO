@@ -5,7 +5,6 @@ IMPLICIT NONE
 !  Purpose: Run-time diagnostics for NEMO (ORCA2) 
 !
 ! HISTORY:
-! -------
 ! G. Stanley    Aug  2026   Use tmaskutil to not double count
 ! K. Rutherford Dec  2025   Updated to only open variables one month at a time, as in 
 !                           physical ocean rtd calculations.
@@ -76,6 +75,7 @@ IMPLICIT NONE
           CALL getdimlen ('y', iou, jmt)
           CALL getdimlen ('deptht', iou, km)
           CALL getdimlen ('time_counter', iou, lm) 
+          CALL closefile (iou)
       
 !         do the calculations and save the output netcdf   
           CALL calc (imt, jmt, km, lm)
@@ -97,8 +97,8 @@ SUBROUTINE calc (imt, jmt, km, lm)
 
 !     Grid-related arrays
       REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t, t_maskutil
-      REAL, DIMENSION(:, :, :), ALLOCATABLE ::    t_mask
       REAL, DIMENSION(:),       ALLOCATABLE ::   deptht
+      REAL, DIMENSION(:, :, :), ALLOCATABLE ::   t_mask
       REAL, DIMENSION(:, :, :, :), ALLOCATABLE :: e3t
 
 !     Monthly DIC, CaCO3, TA, O2, NO3, NH4, dFe, PHY and Zoo, poc, goc
@@ -110,7 +110,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: ppphy, ppphy2, nfix, irondep
 
 !     Monthly export fluxes of C (EPC100), CaCO3 (EPCAL100)
-      REAL, DIMENSION(:, :), ALLOCATABLE :: epc100, epcal100
+      REAL, DIMENSION(:, :), ALLOCATABLE    :: epc100, epcal100
 
 !     Monthly surface fluxes of DIC, O2, pH
       REAL, DIMENSION(:, :), ALLOCATABLE :: cflux, oflux
@@ -122,7 +122,6 @@ SUBROUTINE calc (imt, jmt, km, lm)
       REAL :: dicz, caco3z, talz, oxyz, phz, pocz, gocz, no3z, nh4z
       REAL :: dfez, phyz, phy2z, phynz, phy2nz, zooz, zoo2z 
       REAL :: ppphyz, ppphy2z, nfixz, irondepz
-      REAL :: test_var
 
 !     total ocean carbon, nitrogen      
       REAL, DIMENSION(:), ALLOCATABLE :: toc, ton
@@ -158,26 +157,9 @@ SUBROUTINE calc (imt, jmt, km, lm)
 !----------------
 !     input file stuff
       character fname05*100, fname06*100, fname07*100, fname08*100
-      integer year, iou4, iou5, iou6, iou7, recn, nrecon
-
-         year =0
-         ntrec=0
-         iou4 =0
-         iou5 =0 
-         iou6 =0 
-         iou7 =0 
-         recn =12.
-         nrecon = int(recn + 0.001)
-!---------------------------------------------------
-!    Define NetCDF files   
-!---------------------------------------------------
-        fname05='orca_mesh_mask'
-        fname06='ptrc_t'   
-        fname07='diad_t'   
-        fname08='grid_t' 
-!---------------------------------------------------
-!    Get grid/mask data   
-!---------------------------------------------------
+      integer year, iou5, iou6, iou7, iou8, recn, nrecon
+!----------------
+! Allocate Arrays
       ALLOCATE( lon2d(imt,jmt), lat2d(imt,jmt), e1t(imt,jmt), e2t(imt,jmt),      &
          &      g_mask(imt,jmt), t_maskutil(imt,jmt), STAT=ierr(1) )
       ALLOCATE( e3t(imt,jmt,km,lm), t_mask(imt,jmt,km), STAT=ierr(2) )
@@ -209,113 +191,131 @@ SUBROUTINE calc (imt, jmt, km, lm)
            STOP 'Memory allocation error in carbon RTD'
          ENDIF
 
+         year =0
+         ntrec=0
+         iou5 =0 
+         iou6 =0 
+         iou7 =0 
+         iou8 =0
+         recn =12.
+         nrecon = int(recn + 0.001)
+!---------------------------------------------------
+!    Define NetCDF files   
+!---------------------------------------------------
+        fname05='orca_mesh_mask'
+        fname06='ptrc_t'   
+        fname07='diad_t'
+        fname08='grid_t' 
+!---------------------------------------------------
+!    Get grid/mask data   
+!---------------------------------------------------
       print*,'Reading data on NEMO grid...'
       print*,''
       print*,'Grid size: imt, jmt, km:', imt, jmt, km
 
-      CALL openfile (fname05,iou4)
-      CALL getvara ('e1t', iou4, imt*jmt, (/1,1,1/), (/imt,jmt,1/),e1t , 1., 0.)
-      CALL getvara ('e2t', iou4, imt*jmt, (/1,1,1/),  (/imt,jmt,1/),e2t , 1., 0.)
-      CALL getvara ('tmask', iou4, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/), t_mask , 1., 0.)
-      call getvara ('tmaskutil', iou4, imt*jmt, (/1,1,1/), (/imt,jmt,1/), t_maskutil , 1., 0.)
-      CALL closefile (iou4)
+      CALL openfile (fname05,iou5)
+      CALL getvara ('e1t', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/),e1t , 1., 0.)
+      CALL getvara ('e2t', iou5, imt*jmt, (/1,1,1/),  (/imt,jmt,1/),e2t , 1., 0.)
+      CALL getvara ('tmask', iou5, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/), t_mask , 1., 0.)
+      call getvara ('tmaskutil', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), t_maskutil , 1., 0.)
+      CALL closefile (iou5)
 
 !     get some more grid information
-      CALL openfile (fname06,iou5)
-      CALL getvara ('nav_lon', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lon2d, 1., 0.)
-      CALL getvara ('nav_lat', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lat2d, 1., 0.)
-      CALL getvara ('deptht', iou5, km, (/1/), (/km/), deptht, 1., 0.)
-      CALL closefile (iou5)
-      CALL openfile(fname08,iou7) 
-      CALL getvara ('thkcello', iou7, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
-      CALL closefile(iou7)  
+      CALL openfile (fname06,iou6)
+      CALL getvara ('nav_lon', iou6, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lon2d, 1., 0.)
+      CALL getvara ('nav_lat', iou6, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lat2d, 1., 0.)
+      CALL getvara ('deptht', iou6, km, (/1/), (/km/), deptht, 1., 0.)
+      CALL closefile (iou6)
+      CALL openfile(fname08,iou8) 
+      CALL getvara ('thkcello', iou8, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
+      CALL closefile(iou8)  
 
-! -------------------------------------------------
-! Open defined NetCDF files 
-! -------------------------------------------------
-! Read prognostic variables from the prtc_t file        
-      CALL openfile (fname06,iou5)
+!---------------------------------------------------
+! Read in from NetCDF
+!---------------------------------------------------
+      print*,'opening files...'
+!     read prognostic variables from the prtc_t file        
+      CALL openfile (fname06,iou6)
 
-! Read diagnostic variables from the diad_t file, if it exists
+!     read diagnostic variables from the diad_t file, if it exists
       inquire (file=trim(fname07), exist=exists)
 ! O Riche June 6th 2022
 ! no diad_t here for this test and for now
 !	  exists=.false.
       if (exists) then         
-          CALL openfile (fname07,iou6)
+          CALL openfile (fname07,iou7)
       endif
 
-! DIC, TA, PH, O2 
+!  DIC, TA, PH, O2 
       dicvol(:)   = 0.0_dp
       caco3vol(:) = 0.0_dp
       talvol(:)   = 0.0_dp
       phvol(:)    = 0.0_dp
       oxyvol(:)   = 0.0_dp
-! POC, GOC
+!  POC, GOC
       pocvol(:)   = 0.0_dp
       gocvol(:)   = 0.0_dp
-! NO3, NH4
+!  NO3, NH4
       no3vol(:)   = 0.0_dp
       nh4vol(:)   = 0.0_dp  
       dfevol(:)   = 0.0_dp  
-! PHY, PHY2, ZOO, ZOO2
+!  PHY, PHY2, ZOO, ZOO2
       phyvol(:)   = 0.0_dp 
       phy2vol(:)  = 0.0_dp 
       phynvol(:)  = 0.0_dp 
       phy2nvol(:) = 0.0_dp 
       zoovol(:)   = 0.0_dp 
       zoo2vol(:)  = 0.0_dp 
-! PPPHY, PPPHY2      
+!  PPPHY, PPPHY2      
       ppphyvol(:) = 0.0_dp
       ppphy2vol(:) = 0.0_dp
       nfixvol(:) = 0.0_dp
       irondepvol(:) = 0.0_dp
 
-      do l = 1, lm   
+      do l = 1, lm
+         print*,'Reading monhtly data...' 
       !---------------------------------------------------
       ! Read in monthly data from NetCDF
       !---------------------------------------------------
       !!! K Rutherford Dec 5 2025: looping through monthly data as in ccc_nemo_physical_rtd.F90
-
       !  DIC, TA, O2 
-         CALL getvara('dissic',      iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),   dic, 1., 0.)                                 
-         CALL getvara('calc',    iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), caco3, 1., 0.)  
-         CALL getvara('talk',     iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),   tal, 1., 0.)   
+         CALL getvara('dissic',      iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),   dic, 1., 0.)                                 
+         CALL getvara('calc',    iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), caco3, 1., 0.)  
+         CALL getvara('talk',     iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),   tal, 1., 0.)   
 
       !  PH moved below for reading with other diat_t input
-         CALL getvara('o2', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), oxy, 1., 0.)   
+         CALL getvara('o2', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), oxy, 1., 0.)   
 
-      !  POC, GOC
-         CALL getvara('POC', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), poc, 1., 0.)   
-         CALL getvara('GOC', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), goc, 1., 0.)   
+      ! POC, GOC
+         CALL getvara('POC', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), poc, 1., 0.)   
+         CALL getvara('GOC', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), goc, 1., 0.)   
 
       !  NO3, NH4, dFe
-         CALL getvara('no3', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), no3, 1., 0.)
-         CALL getvara('nh4', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), nh4, 1., 0.)    
-         CALL getvara('dfe', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), dfe, 1., 0.)    
+         CALL getvara('no3', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), no3, 1., 0.)
+         CALL getvara('nh4', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), nh4, 1., 0.)    
+         CALL getvara('dfe', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), dfe, 1., 0.)    
 
       !  PHY, PHY2, ZOO, ZOO2
-         CALL getvara('phymisc',iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  phy, 1., 0.)  
-         CALL getvara('PHY2C', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phy2, 1., 0.)    
-         CALL getvara('PHYN',  iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phyn, 1., 0.)  
-         CALL getvara('PHY2N', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),phy2n, 1., 0.)    
-         CALL getvara('zmicro' ,  iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  zoo, 1., 0.)    
-         CALL getvara('zmeso',  iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), zoo2, 1., 0.)    
-            
+         CALL getvara('phymisc',iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  phy, 1., 0.)  
+         CALL getvara('PHY2C', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phy2, 1., 0.)    
+         CALL getvara('PHYN',  iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phyn, 1., 0.)  
+         CALL getvara('PHY2N', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),phy2n, 1., 0.)    
+         CALL getvara('zmicro' ,  iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  zoo, 1., 0.)    
+         CALL getvara('zmeso',  iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), zoo2, 1., 0.)    
       !  Diagnostic variables
          if (exists) then 
       !     3-D: PPPHY, PPPHY2, EPC100, Nfix, Irondep
-            CALL getvara('PPPHY',    iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),   ppphy, 1., 0.)   
-            CALL getvara('PPPHY2',   iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  ppphy2, 1., 0.)   
-            CALL getvara('Nfix',     iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    nfix, 1., 0.)   
-            CALL getvara('Irondep',  iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), irondep, 1., 0.)   
-            CALL getvara('ph',       iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),      ph, 1., 0.)   
+            CALL getvara('PPPHY',    iou7, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),   ppphy, 1., 0.)   
+            CALL getvara('PPPHY2',   iou7, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),  ppphy2, 1., 0.)   
+            CALL getvara('Nfix',     iou7, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    nfix, 1., 0.)   
+            CALL getvara('Irondep',  iou7, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), irondep, 1., 0.)   
+            CALL getvara('ph',       iou7, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),      ph, 1., 0.)   
       !     2-D: PH, EPCAL100, DIC flux, Oflux
-            CALL getvara('epc100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
-            CALL getvara('epcalc100',iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
-            CALL getvara('fgco2',    iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
-            CALL getvara('fgo2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
-         endif    
+            CALL getvara('epc100',   iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
+            CALL getvara('epcalc100',iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
+            CALL getvara('fgco2',    iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
+            CALL getvara('fgo2',     iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
+         endif
 
          ! Unit conversions
          dic(:,:,:) = dic(:,:,:) * 1e3         ! mol/m3 to mmol/m3
@@ -330,10 +330,10 @@ SUBROUTINE calc (imt, jmt, km, lm)
          zoo2(:,:,:) = zoo2(:,:,:) * 1e3       ! mol/m3 to mmol/m3
          cflux(:,:) = cflux(:,:) / 0.012       ! kgC/m2/s1 to mol/m2/s
 
-         vol =0.0_dp
+         vol = 0.0_dp
          do k = 1, km   
              g_mask(:, :)  = t_mask(:, :, k) * t_maskutil(:, :)
-    
+             print*,'doing area averages...'
     !        DIC, TA, PH, O2 
              CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, dic(:, :, k),   imt, jmt, km, dicz,   dvol, k)  
              CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, caco3(:, :, k), imt, jmt, km, caco3z, dvol, k)  
@@ -402,29 +402,29 @@ SUBROUTINE calc (imt, jmt, km, lm)
     !        DIC, TA, PH, O2 
              dicvol(l)   = dicvol(l)  + dicz*dvol  
              caco3vol(l)  = caco3vol(l)  + caco3z*dvol  
-             talvol(l)  = talvol(l)  + talz*dvol  
-             oxyvol(l)  = oxyvol(l)  + oxyz*dvol  
+             talvol(l) = talvol(l)  + talz*dvol  
+             oxyvol(l) = oxyvol(l)  + oxyz*dvol  
              phvol(l)  = phvol(l)  + phz*dvol  
 
     !        POC, GOC
-             pocvol(l)  = pocvol(l)  + pocz*dvol  
-             gocvol(l)  = gocvol(l)  + gocz*dvol  
+             pocvol(l)  = pocvol(l) + pocz*dvol  
+             gocvol(l)  = gocvol(l) + gocz*dvol  
 
     !        NO3, NH4, dFe
-             no3vol(l)  = no3vol(l)  + no3z*dvol  
-             nh4vol(l)  = nh4vol(l)  + nh4z*dvol  
-             dfevol(l)  = dfevol(l)  + dfez*dvol  
+             no3vol(l) = no3vol(l) + no3z*dvol  
+             nh4vol(l) = nh4vol(l) + nh4z*dvol  
+             dfevol(l) = dfevol(l) + dfez*dvol  
 
     !        PHY, PHY2, ZOO, ZOO2
-             phyvol(l)     = phyvol(l)   + phyz*dvol
-             phy2vol(l)    = phy2vol(l)  + phy2z*dvol 
-             phynvol(l)    = phynvol(l)  + phynz*dvol
-             phy2nvol(l)   = phy2nvol(l) + phy2nz*dvol 
-             zoovol(l)     = zoovol(l)   + zooz*dvol
-             zoo2vol(l)    = zoo2vol(l)  + zoo2z*dvol 
+             phyvol(l)    = phyvol(l)   + phyz*dvol
+             phy2vol(l)   = phy2vol(l)  + phy2z*dvol 
+             phynvol(l)   = phynvol(l)  + phynz*dvol
+             phy2nvol(l)  = phy2nvol(l) + phy2nz*dvol 
+             zoovol(l)    = zoovol(l)   + zooz*dvol
+             zoo2vol(l)   = zoo2vol(l)  + zoo2z*dvol 
 
              if (exists) then 
-                 ppphyvol(l)   =  ppphyvol(l)  + ppphyz*dvol  
+                 ppphyvol(l)   =  ppphyvol(l)  + ppphyz*dvol
                  ppphy2vol(l)  = ppphy2vol(l)  + ppphy2z*dvol  
                  nfixvol(l)  = nfixvol(l)  + nfixz*dvol  
                  irondepvol(l)  = irondepvol(l)  + irondepz*dvol  
@@ -441,22 +441,22 @@ SUBROUTINE calc (imt, jmt, km, lm)
           ton(l)  = no3vol(l) + nh4vol(l) + phynvol(l) + phy2nvol(l)  +                                         &
          &      (zoovol(l)  + zoo2vol(l)  + pocvol(l)  + gocvol(l)) * 16./106.
     !     convert to Pg      
-          ton(l)  = ton(l)  * 14.007e-18
+          ton(l) = ton(l) * 14.007e-18
 
           if (vol.ne.0.) then         
     !        DIC, TA, PH, O2 
-             dicvol(l)  = dicvol(l) /vol 
+             dicvol(l) = dicvol(l)/vol 
              caco3vol(l)  = caco3vol(l) /vol 
-             talvol(l)  = talvol(l) /vol 
-             oxyvol(l)  = oxyvol(l) /vol  
+             talvol(l) = talvol(l)/vol 
+             oxyvol(l) = oxyvol(l)/vol  
              phvol(l)  = phvol(l) /vol
     !        POC, GOC  
-             pocvol(l)  = pocvol(l) /vol  
-             gocvol(l)  = gocvol(l) /vol  
+             pocvol(l) = pocvol(l)/vol  
+             gocvol(l) = gocvol(l)/vol  
     !        NO3, NH4
-             no3vol(l)  = no3vol(l) /vol  
-             nh4vol(l)  = nh4vol(l) /vol 
-             dfevol(l)  = dfevol(l) /vol
+             no3vol(l) = no3vol(l)/vol  
+             nh4vol(l) = nh4vol(l)/vol 
+             dfevol(l) = dfevol(l)/vol
 
              if (exists) then   
     !            convert to PgC/y
@@ -477,25 +477,24 @@ SUBROUTINE calc (imt, jmt, km, lm)
 
           if (exists) then 
     !        EPC100, EPCAL100  
-             CALL area_ave_flx (e1t, e2t, t_maskutil, epc100(:,:),   imt, jmt,   epc100glo(l), dum) 
-             CALL area_ave_flx (e1t, e2t, t_maskutil, epcal100(:,:), imt, jmt, epcal100glo(l), dum) 
+             CALL area_ave_flx(e1t, e2t, t_maskutil, epc100(:,:),   imt, jmt,   epc100glo(l), dum) 
+             CALL area_ave_flx(e1t, e2t, t_maskutil, epcal100(:,:), imt, jmt, epcal100glo(l), dum) 
 
     !        Cflux, Oflux, Nfix, Irondep  
-             CALL area_ave_flx (e1t, e2t, t_maskutil, cflux(:,:),   imt, jmt, cglo(l),       dum) 
-             CALL area_ave_flx (e1t, e2t, t_maskutil, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
-             !CALL area_ave_flx (e1t, e2t, t_maskutil, ph(:,:,1),   imt, jmt, phglo(l),   dum) 
+             CALL area_ave_flx(e1t, e2t, t_maskutil, cflux(:,:),   imt, jmt, cglo(l),       dum) 
+             CALL area_ave_flx(e1t, e2t, t_maskutil, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
+             !CALL area_ave_flx(e1t, e2t, t_maskutil, ph(:,:,1),   imt, jmt, phglo(l),   dum) 
 
     !       <PISCES OR 01/15/2014> convert into PgC/y 
-             cglo(l)          = cglo(l)         * dum * 12.e-15 * 86400. * 365.
-             epc100glo(l)     = epc100glo(l)    * dum * 12.e-15 * 86400. * 365.
-             epcal100glo(l)   = epcal100glo(l)  * dum * 12.e-15 * 86400. * 365.
+             cglo(l)         = cglo(l)        * dum * 12.e-15 * 86400. * 365.
+             epc100glo(l)    = epc100glo(l)   * dum * 12.e-15 * 86400. * 365.
+             epcal100glo(l)  = epcal100glo(l) * dum * 12.e-15 * 86400. * 365.
 
     !        convert to mol O2/yr
-             ofluxglo(l)      = ofluxglo(l)  * dum *  86400. * 365.
-
+             ofluxglo(l)     = ofluxglo(l) * dum *  86400. * 365.
           endif
-      enddo !main time loop
-      call closeall
+      enddo ! time loop
+      CALL closeall ! close all open netcdf files
 
 !---------------------------------------------------------
 !     NETCDF RTD output: Time series information section
@@ -529,7 +528,6 @@ SUBROUTINE calc (imt, jmt, km, lm)
             &        , 'time', 'time', 'days since 0000-01-01 00:00:00')
 
           call putatttext (iou, 'time', 'calendar', '365_day')
-
 
           CALL defvar ('depth', iou, 1, (/id_z/), 0., 0., 'Y', 'F'               &
      &       , 'depth of the t grid', 'depth', 'm')
@@ -694,14 +692,14 @@ SUBROUTINE calc (imt, jmt, km, lm)
 !       Convert the date into days since 01-01-0001        
         CALL noleap_days(iyear, imon+l-1, 1, days_elapsed)
         tdays_elapsed = float(days_elapsed)
-
+!        print*, days_elapsed
 !       time
         ntrec2 = ntrec + l - 1
         call putvars ('time', iou, ntrec2, tdays_elapsed, 1., 0.)
 
 !       DIC
         CALL putvars ('DIC', iou, ntrec2, dicvol(l), 1., 0.)
-        CALL putvara ('DICz', iou, km, (/1, ntrec2/), (/km, 1/), dic_z(:, l), 1., 0.) 
+        CALL putvara ('DICz', iou, km, (/1, ntrec2/), (/km, 1/), dic_z(:,l), 1., 0.) 
 
 !       CaCO3
         CALL putvars ('CaCO3', iou, ntrec2, caco3vol(l), 1., 0.)
@@ -709,31 +707,31 @@ SUBROUTINE calc (imt, jmt, km, lm)
 
 !       ALK
         CALL putvars ('TAL', iou, ntrec2, talvol(l), 1., 0.)
-        CALL putvara ('TALz', iou, km, (/1, ntrec2/), (/km, 1/), tal_z(:, l), 1., 0.)
+        CALL putvara ('TALz', iou, km, (/1, ntrec2/), (/km, 1/), tal_z(:,l), 1., 0.)
 
 !       OXY
         CALL putvars ('O2', iou, ntrec2, oxyvol(l), 1., 0.)
-        CALL putvara ('O2z', iou, km, (/1, ntrec2/), (/km, 1/), oxy_z(:, l), 1., 0.)
+        CALL putvara ('O2z', iou, km, (/1, ntrec2/), (/km, 1/), oxy_z(:,l), 1., 0.)
 
 !       POC
         CALL putvars ('POC', iou, ntrec2, pocvol(l), 1., 0.)
-        CALL putvara ('POCz', iou, km, (/1, ntrec2/), (/km, 1/), poc_z(:, l), 1., 0.)
+        CALL putvara ('POCz', iou, km, (/1, ntrec2/), (/km, 1/), poc_z(:,l), 1., 0.)
 
 !       GOC
         CALL putvars ('GOC', iou, ntrec2, gocvol(l), 1., 0.)
-        CALL putvara ('GOCz', iou, km, (/1, ntrec2/), (/km, 1/), goc_z(:, l), 1., 0.)
+        CALL putvara ('GOCz', iou, km, (/1, ntrec2/), (/km, 1/), goc_z(:,l), 1., 0.)
 
 !       NO3
         CALL putvars ('NO3', iou, ntrec2, no3vol(l), 1., 0.)
-        CALL putvara ('NO3z', iou, km, (/1, ntrec2/), (/km, 1/), no3_z(:, l), 1., 0.)
+        CALL putvara ('NO3z', iou, km, (/1, ntrec2/), (/km, 1/), no3_z(:,l), 1., 0.)
 
 !       NH4
         CALL putvars ('NH4', iou, ntrec2, nh4vol(l), 1., 0.)
-        CALL putvara ('NH4z', iou, km, (/1, ntrec2/), (/km, 1/), nh4_z(:, l), 1., 0.)
+        CALL putvara ('NH4z', iou, km, (/1, ntrec2/), (/km, 1/), nh4_z(:,l), 1., 0.)
 
 !       dFe
         CALL putvars ('dFe', iou, ntrec2, dfevol(l), 1., 0.)
-        CALL putvara ('dFez', iou, km, (/1, ntrec2/), (/km, 1/), dfe_z(:, l), 1., 0.)
+        CALL putvara ('dFez', iou, km, (/1, ntrec2/), (/km, 1/), dfe_z(:,l), 1., 0.)
 
 !       Total C
         CALL putvars ('TC', iou, ntrec2, toc(l), 1., 0.)
@@ -745,7 +743,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
         if (exists) then 
 !           PH
             CALL putvars ('PH', iou, ntrec2, phvol(l), 1., 0.)
-            CALL putvara ('PHz', iou, km, (/1, ntrec2/), (/km, 1/), ph_z(:, l), 1., 0.)
+            CALL putvara ('PHz', iou, km, (/1, ntrec2/), (/km, 1/), ph_z(:,l), 1., 0.)
 
 !           PHY
             CALL putvars ('PPPHY', iou, ntrec2, ppphyvol(l), 1., 0.)
