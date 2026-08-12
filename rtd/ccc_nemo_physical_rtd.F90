@@ -104,7 +104,7 @@ PROGRAM nemo_ocean_diag
 !     Grid-related arrays
       REAL, DIMENSION(:, :), ALLOCATABLE    :: lon2d, lat2d
       REAL, DIMENSION(:, :), ALLOCATABLE    :: e1t, e2t, e1u, e2u, e1v, e2v
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3t, e3u, e3v
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3t, e3v
       REAL, DIMENSION(:), ALLOCATABLE       :: depthw, deptht
 !     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; umo,vmo
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: temp, salt, u, v, w
@@ -235,7 +235,7 @@ PROGRAM nemo_ocean_diag
          &      nino3_mask(imt,jmt), nino34_mask(imt,jmt), nino4_mask(imt,jmt), &  
          &      arr2d1(imt,jmt), arr2d2(imt,jmt),                               &
          &      tarea(imt,jmt), zarea_ssh(imt,jmt), STAT=ierr(1) ) 
-      ALLOCATE( e3t(imt,jmt,km), e3u(imt,jmt,km), e3v(imt,jmt,km),              &
+      ALLOCATE( e3t(imt,jmt,km), e3v(imt,jmt,km),                               &
          &      t_mask(imt,jmt,km), u_mask(imt,jmt,km), v_mask(imt,jmt,km),     &
          &      STAT=ierr(2) )    
       ALLOCATE( depthw(km), deptht(km), STAT=ierr(3) )
@@ -512,8 +512,13 @@ PROGRAM nemo_ocean_diag
          !---------------------------------------------------
          ! vertical scale factors - nonlinear free surface case 
           CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
-          CALL getvara ('thkcelluo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3u , 1., 0.)
-          CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
+          e3v = 0.0_dp;
+          status = nf_inq_varid(iou3, "thkcellvo", varid)
+          IF (status.eq.nf90_noerr) THEN
+              CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
+          ELSE
+              print*,'WARNING: Vertical cell thickness on V grid (thkcellvo) not found (only needed with voce_eiv = gmv, so normal if ln_ldfeiv = .FALSE.)'
+          ENDIF
          ! temperature
           CALL getvara ('bigthetao', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), temp, 1., 0.)
          ! salinity
@@ -526,12 +531,12 @@ PROGRAM nemo_ocean_diag
           CALL getvara ('wfo', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), wflux, 1., 0.)
          ! u-velocity 
           CALL getvara ('uo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), u, 1., 0.)
-         ! total x volume transport (converted from kg/s to m3/s)
-          CALL getvara ('umo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), umo, 1.0 / rho0, 0.)
          ! v-velocity 
           CALL getvara ('vo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), v, 1., 0.)
          ! w-velocity 
           CALL getvara ('wo', iou4, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), w, 1., 0.)
+         ! total x volume transport (converted from kg/s to m3/s)
+          CALL getvara ('umo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), umo, 1.0 / rho0, 0.)
           ! total y volume transport (converted from kg/s to m3/s)
           CALL getvara ('vmo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), vmo, 1.0 / rho0, 0.)
           ! total y-ward heat flux
@@ -618,6 +623,13 @@ PROGRAM nemo_ocean_diag
     ! (1) Global mean T(z) and S(z)
     !---------------------------------------------------
           do k = 1, km
+              ! GJS: I think these averages should not be weighted by e3t. They are 
+              ! meant to be 2D lateral averages, so one should interpolate the 3D field
+              ! vertically, then average that (using area-weighting to handle the
+              ! discretization properly). Our vertical interpolation happens to just
+              ! be selecting a k = const. level, which can be thought of as interpolating
+              ! to a non-uniform depth at the center of each tracer cell (i, j, k). 
+              ! However, I am leaving it as it is for now.  -- 2026-08-12
               call area_ave(e1t, e2t, e3t, t_mask(:, :, k) * t_maskutil(:,:) &
                 &           , temp(:, :, k), imt, jmt              &
                 &           , km, temp_z(k,l), dvol, k)

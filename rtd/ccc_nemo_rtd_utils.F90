@@ -8,6 +8,13 @@ contains
       !=========================================================
       ! Area averaging of 3d field over the selected regions 
       !=========================================================
+      ! GJS: I think these averages should not be weighted by e3. They are 
+      ! meant to be 2D lateral averages, so one should interpolate the 3D field
+      ! vertically, then average that (using area-weighting to handle the
+      ! discretization properly). Our vertical interpolation happens to just
+      ! be selecting a k = const. level, which can be thought of as interpolating
+      ! to a non-uniform depth at the center of each tracer cell (i, j, k). 
+      ! However, I am leaving it as it is for now.  -- 2026-08-12
       SUBROUTINE area_ave(e1,e2,e3, mask, a, imt,jmt,km,a_mean,ss,kk)
             implicit none
             integer imt, jmt, km, i, j, kk
