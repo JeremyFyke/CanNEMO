@@ -11,6 +11,7 @@ PROGRAM nemo_ocean_diag
 !                         4. Use hfy for heat transports.
 !                         5. Remove duplicate MLD variables.
 !                         6. Use rho0 specific to NEMO version
+!                         7. Use tos (potential temperature) for SST metrics, not bigthetao
 ! D. Yang  Jun 26 2023      Revise to use vol, tvol & svol from model
 ! D. Yang  Mar 17 2023      Furthe adjust computations for vol, tvol & svol 
 !                           (exclude ssh portion)
@@ -106,10 +107,11 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:, :), ALLOCATABLE    :: e1t, e2t, e1u, e2u, e1v, e2v
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3t, e3v
       REAL, DIMENSION(:), ALLOCATABLE       :: depthw, deptht
-!     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; umo,vmo
+!     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; umo,vmo; sst
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: temp, salt, u, v, w
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: gmv
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: umo, vmo
+      REAL, DIMENSION(:, :),    ALLOCATABLE :: sst
 !     Monthly fluxes of heat, water, and momentum, sea surface height, 
 !     and mixed layer depth (MLD) 
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflux_t,hflux_o, wflux, tau_x, tau_y
@@ -245,7 +247,7 @@ PROGRAM nemo_ocean_diag
          &      umo(imt,jmt,km), vmo(imt,jmt,km),                               &
          &      hfy(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
-         &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt),          &
+         &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt), sst(imt,jmt),     &
          &      wind_x(imt,jmt), wind_y(imt,jmt), STAT=ierr(5) )
       ALLOCATE(snow_ai_cea(imt,jmt), snow_ao_cea(imt,jmt), hflx_rain_cea(imt,jmt), &
          &     hflx_snow_ao_cea(imt,jmt), hflx_oce_ice_cea(imt,jmt), &
@@ -519,6 +521,8 @@ PROGRAM nemo_ocean_diag
           ELSE
               print*,'WARNING: Vertical cell thickness on V grid (thkcellvo) not found (only needed with voce_eiv = gmv, so normal if ln_ldfeiv = .FALSE.)'
           ENDIF
+         ! Sea Surface Temperature SST
+          CALL getvara ('tos', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), sst, 1., 0.)
          ! temperature
           CALL getvara ('bigthetao', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), temp, 1., 0.)
          ! salinity
@@ -640,12 +644,12 @@ PROGRAM nemo_ocean_diag
 
           ! mean SST in NH
           g_mask(:,:) = t_maskutil * max(0._dp, sign(1._dp, lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
+          call area_ave_flx(e1t, e2t, g_mask, sst(:, :), imt      &
             &               , jmt, sst_nh(l), dum)
 
           ! mean SST in SH
           g_mask(:,:) = t_maskutil * max(0._dp, sign(1._dp, -lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
+          call area_ave_flx(e1t, e2t, g_mask, sst(:, :), imt      &
             &               , jmt, sst_sh(l), dum)
 
     !---------------------------------------------------
@@ -1024,7 +1028,7 @@ PROGRAM nemo_ocean_diag
 !      print*,'-------------------------------------'
 !      print*,'    Temperature (C)                  '
 !      print*,'-------------------------------------'      
-!      print*,'SST     ', temp_z(1,l)
+!      print*,'SST     ', temp_z(1,l)   ! GJS: This is not SST: (1) temp_z is Conservative Temp but SST is potential temp; (2) temp_z currently has an e3t weighting.
 !      print*,'T(220m) ', temp_z(15,l)
 !      print*,'T(450m) ', temp_z(19,l)
 !      print*,'T(850m) ', temp_z(23,l)
