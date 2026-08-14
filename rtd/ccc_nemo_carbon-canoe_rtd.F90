@@ -616,8 +616,8 @@ SUBROUTINE calc (imt, jmt, km, lm)
      &        , 'dFez', 'uM')
 
 !         TC
-          CALL defvar ('TC', iou, 1, (/id_time/), -1.e4                          &
-     &        , 1.e4,' ', 'F', 'Total Ocean Carbon'                              & 
+          CALL defvar ('TC', iou, 1, (/id_time/), -1.e6                          &
+     &        , 1.e6,' ', 'F', 'Total Ocean Carbon'                              & 
      &        , 'TC', 'Pg')
 !         TN
           CALL defvar ('TN', iou, 1, (/id_time/), -1.e4                          & 
@@ -660,8 +660,8 @@ SUBROUTINE calc (imt, jmt, km, lm)
      &            , 1.e4,' ', 'F', 'Global mean surface flux of DIC'             &
      &            , 'CFLX', 'PgC/yr')
 !             Oflux
-              CALL defvar ('OFLX', iou, 1, (/id_time/), -1.e4                    & 
-     &           , 1.e4,' ', 'F', 'Global mean surface flux of oxygen'           &
+              CALL defvar ('OFLX', iou, 1, (/id_time/), -1.e15                   & 
+     &           , 1.e15,' ', 'F', 'Global mean surface flux of oxygen'          &
      &           , 'OFLX', 'mol/yr')
 !             Nfix
               CALL defvar ('NFIX', iou, 1, (/id_time/), -1.e4                    & 
