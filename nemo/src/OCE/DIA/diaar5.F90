@@ -102,7 +102,7 @@ CONTAINS
       CALL iom_put( 'e1v'      , e1v  (:,:) )
       CALL iom_put( 'e2v'      , e2v  (:,:) )
       CALL iom_put( 'areacello', e1e2t(:,:) )
-      CALL iom_put( 'sftof'    , tmask_i(:,:)*100. )
+      CALL iom_put( 'sftof'    , tmask(:,:,1)*100. )
       CALL iom_put( 'bathy'    , bathy )
       !
 
