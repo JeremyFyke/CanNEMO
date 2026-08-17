@@ -486,7 +486,9 @@
       rn_hrnf     =  15.e0     !  depth over which enhanced vertical mixing is used    (ln_rnf_mouth=T)
       rn_avt_rnf  =   1.e-3    !  value of the additional vertical mixing coef. [m2/s] (ln_rnf_mouth=T)
    rn_rfact     =   1.e0    !  multiplicative factor for runoff
-   ln_rnf_depth = .false.   !  read in depth information for runoff
+   nn_rnf_depth = 0         ! no depth field used
+                            ! use the depth from runoff file (sn_dep_rnf)
+                            ! used the computed depth at every time step from the runoff values (with options rn_rnf_max and rn_dep_max)
    ln_rnf_tem   = .false.   !  read in temperature information for runoff
    ln_rnf_sal   = .false.   !  read in salinity information for runoff
    ln_rnf_icb   = .false.   !  read iceberg flux

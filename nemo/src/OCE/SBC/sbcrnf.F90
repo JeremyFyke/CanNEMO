@@ -36,7 +36,7 @@ MODULE sbcrnf
 
    !                                                !!* namsbc_rnf namelist *
    CHARACTER(len=100)         ::   cn_dir            !: Root directory for location of rnf files
-   LOGICAL           , PUBLIC ::   ln_rnf_depth      !: depth       river runoffs attribute specified in a file
+   INTEGER           , PUBLIC ::   nn_rnf_depth      !: depth       river runoffs attribute specified in a file
    LOGICAL                    ::      ln_rnf_depth_ini  !: depth       river runoffs  computed at the initialisation
    REAL(wp)                   ::      rn_rnf_max        !: maximum value of the runoff climatologie (ln_rnf_depth_ini =T)
    REAL(wp)                   ::      rn_dep_max        !: depth over which runoffs is spread       (ln_rnf_depth_ini =T)
@@ -208,7 +208,7 @@ CONTAINS
       !
       zfact = 0.5_wp
       !
-      IF( ln_rnf_depth .OR. ln_rnf_depth_ini ) THEN      !==   runoff distributed over several levels   ==!
+      IF( nn_rnf_depth .EQ. 1 .OR. ln_rnf_depth_ini ) THEN      !==   runoff distributed over several levels   ==!
          IF( ln_linssh ) THEN    !* constant volume case : just apply the runoff input flow
             DO_2D_OVR( nn_hls-1, nn_hls, nn_hls-1, nn_hls )
                DO jk = 1, nk_rnf(ji,jj)
@@ -259,7 +259,7 @@ CONTAINS
       REAL(wp), DIMENSION(jpi,jpj)   :: zacoef
       REAL(wp), DIMENSION(jpi,jpj,2) :: zrnfcl
       !!
-      NAMELIST/namsbc_rnf/ cn_dir            , ln_rnf_depth, ln_rnf_tem, ln_rnf_sal, ln_rnf_icb,   &
+      NAMELIST/namsbc_rnf/ cn_dir            , nn_rnf_depth, ln_rnf_tem, ln_rnf_sal, ln_rnf_icb,   &
          &                 sn_rnf, sn_cnf    , sn_i_rnf, sn_s_rnf    , sn_t_rnf  , sn_dep_rnf,   &
          &                 ln_rnf_mouth      , rn_hrnf     , rn_avt_rnf, rn_rfact,     &
          &                 ln_rnf_depth_ini  , rn_dep_max  , rn_rnf_max, nn_rnf_depth_file
@@ -358,7 +358,7 @@ CONTAINS
          CALL fld_fill (sf_s_rnf, (/ sn_s_rnf /), cn_dir, 'sbc_rnf_init', 'read runoff salinity data', 'namsbc_rnf', no_print )
       ENDIF
       !
-      IF( ln_rnf_depth ) THEN                    ! depth of runoffs set from a file
+      IF( nn_rnf_depth .EQ. 1 ) THEN                    ! depth of runoffs set from a file
          IF(lwp) WRITE(numout,*)
          IF(lwp) WRITE(numout,*) '   ==>>>   runoffs depth read in a file'
          rn_dep_file = TRIM( cn_dir )//TRIM( sn_dep_rnf%clname )
@@ -469,8 +469,8 @@ CONTAINS
          !                                      !    - set to zero SSS damping (ln_ssr=T)
          !                                      !    - mixed upstream-centered (ln_traadv_cen2=T)
          !
-         IF( ln_rnf_depth )   CALL ctl_warn( 'sbc_rnf_init: increased mixing turned on but effects may already',   &
-            &                                              'be spread through depth by ln_rnf_depth'               )
+         IF( nn_rnf_depth .EQ. 1 )   CALL ctl_warn( 'sbc_rnf_init: increased mixing turned on but effects may already',   &
+            &                                              'be spread through depth by nn_rnf_depth == 1'               )
          !
          nkrnf = 0                                  ! Number of level over which Kz increase
          IF( rn_hrnf > 0._wp ) THEN
