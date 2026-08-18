@@ -11,7 +11,6 @@ Written by: Jonathan Izett (2024/2025)
 """
 
 from argparse import Namespace
-import glob
 import numpy as np
 import os
 import sys
@@ -19,7 +18,7 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, subproc
+from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, subproc
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
     """
@@ -61,9 +60,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}.1948-2009.23OCT2012.nc')
         else:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'{args.mor}/{vV}/gn/v20190429/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'{args.mor}/{vV}/**/')
             # find all files that match format
-            fPattern=os.path.join(varPath,f'{vV}_{args.mor}_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc')
+            fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
         # identify file based on desired year
         for year in years:
@@ -101,6 +100,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
                     if vV == 'ncar_precip':
                         err=subproc(f"ncap2 -O -s 'PRECIP=RAIN+SNOW' {outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
                 fcount+=1
+                # add meta data to file
+                addMetaData(args,f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
+
     return fcount,fexpect
 
 def frc_remap(args: Namespace) -> Tuple[int, int]:
@@ -125,10 +127,14 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
     years=parseArgYears(args)
 
     # variables to remap
-    if args.parent_name=='omip':
-      fVars=['u_10','v_10','ncar_rad','t_10','q_10','ncar_precip_mod','slp']
+    if args.forcing == 'OMIP':
+        fVars=['ncar_precip','ncar_rad','q_10','slp','t_10','u_10','v_10']
+        vRep={'ncar_precip':'prec','ncar_rad':'rad','q_10':'humi','slp':'slp',
+              't_10':'tair','u_10':'u','v_10':'v'}
     else:
-      fVars=['uas','vas','pr','prsn','rlds','rsds','tas','ps']
+        fVars=['tas','uas','vas','huss','rsds','rlds','pr','prsn','ps']
+        vRep={'tas':'tair','uas':'u','vas':'v','huss':'humi','rsds':'qsr',
+            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp'}
 
     # loop through desired years
     fcount=0
@@ -148,9 +154,9 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             startYear=year
           else:
             omip=False
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'{args.mor}/{vV}/gn/v20190429/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'{args.mor}/{vV}/**/')
             # find all files that match format
-            fPattern=os.path.join(varPath,f'{vV}_{args.mor}_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc')
+            fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
             # identify file based on desired year
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
@@ -189,10 +195,13 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               fillMiss2(f"{outFile}_y{year:04}_{vV}.sliced.tmp.nc", f"{outFile}_y{year:04}_{vV}.filled.tmp.nc")
   
               # remap to child grid
-              remap("grd.tmp.nc", f"{outFile}_y{year:04}_{vV}.filled.tmp.nc", f"{outFile.replace('VAR',vV).replace('yYYYY',f'y{year:04}')}.nc")
+              remap("grd.tmp.nc", f"{outFile}_y{year:04}_{vV}.filled.tmp.nc", f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
               # remove temporary files
               cleanTmp(f"{outFile}_y{year:04}_{vV}.*nc")
               fcount+=1
+              
+              # add meta data to file
+              addMetaData(args,f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
               
               if omip:
                 subproc(f"rm -f {file[0]}")
@@ -225,9 +234,9 @@ def sos_remap(args: Namespace) -> None:
 
     # hard code for now...in future make it flexible
     vV='so'
-    varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'Omon/{vV}/gn/v20190429/')
+    varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/')
     # find all files that match format
-    fPattern=os.path.join(varPath,f'{vV}_Omon_{args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}_gn_*.nc')
+    fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
     # identify file based on desired year
     for year in years:
@@ -269,6 +278,10 @@ def sos_remap(args: Namespace) -> None:
 
             # remap to child grid
             remap("grd.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.filled.tmp.nc", f"{outFile.replace('VAR',vV).replace('yYYYY',f'y{year:04}')}")
+            
+            # add meta data to file
+            addMetaData(args,f"{outFile.replace('VAR',vV).replace('yYYYY',f'y{year:04}')}")
+            
             # remove temporary files
             cleanTmp(f"{outFile}*_y*_{vV}*nc")
 
