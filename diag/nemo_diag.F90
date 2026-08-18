@@ -53,11 +53,11 @@ PROGRAM nemo_diag
    LOGICAL   :: exists
    !INTEGER   :: strlen
    INTEGER, DIMENSION(13)            :: ierr
-   REAL, DIMENSION(:), ALLOCATABLE   :: time
+   REAL(kind=8), DIMENSION(:), ALLOCATABLE   :: time
    REAL, DIMENSION(nline)            :: line
    REAL, DIMENSION(nline_ice)            :: line_ice
    !REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_u, nav_lat_u
-   REAL, DIMENSION(:,:), ALLOCATABLE :: time_bnds
+   REAL(kind=8), DIMENSION(:,:), ALLOCATABLE :: time_bnds
    !!-------------------------------------
    !! Establish grid size from input files.
    !!-------------------------------------
@@ -140,7 +140,7 @@ PROGRAM nemo_diag
    !! Read in the monthly data from NetCDF
    !!-------------------------------------
    ! time_counter
-   CALL getvara ('time_counter', iou2, lm, (/1/), (/lm/), time, 1., 0.)
+   CALL getvard ('time_counter', iou2, lm, (/1/), (/lm/), time, 1., 0.)
    ! time_counter attribute
    CALL getatttext (iou2, 'time_counter', 'axis', axis)
    CALL getatttext (iou2, 'time_counter', 'standard_name', standard_name)
@@ -150,7 +150,7 @@ PROGRAM nemo_diag
    CALL getatttext (iou2, 'time_counter', 'time_origin', time_origin)
    CALL getatttext (iou2, 'time_counter', 'bounds', bounds)
    ! time_counter_bounds
-   CALL getvara ('time_counter_bounds', iou2, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+   CALL getvard ('time_counter_bounds', iou2, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
    ! nav_lon on grid_U
    !CALL getvara ('nav_lon', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_u, 1., 0.)
    ! nav_lat on grid_U
@@ -313,8 +313,8 @@ PROGRAM nemo_diag
       CALL putvara ('line_ice', iou, nline_ice, (/1/), (/nline_ice/)           &
      &              , line_ice, 1., 0.)
 
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bounds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bounds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       ! mfo    
       CALL putvara ('mfo', iou, nline*lm, (/1,1/), (/nline, lm/), mfo(:,:), 1., 0.)
       CALL putvara ('sfacrossline', iou, nline*lm, (/1,1/), (/nline, lm/), sfacrossline(:,:), 1., 0.)
@@ -371,8 +371,8 @@ PROGRAM nemo_diag
       CALL enddef (iou)
       !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_u(:,:), 1., 0.)
       !CALL putvara ('nav_lat', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lat_u(:,:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bounds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bounds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('msftbarot', iou, imt*jmt*lm, (/1,1,1/), (/imt, jmt, lm/), &
                      msftbarot(:,:,:), 1., 0.)
       print*, '------------------------'
