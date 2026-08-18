@@ -95,8 +95,12 @@ CONTAINS
          zarea_ssh(:,:) = e1e2t(:,:) * ssh(:,:,Kmm)
       ENDIF
       !
+      CALL iom_put( 'e1t'      , e1t  (:,:) )
+      CALL iom_put( 'e2t'      , e2t  (:,:) )
+      CALL iom_put( 'e1u'      , e1u  (:,:) )
       CALL iom_put( 'e2u'      , e2u  (:,:) )
       CALL iom_put( 'e1v'      , e1v  (:,:) )
+      CALL iom_put( 'e2v'      , e2v  (:,:) )
       CALL iom_put( 'areacello', e1e2t(:,:) )
       CALL iom_put( 'sftof'    , tmask(:,:,1)*100. )
       CALL iom_put( 'bathy'    , bathy )
