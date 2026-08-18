@@ -868,7 +868,15 @@ PROGRAM nemo_ocean_diag
     ! Upper Southern Ocean MOC
           do k = 1, km 
               do j =1, jmt   
-                  if (lat2d(1,j) .le. -40.) then ! south of 40S ! GJS: assumes lat2d is uniform over i around 40S
+                  if (lat2d(i,j) .le. -40.) then ! south of 40S ! GJS: TWO bugs here
+                  ! Bug 1: This steals the value of i from earlier in the code. As it happens, i = imt.
+                  ! Bug 2: lat2d(i,j) == -1 over missing MPI tiles (fully land). There are very likely missing
+                  !        tiles along i = imt for more of the southernmost rows than there are for other values
+                  !        of i, because of the shape of the Antarctic coastline. Thus, the current code fails
+                  !        to check for extrema among j closest to the Antarctic coast. Tests have shown that 
+                  !        this does sometimes make a difference to the output; i.e. the extrema are sometimes 
+                  !        found close to the Antarctic coast.
+                  ! I am leaving these bugs as they are for these old variables. The new, correct variable is over_net_maxSO.
                     if (v_mask(i,j,k).gt.0.5) then  ! GJS: this should not be here. Leaving it in for old metrics only.
                       if (over_rslvdgm(j, k) .gt. over_rslvdgm_maxSO(l)) then      
                           over_rslvdgm_maxSO(l) = over_rslvdgm(j, k) 
@@ -877,12 +885,21 @@ PROGRAM nemo_ocean_diag
                           over_gm_minSO(l) = over_gm(j, k)
                       endif
                     endif
-                    if (over_net(j, k) .gt. over_net_maxSO(l)) then
-                        over_net_maxSO(l) = over_net(j, k)
-                    endif
                   endif
-              enddo 
-          enddo    
+
+                  ! nav_lat = lat2d is -1 over missing MPI tiles (fully land).
+                  ! So, loop over i, and if any lat2d(i,j) <= -40, then do the streamfunction
+                  ! check and exit the loop. Note this works because -1 > -40.
+                  do i = 1, imt
+                    if (lat2d(i,j) .le. -40.) then
+                      if (over_net(j, k) .gt. over_net_maxSO(l)) then
+                          over_net_maxSO(l) = over_net(j, k)
+                      endif
+                      exit
+                    endif
+                  enddo
+              enddo
+          enddo
     !---------------------------------------------------
     ! (8a) Heat transport (PW) offline method
     ! This uses the monthly temperature, resolved velocity, and layer thicknesses, 
