@@ -514,13 +514,7 @@ PROGRAM nemo_ocean_diag
          !---------------------------------------------------
          ! vertical scale factors - nonlinear free surface case 
           CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
-          e3v = 0.0_dp;
-          status = nf_inq_varid(iou3, "thkcellvo", varid)
-          IF (status.eq.nf90_noerr) THEN
-              CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
-          ELSE
-              print*,'WARNING: Vertical cell thickness on V grid (thkcellvo) not found (only needed with voce_eiv = gmv, so normal if ln_ldfeiv = .FALSE.)'
-          ENDIF
+          CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
          ! Sea Surface Temperature SST
           CALL getvara ('tos', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), sst, 1., 0.)
          ! temperature

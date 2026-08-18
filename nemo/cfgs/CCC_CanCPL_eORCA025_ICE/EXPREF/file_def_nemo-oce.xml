@@ -118,7 +118,7 @@
           <field field_ref="vmo"         name="vmo"      level="0" /> <!-- (Omon*) -->
           <!-- <field field_ref="voce_eiv"    name="voce_eiv" level="0" /> --> <!-- N/A with ln_ldfeiv = .false. -->
           <field field_ref="vtau"        name="tauvo"    level="0" /> <!-- (Omon*) -->
-          <field field_ref="e3v"         name="thkcellvo" level="3" /> <!-- (Omon*) level = 3 in CMIP7. Not in RTD with ln_ldfeiv = .false.  -->
+          <field field_ref="e3v"         name="thkcellvo" level="0"/> <!-- (Omon*) LOW=3 in CMIP7; in RTD -->
           <field field_ref="aeiv_2d"     name="aeiv2d"   level="4" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="yatrp"        name="yatrp"        level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
