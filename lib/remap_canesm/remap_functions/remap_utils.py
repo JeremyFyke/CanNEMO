@@ -5,7 +5,9 @@ Written by: Jonathan Izett (2024/2025)
 """
 
 from argparse import Namespace
+from datetime import datetime as dt
 import glob
+import gsw
 import math
 from netCDF4 import Dataset
 import numpy as np
@@ -16,6 +18,7 @@ import subprocess
 import sys
 from typing import List, Optional, Tuple, Union
 import xarray as xr
+import socket
 
 #####################
 # GENERAL PROCESSING
@@ -154,7 +157,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
     foundFile=False; sameFile=False; file=[]
 
     # get list of all files that match desired pattern
-    flist=np.array(sorted(glob.glob(pathPattern)))
+    flist=np.array(sorted(glob.glob(pathPattern,recursive=True)))
 
     # find file with either this year or a previous year in the name
     # not the most elegant, but it is pretty quick!
@@ -167,7 +170,12 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
     if len(file) > 0:
         foundFile=True
         sameFile=file[0]==file0
-        fdates=file[0].split('_')[-1].split('-')[0]+'-'+file[-1].split('_')[-1].split('-')[1]
+        try:
+            fdates=file[0].split('_')[-1].split('-')[0]+'-'+file[-1].split('_')[-1].split('-')[1]
+        except:
+            s0=[ii for ii in file[0].split('_') if re.match(r'\d{6}',ii)][0]
+            s1=[ii for ii in file[-1].split('_') if re.match(r'\d{6}',ii)][-1]
+            fdates=f"{s0}-{s1}"
     else:
         for tryYear in range(year-1,-1,-1):
             if not foundFile:
@@ -201,7 +209,7 @@ def matchFileYear(year: int, pathPattern: str, file0: Optional[str] = "") -> Tup
             print(f"  The closest year appears to be {fyears[np.argmin(np.abs(np.array(fyears[:,0])-year))]}")
             print(f"  Range: {np.nanmin(fyears)} to {np.nanmax(fyears)}\n")
         else:
-            print(f'No files available.\n\{pathPattern}\n')
+            print(f'No files available.\n{pathPattern}\n')
         return None,None,False
 
 def checkMeshFile(meshFile: str) -> Tuple[float, float]:
@@ -274,6 +282,60 @@ def checkMeshFile(meshFile: str) -> Tuple[float, float]:
         bS=np.nanmin(ds0['nav_lat'])
     return bN,bS
 
+def checkBdyFile(bdyFile: str, meshFile: str) -> Tuple[float, float, float, float]:
+    """
+    Check/modify boundary file to ensure it is in proper format to use cdo remapping.
+    Saves bdy file with appropriate t, f, u, and v grids.
+
+    Input:
+        bdyFile - path to netCDF boundary file (str)
+        meshFile - path to netCDF mesh file (str)
+    Output:
+        Writes a temporary file: grd.tmp.nc with cdo-compliant coordinates
+        bN - northernmost point of boundary
+        bS - southernmost point of boundary
+        bE - easternmost point of boundary
+        bW - westernmost point of boundary
+        bbase - base of boundary file name
+    """
+    bN=-90 ; bS=90 ; bW=360 ; bE=-360
+    bbase=os.path.basename(bdyFile).replace('.nc','')
+    with xr.open_dataset(bdyFile) as bdy:
+      with xr.open_dataset(meshFile) as msh:
+        for gridType in ['f','t','u','v']:
+          vlon=f'glam{gridType}'
+          if vlon not in msh.keys():
+            raise RuntimeError(f"Cannot find {gridType} longitude (glam{gridType}) in {msh.keys()}.")
+          vlat=f'gphi{gridType}'
+          if vlat not in msh.keys():
+            raise RuntimeError(f"Cannot find {gridType} latitude (gphi{mgridType}) in {msh.keys()}.")
+
+          # get boundary coordinates for the desired grid
+          blon=np.full(np.shape(bdy[f'nbi{gridType}']),np.nan)
+          blat=blon.copy()
+          shp0=np.shape(blon)
+          blon=(msh[vlon].values.squeeze()[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()]).reshape(shp0)
+          blat=(msh[vlat].values.squeeze()[bdy[f'nbj{gridType}'].values.ravel(),bdy[f'nbi{gridType}'].values.ravel()]).reshape(shp0)
+
+          # iteratively adjust extent of domain
+          bN=np.nanmax([bN,np.nanmax(blat)])
+          bS=np.nanmin([bS,np.nanmin(blat)])
+          bE=np.nanmax([bE,np.nanmax(blon[:,-1])]) # assumes left-most and right-most points are the correct edges...
+          bW=np.nanmin([bW,np.nanmin(blon[:,0])])
+
+          # make some 'data' for the temporary file
+          nav_ones=np.ones_like(blon)
+
+          # convert to dataset
+          bout=xr.Dataset.from_dict(
+            {'longitude':{'dims':('y','x'),'data':blon,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
+            'latitude':{'dims':('y','x'),'data':blat,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}},
+            f'{gridType}_ones':{'dims':('y','x'),'data':nav_ones,'attrs':{'coordinates':f'latitude longitude'}}})
+          # write to temporary netCDF file
+          bout.to_netcdf(f'bdy.{gridType}.{bbase}.tmp.nc')
+
+    return bN, bS, bE, bW, bbase
+
 def checkFullYear(frcFile: str) -> None:
     """
     Some CMORized files don't contain a full year of data (e.g., missing one time step).
@@ -316,6 +378,25 @@ def checkFullYear(frcFile: str) -> None:
         subproc(f"rm -f  {frcFile}.beg")
     return
 
+def addMetaData(args: Namespace, outFile: str) -> None:
+    """
+    Add the values stored in args as global metadata.
+    
+    Inputs:
+        args - args namespace
+        outFile - file to which metadata are to be added
+    """
+
+    err=subscript(f"ncatted -h -a remap_history,global,c,c,'File remapped using remap_canesm on {dt.now()} according to following args-*' {outFile} -O {outFile}")
+    aDict=args.__dict__
+    for aA, aV in vars(args).items():
+        if not aA in {'varattrs',}: # set of keys to exclude
+            print(aA,aV)
+            print(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
+            err=subscript(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
+
+    return
+
 def getZ(meshFile: str, outFile: str) -> None:
     """
     Get a file with just z coordinates.
@@ -324,39 +405,64 @@ def getZ(meshFile: str, outFile: str) -> None:
         meshFile - path to netCDF file containing grid coordiantes (str)
         outFile - path/name of desired output file (str)
     Output:
-        Writes outFile with only vertical coordinate variables
+        zz - Depth array
+        Writes outFile with depths for re-use
     """
-    if not os.path.isfile(f'{outFile}.onlyz.tmp.nc'):
-        # look for a 3D variable that could include depth
-        dVrs=['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']
+    if not os.path.isfile(f'{outFile}.onlyz.tmp.txt'):
+        # look for a 3D variable that is related to depth
+        dVrs=['nav_lev','depth','lev','deptht','gdept_1d']
+        zz=None
+        # first look for 1d depth variable:
         with xr.open_dataset(meshFile) as mF:
             for dV in dVrs:
               if dV in mF.keys():
-                err=subproc(f"ncks -h -v {dV} {meshFile} -O {outFile}.onlyz.tmp.nc")
+                if len(np.shape(np.squeeze(mF[dV].values)))==1:
+                   zz=np.squeeze(mF[dV].values)
                 break
-              elif dV==dVrs[-1]:
-                sys.exit('Error: cannot find depth coordinate.')
-    return
+            if zz is None: # depths not yet found; check 3d(4d) variable coordinates, assuming typical dimension order ([t,]z,y,x)
+                for dV in ['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']:
+                    if dV in mF.keys():
+                        dims=mF[dV].dims
+                        zdim=None
+                        if len(dims)==4:
+                            zdim=dims[1]
+                        elif len(dims)==3:
+                            zdim=dims[0]
+                        if (zdim is not None) and (len(np.shape(np.squeeze(mF[dV][zdim]))))==1:
+                            if zdim in dVrs:
+                                zz=np.squeeze(mF[dV][zdim].values)
+                                break
+                            else:
+                                print(f'remap_utils.getZ: Unexpected depth variable candidate in {meshFile}:\n name:{zdim}\n'
+                                        f' contents:{mF[dV][zdim].values}\n If OK, add to dVrs list; continuing search')
+            if zz is not None:
+                zout=','.join([str(el) for el in zz])
+                with open(f'{outFile}.onlyz.tmp.txt','w') as ff:
+                    ff.write(zout)
+            else:
+                raise RuntimeError(f"Cannot find depth coordinate in {meshFile}: {mF.keys()}.")
+    else:
+        with open(f'{outFile}.onlyz.tmp.txt','r') as ff:
+            zout=ff.read()
+    return zout
 
-def intZ(inFile: str, outFile: str, zFile: str) -> None:
+def intZ(inFile: str, outFile: str, dpth_txt: str) -> None:
     """
     Interpolate in z-coordinates.
 
     Inputs:
         inFile - original path/name of file to be interpolated (str)
         outFile - path/name of desired output file (str)
-        zFile - file containing z coordiantes (e.g., output from getZ) (str)
+        dpth_txt - comma separated z coordiantes (e.g., output from getZ) (str)
     Output:
         Writes outFile interpolated to zFile coordinates
     """
-    
-    # have to use nested CDO command, so write to shell script
-    cmd=f"cdo -w --no_history intlevelx$(cdo -s showlevel {zFile} | tr ' ' ',') {inFile} {outFile}"
-    with open("intz.tmp.sh","w") as shFile:
-        shFile.write(f"#!/bin/bash\n\nsource ~/.profile\n\n{cmd}")
-    err=subproc("chmod +x intz.tmp.sh")
-    err=subproc("./intz.tmp.sh")          # run temporary shell script
-    err=subproc("rm -f intz.tmp.sh")    # remove temporary shell script
+
+    cmd=f"cdo -w --no_history intlevel,extrapolate=True,level={dpth_txt} {inFile} {outFile}.int.tmp.nc"
+    print(cmd)
+    err=subproc(cmd)
+    # fill any missing values vertically
+    subproc(f"cdo -w --no_history vertfillmiss {outFile}.int.tmp.nc {outFile}")
     
     return
 
@@ -427,7 +533,6 @@ def subproc(cmd: Union[str, List[str]]) -> bytes:
     Runs:
         sbpr=subprocess.run(cmd.split(' '),capture_output=True)
     """
-
     if type(cmd) is list or (".sh" in cmd and " " not in cmd):
         # list or shell script passed
         sbpr=subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -499,6 +604,31 @@ def selYear(year1: int, year2: int, inFile: str, outFile: str) -> None:
 
     return
 
+def concatNCdim(inFiles: List[str], outFile: str, concatDim: str) -> None:
+    """
+    Concatenate two netCDF files along the non record dimension using xarray.
+    
+    Inputs:
+        inFiles - list of full paths to all files for concatenation
+        outFile - full path to output file for concatenation
+        concatDim - dimension over which to concatenate
+
+    Outputs:
+        Write outFile with concatenated field.
+    """
+
+    concatDS=[]
+    for iF,fl in enumerate(inFiles):
+        if os.path.isfile(fl):
+            concatDS.append(xr.open_dataset(fl))
+    if len(concatDS) > 0:
+        dsOut=xr.concat(concatDS,dim=concatDim)
+        dsOut.to_netcdf(outFile)
+        for ds in concatDS:
+            ds.close()
+
+    return
+
 def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outFile: str) -> None:
     """
     Use cdo sellonlatbox to restrict the file domain.
@@ -514,7 +644,69 @@ def selBox(lon1: float, lon2: float, lat1: float, lat2: float, inFile: str, outF
         Writes new file at outFile with restricted domain
     """
     
-    err=subproc(f"cdo --no_history sellonlatbox,{lon1},{lon2},{lat1},{lat2} {inFile} {outFile}")
+    # get the reference frame for the input dataset
+    ref=360
+    with xr.open_dataset(inFile) as inF:
+        lonIn=None
+        for vV in inF.keys():
+            if ('lon' in vV.lower() or 'glam' in vV.lower()) and ('vert' not in vV.lower() and 'bound' not in vV.lower()):
+                lonIn=vV
+                break
+        if lonIn is None:
+            for vV in list(inF.dims):
+                if ('lon' in vV.lower() or 'glam' in vV.lower() or vV in ['x','i']) and ('vert' not in vV.lower() and 'bound' not in vV.lower()):
+                    lonIn=vV
+                    break
+            if lonIn is None:
+                sys.exit(f"selBox: Cannot identify input longitude!\nNot in {inFile}\n{inF}")
+        lnMin=np.nanmin(inF[lonIn].values)
+        if lnMin < 0: ref=180
+        # get record dimensions
+        recDims=list(inF.encoding["unlimited_dims"])
+        if len(recDims) == 0:
+            recDims=None
+        # get longitudinal dimension
+        try: 
+            lonDim=inF[lonIn].dims[-1]
+        except:
+            lonDim=lonIn
+
+    # Wrapping around dateline or meridian doesn't always work depending on how files are constructed
+    # Does N/S selection first to get rid of some extra points and then concatenates E&W portions
+    lon1=np.mod(lon1,360.)
+    lon2=np.mod(lon2,360.)
+    if np.abs(lon1)==180 and np.abs(lon2)==180:
+        lon1=int(-180)
+    if ref == 360:
+        if lon2 < lon1:
+            # wraps meridian
+            err=subproc(f"cdo --no_history sellonlatbox,0,360,{lat1},{lat2} {inFile} {outFile}.ns")
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},360,-90,90 {outFile}.ns {outFile}.east")
+            err=subproc(f"cdo --no_history sellonlatbox,0,{lon2},-90,90 {outFile}.ns {outFile}.west")
+            try:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonDim)
+            except:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonIn)
+        else:
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},{lon2},{lat1},{lat2} {inFile} {outFile}")
+    else:
+        lon1=np.mod(lon1+180.,360.)-180.
+        lon2=np.mod(lon2+180.,360.)-180.
+        # float of -180 to 180 is problematic for some reason...
+        if np.abs(lon1)==180 and np.abs(lon2)==180:
+            lon1=int(-180)
+            lon2=int(180)
+        if lon2 < lon1:
+            # wraps dateline
+            err=subproc(f"cdo --no_history sellonlatbox,-180,180,{lat1},{lat2} {inFile} {outFile}.ns")
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},180,-90,90 {outFile}.ns {outFile}.east")
+            err=subproc(f"cdo --no_history sellonlatbox,-180,{lon2},-90,90 {outFile}.ns {outFile}.west")
+            try:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonDim)
+            except:
+                concatNCdim([f"{outFile}.east",f"{outFile}.west"], outFile, lonIn)
+        else:
+            err=subproc(f"cdo --no_history sellonlatbox,{lon1},{lon2},{lat1},{lat2} {inFile} {outFile}")
 
     return
 
@@ -533,6 +725,28 @@ def fillMiss2(inFile: str, outFile: str) -> None:
 
     return
 
+def smoothField(inFile: str, outFile: str, radius: Optional[float] = 1.05) -> None:
+    """
+    Use cdo smooth to smooth a field. This will also
+    help to fill any neighbouring gaps.
+    (https://code.mpimet.mpg.de/boards/53/topics/4511)
+    Smooths over max 1.5 degrees or 3 cells (whichever
+    is smaller)
+
+    Inputs:
+        inFile - path to input file
+        outFile - path for writing new filled file
+        radius - in degrees; default 1.05
+    Output:
+        writes filled file to outFile
+
+    """
+
+    #err=subproc(f"cdo -w --no_history smooth,radius={radius}deg {inFile} {outFile}")
+    err=subproc(f"cdo -w smooth,radius={radius}deg {inFile} {outFile}")
+
+    return
+
 def setMiss2nn(inFile: str, outFile: str) -> None:
     """
     Use cdo setmisstonn to fill any gaps in file.
@@ -548,23 +762,36 @@ def setMiss2nn(inFile: str, outFile: str) -> None:
 
     return
 
-def remap(grdFile: str, inFile: str, outFile: str, remapBil: Optional[bool] = False) -> None:
+def remap(grdFile: str, inFile: str, outFile: str, method: Optional[str] = 'remapbil') -> None:
     """
-    Use cdo remapdis or remapbil to remap from input file to a new grid.
+    Use cdo with optionally specified method (defaults to remapbil) to remap from input file to a new grid.
 
     Inputs:
         grdFile - path grid file to which you want to remap
         inFile - path to original file on original grid
         outFile - path for writing new file remapped to grdFile
-        remapBil - if True, use remapbil; otherwise remapdis (default)
+        method - remapdis (default), remapbil, remapnn or other cdo method with identical syntax
     Output:
         Writes remapped field to outFile.
     """
 
-    if remapBil:
-        err=subproc(f"cdo -w --no_history remapbil,{grdFile} {inFile} {outFile}")
-    else:
-        err=subproc(f"cdo -w --no_history remapdis,{grdFile} {inFile} {outFile}")
+    err=subproc(f"cdo -w --no_history {method},{grdFile} {inFile} {outFile}")
+
+    return
+
+def mulC(C: float, inFile: str, outFile: str) -> None:
+    """
+    Use cdo mulc to multiply by constant
+
+    Inputs:
+        C - constant multiplier
+        inFile - path to original file on original grid
+        outFile - path for writing new file remapped to grdFile
+    Output:
+        Writes field to outFile.
+    """
+
+    err=subproc(f"cdo -mulc,{C} {inFile} {outFile}")
 
     return
 
@@ -573,14 +800,128 @@ def cleanTmp(pattern: str) -> None:
     Clean all files matching the desired pattern.
     """
     rmFiles="rm -f"
-    for fF in glob.glob(pattern):
+    for fF in glob.glob(pattern,recursive=True):
         rmFiles+=f" {fF}"
 
     err=subproc(rmFiles)
 
     return
 
-def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace) -> str:
+def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: Optional[str]=None, sfileIn: Optional[str]=None, tfileOut: Optional[str]=None, sfileOut: Optional[str]=None, convertT: Optional[bool] = False, convertS: Optional[bool] = False) -> None:
+    """
+    Convert potential temperature and/or salinity to conservative temperature (CT) and/or preformed salinity (S*).
+   
+    Flag-based behavior: 
+    convertT=True and convertS=True:
+      convert potential temperature to CT and practical salinity to S*
+    convertT=True and convertS=False:
+      input salinity must be S*
+      convert from potential temperature to CT
+    convertT=False and convertS=True:
+      T inputs not required (None)
+      convert from psu to S*
+    convertT=False and convertS=False:
+      do nothing
+
+    Inputs:
+      tIn - name of potential temperature variable in fileIn or None if only converting S
+      sIn - name of salinity variable in fileIn
+      tfileIn - full path to input file containig tIn or None
+      sfileIn - full path to input file containing sIn
+      tfileOut - full path to output files or None
+      sfileOut - full path to output files or None
+      convertT - convert tIn to conservative temperature
+      convertS - convert sIn to preformed salinity
+
+    Outputs:
+      Writes fileOut.
+    """
+
+    if not convertT and not convertS:
+        print("Not converting to TEOS10 as both temperature and salinity are False")
+        return
+
+    rho_bsq = 1035.0  # Boussinesq reference density, kg.m-3
+    grav = 9.81  # gravitational acceleration, m.s-2
+    Pa2dbar = 1e-4  # conversion factor, dbar.Pa-1
+    with xr.open_dataset(sfileIn) as sfin:
+        # get longitude/latitude coordinate variables
+        try:
+            latvar,lonvar=sfin[sIn].encoding['coordinates'].split()
+        except:
+            # find coordinate variables
+            foundLon=False ; foundLat=False
+        for lnv in ['longitude','nav_lon','lon']:
+            if lnv in sfin.keys():
+                lonvar=lnv
+                foundLon=True
+                break
+        for ltv in ['latitude','nav_lat','lat']:
+            if ltv in sfin.keys():
+                latvar=ltv
+                foundLat=True
+                break
+        if not foundLon or not foundLat:
+            sys.exit(f"Cannot perform teos10 salinity conversion: no coordinates found in {sfin.keys()}")
+
+        if convertS:
+            # create S output dataset
+            Sfout=sfin.copy()
+            Sfout=Sfout.drop_vars([sIn])
+            try:
+                Sfout=Sfout.drop_vars([tIn])
+            except:
+                pass
+
+            # get depth and convert to pressure
+            foundDepth=False
+            for zV in ['depth','deptht','lev','nav_lev']:
+                if zV in sfin.keys():
+                    P = grav * rho_bsq * Pa2dbar * sfin[zV]  # [dbar]
+                    foundDepth=True
+                    break
+            if not foundDepth:
+                sys.exit(f"Cannot perform teos10 salinity conversion: no depth variable found in {sfin.keys()}")
+
+            # convert using GSW
+            Sstar = gsw.Sstar_from_SP(sfin[sIn], P, sfin[lonvar], sfin[latvar]).rename('preformed_salinity')
+            Sattrs={'units':'g/kg','long_name':f"Preformed Salinity converted by GSW v{gsw.__version__} `Sstar_from_SP` from sea_water_practical_salinity and standard depth levels converted to Pressure using a Boussinesq reference density of {rho_bsq:.4f} kg/m3 and gravitational acceleration of {grav:.4f} m/s2.", \
+                'standard_name':'sea_water_preformed_salinity','coordinates':f'{latvar} {lonvar}'}
+            for aA in Sattrs.keys():
+                Sstar.attrs[aA]=Sattrs[aA]
+            Sfout['preformed_salinity']=Sstar
+            sencoding={'preformed_salinity':{"dtype": "float32"}}
+            # write to file
+            Sfout.to_netcdf(sfileOut, encoding=sencoding)
+        else:
+            Sstar = sfin[sIn]
+
+        if convertT:
+            with xr.open_dataset(tfileIn) as tfin:
+                # create T output dataset
+                Tfout=tfin.copy()
+                Tfout=Tfout.drop_vars([tIn])
+                try:
+                    Tfout=Tfout.drop_vars([sIn])
+                except:
+                    pass
+
+                # convert using GSW
+                CT = gsw.CT_from_pt(Sstar, tfin[tIn]).rename('conservative_temperature')
+
+            Tattrs={'units':'degC','long_name':f"Conservative Temperature  converted by GSW v{gsw.__version__} `CT_from_pt` from sea_water_Preformed_Salinity and sea_water_potential_temperature.", \
+                'standard_name':'sea_water_Conservative_Temperature','coordinates':f'{latvar} {lonvar}'}
+            for aA in Tattrs.keys():
+                CT.attrs[aA]=Tattrs[aA]
+            Tfout['conservative_temperature']=CT
+            tencoding={'conservative_temperature':{"dtype": "float32"}}
+            # write to file
+            Tfout.to_netcdf(tfileOut, encoding=tencoding)
+
+    return
+
+
+def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional[float] = 90.0, bS: Optional[float] = -90.0) -> str:
     """
     Naive conversion from history files to a "CMOR-like" file (i.e., changes variable names, coordinates, etc.)
 
@@ -603,27 +944,26 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace) -> str:
     varPath=os.path.join(pPath,f"mc_{args.parent_name.replace('CanESM5-NEMO4-','')}_{fYear}_*{ftype[var4cmor]}.nc*")
     
     # find all files that match format
-    flist=np.array(sorted(glob.glob(varPath)))
+    flist=np.array(sorted(glob.glob(varPath,recursive=True)))
     if len(flist)==0 and 'glorys' in args.parent_name.lower():
-      varPath=os.path.join(pPath,f"cmems_mod_glo_*{fYear}-01-01-{fYear}-12-01.nc")
+      varPath=os.path.join(pPath,f"cmems_mod_glo_*{fYear}*.nc")
       print(varPath)
-      flist=np.array(sorted(glob.glob(varPath)))
+      flist=np.array(sorted(glob.glob(varPath,recursive=True)))
+      # keep only files that contain variable name or "multi-var"
+      flist=flist[np.array([np.logical_or(var4cmor in fle,'multi-var' in fle) for fle in flist])]
 
     if len(flist) == 0:
-        cmfile=None
+        sys.exit("No files found for conversion in {varPath}!")
     else:
         # get highest value of file version
         hisFile=flist[-1]
         cmfile=f"{fOut.replace('VAR',var4cmor)}.{var4cmor}.2cmor.tmp.nc"
         
         # slice file to get desired variable
-        if 'glorys' in args.parent_name.lower() and args.type==1:
-            # restrict latitude further as files are BIG??
-            if args.type==1:
-              err=subproc(f"cdo -w --no_history sellonlatbox,-180,180,30,45 {hisFile} {cmfile}")
-              err=subproc(f"ncks -v {var4cmor} {cmfile} -O {cmfile}")
+        if bN < 90 or bS > -90:
+          selBox(-180, 180, bS, bN, hisFile, cmfile)
         else:
-            err=subproc(f"ncks -v {var4cmor} {hisFile} -O {cmfile}")
+          err=subproc(f"cp {hisFile} {cmfile}")
         # rename coordinates (if applicable)
         err=subproc(f"ncrename -h -d .x,i -d .y,j -d .longitude,i -d .latitude,j -v .nav_lon,longitude -v .nav_lat,latitude {cmfile} -O {cmfile}")
         # rename vertical coordinate (if applicable)
@@ -675,18 +1015,67 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace) -> str:
         if reLat:
             # want lat/lon to be gridded, not vectors
             # remove lon & lat from file
-            err=subproc(f"ncks -v {var4cmor} {cmfile}.ij.tmp.nc {cmfile}.nolonlat.tmp.nc")
+            err=subproc(f"ncks -v {var4cmor} {cmfile}.ij.tmp.nc -O {cmfile}.nolonlat.tmp.nc")
             lnlt=xr.Dataset.from_dict(
                     {'longitude':{'dims':('j','i'),'data':LN,'attrs':{'_CoordinateAxisType':'Lon','units':'degrees_east'}},
                      'latitude':{'dims':('j','i'),'data':LT,'attrs':{'_CoordinateAxisType':'Lat','units':'degrees_north'}}})
             lnlt.to_netcdf(f'{cmfile}.lonlat.tmp.nc')
             err=subproc(f"cdo merge {cmfile}.nolonlat.tmp.nc {cmfile}.lonlat.tmp.nc {cmfile}.gridded.tmp.nc")
+            err=subproc(f"ncrename -v .longitude,xorig -v .latitude,yorig -v .longitude_2,longitude -v .latitude_2,latitude {cmfile}.gridded.tmp.nc -O {cmfile}.gridded.tmp.nc")
             err=subscript(f"ncatted -h -a coordinates,{var4cmor},o,c,'latitude longitude' {cmfile}.gridded.tmp.nc -O {cmfile}.gridded.tmp.nc")
             cmfile=[f'{cmfile}.gridded.tmp.nc']
         else:
             cmfile=[f'{cmfile}.ij.tmp.nc']
 
     return cmfile
+
+def concatFiles(catvarlist: list, ftemplateIn: str, fnameOut: str) -> None:
+    """
+    Move concatenation to function for re-use
+    Inputs:
+        catvarlist - list of variable names to combine (list)
+        ftemplateIn - format of files to look for, where VV will be replaced by each variable name in turn (str)
+        fnameOut - output file name (str)
+    Output:
+        Writes a new file to fnameOut and returns error from merge step
+    """
+    
+    flist=[]; ccount=0
+    for vV in catvarlist:
+        fname=ftemplateIn.replace('VV',vV) 
+        if os.path.isfile(fname):
+            print(f"Adding: {fname}")
+            flist.append(fname)
+            ccount+=1
+        else:
+            print(f"{fname} does not exist")
+    if ccount > 0:
+        if os.path.isfile(fnameOut):
+            err=subproc(f"rm -f  {fnameOut}")
+        err1=subproc(f"cdo merge {' '.join(flist)} {fnameOut}")
+        # remove individual variable files
+        err=subproc(f"rm -f {' '.join(flist)}")
+    return err1 
+
+def oras5files(vV: str, year: int, args: Namespace) -> list:
+    """
+    ADD DESCRIPTION
+    """
+    fls=sorted(glob.glob(os.path.join(args.parent_path,f"{args.trdict[vV]}_ORAS5_1m_{int(year):04}??_grid_*_02.nc")))
+    flstr=' '.join(fls)
+    subproc(f"ncrcat -h -O {flstr} oras5_{vV}_y{int(year):04}.tmp.nc")
+    subproc(f"ncrename -v {args.trdict[vV]},{vV} oras5_{vV}_y{int(year):04}.tmp.nc")
+    # convert salinity from EOS-80 to TEOS-10 compatible
+    if vV=='so':
+        subproc(shlex.split(f"cdo expr,'{vV}={vV}*35.16504/35.0' oras5_{vV}_y{int(year):04}.tmp.nc oras5_{vV}_y{int(year):04}.c.tmp.nc"))
+        subproc(f"mv oras5_{vV}_y{int(year):04}.c.tmp.nc oras5_{vV}_y{int(year):04}.tmp.nc")
+        print('Salinity converted *35.16504/35.')
+    subproc(f"ncrename -d x,i -v nav_lon,longitude oras5_{vV}_y{int(year):04}.tmp.nc")
+    subproc(f"ncrename -d y,j -v nav_lat,latitude oras5_{vV}_y{int(year):04}.tmp.nc")
+    subproc(shlex.split(f"ncatted -a coordinates,{vV},m,c,'latitude longitude' oras5_{vV}_y{int(year):04}.tmp.nc"))
+    subproc(f"ncrename -d time_counter,time -v time_counter,time oras5_{vV}_y{int(year):04}.tmp.nc")
+    #subproc(f"ncrename -d x,i -d y,j oras5_{vV}_y{int(year):04}.nc")
+    return [f"oras5_{vV}_y{int(year):04}.tmp.nc",]
 
 def fixVelocities(vFile: str, outVFile: str) -> str:
     """

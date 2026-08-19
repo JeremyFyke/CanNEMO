@@ -514,13 +514,7 @@ PROGRAM nemo_ocean_diag
          !---------------------------------------------------
          ! vertical scale factors - nonlinear free surface case 
           CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
-          e3v = 0.0_dp;
-          status = nf_inq_varid(iou3, "thkcellvo", varid)
-          IF (status.eq.nf90_noerr) THEN
-              CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
-          ELSE
-              print*,'WARNING: Vertical cell thickness on V grid (thkcellvo) not found (only needed with voce_eiv = gmv, so normal if ln_ldfeiv = .FALSE.)'
-          ENDIF
+          CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
          ! Sea Surface Temperature SST
           CALL getvara ('tos', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), sst, 1., 0.)
          ! temperature
@@ -874,8 +868,19 @@ PROGRAM nemo_ocean_diag
     ! Upper Southern Ocean MOC
           do k = 1, km 
               do j =1, jmt   
-                  if (lat2d(1,j) .le. -40.) then ! south of 40S ! GJS: assumes lat2d is uniform over i around 40S
-                    if (v_mask(i,j,k).gt.0.5) then  ! GJS: this should not be here. Leaving it in for old metrics only.
+                  if (lat2d(i,j) .le. -40.) then ! south of 40S ! GJS: Bug 1 here.
+                    if (v_mask(i,j,k).gt.0.5) then  ! GJS: Bug 2 here. 
+                  ! Bug 1: First, this steals the value of i from earlier in the code. As it happens, i = imt.
+                  !        Moreover, lat2d(i,j) == -1 over missing MPI tiles (fully land). There are very likely missing
+                  !        tiles along i = imt for more of the southernmost rows than there are for other values
+                  !        of i, because of the shape of the Antarctic coastline. Thus, the current code fails
+                  !        to check for extrema among j closest to the Antarctic coast. Tests have shown that 
+                  !        this does sometimes make a difference to the output; i.e. the extrema are sometimes 
+                  !        found close to the Antarctic coast.
+                  ! Bug 2: Again, this steals the value of i from earlier. 
+                  !        Moreover, v_mask(i,j,k) should not be used. The streamfunction has integrated over i, 
+                  !        so it can exist at (j,k) even when v_mask(i,j,k) == 0 for whatever i this has stolen.
+                  ! I am leaving these bugs as they are for these old variables. The new, correct variable is over_net_maxSO.
                       if (over_rslvdgm(j, k) .gt. over_rslvdgm_maxSO(l)) then      
                           over_rslvdgm_maxSO(l) = over_rslvdgm(j, k) 
                       endif
@@ -883,12 +888,25 @@ PROGRAM nemo_ocean_diag
                           over_gm_minSO(l) = over_gm(j, k)
                       endif
                     endif
-                    if (over_net(j, k) .gt. over_net_maxSO(l)) then
-                        over_net_maxSO(l) = over_net(j, k)
-                    endif
                   endif
-              enddo 
-          enddo    
+              enddo
+          enddo
+      ! Upper Southern Ocean MOC, net velocity, new and correct method
+          do k = 1, km 
+              do j = 1, jmt   
+                  ! nav_lat = lat2d is -1 over missing MPI tiles (fully land).
+                  ! So, loop over i, and if any lat2d(i,j) <= -40, then do the streamfunction
+                  ! check and exit the loop. Note this works because -1 > -40.
+                  do i = 1, imt
+                    if (lat2d(i,j) .le. -40.) then
+                      if (over_net(j, k) .gt. over_net_maxSO(l)) then
+                          over_net_maxSO(l) = over_net(j, k)
+                      endif
+                      exit
+                    endif
+                  enddo
+              enddo
+          enddo
     !---------------------------------------------------
     ! (8a) Heat transport (PW) offline method
     ! This uses the monthly temperature, resolved velocity, and layer thicknesses, 
