@@ -287,37 +287,37 @@ SUBROUTINE calc (imt, jmt, lm)
 !
 
 ! Construct masks to make sure averages only where sea ice is present
-          ipres_mask_nh = ipres_mask(:, :, cur_mon) * nh_mask
-          ipres_mask_sh = ipres_mask(:, :, cur_mon) * sh_mask
+          ipres_mask_nh = ipres_mask(:, :, cur_mon) * nh_mask * soicecov(:,:,cur_mon)
+          ipres_mask_sh = ipres_mask(:, :, cur_mon) * sh_mask * soicecov(:,:,cur_mon)
 
 ! calculate sea-ice thickness 
-          CALL avg_2d(thick_over_ice(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, thick_nh(cur_mon), ss)
-          CALL avg_2d(thick_over_ice(:, :, cur_mon), ipres_mask_sh*soicecov(:,:,cur_mon), imt, jmt, thick_sh(cur_mon), ss)
+          CALL avg_2d(thick_over_ice(:, :, cur_mon), ipres_mask_nh, imt, jmt, thick_nh(cur_mon), ss)
+          CALL avg_2d(thick_over_ice(:, :, cur_mon), ipres_mask_sh, imt, jmt, thick_sh(cur_mon), ss)
 ! Snow thickness
-          CALL avg_2d(snow_thick_over_ice(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, isnowthick_nh(cur_mon), ss)
-          CALL avg_2d(snow_thick_over_ice(:, :, cur_mon), ipres_mask_sh*soicecov(:,:,cur_mon), imt, jmt, isnowthick_sh(cur_mon), ss)
+          CALL avg_2d(snow_thick_over_ice(:, :, cur_mon), ipres_mask_nh, imt, jmt, isnowthick_nh(cur_mon), ss)
+          CALL avg_2d(snow_thick_over_ice(:, :, cur_mon), ipres_mask_sh, imt, jmt, isnowthick_sh(cur_mon), ss)
 ! calculate surface temp 
-          CALL avg_2d(iicetemp(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, surf_temp_nh(cur_mon), ss)
-          CALL avg_2d(iicetemp(:, :, cur_mon), ipres_mask_sh*soicecov(:,:,cur_mon), imt, jmt, surf_temp_sh(cur_mon), ss)
+          CALL avg_2d(iicetemp(:, :, cur_mon), ipres_mask_nh, imt, jmt, surf_temp_nh(cur_mon), ss)
+          CALL avg_2d(iicetemp(:, :, cur_mon), ipres_mask_sh, imt, jmt, surf_temp_sh(cur_mon), ss)
 ! calculate ice u velocities 
 ! GJS: Bug: soicecov on T grid is being multiplied with iicevelu on the U grid
 ! GJS: Bug: NH is weighted by soicecov but not SH
-          CALL avg_2d(iicevelu(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, ivelu_nh(cur_mon), ss)
-          CALL avg_2d(iicevelu(:, :, cur_mon), ipres_mask_sh,                       imt, jmt, ivelu_sh(cur_mon), ss)
+          CALL avg_2d(iicevelu(:, :, cur_mon), ipres_mask_nh, imt, jmt, ivelu_nh(cur_mon), ss)
+          CALL avg_2d(iicevelu(:, :, cur_mon), ipres_mask_sh, imt, jmt, ivelu_sh(cur_mon), ss)
 ! calculate ice v velocities 
 ! GJS: Bug: soicecov on T grid is being multiplied with iicevelv on the V grid
 ! GJS: Bug: NH is weighted by soicecov but not SH
-          CALL avg_2d(iicevelv(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, ivelv_nh(cur_mon), ss)
-          CALL avg_2d(iicevelv(:, :, cur_mon), ipres_mask_sh,                       imt, jmt, ivelv_sh(cur_mon), ss)
+          CALL avg_2d(iicevelv(:, :, cur_mon), ipres_mask_nh, imt, jmt, ivelv_nh(cur_mon), ss)
+          CALL avg_2d(iicevelv(:, :, cur_mon), ipres_mask_sh, imt, jmt, ivelv_sh(cur_mon), ss)
 ! calculate ice u wind stress
-          CALL avg_2d(iicestru(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, itauu_nh(cur_mon), ss)
-          CALL avg_2d(iicestru(:, :, cur_mon), ipres_mask_sh*soicecov(:,:,cur_mon), imt, jmt, itauu_sh(cur_mon), ss)
+          CALL avg_2d(iicestru(:, :, cur_mon), ipres_mask_nh, imt, jmt, itauu_nh(cur_mon), ss)
+          CALL avg_2d(iicestru(:, :, cur_mon), ipres_mask_sh, imt, jmt, itauu_sh(cur_mon), ss)
 ! calculate ice v wind stress
-          CALL avg_2d(iicestrv(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, itauv_nh(cur_mon), ss)
-          CALL avg_2d(iicestrv(:, :, cur_mon), ipres_mask_sh*soicecov(:,:,cur_mon), imt, jmt, itauv_sh(cur_mon), ss)
+          CALL avg_2d(iicestrv(:, :, cur_mon), ipres_mask_nh, imt, jmt, itauv_nh(cur_mon), ss)
+          CALL avg_2d(iicestrv(:, :, cur_mon), ipres_mask_sh, imt, jmt, itauv_sh(cur_mon), ss)
 ! calculate oceanic heat flux at ice base
-         CALL avg_2d(qt_ice_oce(:, :, cur_mon), ipres_mask_nh*soicecov(:,:,cur_mon), imt, jmt, iohflx_nh(cur_mon), ss)
-         CALL avg_2d(qt_ice_oce(:, :, cur_mon), ipres_mask_sh*soicecov(:,:,cur_mon), imt, jmt, iohflx_sh(cur_mon), ss)
+         CALL avg_2d(qt_ice_oce(:, :, cur_mon), ipres_mask_nh, imt, jmt, iohflx_nh(cur_mon), ss)
+         CALL avg_2d(qt_ice_oce(:, :, cur_mon), ipres_mask_sh, imt, jmt, iohflx_sh(cur_mon), ss)
 !  Solar and non solar heat fluxes from atmosphere
           CALL avg_2d(aicenflx(:, :, cur_mon)        , t_maskutil, imt, jmt, aicenflx_ave(cur_mon), ss)
           CALL avg_2d(hflx_snow_ai_cea(:, :, cur_mon), t_maskutil, imt, jmt, hflx_snow_ai_cea_ave(cur_mon), ss)
