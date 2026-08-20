@@ -14,27 +14,27 @@
         <file id="file32" name_suffix="_btrc_T" description="CMOC sms variables + TOP tracers" >
 
           <!-- CMIP -->
-          <field field_ref="chl"            name="chl"              level="-1"/> <!-- desired by CCCma -->
+          <field field_ref="chl"            name="chl"              level="-1"/> <!-- CCCma desired -->
           <field field_ref="chlos"          name="chlos"            level="1" />
           <field field_ref="detoc"          name="detoc"            level="1" />
           <field field_ref="detocos"        name="detocos"          level="3" />
-          <field field_ref="dissic"         name="dissic"           level="-1"/> <!-- in RTD -->
+          <field field_ref="dissic"         name="dissic"           level="-2"/> <!-- in RTD -->
           <field field_ref="dissicos"       name="dissicos"         level="1" />
           <field field_ref="intdic"         name="intdic"           level="1" />
           <field field_ref="intpoc"         name="intpoc"           level="1" />
-          <field field_ref="no3"            name="no3"              level="-1"/> <!-- in RTD -->
+          <field field_ref="no3"            name="no3"              level="-2"/> <!-- in RTD -->
           <field field_ref="no3os"          name="no3os"            level="2" />
-          <field field_ref="o2"             name="o2"               level="-1"/> <!-- in RTD -->
+          <field field_ref="o2"             name="o2"               level="-2"/> <!-- in RTD -->
           <field field_ref="o2os"           name="o2os"             level="2" />
           <field field_ref="phyc"           name="phyc"             level="1" />
           <field field_ref="phycos"         name="phycos"           level="1" />
-          <field field_ref="phyn"           name="phyn"             level="-1"/> <!-- in RTD -->
+          <field field_ref="phyn"           name="phyn"             level="-2"/> <!-- in RTD -->
           <field field_ref="phynos"         name="phynos"           level="3" />
-          <field field_ref="pon"            name="pon"              level="-1"/> <!-- in RTD -->
+          <field field_ref="pon"            name="pon"              level="-2"/> <!-- in RTD -->
           <field field_ref="ponos"          name="ponos"            level="3" />
-          <field field_ref="talk"           name="talk"             level="-1"/> <!-- in RTD -->
+          <field field_ref="talk"           name="talk"             level="-2"/> <!-- in RTD -->
           <field field_ref="talkos"         name="talkos"           level="3" />
-          <field field_ref="zooc"           name="zooc"             level="-1"/> <!-- in RTD -->
+          <field field_ref="zooc"           name="zooc"             level="-2"/> <!-- in RTD -->
           <field field_ref="zoocos"         name="zoocos"           level="1" />
 
           <!-- CFCs -->
@@ -58,7 +58,7 @@
           <field field_ref="pO2"      name="pO2"    level="3" />
 
           <!-- CMOC PP diagnostics -->
-          <field field_ref="PPPHY"    name="PPPHY"     level="-1"/> <!-- in RTD -->
+          <field field_ref="PPPHY"    name="PPPHY"     level="-2"/> <!-- in RTD -->
           <field field_ref="Mumax"    name="Mumax"     level="3" />
           <field field_ref="PARCMOC"  name="PARCMOC"   level="3" />
           <field field_ref="thchl2C"  name="thchl2C"   level="3" />
@@ -85,26 +85,26 @@
           <field field_ref="co3satcalc"     name="co3satcalc"       level="3" />
           <field field_ref="co3satcalcos"   name="co3satcalcos"     level="3" />
           <field field_ref="dpco2"          name="dpco2"            level="1" />
-          <field field_ref="epc100"         name="epc100"           level="-1"/> <!-- in RTD -->
-          <field field_ref="epcalc100"      name="epcalc100"        level="-1"/> <!-- in RTD -->
+          <field field_ref="epc100"         name="epc100"           level="-2"/> <!-- in RTD -->
+          <field field_ref="epcalc100"      name="epcalc100"        level="-2"/> <!-- in RTD -->
           <field field_ref="epc1000"        name="epc1000"          level="1" />
           <field field_ref="epcalc1000"     name="epcalc1000"       level="1" />
           <field field_ref="epn100"         name="epn100"           level="2" />
-          <field field_ref="fgco2"          name="fgco2"            level="-1"/> <!-- in RTD -->
-          <field field_ref="fgo2"           name="fgo2"             level="-1"/> <!-- in RTD -->
+          <field field_ref="fgco2"          name="fgco2"            level="-2"/> <!-- in RTD -->
+          <field field_ref="fgo2"           name="fgo2"             level="-2"/> <!-- in RTD -->
     <!--  <field field_ref="fgsf6"          name="fgsf6"            level="0" /> 
           <field field_ref="fgcfc11"        name="fgcfc11"          level="0" />
           <field field_ref="fgcfc12"        name="fgcfc12"          level="0" /> -->
           <field field_ref="graz"           name="graz"             level="1" />
-          <field field_ref="intpn2"         name="intpn2"           level="-1"/> <!-- in RTD -->
-          <field field_ref="frn"            name="frn"              level="-1"/> <!-- in RTD -->
+          <field field_ref="intpn2"         name="intpn2"           level="-2"/> <!-- in RTD -->
+          <field field_ref="frn"            name="frn"              level="-2"/> <!-- in RTD -->
           <field field_ref="intpp"          name="intpp"            level="1" />
           <field field_ref="limfemisc"      name="limfemisc"        level="2" />
           <field field_ref="limirrmisc"     name="limirrmisc"       level="2" />
           <field field_ref="limnmisc"       name="limnmisc"         level="2" />
           <field field_ref="o2sat"          name="o2sat"            level="2" />
           <field field_ref="o2satos"        name="o2satos"          level="3" />
-          <field field_ref="ph"             name="ph"               level="-1"/> <!-- in RTD -->
+          <field field_ref="ph"             name="ph"               level="-2"/> <!-- in RTD -->
           <field field_ref="phos"           name="phos"             level="1" />
           <field field_ref="spco2"          name="spco2"            level="1" />
         </file>

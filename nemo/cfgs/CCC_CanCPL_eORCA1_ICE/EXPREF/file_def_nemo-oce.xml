@@ -13,11 +13,11 @@
       <file_group id="1m" output_freq="1mo"  enabled=".TRUE."> <!-- real monthly files -->
       
         <file id="file10" name_suffix="_scalar" description="ocean scalar variables">
-          <field field_ref="voltot"           name="volo"          level="-1"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
+          <field field_ref="voltot"           name="volo"          level="-2"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
           <field field_ref="temptot_pot"      name="thetaoga"      level="1" /> <!-- (Omon*) -->
-          <field field_ref="temptot"          name="bigthetaoga"   level="-1"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
-          <field field_ref="saltot"           name="soga"          level="-1"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
-          <field field_ref="sshtot"           name="zosga"         level="-1"/> <!-- (Omon*) Not in CMIP7; in RTD -->
+          <field field_ref="temptot"          name="bigthetaoga"   level="-2"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
+          <field field_ref="saltot"           name="soga"          level="-2"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
+          <field field_ref="sshtot"           name="zosga"         level="-2"/> <!-- (Omon*) Not in CMIP7; in RTD -->
           <field field_ref="sshthster"        name="zostoga"       level="0" /> <!-- (Omon*) CORE=0 in CMIP7 -->
           <field field_ref="ssttot"           name="tosga"         level="1" /> <!-- (Omon*) -->
           <field field_ref="ssstot"           name="sosga"         level="1" /> <!-- (Omon*) -->
@@ -27,31 +27,31 @@
         <file id="file11" name_suffix="_grid_T" description="ocean T grid variables">
           <field field_ref="masscello"        name="masscello"      level="0" /> <!-- (Omon*) level = 0 in CMIP7 --> 
           <field field_ref="toce_pot"         name="thetao"         level="0" /> <!-- (Omon*) -->
-          <field field_ref="toce"             name="bigthetao"      level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="soce"             name="so"             level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="sst_pot"          name="tos"            level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="toce"             name="bigthetao"      level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="soce"             name="so"             level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="sst_pot"          name="tos"            level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="sss"              name="sos"            level="0" /> <!-- (Omon*) -->
-          <field field_ref="e3t"              name="thkcello"       level="-1"/> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="e3t"              name="thkcello"       level="-2"/> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="sshdyn"           name="zos"            level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; CCCma desired -->
-          <field field_ref="wfo"              name="wfo"            level="-1" /> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
+          <field field_ref="wfo"              name="wfo"            level="-2" /> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
           <field field_ref="fsitherm"         name="fsitherm"       level="2" /> <!-- (Omon*) -->
           <field field_ref="mldr10_1"         name="mldr10_1"       level="8" /> <!-- (Omon*) not in CMIP7; needs add_cccma_vars=1 -->
-          <field field_ref="mldr10_3"         name="mlotst"         level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="snow_ai_cea"      name="sndmasssnf"     level="-1" /> <!-- (SImon*) HIGH=1 in CMIP7; in RTD -->
+          <field field_ref="mldr10_3"         name="mlotst"         level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="snow_ai_cea"      name="sndmasssnf"     level="-2" /> <!-- (SImon*) HIGH=1 in CMIP7; in RTD -->
           <field field_ref="dmsmel"           name="sndmassmelt"    level="1" /> <!-- (SImon*) -->
-          <field field_ref="snow_ao_cea"      name="prsn"           level="-1" /> <!-- (Omon*) Not in CMIP7; in RTD -->
-          <field field_ref="hflx_rain_cea"    name="hfrainds"       level="-1" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
-          <field field_ref="hflx_snow_ao_cea" name="hflx_snow_ao_cea"    level="-1" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
-          <field field_ref="hflx_rnf_cea"     name="hfrunoffds2d"   level="-1" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
-          <field field_ref="hflx_evap_cea"    name="hfevapds"       level="-1" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
-          <field field_ref="qt_atm_oi"        name="qt_atm_oi"      level="-1" /> <!-- Not in CMIP7; in RTD -->
-          <field field_ref="qt_oce_ai"        name="hfds"           level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="O_QnsMix"         name="O_QnsMix"       level="-1" /> <!-- Not in CMIP7; in RTD -->
-          <field field_ref="O_QsrMix"         name="O_QsrMix"       level="-1" /> <!-- Not in CMIP7; in RTD -->
+          <field field_ref="snow_ao_cea"      name="prsn"           level="-2" /> <!-- (Omon*) Not in CMIP7; in RTD -->
+          <field field_ref="hflx_rain_cea"    name="hfrainds"       level="-2" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
+          <field field_ref="hflx_snow_ao_cea" name="hflx_snow_ao_cea"    level="-2" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
+          <field field_ref="hflx_rnf_cea"     name="hfrunoffds2d"   level="-2" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
+          <field field_ref="hflx_evap_cea"    name="hfevapds"       level="-2" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
+          <field field_ref="qt_atm_oi"        name="qt_atm_oi"      level="-2" /> <!-- Not in CMIP7; in RTD -->
+          <field field_ref="qt_oce_ai"        name="hfds"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="O_QnsMix"         name="O_QnsMix"       level="-2" /> <!-- Not in CMIP7; in RTD -->
+          <field field_ref="O_QsrMix"         name="O_QsrMix"       level="-2" /> <!-- Not in CMIP7; in RTD -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <!-- <field field_ref="Age"              name="Age"            level="0" /> --> <!-- (Omon*) Age is a duplicate of agessc -->
           <field field_ref="agessc"           name="agessc"         level="1" /> <!-- (Omon*) -->
-          <field field_ref="runoffs"          name="friver"         level="-1"/> <!-- (Omon*) HIGH=1 in CMIP7; CanTODS desired -->
+          <field field_ref="runoffs"          name="friver"         level="-1"/> <!-- (Omon*) HIGH=1 in CMIP7; CCCma desired for CanTODS -->
           <field field_ref="17d_pot"          name="t17d"           level="2" /> <!-- (Emon*) -->
           <field field_ref="20d_pot"          name="t20d"           level="1" /> <!-- (Emon*) -->
           <field field_ref="t300_pot"         name="thetaot300"     level="1" /> <!-- (Emon*) -->
@@ -91,16 +91,16 @@
         </file>
 
         <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
-          <field field_ref="uoce"        name="uo"       level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="umo"         name="umo"      level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="uoce_eiv"    name="uoce_eiv" level="4" /> <!-- (Omon*) Not in CMIP7. -->
-          <field field_ref="utau"        name="tauuo"    level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="e3u"         name="thkcelluo" level="3" /> <!-- (Omon*) LOW=3 in CMIP7 -->
-          <field field_ref="aeiu_2d"     name="aeiu2d"   level="4" /> <!-- (Omon*) not in CMIP7-->
-          <field field_ref="ahtuc_2d"    name="ahtuc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
-          <field field_ref="xatrp"       name="xatrp"         level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
-          <field field_ref="xmtrpice"    name="xmtrpice"      level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
-          <field field_ref="xmtrpsnw"    name="xmtrpsnw"      level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for sisnmassacrossline in nemo_diag -->
+          <field field_ref="uoce"         name="uo"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="umo"          name="umo"          level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="uoce_eiv"     name="uoce_eiv"     level="4" /> <!-- (Omon*) Not in CMIP7. -->
+          <field field_ref="utau"         name="tauuo"        level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="e3u"          name="thkcelluo"    level="3" /> <!-- (Omon*) LOW=3 in CMIP7 -->
+          <field field_ref="aeiu_2d"      name="aeiu2d"       level="4" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="ahtuc_2d"     name="ahtuc2d"      level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="xatrp"        name="xatrp"        level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
+          <field field_ref="xmtrpice"     name="xmtrpice"     level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
+          <field field_ref="xmtrpsnw"     name="xmtrpsnw"     level="1" /> <!-- (SImon*) HIGH=1 in CMIP7; note used for sisnmassacrossline in nemo_diag -->
           <field field_ref="uadv_heattr"  name="hfxint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="udiff_heattr" name="hfxint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="uadv_salttr"  name="sfxint_adv"   level="9" /> <!-- (Omon*) Not in CMIP7. -->
@@ -114,13 +114,13 @@
         </file>
 
         <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
-          <field field_ref="voce"        name="vo"       level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="vmo"         name="vmo"      level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="voce_eiv"    name="voce_eiv" level="-1" /> <!-- (Omon*) Not in CMIP7; in RTD -->
-          <field field_ref="vtau"        name="tauvo"    level="-1" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD-->
-          <field field_ref="e3v"         name="thkcellvo" level="-1" /> <!-- (Omon*) LOW=3 in CMIP7; in RTD -->
-          <field field_ref="aeiv_2d"     name="aeiv2d"   level="4" /> <!-- (Omon*) not in CMIP7-->
-          <field field_ref="ahtvc_2d"    name="ahtvc2d"  level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="voce"         name="vo"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="vmo"          name="vmo"          level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
+          <field field_ref="voce_eiv"     name="voce_eiv"     level="-2" /> <!-- (Omon*) Not in CMIP7; in RTD -->
+          <field field_ref="vtau"         name="tauvo"        level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD-->
+          <field field_ref="e3v"          name="thkcellvo"    level="-2" /> <!-- (Omon*) LOW=3 in CMIP7; in RTD -->
+          <field field_ref="aeiv_2d"      name="aeiv2d"       level="4" /> <!-- (Omon*) not in CMIP7-->
+          <field field_ref="ahtvc_2d"     name="ahtvc2d"      level="9" operation="once" /> <!-- (Omon*) not in CMIP7-->
           <field field_ref="yatrp"        name="yatrp"        level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for siareaacrossline in nemo_diag -->
           <field field_ref="ymtrpice"     name="ymtrpice"     level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for simassacrossline in nemo_diag -->
           <field field_ref="ymtrpsnw"     name="ymtrpsnw"     level="1"  /> <!-- (SImon*) HIGH=1 in CMIP7; note used for sisnmassacrossline in nemo_diag -->
@@ -130,7 +130,7 @@
           <field field_ref="vdiff_salttr" name="sfyint_diff"  level="9" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="hfyint"       name="hfyint"       level="9" /> <!-- (Omon*) HIGH=1 in CMIP7, but don't provide both this and hfy. -->
           <field field_ref="sfyint"       name="sfyint"       level="9" /> <!-- (Omon*) HIGH=1 in CMIP7, but don't provide both this and sfy. -->
-          <field field_ref="hfy"          name="hfy"          level="-1"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
+          <field field_ref="hfy"          name="hfy"          level="-2"/> <!-- (Omon*) HIGH=1 in CMIP7; in RTD -->
           <field field_ref="sfy"          name="sfy"          level="1" /> <!-- (Omon*) -->
           <field field_ref="ymtrptot"     name="sidmasstrany" level="2" /> <!-- (SImon*) -->
         </file>
@@ -260,8 +260,8 @@
           <field field_ref="icehc"      operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="snwhc"      operation="instant"      level="0" /> <!-- instant => last occurence -->
           <field field_ref="hfgeou"     operation="once"         level="0" /> <!-- (Omon) -->
-          <field field_ref="O_QnsMix"         name="O_QnsMix"       level="0" /> <!-- only rtd -->
-          <field field_ref="O_QsrMix"         name="O_QsrMix"       level="0" /> <!-- only rtd -->
+          <field field_ref="O_QnsMix"         name="O_QnsMix"    level="-2" /> <!-- in RTD -->
+          <field field_ref="O_QsrMix"         name="O_QsrMix"    level="-2" /> <!-- in RTD -->
           <field field_ref="qsr_oce"                             level="0" /> <!-- (Omon) -->
           <field field_ref="qns_oce"                             level="0" /> <!-- (Omon) -->
           <field field_ref="qsr_ice"                             level="0" /> <!-- (Omon) -->
