@@ -96,8 +96,9 @@ SUBROUTINE calc (imt, jmt, km, lm)
       INTEGER imt, jmt, km, lm
       INTEGER i, j, k, l
 
+      ! GJS: These array dimensions could be definied immediately, since `imt, jmt, km, lm` are given.
 !     Grid-related arrays
-      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t, t_maskutil
+      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t, t_area, t_maskutil
       REAL, DIMENSION(:),       ALLOCATABLE ::   deptht
       REAL, DIMENSION(:, :, :), ALLOCATABLE ::   t_mask, e3t
 
