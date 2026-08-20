@@ -91,9 +91,9 @@
         </file>
 
         <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
+          <field field_ref="uoce_eiv"     name="uoce_eiv"     level="4" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="uoce"         name="uo"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="umo"          name="umo"          level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="uoce_eiv"     name="uoce_eiv"     level="4" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="utau"         name="tauuo"        level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="e3u"          name="thkcelluo"    level="3" /> <!-- (Omon*) LOW=3 in CMIP7 -->
           <field field_ref="aeiu_2d"      name="aeiu2d"       level="4" /> <!-- (Omon*) not in CMIP7-->
@@ -114,9 +114,9 @@
         </file>
 
         <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
+          <field field_ref="voce_eiv"     name="voce_eiv"     level="-2" /> <!-- (Omon*) Not in CMIP7; in RTD -->
           <field field_ref="voce"         name="vo"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="vmo"          name="vmo"          level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="voce_eiv"     name="voce_eiv"     level="-2" /> <!-- (Omon*) Not in CMIP7; in RTD -->
           <field field_ref="vtau"         name="tauvo"        level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD-->
           <field field_ref="e3v"          name="thkcellvo"    level="-2" /> <!-- (Omon*) LOW=3 in CMIP7; in RTD -->
           <field field_ref="aeiv_2d"      name="aeiv2d"       level="4" /> <!-- (Omon*) not in CMIP7-->
@@ -136,9 +136,9 @@
         </file>
 
         <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
+          <field field_ref="woce_eiv"    name="woce_eiv"  level="4" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="woce"        name="wo"        level="0" /> <!-- (Omon*) -->
           <field field_ref="wmo"         name="wmo"       level="0" /> <!-- (Omon*) -->
-          <field field_ref="woce_eiv"    name="woce_eiv"  level="4" /> <!-- (Omon*) Not in CMIP7. -->
           <field field_ref="avt"         name="avt"       level="9" /> <!-- (Omon*) we have Oyr.difvho -->
           <field field_ref="av_tmx"      name="av_tmx"    level="9" />
           <field field_ref="av_wave"     name="av_wave"   level="9" />
