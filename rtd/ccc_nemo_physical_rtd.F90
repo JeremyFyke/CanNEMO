@@ -12,6 +12,7 @@ PROGRAM nemo_ocean_diag
 !                         5. Remove duplicate MLD variables.
 !                         6. Use rho0 specific to NEMO version
 !                         7. Use tos (potential temperature) for SST metrics, not bigthetao
+!                         8. Change area_ave, area_ave_flx --> avg_2d; no thickness e3t weighting.
 ! D. Yang  Jun 26 2023      Revise to use vol, tvol & svol from model
 ! D. Yang  Mar 17 2023      Furthe adjust computations for vol, tvol & svol 
 !                           (exclude ssh portion)
@@ -86,7 +87,7 @@ PROGRAM nemo_ocean_diag
 !
 ! 2. xlf90_r -o nemo_physical_rtd.exe ccc_nemo_rtd_utils.F90 ccc_nemo_physical_rtd.F90 uvic_netcdf.f `nf-config --fflags --flibs`
 ! ======================================================================
-      USE ccc_nemo_rtd_utils, only: area_ave, area_ave_flx, moc, noleap_days
+      USE ccc_nemo_rtd_utils, only: avg_2d, moc, noleap_days
       USE netcdf
       IMPLICIT NONE
       integer, parameter:: dp=kind(0.d0) ! double precision
@@ -135,14 +136,13 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:, :), ALLOCATABLE :: over_rslvdgm, over_gm, over_net, over_net_atl
 !     Masks for some regions 
       REAL, DIMENSION(:, :), ALLOCATABLE :: trop_up_mask ! for tropical Pacific upwelling 
-      REAL, DIMENSION(:, :), ALLOCATABLE :: basin, g_mask, g_mask1, g_mask2
+      REAL, DIMENSION(:, :), ALLOCATABLE :: basin, weight
       REAL, DIMENSION(:, :), ALLOCATABLE :: nino3_mask, nino34_mask, nino4_mask
 ! ======================================================================
 !     Working arrays / variables  
 ! ======================================================================
-      REAL, DIMENSION(:, :), ALLOCATABLE :: arr2d1, arr2d2, tarea, zarea_ssh
-      REAL                      :: dum, dvol, volssh, volt
-      REAL                      :: area_tot, zztmp
+      REAL, DIMENSION(:, :), ALLOCATABLE :: t_area, u_area, v_area
+      REAL :: dum, area_tot
 ! ======================================================================
 !     Output data 
 ! ======================================================================
@@ -174,9 +174,9 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:), ALLOCATABLE :: wind_work_so  ! wind energy input south of 40S     (TW)
 ! (5) Tropical Pacific dynamics/therodynamics 
       REAL, DIMENSION(:), ALLOCATABLE :: trp_up  ! Upwelling across 60m (Sv), 150E - 75W,  2S - 2N
-      REAL, DIMENSION(:), ALLOCATABLE :: t_nino3 ! Nino3   SST,  150W - 90W,  5S - 5N 
-      REAL, DIMENSION(:), ALLOCATABLE :: t_nino34! Nino3.4 SST,  170W - 120W, 5S - 5N 
-      REAL, DIMENSION(:), ALLOCATABLE :: t_nino4 ! Nino4   SST,  160E - 150W, 5S - 5N 
+      REAL, DIMENSION(:), ALLOCATABLE :: t_nino3 , sst_nino3  ! Nino3   SST,  150W - 90W,  5S - 5N 
+      REAL, DIMENSION(:), ALLOCATABLE :: t_nino34, sst_nino34 ! Nino3.4 SST,  170W - 120W, 5S - 5N 
+      REAL, DIMENSION(:), ALLOCATABLE :: t_nino4 , sst_nino4  ! Nino4   SST,  160E - 150W, 5S - 5N 
       REAL, DIMENSION(:), ALLOCATABLE :: euc_max ! Max speed of EUC    (m/s)
 ! (6) Transports through key passages 
       REAL, DIMENSION(:), ALLOCATABLE :: dp_tran  ! Drake Passage (Sv)
@@ -186,7 +186,7 @@ PROGRAM nemo_ocean_diag
                     ! (can be used as proxies to Bering Strait tran.)                  
 ! (7) Mixed layer depth ( for values > 200m) 
       REAL, DIMENSION(:), ALLOCATABLE :: mld_max      ! max MLD (m)  
-      REAL, DIMENSION(:), ALLOCATABLE :: mld_mean200  ! mean MLD where MLD > 200m (m)     
+      REAL, DIMENSION(:), ALLOCATABLE :: mld_mean200  ! mean MLD where MLD >= 200m (m)     
       REAL, DIMENSION(:), ALLOCATABLE :: mld_area     ! area where MLD > 200m (1.e+14 m2)
 ! (8) Meridional overturning circulation (MOC)   
 !     Maximum upper ocean MOC (resolved+GM) at 20N and 20S (Sv)
@@ -233,10 +233,9 @@ PROGRAM nemo_ocean_diag
          &      t_maskutil(imt,jmt), u_maskutil(imt,jmt), v_maskutil(imt,jmt),  &
          &      v_maskutil_atl(imt,jmt), basin(imt,jmt),                        &
          &      trop_up_mask(imt,jmt),                                          &
-         &      g_mask(imt,jmt), g_mask1(imt,jmt), g_mask2(imt,jmt),            &
+         &      weight(imt,jmt),                                                &
          &      nino3_mask(imt,jmt), nino34_mask(imt,jmt), nino4_mask(imt,jmt), &  
-         &      arr2d1(imt,jmt), arr2d2(imt,jmt),                               &
-         &      tarea(imt,jmt), zarea_ssh(imt,jmt), STAT=ierr(1) ) 
+         &      t_area(imt,jmt), u_area(imt,jmt), v_area(imt,jmt), STAT=ierr(1) ) 
       ALLOCATE( e3t(imt,jmt,km), e3v(imt,jmt,km),                               &
          &      t_mask(imt,jmt,km), u_mask(imt,jmt,km), v_mask(imt,jmt,km),     &
          &      STAT=ierr(2) )    
@@ -504,8 +503,11 @@ PROGRAM nemo_ocean_diag
       sst_sh(:)           = 0.0_dp
 
     ! ---------------------------- total area    
-      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_maskutil(:, :)
-      area_tot = SUM(tarea(:, :))
+      t_area(:, :) = e1t(:, :) * e2t(:, :) * t_maskutil(:, :)
+      area_tot = SUM(t_area(:, :))
+
+      u_area(:,:) = e1u(:,:) * e2u(:,:) * u_maskutil(:,:)
+      v_area(:,:) = e1v(:,:) * e2v(:,:) * v_maskutil(:,:)
 
     ! Main loop over all months
       do l = 1, lm 
@@ -585,125 +587,81 @@ PROGRAM nemo_ocean_diag
           CALL getvara ('soga', iou7, 1, (/l/), (/1/), svol(l), 1., 0.)
           CALL getvara ('zosga', iou7, 1, (/l/), (/1/), sshglo(l), 1., 0.)
 
-         ! Wind enery input
-          wind_x =  tau_x(:,:)*u(:,:,1)* u_maskutil(:, :)
-          wind_y =  tau_y(:,:)*v(:,:,1)* v_maskutil(:, :)
-
-
-    ! start DY, 11/OCT/2013
-    !---------------------------------------------------
-    ! (1) Global annual mean T and S and SSH
-    ! ---------------------------- volume due to ssh   
-    !      volssh   = 0.
-    !      zarea_ssh(:, :) = tarea(:, :)*ssh(:, :)
-    !      volssh = SUM( zarea_ssh(:, :) )
-    ! ---------------------------- Global mean ssh (cm)
-    !      sshglo(l) = (volssh/area_tot)*1.0e2
-    ! ---------------------------- Total volume
-          ! Total global volume - nonlinear free surface case
-    ! ---------------------------- Global mean temperature (C) & salinity (psu)
-    !     do k = 1, km
-    !         do j = 1, jmt
-    !             do i = 1, imt
-    !                 zztmp = tarea(i,j)*e3t(i,j,k)*t_mask(i, j, k)
-    !                 tvol(l) = tvol(l) + zztmp*temp(i, j, k)
-    !                 svol(l) = svol(l) + zztmp*salt(i, j, k)
-    !             enddo
-    !         enddo
-    !     enddo
-    !     if (vol(l).ne.0.) then
-    !       tvol(l) = tvol(l) / vol(l) ! C 
-    !       svol(l) = svol(l) / vol(l) ! psu 
-    !     endif
-    ! end DY, 11/OCT/2013
-
     !---------------------------------------------------
     ! (1) Global mean T(z) and S(z)
     !---------------------------------------------------
           do k = 1, km
-              ! GJS: I think these averages should not be weighted by e3t. They are 
-              ! meant to be 2D lateral averages, so one should interpolate the 3D field
-              ! vertically, then average that (using area-weighting to handle the
-              ! discretization properly). Our vertical interpolation happens to just
-              ! be selecting a k = const. level, which can be thought of as interpolating
-              ! to a non-uniform depth at the center of each tracer cell (i, j, k). 
-              ! However, I am leaving it as it is for now.  -- 2026-08-12
-              call area_ave(e1t, e2t, e3t, t_mask(:, :, k) * t_maskutil(:,:) &
-                &           , temp(:, :, k), imt, jmt              &
-                &           , km, temp_z(k,l), dvol, k)
-              call area_ave(e1t, e2t, e3t, t_mask(:, :, k) * t_maskutil(:,:) &
-                &           , salt(:, :, k), imt, jmt               &
-                &           , km, salt_z(k,l), dvol, k)
+              weight(:,:) = t_area(:,:) * t_mask(:,:,k)
+              call avg_2d(temp(:,:,k), weight, imt, jmt, temp_z(k,l), dum)
+              call avg_2d(salt(:,:,k), weight, imt, jmt, salt_z(k,l), dum)
           enddo
 
           ! mean SST in NH
-          g_mask(:,:) = t_maskutil * max(0._dp, sign(1._dp, lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, sst(:, :), imt      &
-            &               , jmt, sst_nh(l), dum)
+          ! max(0, sign(1, f)) = 1 where f >= 0, otherwise 0
+          weight(:,:) = t_area(:,:) * max(0._dp, sign(1._dp, lat2d(:,:)))
+          call avg_2d(sst, weight, imt, jmt, sst_nh(l), dum)
 
           ! mean SST in SH
-          g_mask(:,:) = t_maskutil * max(0._dp, sign(1._dp, -lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, sst(:, :), imt      &
-            &               , jmt, sst_sh(l), dum)
+          ! max(0, sign(1, -f)) = 1 where f <= 0, otherwise 0
+          weight(:,:) = t_area(:,:) * max(0._dp, sign(1._dp, -lat2d(:,:)))
+          call avg_2d(sst, weight, imt, jmt, sst_sh(l), dum)
 
     !---------------------------------------------------
     ! (2) Global surface fields (fluxes, SSH, etc...)  
     !---------------------------------------------------
-          call area_ave_flx(e1t, e2t, t_maskutil, qns_ice+qsr_ice, imt      &
-            &               , jmt, hgli(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflux_o(:, :), imt      &
-            &               , jmt, hglo(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflux_t(:, :), imt      &
-            &               , jmt, hglt(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, wflux(:, :), imt      &
-            &              , jmt, wglo(l), dum)
-    !DY      call area_ave_flx (e1t,e2t,t_maskutil,ssh_ann,sshglo,dum)
+          call avg_2d(qns_ice+qsr_ice, t_area, imt, jmt, hgli(l), dum)
+          call avg_2d(hflux_o        , t_area, imt, jmt, hglo(l), dum)
+          call avg_2d(hflux_t        , t_area, imt, jmt, hglt(l), dum)
+          call avg_2d(wflux          , t_area, imt, jmt, wglo(l), dum)
           wglo(l)   = wglo(l)*1.e+7   !  1.e-7 kg/m2/s
           sshglo(l) = sshglo(l)*1.e+2 ! cm         
 
     !---------------------------------------------------
     ! (3) Energetics
     !---------------------------------------------------
-    !  Global Ocean 
-          call area_ave_flx(e1u, e2u, u_maskutil, wind_x(:, :), imt, jmt &
-            &               , w_meanx, area1)
-          call area_ave_flx(e1v, e2v, v_maskutil, wind_y(:, :), imt      &
-            &               , jmt, w_meany, area2)
+    ! Wind enery input
+          wind_x =  tau_x(:,:)*u(:,:,1)* u_maskutil(:, :)
+          wind_y =  tau_y(:,:)*v(:,:,1)* v_maskutil(:, :)
+    ! Global Ocean
+          call avg_2d(wind_x, u_area, imt, jmt, w_meanx, area1)
+          call avg_2d(wind_y, v_area, imt, jmt, w_meany, area2)
           wind_work_glb(l) = (w_meanx*area1 + w_meany*area2) *1.e-12 ! TW 
 
-          !   Southern Ocean         
+    ! Southern Ocean -- south of 40S
+    ! GJS: Note an inconsistency here, using lat2d from the T grid with U and V grid areas.
+    ! GJS: Note lat2d = -1 over missing MPI tiles, making weight = 0 there.
           do i = 1, imt
-            do j = 1, jmt
-               g_mask1(i,j) = 0.
-               g_mask2(i,j) = 0.
-               if (lat2d(i, j).le.-40.) then ! south of 40S 
-                   g_mask1(i, j) = u_maskutil(i, j)
-                   g_mask2(i, j) = v_maskutil(i, j)
-               endif
-            enddo
+              do j = 1, jmt
+                  if (lat2d(i, j).le.-40.) then
+                      weight(i, j) = u_area(i, j)
+                  else
+                      weight(i,j) = 0.
+                  endif
+              enddo
           enddo
+          call avg_2d(wind_x, weight, imt, jmt, w_meanx, area1)
 
-          call area_ave_flx(e1u, e2u, g_mask1, wind_x(:,:), imt      & 
-            &               , jmt, w_meanx, area1)
-          call area_ave_flx(e1v, e2v, g_mask2, wind_y(:,:), imt      &
-            &               , jmt, w_meany, area2)
+          do i = 1, imt
+              do j = 1, jmt
+                  if (lat2d(i, j).le.-40.) then
+                      weight(i, j) = v_area(i, j)
+                  else
+                      weight(i,j) = 0.
+                  endif
+              enddo
+          enddo
+          call avg_2d(wind_y, weight, imt, jmt, w_meany, area2)
           wind_work_so(l) = (w_meanx*area1 + w_meany*area2) *1.e-12 ! TW 
 
     !---------------------------------------------------
     ! (4) Tropical Pacific dynamics/therodynamics 
     !---------------------------------------------------
-          arr2d1(:, :)  = temp(:, :, 1)
-          arr2d2(:, :)  = w(:, :, k60)
-          call area_ave_flx(e1t, e2t, trop_up_mask, arr2d2, imt, jmt   &
-            &               , trp_up(l), area)
+          call avg_2d(w(:,:,k60), t_area(:,:) * trop_up_mask(:,:), imt, jmt, trp_up(l), area)
           trp_up(l) = trp_up(l)*area*1.e-6 ! Sv
      
-          call area_ave(e1t, e2t, e3t, nino3_mask, arr2d1, imt, jmt    &
-            &           , km,t_nino3(l), dvol, 1)  
-          call area_ave(e1t, e2t, e3t, nino34_mask, arr2d1, imt, jmt   &
-            &           , km, t_nino34(l), dvol, 1) 
-          call area_ave(e1t, e2t, e3t, nino4_mask, arr2d1, imt, jmt    &
-            &           , km, t_nino4(l), dvol, 1) 
+          call avg_2d(temp(:,:,1), t_area(:,:) * e3t(:,:,1) * nino3_mask(:,:) , imt, jmt, t_nino3(l) , dum)
+          call avg_2d(temp(:,:,1), t_area(:,:) * e3t(:,:,1) * nino34_mask(:,:), imt, jmt, t_nino34(l), dum)
+          call avg_2d(temp(:,:,1), t_area(:,:) * e3t(:,:,1) * nino4_mask(:,:) , imt, jmt, t_nino4(l) , dum)
 
           do i = 1, imt
                if (lon2d(i,j_eq).ge.150..or.lon2d(i,j_eq).le.-75.) then
@@ -769,13 +727,13 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (6) Mixed layer depth  
     !---------------------------------------------------
-    ! GJS: Note misleading names: `Feb mean MLD` = mld_mean200[2]` is actually the mean MLD in Feb but only
-    !      over grid cells where MLD > 200m; similar for `Aug mean MLD = mld_mean200[8] `.
+          ! weight = t_area where valid and where MLD >= 200m, otherwise 0
           do i = 1, imt
               do j = 1, jmt
-                  g_mask(i,j) = t_maskutil(i,j)
-                  if (mld10(i,j).lt.200.) then  ! mask for MLD > 200m
-                      g_mask(i,j) = 0.
+                  if (mld10(i,j).lt.200.) then
+                      weight(i,j) = 0.
+                  else
+                      weight(i,j) = t_area(i,j)
                   endif  
               enddo
           enddo
@@ -791,9 +749,8 @@ PROGRAM nemo_ocean_diag
               enddo
           enddo
 
-          ! mean MLD where > 200m,  area of MLD where > 200m.
-          call area_ave_flx(e1t, e2t, g_mask, mld10(:, :), imt &
-            &               , jmt, mld_mean200(l), mld_area(l))
+          ! mean MLD where >= 200m,  area of MLD where >= 200m.
+          call avg_2d(mld10, weight, imt, jmt, mld_mean200(l), mld_area(l))
           mld_area(l) = mld_area(l)*1.e-14 ! 1.e+14 m2
 
     !---------------------------------------------------
@@ -983,32 +940,20 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     
     ! Heat flux from snow over open ocean
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_snow_ao_cea(:, :), imt      &
-            &                  , jmt, hflx_snow(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_snow_ai_cea(:, :), imt      &
-            &                  , jmt, hflx_snow_ice(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_oce_ice_cea(:,:), imt      &
-            &                  , jmt, hflx_ice(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_rnf_cea(:, :), imt      &
-            &                  , jmt, hflx_rnf(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_evap_cea(:, :), imt      &
-            &                  , jmt, hflx_evap(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_rain_cea(:, :), imt      &
-            &                  , jmt, hflx_rain(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, snow_ao_cea(:, :), imt      &
-            &                  , jmt, snow_ao(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, snow_ai_cea(:, :), imt      &
-            &                  , jmt, snow_ai(l), dum)
+          call avg_2d(hflx_snow_ao_cea(:, :), t_area, imt, jmt, hflx_snow(l), dum)
+          call avg_2d(hflx_snow_ai_cea(:, :), t_area, imt, jmt, hflx_snow_ice(l), dum)
+          call avg_2d(hflx_oce_ice_cea(:,:) , t_area, imt, jmt, hflx_ice(l), dum)
+          call avg_2d(hflx_rnf_cea(:, :)    , t_area, imt, jmt, hflx_rnf(l), dum)
+          call avg_2d(hflx_evap_cea(:, :)   , t_area, imt, jmt, hflx_evap(l), dum)
+          call avg_2d(hflx_rain_cea(:, :)   , t_area, imt, jmt, hflx_rain(l), dum)
+          call avg_2d(snow_ao_cea(:, :)     , t_area, imt, jmt, snow_ao(l), dum)
+          call avg_2d(snow_ai_cea(:, :)     , t_area, imt, jmt, snow_ai(l), dum)
 
           ! Coupler fluxes
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qsr_tot(:, :), imt      &
-            &                  , jmt, hflx_qsr_tot_ave(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qns_tot(:, :), imt      &
-            &                  , jmt, hflx_qns_tot_ave(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qsr_ice(:, :), imt      &
-            &                  , jmt, hflx_qsr_ice_ave(l), dum)
-          call area_ave_flx(e1t, e2t, t_maskutil, hflx_qns_ice(:, :), imt      &
-            &                  , jmt, hflx_qns_ice_ave(l), dum)
+          call avg_2d(hflx_qsr_tot(:, :)    , t_area, imt, jmt, hflx_qsr_tot_ave(l), dum)
+          call avg_2d(hflx_qns_tot(:, :)    , t_area, imt, jmt, hflx_qns_tot_ave(l), dum)
+          call avg_2d(hflx_qsr_ice(:, :)    , t_area, imt, jmt, hflx_qsr_ice_ave(l), dum)
+          call avg_2d(hflx_qns_ice(:, :)    , t_area, imt, jmt, hflx_qns_ice_ave(l), dum)
 
     !---------------------------------------------------
     ! (10) definition in server.R

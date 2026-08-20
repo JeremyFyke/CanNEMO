@@ -1,12 +1,12 @@
 module ccc_nemo_rtd_utils
       implicit none
       private
-      public area_ave, area_ave_flx, moc, noleap_days
+      public area_ave, avg_2d, moc, noleap_days
 
 contains
 
       !=========================================================
-      ! Area averaging of 3d field over the selected regions 
+      ! Thickness weighted area averaging of 3d field over the selected regions 
       !=========================================================
       ! GJS: I think these averages should not be weighted by e3. They are 
       ! meant to be 2D lateral averages, so one should interpolate the 3D field
@@ -43,32 +43,29 @@ contains
       END SUBROUTINE area_ave
 
       !=========================================================
-      ! Area averaging of 2d field over the selected regions 
+      ! Weighted average of 2d array
       !=========================================================
-      SUBROUTINE area_ave_flx(e1,e2, mask, a, imt, jmt,a_mean,ss)
+      SUBROUTINE avg_2d(a, weight, imt, jmt, a_mean, ss)
             implicit none
             integer imt, jmt, i, j
-            real e1(imt,jmt),e2(imt,jmt)
-            real a(imt,jmt), mask(imt,jmt)
-            real a_mean, ss, s1, arc
-
-                s1=0.
-                ss=0.
-                do i=1,imt
-                    do j=1,jmt
-                            arc = e1(i,j)*e2(i,j)*mask(i,j)
-                            ss=ss+arc
-                            s1=s1+a(i,j)*arc
-                    enddo
+            real a(imt,jmt), weight(imt,jmt)
+            real a_mean, ss, s1
+            s1=0.
+            ss=0.
+            do i=1,imt
+                do j=1,jmt
+                    ss = ss + weight(i,j)
+                    s1 = s1 + a(i,j) * weight(i,j)
                 enddo
+            enddo
 
-                a_mean = 0.
-                if (ss.ne.0.) then
-                    a_mean =s1/ss
-                endif
+            a_mean = 0.
+            if (ss.ne.0.) then
+                a_mean = s1/ss
+            endif
 
             return
-      END SUBROUTINE area_ave_flx
+      END SUBROUTINE avg_2d
 
       !=========================================================
       ! Global meridional overturning (Sv) (true zonal mean only south of 20N)  
