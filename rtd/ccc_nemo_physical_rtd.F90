@@ -259,8 +259,10 @@ PROGRAM nemo_ocean_diag
          &      over_net_atl(jmt,km), STAT=ierr(6) )
       ALLOCATE( temp_z(km, lm), salt_z(km, lm), STAT=ierr(7) )
       ALLOCATE( tvol(lm), svol(lm), hglt(lm),hglo(lm),hgli(lm), wglo(lm), sshglo(lm),             &
-         &      wind_work_glb(lm), wind_work_so(lm), trp_up(lm), t_nino3(lm),   &
-         &      t_nino34(lm), t_nino4(lm), euc_max(lm), dp_tran(lm),            &
+         &      wind_work_glb(lm), wind_work_so(lm), trp_up(lm),                &
+         &      t_nino3(lm), t_nino34(lm), t_nino4(lm),                         &
+         &      sst_nino3(lm), sst_nino34(lm), sst_nino4(lm),                   &
+         &      euc_max(lm), dp_tran(lm),                                       &
          &      pi_tran(lm), be_tran(lm), be_tran2(lm),                         &
          &      mld_max(lm), mld_mean200(lm), mld_area(lm),                     &
          &      over_rslvdgm_max20n(lm), over_rslvdgm_max20s(lm),               &
@@ -662,6 +664,10 @@ PROGRAM nemo_ocean_diag
           call avg_2d(temp(:,:,1), t_area(:,:) * e3t(:,:,1) * nino3_mask(:,:) , imt, jmt, t_nino3(l) , dum)
           call avg_2d(temp(:,:,1), t_area(:,:) * e3t(:,:,1) * nino34_mask(:,:), imt, jmt, t_nino34(l), dum)
           call avg_2d(temp(:,:,1), t_area(:,:) * e3t(:,:,1) * nino4_mask(:,:) , imt, jmt, t_nino4(l) , dum)
+
+          call avg_2d(sst, t_area(:,:) * nino3_mask(:,:) , imt, jmt, sst_nino3(l) , dum)
+          call avg_2d(sst, t_area(:,:) * nino34_mask(:,:), imt, jmt, sst_nino34(l), dum)
+          call avg_2d(sst, t_area(:,:) * nino4_mask(:,:) , imt, jmt, sst_nino4(l) , dum)
 
           do i = 1, imt
                if (lon2d(i,j_eq).ge.150..or.lon2d(i,j_eq).le.-75.) then
@@ -1360,17 +1366,14 @@ PROGRAM nemo_ocean_diag
 !-----------------------------------------------------------------
 !        
 !        NINO3 SST (C) 
-          call defvar ('nino3', iou, 1, (/id_time/), -1.e4                     & 
-     &        , 1.e4,' ', 'F', 'NINO3 SST'                                     & 
-     &        , 'nino3', '^oC')
+          call defvar ('nino3' , iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO3 TEMP[k=1]', 'nino3', '^oC')
+          call defvar ('nino3_sst' , iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO3 SST', 'nino3_sst', '^oC')
 !        NINO3.4 SST (C) 
-          call defvar ('nino34', iou, 1, (/id_time/), -1.e4                    &
-     &        , 1.e4,' ', 'F', 'NINO3.4 SST'                                   & 
-     &        , 'nino34', '^oC')
+          call defvar ('nino34', iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO3.4 TEMP[k=1]', 'nino34', '^oC')
+          call defvar ('nino34_sst', iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO3.4 SST', 'nino34_sst', '^oC')
 !        NINO4 SST (C) 
-          call defvar ('nino4', iou, 1, (/id_time/), -1.e4                     & 
-     &        , 1.e4,' ', 'F', 'NINO4 SST'                                     &
-     &        , 'nino4', '^oC')
+          call defvar ('nino4' , iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO4 TEMP[k=1]', 'nino4', '^oC')
+          call defvar ('nino4_sst' , iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO4 SST', 'nino4_sst', '^oC')
 !        UPWELL ACROSS 60M TROP PAC (SV)
           call defvar ('trop_upwell', iou, 1, (/id_time/), -1.e4               & 
      &        , 1.e4,' ', 'F', 'Topical Pacific upwelling across 60m'          &
@@ -1508,10 +1511,13 @@ PROGRAM nemo_ocean_diag
 !--------------------------------------------------------------------------
 !        NINO3 SST (C) 
         call putvars ('nino3', iou, ntrec2, t_nino3(l), 1., 0.)
+        call putvars ('nino3_sst', iou, ntrec2, sst_nino3(l), 1., 0.)
 !        NINO3.4 SST (C) 
         call putvars ('nino34', iou, ntrec2, t_nino34(l), 1., 0.)
+        call putvars ('nino34_sst', iou, ntrec2, sst_nino34(l), 1., 0.)
 !        NINO4 SST (C) 
         call putvars ('nino4', iou, ntrec2, t_nino4(l), 1., 0.)
+        call putvars ('nino4_sst', iou, ntrec2, sst_nino4(l), 1., 0.)
 !        UPWELL ACROSS 60M TROP PAC (SV)
         call putvars ('trop_upwell', iou, ntrec2, trp_up(l), 1., 0.)
 !        MAX SPEED OF EUC (M/S) 
