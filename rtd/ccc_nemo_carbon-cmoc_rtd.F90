@@ -6,6 +6,7 @@ PROGRAM nemo_ocean_diag
 ! HISTORY:
 ! G. Stanley    Aug  2026 1. Use tmaskutil to not double count
 !                         2. Simplify area averages
+!                         3. Delete frn = denit  (at J Christian's request)
 ! K. Rutherford Dec  2025   Updated to only open variables one month at a time, as in 
 !                           physical ocean rtd calculations.
 !
@@ -106,7 +107,7 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:, :), ALLOCATABLE    :: epc100, epcal100
 
 !     Monthly surface fluxes of DIC, O2, N2, Fe
-      REAL, DIMENSION(:, :), ALLOCATABLE :: cflux, oflux, nfix, irondep, denit !<CMOC code OR 15/01/2016> denitrification
+      REAL, DIMENSION(:, :), ALLOCATABLE :: cflux, oflux, nfix, irondep
 
 ! ======================================================================
 !     Working arrays / variables  
@@ -134,7 +135,7 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:), ALLOCATABLE :: dicvol, caco3vol, talvol, oxyvol, pocvol, gocvol
       REAL, DIMENSION(:), ALLOCATABLE :: docvol, no3vol, nh4vol, po4vol, sivol, phyvol, phy2vol, phvol
       REAL, DIMENSION(:), ALLOCATABLE :: zoovol, zoo2vol, ppphyvol, ppphy2vol
-      REAL, DIMENSION(:), ALLOCATABLE :: epc100glo, epcal100glo, cglo, ofluxglo, nfixglo, irondepglo, denitglo !<CMOC code OR 15/01/2016> denitrification
+      REAL, DIMENSION(:), ALLOCATABLE :: epc100glo, epcal100glo, cglo, ofluxglo, nfixglo, irondepglo
 
 !----------------
 !  NetCDF-output specific
@@ -147,8 +148,8 @@ PROGRAM nemo_ocean_diag
 
 !----------------
 !     input file stuff
-      character fname05*100, fname06*100, fname07*100, fname08*100 ! OR Jan 10th 2023  
-      integer year, iou5, iou6, iou7, iou8, recn, nrecon ! OR Jan 10th 2023
+      character fname05*100, fname06*100, fname07*100, fname08*100
+      integer year, iou5, iou6, iou7, iou8, recn, nrecon
 
 !----------------
 ! Allocate Arrays
@@ -176,7 +177,7 @@ PROGRAM nemo_ocean_diag
          &       STAT=ierr(4) )
       ALLOCATE( epc100(imt,jmt), epcal100(imt,jmt),                       &
          &      cflux(imt,jmt), oflux(imt,jmt), nfix(imt,jmt),         &
-         &      irondep(imt,jmt), denit(imt,jmt),                         &
+         &      irondep(imt,jmt),                                       &
          &      STAT=ierr(5) )    
       ALLOCATE( dic_z(km, lm), caco3_z(km, lm), tal_z(km, lm),    &
          &      oxy_z(km, lm), poc_z(km, lm), goc_z(km, lm), doc_z(km, lm),     & 
@@ -189,7 +190,7 @@ PROGRAM nemo_ocean_diag
          &      po4vol(lm), sivol(lm), phyvol(lm), phy2vol(lm), zoovol(lm),     &
          &      zoo2vol(lm), ppphyvol(lm), ppphy2vol(lm), epc100glo(lm),        &
          &      phvol(lm), epcal100glo(lm), cglo(lm), ofluxglo(lm), nfixglo(lm), &
-         &      irondepglo(lm), denitglo(lm), toc(lm), ton(lm), STAT=ierr(7) )
+         &      irondepglo(lm), toc(lm), ton(lm), STAT=ierr(7) )
 
          IF (MAXVAL(ierr) /=0) THEN
            STOP 'Memory allocation error in Physical RTD'
@@ -313,7 +314,6 @@ PROGRAM nemo_ocean_diag
             CALL getvara('fgco2',    iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
             CALL getvara('fgo2',     iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
             CALL getvara('intpn2',     iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),     nfix, 1., 0.)    
-            CALL getvara('frn',    iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    denit, 1., 0.)     !<CMOC code OR 15/01/2016> denitrification
             print*,'loaded in!'
          endif
 
@@ -435,7 +435,6 @@ PROGRAM nemo_ocean_diag
              CALL avg_2d(cflux(:,:)   , t_area, imt, jmt, cglo(l)    , dum) 
              CALL avg_2d(oflux(:,:)   , t_area, imt, jmt, ofluxglo(l), dum) 
              CALL avg_2d(nfix(:,:)    , t_area, imt, jmt, nfixglo(l) , dum) 
-             CALL avg_2d(denit(:,:)   , t_area, imt, jmt, denitglo(l), dum) !<CMOC code OR 15/01/2016> denitrification
 
     !        convert into PgC/yr 
              cglo(l)         = cglo(l)        * dum * 12.e-15 * 86400. * 365.
@@ -444,7 +443,6 @@ PROGRAM nemo_ocean_diag
 
     !        convert to TgN/yr (assuming this is N not N2)
              nfixglo(l)      = nfixglo(l)  * dum * 14.007e-12 * 86400. * 365.
-             denitglo(l)     = denitglo(l) * dum * 14.007e-12 * 86400. * 365.  !<CMOC code OR 15/01/2016>
 
     !        convert to mol O2/yr
              ofluxglo(l)     = ofluxglo(l) * dum *  86400. * 365.
@@ -589,11 +587,6 @@ PROGRAM nemo_ocean_diag
               CALL defvar ('NFIX', iou, 1, (/id_time/), -1.e4                    & 
      &            , 1.e4,' ', 'F', 'Nitrogen fixation at surface'                &
      &            , 'NFIX', 'TgN/yr')
-
-!             Denti <CMOC code OR 01/15/2016>
-              CALL defvar ('DENIT', iou, 1, (/id_time/), -1.e4                    & 
-     &            , 1.e4,' ', 'F', 'Water column denitrification '                &
-     &            , 'DENIT', 'TgN/yr')
           endif
 
           CALL enddef (iou)
@@ -669,11 +662,6 @@ PROGRAM nemo_ocean_diag
 
 !           Nfix
             CALL putvars ('NFIX', iou, ntrec2, nfixglo(l), 1., 0.)
-            
-!           Denit
-            CALL putvars ('DENIT', iou, ntrec2, denitglo(l), 1., 0.)  !<CMOC code OR 15/01/2016>
-
-            
             
         endif
       enddo ! time loop
