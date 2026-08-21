@@ -335,7 +335,6 @@ PROGRAM nemo_ocean_diag
              CALL avg_2d(dic(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, dicz, dvol)
              CALL avg_2d(tal(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, talz, dvol)
              CALL avg_2d(oxy(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, oxyz, dvol)
-             CALL avg_2d(ph(:, :, k) , t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, phz,  dvol)
 
     !        POC, GOC, DOC
              CALL avg_2d(poc(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, pocz, dvol)
@@ -349,7 +348,8 @@ PROGRAM nemo_ocean_diag
 
              if (exists) then
     !            PPPHY, PPPHY2      
-                 CALL avg_2d(ppphy(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k),  imt, jmt, ppphyz, dvol) 
+                 CALL avg_2d(ph(:, :, k)   , t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, phz,  dvol)
+                 CALL avg_2d(ppphy(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, ppphyz, dvol) 
              endif 
     !================================================================
     !        Assign outputs
