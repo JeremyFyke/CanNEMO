@@ -21,28 +21,8 @@ set -e
   nmon=`echo $nemo_rtd_mons | wc -w` # number of chunks in 12-month period
   if [ $fmon -eq 1 ] ; then
     fyear=$year
-    lyear=$year
-    lmon=12
   else
     fyear=`echo $year | awk '{printf "%04d", $1 - 1}'`
-    lyear=$year
-    lmon=`echo $fmon | awk '{printf "%02d", $1 - 1}'`
-  fi
-
-# Previous year
-  if [[ $year == $run_start_year ]] && [[ $ocean_from_initialization == 'on' ]]; then
-    # use the current year because output.init.nc is used in that case (below)
-    yearm1=`echo $year | awk '{printf "%04d", $1}'`
-    file_state="initial"
-    mon1=`echo $fmon $months | awk '{printf "%02d", $1 - 1 + $2 }'` 
-    t_state="votemper"
-    s_state="vosaline"
-  else
-    yearm1=`echo $year | awk '{printf "%04d", $1 - 1}'`
-    mon1=$lmon
-    file_state="restart"
-    t_state="tn"
-    s_state="sn"
   fi
 
 # copy in the nemo diag executable
@@ -99,49 +79,6 @@ if [[ $output_level -ge 1 ]]; then
      else
        bail "msftbarot.nc does not exist"
      fi
-   fi
-fi
-# Execute the following lines when output_level -ge 3;
-if [[ $output_level -ge 3 ]]; then
-   if [ $fmon -eq 1 ] ; then
-     access grid_t mc_${runid}_${year}_m${fmon}_1m_grid_t.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_grid_t.nc"
-     access grid_u mc_${runid}_${year}_m${fmon}_1m_grid_u.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_grid_t.nc"
-     access grid_v mc_${runid}_${year}_m${fmon}_1m_grid_v.nc || bail "Failed to access $mc_${runid}_${year}_m${fmon}_1m_grid_t.nc"
-     # Run offline computation of tendency terms only if starting from January and yearly chunk
-     # Access the nemo restart files
-     diag_rs1="mc_${runid}_${yearm1}_m${mon1}_nemors" # previous year
-     diag_rs2="mc_${runid}_${year}_m${lmon}_nemors"   # current year
-     access rsp $diag_rs1 || bail "Failed to access $diag_rs1"
-     access rsc $diag_rs2 || bail "Failed to access $diag_rs2"
-
-     # Get tn and sn from the last step of previous year
-     if [ -L rsp ] ; then
-       work_dir=$(pwd)
-       cd rsp
-       cdo select,name=$t_state,timestep=-1 *_$file_state.nc ${work_dir}/tnp.nc
-       cdo select,name=$s_state,timestep=-1 *_$file_state.nc ${work_dir}/snp.nc
-       cd $work_dir
-       release rsp
-     fi
-      # Get tn and sn from the last step of current year
-     if [ -L rsc ] ; then
-       work_dir=$(pwd)
-       cd rsc
-       cdo select,name=tn,timestep=-1 ${runid}_*_restart.nc ${work_dir}/tnc.nc
-       cdo select,name=sn,timestep=-1 ${runid}_*_restart.nc ${work_dir}/snc.nc
-       cd $work_dir
-       release rsc
-     fi
-     ################################################################
-     # Run the CMIP6 nemo offline diagnostics executable: $diag_exe #
-     ################################################################
-     $diag_exe
-
-     release grid_t
-     release grid_u
-     release grid_v
-     release rsp
-     release rsc
    fi
 fi
 release orca_mesh_mask 
