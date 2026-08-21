@@ -48,6 +48,8 @@
           <field field_ref="qt_oce_ai"        name="hfds"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <!-- <field field_ref="O_QnsMix"         name="O_QnsMix"       level="-2" /> --> <!-- Not in OMIP -->
           <!-- <field field_ref="O_QsrMix"         name="O_QsrMix"       level="-2" /> --> <!-- Not in OMIP -->
+          <!-- <field field_ref="O_QnsIce"         name="O_QnsIce"       level="-2" /> --> <!-- Not in CMIP7; in RTD -->
+          <!-- <field field_ref="O_QsrIce"         name="O_QsrIce"       level="-2" /> --> <!-- Not in CMIP7; in RTD -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <!-- <field field_ref="Age"              name="Age"            level="0" /> --> <!-- (Omon*) Age is a duplicate of agessc -->
           <field field_ref="agessc"           name="agessc"         level="1" /> <!-- (Omon*) -->

@@ -24,8 +24,6 @@
        <field field_ref="vtau_ai_cmip"    name="sistrydtop"     level="-2"    freq_op="1mo" detect_missing_value="true" > @vtau_ai_icemask / @iceconcv </field> <!-- (SImon*) HIGH=1 in CMIP7; in RTD -->
        <field field_ref="qtr_ice_bot"     name="qtr_ice_bot"    level="-2" /> <!-- in RTD -->
        <field field_ref="qt_ice_oce"      name="qt_ice_oce"     level="-2" /> <!-- in RTD -->
-       <field field_ref="O_QnsIce"        name="O_QnsIce"       level="-2" /> <!-- in RTD -->
-       <field field_ref="O_QsrIce"        name="O_QsrIce"       level="-2" /> <!-- in RTD -->
        <field field_ref="qns_ice"         name="qns_ice"        level="-2" /> <!-- in RTD -->
        <field field_ref="qsr_ice"         name="qsr_ice"        level="-2" /> <!-- in RTD -->
        <field field_ref="hfxerr"          name="hfxerr"         level="-2" /> <!-- in RTD -->

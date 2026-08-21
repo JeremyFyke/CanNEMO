@@ -576,9 +576,9 @@ PROGRAM nemo_ocean_diag
           status = nf_inq_varid(iou1, "O_QsrMix", varid)
           IF (status.eq.nf90_noerr) CALL getvara ('O_QsrMix', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qsr_tot, 1., 0.)
           status = nf_inq_varid(iou6, "O_QsrIce", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('O_QsrIce', iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qsr_ice, 1., 0.)
+          IF (status.eq.nf90_noerr) CALL getvara ('O_QsrIce', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qsr_ice, 1., 0.)
           status = nf_inq_varid(iou6, "O_QnsIce", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('O_QnsIce', iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qns_ice, 1., 0.)
+          IF (status.eq.nf90_noerr) CALL getvara ('O_QnsIce', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qns_ice, 1., 0.)
 
           CALL getvara ('volo', iou7, 1, (/l/), (/1/), vol(l), 1., 0.)
           CALL getvara ('bigthetaoga', iou7, 1, (/l/), (/1/), tvol(l), 1., 0.)
