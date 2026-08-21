@@ -46,10 +46,10 @@
           <field field_ref="hflx_evap_cea"    name="hfevapds"       level="-2" /> <!-- (Omon*) MEDIUM=2 in CMIP7; in RTD -->
           <field field_ref="qt_atm_oi"        name="qt_atm_oi"      level="-2" /> <!-- Not in CMIP7; in RTD -->
           <field field_ref="qt_oce_ai"        name="hfds"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
-          <field field_ref="O_QnsMix"         name="O_QnsMix"       level="-2" /> <!-- Not in CMIP7; in RTD -->
-          <field field_ref="O_QsrMix"         name="O_QsrMix"       level="-2" /> <!-- Not in CMIP7; in RTD -->
-          <field field_ref="O_QnsIce"         name="O_QnsIce"       level="-2" /> <!-- Not in CMIP7; in RTD -->
-          <field field_ref="O_QsrIce"         name="O_QsrIce"       level="-2" /> <!-- Not in CMIP7; in RTD -->
+          <field field_ref="O_QnsMix"         name="O_QnsMix"       level="-2" /> <!-- Not in CMIP7; in RTD; only Coupled -->
+          <field field_ref="O_QsrMix"         name="O_QsrMix"       level="-2" /> <!-- Not in CMIP7; in RTD; only Coupled -->
+          <field field_ref="O_QnsIce"         name="O_QnsIce"       level="-2" /> <!-- Not in CMIP7; in RTD; only Coupled -->
+          <field field_ref="O_QsrIce"         name="O_QsrIce"       level="-2" /> <!-- Not in CMIP7; in RTD; only Coupled -->
           <!-- IAT/age tracer running in TOP w/o any BGCM       -->
           <!-- <field field_ref="Age"              name="Age"            level="0" /> --> <!-- (Omon*) Age is a duplicate of agessc -->
           <field field_ref="agessc"           name="agessc"         level="1" /> <!-- (Omon*) -->
@@ -93,7 +93,7 @@
         </file>
 
         <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
-          <!-- <field field_ref="uoce_eiv"     name="uoce_eiv"     level="4" /> --> <!-- (Omon*) Not in CMIP7. N/A with ln_ldfeiv = .false. -->
+          <field field_ref="uoce_eiv"     name="uoce_eiv"     level="4" /> <!-- (Omon*) Not in CMIP7; only eORCA1 -->
           <field field_ref="uoce"         name="uo"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="umo"          name="umo"          level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="utau"         name="tauuo"        level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
@@ -116,7 +116,7 @@
         </file>
 
         <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
-          <!-- <field field_ref="voce_eiv"     name="voce_eiv"     level="-2" /> --> <!-- (Omon*) Not in CMIP7. N/A with ln_ldfeiv = .false. -->
+          <field field_ref="voce_eiv"     name="voce_eiv"     level="-2" /> <!-- (Omon*) Not in CMIP7; in RTD; only eORCA1 -->
           <field field_ref="voce"         name="vo"           level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="vmo"          name="vmo"          level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="vtau"         name="tauvo"        level="-2" /> <!-- (Omon*) CORE=0 in CMIP7; in RTD-->
@@ -138,7 +138,7 @@
         </file>
 
         <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
-          <!-- <field field_ref="woce_eiv"    name="woce_eiv"  level="4" /> --> <!-- (Omon*) Not in CMIP7. N/A with ln_ldfeiv = .false. -->
+          <field field_ref="woce_eiv"    name="woce_eiv"  level="4" /> <!-- (Omon*) Not in CMIP7; only eORCA1 -->
           <field field_ref="woce"        name="wo"        level="0" /> <!-- (Omon*) -->
           <field field_ref="wmo"         name="wmo"       level="0" /> <!-- (Omon*) -->
           <field field_ref="avt"         name="avt"       level="9" /> <!-- (Omon*) we have Oyr.difvho -->
@@ -155,6 +155,23 @@
 
         <file id="file19" name_suffix="_grid_F" description="ocean F grid variables">
           <field field_ref="e3f"         name="thkcellvf" level="1" /> <!-- (Omon*) needed to provide F-coordinates for msftbarot -->
+        </file>
+
+        <file id="file44" name_suffix="_icbvar" description="iceberg variables">
+          <field field_ref="berg_melt"          name="berg_melt"          level="9" /> 
+          <field field_ref="berg_melt_qlat"     name="berg_melt_qlat"     level="9" />
+          <field field_ref="berg_buoy_melt"     name="berg_buoy_melt"     level="9" />
+          <field field_ref="berg_eros_melt"     name="berg_eros_melt"     level="9" />
+          <field field_ref="berg_conv_melt"     name="berg_conv_melt"     level="9" />
+          <field field_ref="berg_virtual_area"  name="berg_virtual_area"  level="9" />
+          <field field_ref="bits_src"           name="bits_src"           level="9" />
+          <field field_ref="bits_melt"          name="bits_meltx"         level="9" />
+          <field field_ref="bits_mass"          name="bits_mass"          level="9" />
+          <field field_ref="berg_mass"          name="berg_mass"          level="9" />
+          <field field_ref="calving"            name="calving"            level="9" />
+          <field field_ref="berg_floating_melt" name="berg_floating_melt" level="9" />
+          <field field_ref="berg_real_calving"  name="berg_real_calving"  level="9" />
+          <field field_ref="berg_stored_ice"    name="berg_stored_ice"    level="9" />	  
         </file>
 
         <file id="file41" name_suffix="_diaptr" description="zonal mean variables" enabled=".TRUE.">
@@ -264,6 +281,8 @@
           <field field_ref="hfgeou"     operation="once"         level="0" /> <!-- (Omon) -->
           <field field_ref="O_QnsMix"         name="O_QnsMix"    level="-2" /> <!-- in RTD -->
           <field field_ref="O_QsrMix"         name="O_QsrMix"    level="-2" /> <!-- in RTD -->
+          <field field_ref="O_QnsIce"         name="O_QnsIce"    level="-2" /> <!-- GJS: not sure these are needed for heat_budget; added when moved from file_def_nemo-ice.xml to here -->
+          <field field_ref="O_QsrIce"         name="O_QsrIce"    level="-2" /> <!-- GJS: not sure these are needed for heat_budget; added when moved from file_def_nemo-ice.xml to here -->
           <field field_ref="qsr_oce"                             level="0" /> <!-- (Omon) -->
           <field field_ref="qns_oce"                             level="0" /> <!-- (Omon) -->
           <field field_ref="qsr_ice"                             level="0" /> <!-- (Omon) -->
