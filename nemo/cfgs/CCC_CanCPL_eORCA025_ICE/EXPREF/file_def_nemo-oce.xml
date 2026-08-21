@@ -139,7 +139,7 @@
 
         <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
           <field field_ref="woce_eiv"    name="woce_eiv"  level="4" /> <!-- (Omon*) Not in CMIP7; only eORCA1 -->
-          <field field_ref="woce"        name="wo"        level="0" /> <!-- (Omon*) -->
+          <field field_ref="woce"        name="wo"        level="-2"/> <!-- (Omon*) CORE=0 in CMIP7; in RTD -->
           <field field_ref="wmo"         name="wmo"       level="0" /> <!-- (Omon*) -->
           <field field_ref="avt"         name="avt"       level="9" /> <!-- (Omon*) we have Oyr.difvho -->
           <field field_ref="av_tmx"      name="av_tmx"    level="9" />
