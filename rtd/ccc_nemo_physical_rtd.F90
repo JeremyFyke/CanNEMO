@@ -106,7 +106,7 @@ PROGRAM nemo_ocean_diag
 !     Grid-related arrays
       REAL, DIMENSION(:, :), ALLOCATABLE    :: lon2d, lat2d
       REAL, DIMENSION(:, :), ALLOCATABLE    :: e1t, e2t, e1u, e2u, e1v, e2v
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3t, e3v
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3v
       REAL, DIMENSION(:), ALLOCATABLE       :: depthw, deptht
 !     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; umo,vmo; sst
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: temp, salt, u, v, w
@@ -236,7 +236,7 @@ PROGRAM nemo_ocean_diag
          &      weight(imt,jmt),                                                &
          &      nino3_mask(imt,jmt), nino34_mask(imt,jmt), nino4_mask(imt,jmt), &  
          &      t_area(imt,jmt), u_area(imt,jmt), v_area(imt,jmt), STAT=ierr(1) ) 
-      ALLOCATE( e3t(imt,jmt,km), e3v(imt,jmt,km),                               &
+      ALLOCATE( e3v(imt,jmt,km),                                                &
          &      t_mask(imt,jmt,km), u_mask(imt,jmt,km), v_mask(imt,jmt,km),     &
          &      STAT=ierr(2) )    
       ALLOCATE( depthw(km), deptht(km), STAT=ierr(3) )
@@ -516,7 +516,7 @@ PROGRAM nemo_ocean_diag
          ! Read in the monthly data from NetCDF
          !---------------------------------------------------
          ! vertical scale factors - nonlinear free surface case 
-          CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
+          ! CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
           CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
          ! Sea Surface Temperature SST
           CALL getvara ('tos', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), sst, 1., 0.)
