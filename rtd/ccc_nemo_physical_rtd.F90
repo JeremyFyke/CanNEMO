@@ -992,7 +992,7 @@ PROGRAM nemo_ocean_diag
 !      print*,'-------------------------------------'
 !      print*,'    Temperature (C)                  '
 !      print*,'-------------------------------------'      
-!      print*,'SST     ', temp_z(1,l)   ! GJS: This is not SST: (1) temp_z is Conservative Temp but SST is potential temp; (2) temp_z currently has an e3t weighting.
+!      print*,'SST     ', temp_z(1,l)   ! GJS: This is not SST: temp_z is Conservative Temp but SST is potential temp.
 !      print*,'T(220m) ', temp_z(15,l)
 !      print*,'T(450m) ', temp_z(19,l)
 !      print*,'T(850m) ', temp_z(23,l)
