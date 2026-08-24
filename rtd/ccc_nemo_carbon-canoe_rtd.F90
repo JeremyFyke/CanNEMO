@@ -503,6 +503,44 @@ SUBROUTINE calc (imt, jmt, km, lm)
       enddo ! time loop
       CALL closeall ! close all open netcdf files
 
+      !---------------------------------------------------
+      !   Main outputs 
+      !--------------------------------------------------
+
+      print*,'DIC        ', dicvol
+      print*,'DICz       ', dic_z
+      print*,'CaCO3      ', caco3vol
+      print*,'CaCO3z     ', caco3_z
+      print*,'TAL        ', talvol
+      print*,'TALz       ', tal_z
+      print*,'O2         ', oxyvol
+      print*,'O2z        ', oxy_z
+      print*,'POC        ', pocvol
+      print*,'POCz       ', poc_z
+      print*,'GOC        ', gocvol
+      print*,'GOCz       ', goc_z
+      print*,'NO3        ', no3vol
+      print*,'NO3z       ', no3_z
+      print*,'NH4        ', nh4vol
+      print*,'NH4z       ', nh4_z
+      print*,'dFe        ', dfevol
+      print*,'dFez       ', dfe_z
+      print*,'TC         ', toc
+      print*,'TN         ', ton
+
+      if (exists) then
+            print*,'PH         ', phvol
+            print*,'PHz        ', ph_z
+            print*,'PPPHY      ', ppphyvol
+            print*,'PPPHY2     ', ppphy2vol
+            print*,'EPC100     ', epc100glo
+            print*,'EPCAL100   ', epcal100glo
+            print*,'CFLX       ', cglo
+            print*,'OFLX       ', ofluxglo
+            print*,'NFIX       ', nfixvol
+            print*,'Irondep    ', irondepvol
+      endif
+
 !---------------------------------------------------------
 !     NETCDF RTD output: Time series information section
 !---------------------------------------------------------
