@@ -127,8 +127,8 @@ SUBROUTINE calc (imt, jmt, km, lm)
 !     total ocean carbon, nitrogen      
       REAL, DIMENSION(:), ALLOCATABLE :: toc, ton
  
-! g_mask
-      REAL, DIMENSION(:, :), ALLOCATABLE :: g_mask
+! weight
+      REAL, DIMENSION(:, :), ALLOCATABLE :: weight
 
 ! ======================================================================
 !     Output data 
@@ -162,7 +162,7 @@ SUBROUTINE calc (imt, jmt, km, lm)
 !----------------
 ! Allocate Arrays
       ALLOCATE( lon2d(imt,jmt), lat2d(imt,jmt), e1t(imt,jmt), e2t(imt,jmt),      &
-         &      g_mask(imt,jmt), t_area(imt,jmt), t_maskutil(imt,jmt), STAT=ierr(1) )
+         &      weight(imt,jmt), t_area(imt,jmt), t_maskutil(imt,jmt), STAT=ierr(1) )
       ALLOCATE( e3t(imt,jmt,km), t_mask(imt,jmt,km), STAT=ierr(2) )
       ALLOCATE( deptht(km), STAT=ierr(3) )
       ALLOCATE( dic(imt,jmt,km), caco3(imt,jmt,km),tal (imt,jmt,km),    &
@@ -339,38 +339,38 @@ SUBROUTINE calc (imt, jmt, km, lm)
 
          vol = 0.0_dp
          do k = 1, km   
-             g_mask(:, :)  = t_mask(:, :, k) * t_maskutil(:, :)
+             weight(:, :)  = t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k)
              print*,'doing area averages...'
     !        DIC, TA, PH, O2 
-             CALL avg_2d(dic(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, dicz,   dvol)
-             CALL avg_2d(caco3(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, caco3z, dvol)
-             CALL avg_2d(tal(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, talz,   dvol)
-             CALL avg_2d(oxy(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, oxyz,   dvol)
+             CALL avg_2d(dic(:, :, k)  , weight, imt, jmt, dicz,   dvol)
+             CALL avg_2d(caco3(:, :, k), weight, imt, jmt, caco3z, dvol)
+             CALL avg_2d(tal(:, :, k)  , weight, imt, jmt, talz,   dvol)
+             CALL avg_2d(oxy(:, :, k)  , weight, imt, jmt, oxyz,   dvol)
 
     !        POC, GOC
-             CALL avg_2d(poc(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, pocz, dvol)
-             CALL avg_2d(goc(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, gocz, dvol)
+             CALL avg_2d(poc(:, :, k)  , weight, imt, jmt, pocz, dvol)
+             CALL avg_2d(goc(:, :, k)  , weight, imt, jmt, gocz, dvol)
 
     !        NO3, NH4
-             CALL avg_2d(no3(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, no3z, dvol)
-             CALL avg_2d(nh4(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, nh4z, dvol)
-             CALL avg_2d(dfe(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, dfez, dvol)
+             CALL avg_2d(no3(:, :, k)  , weight, imt, jmt, no3z, dvol)
+             CALL avg_2d(nh4(:, :, k)  , weight, imt, jmt, nh4z, dvol)
+             CALL avg_2d(dfe(:, :, k)  , weight, imt, jmt, dfez, dvol)
 
     !        PHY, PHY2, ZOO, ZOO2
-             CALL avg_2d(phy(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, phyz,   dvol)
-             CALL avg_2d(phy2(:, :, k) , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, phy2z,  dvol)
-             CALL avg_2d(phyn(:, :, k) , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, phynz,  dvol)
-             CALL avg_2d(phy2n(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, phy2nz, dvol)
-             CALL avg_2d(zoo(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, zooz,   dvol)
-             CALL avg_2d(zoo2(:, :, k) , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, zoo2z,  dvol)
+             CALL avg_2d(phy(:, :, k)  , weight, imt, jmt, phyz,   dvol)
+             CALL avg_2d(phy2(:, :, k) , weight, imt, jmt, phy2z,  dvol)
+             CALL avg_2d(phyn(:, :, k) , weight, imt, jmt, phynz,  dvol)
+             CALL avg_2d(phy2n(:, :, k), weight, imt, jmt, phy2nz, dvol)
+             CALL avg_2d(zoo(:, :, k)  , weight, imt, jmt, zooz,   dvol)
+             CALL avg_2d(zoo2(:, :, k) , weight, imt, jmt, zoo2z,  dvol)
 
              if (exists) then
     !            PPPHY, PPPHY2      
-                 CALL avg_2d(ph(:, :, k)     , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, phz,      dvol)
-                 CALL avg_2d(ppphy(:, :, k)  , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, ppphyz,   dvol)
-                 CALL avg_2d(ppphy2(:, :, k) , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, ppphy2z,  dvol)
-                 CALL avg_2d(nfix(:, :, k)   , t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, nfixz,    dvol)
-                 CALL avg_2d(irondep(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k), imt, jmt, irondepz, dvol)
+                 CALL avg_2d(ph(:, :, k)     , weight, imt, jmt, phz,      dvol)
+                 CALL avg_2d(ppphy(:, :, k)  , weight, imt, jmt, ppphyz,   dvol)
+                 CALL avg_2d(ppphy2(:, :, k) , weight, imt, jmt, ppphy2z,  dvol)
+                 CALL avg_2d(nfix(:, :, k)   , weight, imt, jmt, nfixz,    dvol)
+                 CALL avg_2d(irondep(:, :, k), weight, imt, jmt, irondepz, dvol)
              endif 
     !================================================================
     !        Assign outputs
