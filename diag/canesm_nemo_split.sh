@@ -15,7 +15,9 @@ set -e
 # Access file containing grid information
   orca_grid_info=${model}mesh_mask.nc
   [ -s orca_mesh_mask ] || access orca_mesh_mask $orca_grid_info || bail "Failed to access $orca_grid_info"
-  [ -s basin_cmip6.nc ] || access basin_cmip6.nc $nemo_basin_cmip6 nocp=no || bail "Failed to access $nemo_basin_cmip6.nc"
+  
+# Access the basin_cmip6.nc file
+  access basin_cmip6.nc $nemo_basin_cmip6 nocp=no || bail "Failed to access $nemo_basin_cmip6"
 
 # Access the domain file for renaming as a "time-series" for cmorization
   orca_domain_info=${model}domain_cfg.nc

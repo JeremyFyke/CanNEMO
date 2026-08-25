@@ -12,8 +12,6 @@ or both. (Command line arguments overwrite JSON).
 Specific functions include:
     rs_remap - remap NEMO restart files for use on a different domain
     ic_remap - remap NEMO initial condition files.
-    bdy_slice - simply slice a file to extract boumdary forcing
-                (i.e., where a child domain is simply a subset of the parent domain)
     bdy_remap - remap parent output onto a child boundary
     frc_slice - slice atmospheric forcing in time (to be used with weight files)
     frc_remap - remap atmospheric forcing (do not use weight files)
@@ -32,9 +30,10 @@ import json
 import os
 import sys
 import time
+import numpy as np # for array
 
 # import specific remapping functions
-from remap_functions.bdy_remap import bdy_remap, bdy_slc
+from remap_functions.bdy_remap import bdy_remap
 from remap_functions.frc_remap import frc_slice, frc_remap, sos_remap
 from remap_functions.ic_remap import ic_remap,rs_remap
 from remap_functions.remap_utils import calc_nemo_chunk_dates
@@ -42,10 +41,10 @@ from remap_functions.rvr_remap import rvr_remap
 
 # argument parser to get type of remapping to perform and JSON file
 # Parser allows to be calculated at runtime, or offline
-parser=argparse.ArgumentParser(description='Remap canesm outputs. Reguires the type of remapping be specified. Other options can either be read from a JSON file or command line. Command line overwrites options read from JSON file.')
+parser=argparse.ArgumentParser(description='Remap canesm outputs. Requires the type of remapping be specified. Other options can either be read from a JSON file or command line. Command line overwrites options read from JSON file.')
 
 # Main arguments for parser
-parser.add_argument("-t","--type",help="Type of files to produce. Either:\n  -1 - nemo configuration info\n  0 - Initial conditions (default)\n  1 - Boundary conditions\n  11 - simply slice boundaries, do not remap \n 2 - Atmospheric forcing (does not remap; only gets correct file time)\n  22 - Remap atmospheric forcing\n  3 - Rivers (currently simple scaling)\n  4 - Surface salinity",type=int)
+parser.add_argument("-t","--type",help="Type of files to produce. Either:\n  -1 - nemo configuration info\n  0 - Initial conditions (default)\n  1 - Boundary conditions\n 2 - Atmospheric forcing (does not remap; only gets correct file time)\n  22 - Remap atmospheric forcing\n  3 - Rivers (currently simple scaling)\n  4 - Surface salinity",type=int)
 parser.add_argument("-j","--json",help="Path to JSON file for run-specific options. Default: remap_canesm.json",default="remap_canesm.json")
 parser.add_argument("-J","--jout",help="Specify path to write a new JSON file with options used to run here. Default: do not write.",default="None")
 
@@ -61,7 +60,7 @@ parser.add_argument('-x','--parent_experiment',help='Experiment (e.g., piControl
 parser.add_argument('-g','--parent_grid',help='Parent meshfile. Only needed if remapping rivers.')
 parser.add_argument('-o','--outfile',help='Prefix for output file. If None, default name is created based on type of file being produced.')
 parser.add_argument('-m','--meshfile',help='Meshfile for remapping.')
-parser.add_argument('-B','--bdyFile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
+parser.add_argument('-B','--bdyfile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
 parser.add_argument('-F','--forcing',help='Type of forcing CanESM (default) or OMIP')
 parser.add_argument('-i','--ic_ind',help='Index in file of desired time for initial condition.')
 parser.add_argument('-H','--hot_start',help='If remapping IC, generate hotstart file from NEMO restart.')
@@ -74,6 +73,24 @@ parser.add_argument('-M','--mor',help='CMOR frequency/directory (e.g., 3hr or Am
 parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
 parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
 parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
+parser.add_argument('-S','--convertS2teos10',help='If 1, convert from Sp to S* (default 0)')
+parser.add_argument('-T','--convertT2teos10',help='If 1, convert from pt to CT (requires -S unless salinity is already S*) (default 0)')
+parser.add_argument('-z','--ts_var_in',help='Array containing names of temperature and salinity in input variables, eg [thetao, so] (default)',type=json.loads)
+parser.add_argument('-b','--remap_method',help='cdo remap method name, one of remapdis, remapnn, remapbil (default)',choices=['remapdis', 'remapnn', 'remapbil'])
+parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0 (default)',type=float)
+parser.add_argument('-N','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n \
+        varin: input variable name\n varout: output variable name \n c: constant multiplier for unit conversion \n \
+        attdict: dictionary mapping attribute names to values to be applied to the variable in the output netcdf file \n \
+        if missing, trailing list elements are filled with defaults-- varout=varin, c=1, attdict={}',type=json.loads) 
+parser.add_argument('-G','--gridTypes',help='dictionary mapping variable source names to the grids to which they should be remapped (t, u , v) in the form {"varin":"grid"} \n \
+        if gridTypes is missing and variable names are supplied, t grid is assumed',type=json.loads) 
+
+# save dictionary of default values:
+defaults={'convertS2teos10':0,
+          'convertT2teos10':0,
+          'ts_var_in':['thetao','so'],
+          'remap_method':'remapbil',
+          'smooth_radius':0}
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())
@@ -82,21 +99,29 @@ prs=vars(parser.parse_args())
 if (prs['json'] is not None) and (prs['json'].lower()!="none") and os.path.isfile(prs['json']):
     print(f"\nReading options from json file: {prs['json']}")
     with open(prs['json'],'r') as jFile:
-        args=json.load(jFile)
-    # replace JSON file values with value from command line argument if present
-    for jJ in args.keys():
-        if (jJ in prs.keys()) and (prs[jJ] is not None):
-            try:
-                # make sure string is not 'none'
-                if prs[jJ].lower()!='none':
-                    args[jJ]=prs[jJ]
-            except:
-                args[jJ]=prs[jJ]
-    for jJ in ['json','jout']:
-        args[jJ]=prs[jJ]    
+        args0=json.load(jFile)
+    args=prs.copy() # avoid modifying dict while looping through it
+    # prs (command line args, all args present) takes precedence unless it is None or '[Nn]one'
+    for jJ in prs.keys():
+        if (jJ in args0.keys()) and (prs[jJ] is None or str(prs[jJ]).lower=='none'): # arg was null from command line and is defined in file: take from file
+            args[jJ]=args0[jJ]
 else:
     # no JSON file, so just assign values from argument parser
     args=prs
+# assign default values
+for jJ in defaults.keys():
+    if args[jJ] is None or str(args[jJ]).lower=='none':
+        args[jJ]=defaults[jJ]
+
+# check value on gridTypes if it is set:
+if args['gridTypes'] is not None:
+    for el in args['gridTypes'].keys():
+        if not args['gridTypes'] in {'t','u','v'}:
+            raise Exception('incorrect value in grid type dictionary; must be t, u or v')
+
+# currently -T=1 requires -S=1:
+if int(args['convertT2teos10'])==1 and not int(args['convertS2teos10'])==1:
+    raise Exception('The code does not currently account for the possibility of converting T to CT but not psu to S*; -T 1 requires -S 1')
 
 # write JSON file with all options if desired
 if (args['jout'] is not None) and (args['jout'].lower() != "none"):
@@ -105,9 +130,40 @@ if (args['jout'] is not None) and (args['jout'].lower() != "none"):
         args.pop('json')
         json.dump(args,jOut)
 
+## parse 'variables' to get  trdict, umult ##
+# homogenize possible null values
+if (not 'variables' in args.keys()) or (args['variables'] is None) or (type(args['variables'])==str and args['variables'].lower()=='none'):
+    args['variables']=None #homogenize
+arr=np.array(args.pop('variables'))
+s=np.shape(arr)
+print(arr)
+# case list of variable names
+if len(s)==1: # not None and has only input variable names; assume input and output names are the same
+    args['trdict']={el:el for el in arr}
+    args['umult']={}
+    args['varattrs']={el:{} for el in arr}
+# case list of lists
+elif len(s)>1: # output names specified
+    args['trdict']={a:b for (a,b) in zip(arr[:,0],arr[:,1])}
+    if s[1]>2: # multipliers specified
+        args['umult']={a:b for (a,b) in zip(arr[:,0],arr[:,2])}
+        if s[1]>3: # variable attributes specified
+            args['varattrs']={a:dict(b) for (a,b) in zip(arr[:,0],arr[:,3])}
+        else: 
+            args['varattrs']={a:{} for a in arr[:,0]}
+    else:
+        args['umult']={a:1 for a in arr[:,0]}
+        args['varattrs']={a:{} for a in arr[:,0]}
+else: # None or length 0, trigger default behaviour
+    args['trdict']=None
+    args['umult']={} # empty dict 
+    args['varattrs']=None
+if args['trdict'] is not None and args['gridTypes'] is None:
+    args['gridTypes']={el:'t' for el in args['trdict'].keys()}
+
 # convert args back to namespace object
 args=argparse.Namespace(**args)
-
+print(args)
 # keep track of how long it takes to remap
 start=time.time()
 
@@ -118,15 +174,30 @@ if args.type==-1:
 elif args.type==0:
     if args.hot_start==0:
         # restart from rest using history/CMORized files
+        if args.trdict is None:
+            args.trdict={'thetao':'temperature','so':'salinity'} # previously hardcoded vRep
+        if args.varattrs is None:
+            args.varattrs={el:{} for el in args.trdict.keys()}
         ic_remap(args)
     else:
         # hot start
         rs_remap(args)
     print(f'Done making IC files!\n{time.time()-start} s elapsed.')
 elif args.type==1:
+    # vars2interp=['thetao','so','uo','vo','zos']
+    # set default values for dictionaries trdict and uconv that may not be provided
+    if args.trdict is None:
+        args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
+        args.gridTypes={'thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
+    if args.varattrs is None:
+        args.varattrs={el:{} for el in args.trdict.keys()}
     fcount=bdy_remap(args)
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:
+    if args.trdict is None:
+        args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+    if args.varattrs is None:
+        args.varattrs={el:{} for el in args.trdict.keys()}
     fcount,fexpect=frc_slice(args)
     #fcount,fexpect=frc_remap(args)
     print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
@@ -138,9 +209,6 @@ elif args.type==4:
     print('Remapping sos.')
     sos_remap(args)
     print('Done remapping sos.')
-elif args.type==11:
-    bdy_slc(args)
-    print(f'Done extracting file as boundary input!')
 elif args.type==22:
     fcount,fexpect=frc_remap(args)
     print(f'Done finding forcing files!\n({fcount}/{fexpect} found)\n{time.time()-start} s elapsed.')
