@@ -92,6 +92,7 @@ for index in $(seq 1 $inner_loop_count); do
         inDB=0
         release dada_ic_ts.nc  # release links in case one of the files exist
         with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ts.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc > ic_status
+        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ice.nc -y ${dada_ic_year} -t -100 -m dada_ic_template.nc >> ic_status
       fi
       if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
 	      bgclist=("DIC" "Alkalini" "O2" "NO3" "POC" "PHY" "ZOO" "NCHL") # EO: files to check not vars to process

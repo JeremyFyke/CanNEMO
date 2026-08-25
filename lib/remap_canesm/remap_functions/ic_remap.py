@@ -278,3 +278,142 @@ def rs_remap(args: Namespace) -> None:
       subscript(f"mv {outFile.replace('TYPE',tT)}.nc {rs_tmp}/{args.runid}_00000000_{tT}.nc")
 
     return
+
+def ice_ic(args: Namespace) -> None:
+    """
+    Remap ice fields to create a single-category ice file to use with nn_ice_ini=1
+
+    Input:
+        args - arguments passed to remap_canesm.py
+    Output:
+        Writes ice initial condition file to args.outfile
+    """
+
+    # get month index as integer
+    args.ic_ind=int(args.ic_ind)
+
+    # loop through each variable
+    print(f'Finding and processing data from {args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}.')
+
+    # set output file name if not already
+    if args.outfile is None:
+        outFile='ice_from_rest.nc'
+    else:
+        outFile=args.outfile
+
+    # get mesh file in correct format and find lat/lon bounds
+    bN,bS=checkMeshFile(args.meshfile)
+
+    # set default values for dictionaries trdict and umult that may not be provided
+    #            thickness  snow thick  concent. ice temp. surface temp
+    vars2interp=['sithick','sisnthick','snd','siconc','simass','sisaltmass','iicetemp','ts','sitempbot']#/tavg-u-hxy-si'
+    massFile=False ; saltFile=False ; varsInterp=[]
+    for iV,vV in enumerate(vars2interp):
+        print(f'{vV}')
+        startYear=min(args.years)
+        if int(args.his2cmor)==1:
+            file=his2cmor(vV,startYear,outFile,args)
+        else:
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v*/')
+            # find all files that match mon format
+            # identify file based on desired year
+            file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
+        if file is not None:
+            if vV == 'simass': massFile=True
+            if vV == 'sisaltmass': saltFile=True
+            # get the correct snow thickness
+            if len(file) > 1 and vV == 'snd':
+              flist2=[]
+              for fle in file:
+                if '-hxy-sn' in fle:
+                  flist2.append(fle)
+              if len(flist2) > 0:
+                file=flist2.copy()
+            # get the temperature over sea ice if it is available
+            if len(file) > 1 and vV=='ts':
+              flist2=[]
+              for fle in file:
+                if 'tavg-u-hxy-si' in fle:
+                  flist2.append(fle)
+              if len(flist2) > 0:
+                file=flist2.copy()
+
+            # extract desired year from file
+            if len(file) > 1:
+                # concatenate multiple files
+                fstr=''
+                for fle in file:
+                    fstr+=f'{fle} '
+                err=subproc(f"ncrcat -h {fstr} -O {outFile}_yconcat_{vV}.tmp.nc")
+                selYear(startYear, startYear, f"{outFile}_yconcat_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
+                cleanTmp(f"{outFile}_yconcat_{vV}.nc")
+            else:
+                selYear(startYear, startYear, file[0], f"{vV}.tmp.nc")
+            # get desired index/month
+            err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {vV}.tmp.nc -O {vV}.tmp.nc")
+
+            # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
+            selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{vV}.tmp.nc",f"{vV}.2.tmp.nc")
+
+            # convert temperature units if necessary
+            if 'temp' in vV or vV == 'ts':
+              with xr.open_dataset(f'{vV}.2.tmp.nc') as xd:
+                if np.nanmedian(xd[vV].values) < 100:
+                  subscript(f"ncap2 -s '{vV}=273.15+{vV}' {vV}.2.tmp.nc -O {vV}.tmp.nc")
+            elif vV == 'siconc':
+              with xr.open_dataset(f'{vV}.2.tmp.nc') as xd:
+                if np.nanmean(xd[vV].values) > 1:
+                  subscript(f"ncap2 -s '{vV}={vV}/100.' {vV}.2.tmp.nc -O {vV}.tmp.nc")
+            else:
+              subproc(f"mv {vV}.2.tmp.nc {vV}.tmp.nc")
+            subproc(f"rm -f {vV}.2.tmp.nc")
+    
+            # fill any gaps in the sliced srcFile
+            setMiss2nn(f"{vV}.tmp.nc", f"{vV}.3.tmp.nc")
+
+            # remap to child grid
+            remap("grd.tmp.nc", f"{vV}.3.tmp.nc",f"{vV}.4.tmp.nc",args.remap_method)
+            varsInterp.append(vV)
+
+    # combine files
+    print(f'\rConcatenating files')
+    err=concatFiles(varsInterp,"VV.4.tmp.nc",outFile.replace('YYYY',f'{startYear:04}'))
+
+    # calculate salt concentration
+    if not (saltFile and massFile):
+      subscript(f"ncap2 -s 'sisaltconc=4.0*sithick/sithick' {outFile.replace('YYYY',f'{startYear:04}')} -O {outFile.replace('YYYY',f'{startYear:04}')}")
+    else:
+      subscript(f"ncap2 -s 'sisaltconc=1000*sisaltmass/simass' {outFile.replace('YYYY',f'{startYear:04}')} -O {outFile.replace('YYYY',f'{startYear:04}')}")
+
+    # calculate mean ice temperature and rename snow thickness
+    if 'iicetemp' not in varsInterp:
+      if 'sitempbot' in varsInterp and 'ts' in varsInterp:
+        subscript(f"ncap2 -s 'iicetemp=(sitempbot+ts)/2' {outFile.replace('YYYY',f'{startYear:04}')} -O {outFile.replace('YYYY',f'{startYear:04}')}")
+        varsInterp.append('iicetemp')
+      elif 'ts' in varsInterp:
+        subproc(f"ncrename -v ts,iicetemp {outFile.replace('YYYY',f'{startYear:04}')} -O {outFile.replace('YYYY',f'{startYear:04}')}")
+        varsInterp.append('iicetemp')
+      elif 'sitempbot' in varsInterp:
+        subproc(f"ncrename -v sitempbot,iicetemp {outFile.replace('YYYY',f'{startYear:04}')} -O {outFile.replace('YYYY',f'{startYear:04}')}")
+        varsInterp.append('iicetemp')
+    if 'sisnthick' not in varsInterp and 'snd' in varsInterp:
+        subproc(f"ncrename -v snd,sisnthick {outFile.replace('YYYY',f'{startYear:04}')} -O {outFile.replace('YYYY',f'{startYear:04}')}")
+        varsInterp.append('sisnthick')
+
+    # set values to 0 where siconc is less than 5%
+    for vV in varsInterp:
+      try:
+        subscript(f"ncap2 -s 'where(siconc<0.05) {vV}=0.0*{vV} ; elsewhere {vV}={vV}' {outFile.replace('YYYY',f'{startYear:04}')} -O {outFile.replace('YYYY',f'{startYear:04}')}")
+      except:
+        # failed on a certain variable, so skip and remove the pid file
+        subscript(f"rm -f {outFile.replace('YYYY',f'{startYear:04}')}.pid*.ncap2.tmp")
+
+    # add metadata to file
+    addMetaData(args,outFile.replace('YYYY',f'{startYear:04}'))
+
+    # remove intermediate variable files
+    #subscript(f"rm -f {os.path.join(os.path.split(outFile)[0],'*.tmp.*')}")
+    cleanTmp(f"*.tmp.nc")
+
+    return
+

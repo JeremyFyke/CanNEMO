@@ -35,7 +35,7 @@ import numpy as np # for array
 # import specific remapping functions
 from remap_functions.bdy_remap import bdy_remap
 from remap_functions.frc_remap import frc_slice, frc_remap, sos_remap
-from remap_functions.ic_remap import ic_remap,rs_remap
+from remap_functions.ic_remap import ic_remap,rs_remap, ice_ic
 from remap_functions.remap_utils import calc_nemo_chunk_dates
 from remap_functions.rvr_remap import rvr_remap
 
@@ -183,6 +183,10 @@ elif args.type==0:
         # hot start
         rs_remap(args)
     print(f'Done making IC files!\n{time.time()-start} s elapsed.')
+elif args.type==-100:
+    # make a single-category ice file
+    ice_ic(args)
+    print(f"Done making single-category ice file.\n{time.time()-start} s elapsed.")
 elif args.type==1:
     # vars2interp=['thetao','so','uo','vo','zos']
     # set default values for dictionaries trdict and uconv that may not be provided
