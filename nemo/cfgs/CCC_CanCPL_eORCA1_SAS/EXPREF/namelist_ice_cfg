@@ -26,6 +26,8 @@
    nlay_s           =   1             !  number of snw  layers
    cn_icerst_in     = "restart_ice"   !  suffix of ice restart name (input)
    cn_icerst_out    = "restart_ice"   !  suffix of ice restart name (output)
+   cn_icerst_indir  = "."             !  directory to read   input ice restarts
+   cn_icerst_outdir = "."             !  directory to write output ice restarts
    ln_icedyn        = .false.          !  ice dynamics (T) or not (F)
 /
 !------------------------------------------------------------------------------

@@ -14,7 +14,7 @@
         <file id="file32" name_suffix="_btrc_T" description="CMOC sms variables + TOP tracers" >
 
           <!-- CMIP -->
-          <field field_ref="chl"            name="chl"              level="1" />
+          <field field_ref="chl"            name="chl"              level="0" />
           <field field_ref="chlos"          name="chlos"            level="1" />
           <field field_ref="detoc"          name="detoc"            level="1" />
           <field field_ref="detocos"        name="detocos"          level="3" />
