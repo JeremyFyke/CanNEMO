@@ -100,7 +100,7 @@ SUBROUTINE calc (imt, jmt, lm)
 ! ======================================================================
 
       REAL, DIMENSION(imt, jmt)       :: t_area, t_area_nh, t_area_sh
-      REAL, DIMENSION(imt, jmt, lm)   :: extent_tf, thick_over_ice, snow_thick_over_ice
+      REAL, DIMENSION(imt, jmt, lm)   :: extent_tf, ice_thick_over_cell, snow_thick_over_cell
       REAL, DIMENSION(imt, jmt)   :: weight_nh, weight_sh
       REAL                        :: ss                      ! area
 
@@ -236,17 +236,11 @@ SUBROUTINE calc (imt, jmt, lm)
           extent_tf = 0.0_dp
       end where
 
-! Thickness is given as a grid-cell ave. Convert to thickness over ice.
-      thick_over_ice(:,:,:) = 0.0_dp
-      where (soicecov .gt. 0.0_dp) ! logical array.
-          thick_over_ice = iicethic / soicecov
-      endwhere
-! Repeat for snow Thickness is given as a grid-cell ave. Convert to thickness over ice.
-      snow_thick_over_ice(:,:,:) = 0.0_dp
-      where (soicecov .gt. 0.0_dp) ! logical array.
-          snow_thick_over_ice = isnowthi / soicecov
-      endwhere
-          
+! Thickness is given as a ice covered ave. Convert to thickness over cell.
+      ice_thick_over_cell = iicethic * soicecov
+! Repeat for snow Thickness is given as a ice covered ave. Convert to thickness over cell.
+      snow_thick_over_cell = isnowthi * soicecov
+
 !---------------------------------------------------
 !    Main loop over all months
 !---------------------------------------------------
@@ -268,11 +262,11 @@ SUBROUTINE calc (imt, jmt, lm)
           extent_nh(cur_mon) = SUM(extent_tf(:, :, cur_mon) * t_area_nh)
           extent_sh(cur_mon) = SUM(extent_tf(:, :, cur_mon) * t_area_sh)
 ! calculate sea-ice volume in each hemisphere
-          vol_nh(cur_mon) = SUM(iicethic(:, :, cur_mon) * t_area_nh)
-          vol_sh(cur_mon) = SUM(iicethic(:, :, cur_mon) * t_area_sh)
+          vol_nh(cur_mon) = SUM(ice_thick_over_cell(:, :, cur_mon) * t_area_nh)
+          vol_sh(cur_mon) = SUM(ice_thick_over_cell(:, :, cur_mon) * t_area_sh)
 ! calculate snow volume in each hemisphere
-          vol_sno_nh(cur_mon) = SUM(isnowthi(:, :, cur_mon) * t_area_nh)
-          vol_sno_sh(cur_mon) = SUM(isnowthi(:, :, cur_mon) * t_area_sh)
+          vol_sno_nh(cur_mon) = SUM(snow_thick_over_cell(:, :, cur_mon) * t_area_nh)
+          vol_sno_sh(cur_mon) = SUM(snow_thick_over_cell(:, :, cur_mon) * t_area_sh)
 !
 !     AREA AVERAGES for each hemisphere
 !
@@ -282,11 +276,11 @@ SUBROUTINE calc (imt, jmt, lm)
           weight_sh = t_area_sh * soicecov(:,:,cur_mon)
 
 ! calculate sea-ice thickness 
-          CALL avg_2d(thick_over_ice(:, :, cur_mon), weight_nh, imt, jmt, thick_nh(cur_mon), ss)
-          CALL avg_2d(thick_over_ice(:, :, cur_mon), weight_sh, imt, jmt, thick_sh(cur_mon), ss)
+          CALL avg_2d(iicethic(:, :, cur_mon), weight_nh, imt, jmt, thick_nh(cur_mon), ss)
+          CALL avg_2d(iicethic(:, :, cur_mon), weight_sh, imt, jmt, thick_sh(cur_mon), ss)
 ! Snow thickness
-          CALL avg_2d(snow_thick_over_ice(:, :, cur_mon), weight_nh, imt, jmt, isnowthick_nh(cur_mon), ss)
-          CALL avg_2d(snow_thick_over_ice(:, :, cur_mon), weight_sh, imt, jmt, isnowthick_sh(cur_mon), ss)
+          CALL avg_2d(isnowthi(:, :, cur_mon), weight_nh, imt, jmt, isnowthick_nh(cur_mon), ss)
+          CALL avg_2d(isnowthi(:, :, cur_mon), weight_sh, imt, jmt, isnowthick_sh(cur_mon), ss)
 ! calculate surface temp 
           CALL avg_2d(iicetemp(:, :, cur_mon), weight_nh, imt, jmt, surf_temp_nh(cur_mon), ss)
           CALL avg_2d(iicetemp(:, :, cur_mon), weight_sh, imt, jmt, surf_temp_sh(cur_mon), ss)
