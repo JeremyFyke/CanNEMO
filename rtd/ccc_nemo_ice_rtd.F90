@@ -164,47 +164,64 @@ SUBROUTINE calc (imt, jmt, lm)
 !---------------------------------------------------
 !    Load ice data from NetCDF
 !---------------------------------------------------
-! Ice Fraction
+
+! Quantities marked (ice area weighted average) are the time-mean per ice area:
+! <F * at> / <at>`, where <> is the time average, `F` is the quantity, and `at` is ice concentration. 
+! To convert it to a time-mean per ocean cell area, multiply by `soicecov = <at>`, 
+! which gives <F * at>.
+! That works for T grid quantities like ice thickness and snow thickness.
+! For wind-stress, we ought to multiply by the time-mean ice concentration on the U or V grid, which can be recovered
+! from the time-mean ice concentration on the T grid, but that has not yet been done here.
+
+! Ice thickness is given as per ice covered area, `iicethic = <thickness * concentration> / <concentration>`, where <> is a time average.
+! To convert it to thickness per ocean cell area, multiply by `soicecov = <concentration>`, to get <thickness * concentration>.
+! Similar for snow thickness, `isnowthi`. 
+! Similar 
+!      ice_thick_over_cell = iicethic * soicecov
+! Repeat for snow thickness: it is given per ice covered area; convert to thickness over cell.
+!      snow_thick_over_cell = isnowthi * soicecov
+
+! Ice Fraction (cell average)
       call getvara ('siconc', iou1, imt*jmt*lm, (/1,1,1/)            &
           & , (/imt,jmt,lm/), soicecov, 1., 0.)
       soicecov=soicecov/100 ! from % to factor
-! Ice thickness (cell average)
+! Ice thickness (ice area weighted average)
       call getvara ('sithick', iou1, imt*jmt*lm, (/1,1,1/)            &
           & , (/imt,jmt,lm/), iicethic, 1., 0.)
 ! Ice surface temperature (cell average)
       call getvara ('iicetemp', iou1, imt*jmt*lm           &
           & ,(/1,1,1/), (/imt,jmt,lm/), iicetemp, 1., 0.)
-! Ice velocity along i-axis at I-point (ice presence average)
+! Ice velocity along i-axis at U-point (ice area weighted average)
       call getvara ('siu', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), iicevelu, 1., 0.)
-! Ice velocity along j-axis at I-point (ice presence average)
+! Ice velocity along j-axis at V-point (ice area weighted average)
       call getvara ('siv', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), iicevelv, 1., 0.)
-! Wind stress along i-axis over the ice at i-point
+! Wind stress along i-axis over the ice at U-point (ice area weighted average)
       call getvara ('sistrxdtop', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), iicestru, 1., 0.)
-! Wind stress along j-axis over the ice at i-point
+! Wind stress along j-axis over the ice at V-point (ice area weighted average)
       call getvara ('sistrydtop', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), iicestrv, 1., 0.)
-! Oceanic total heat flux at ice base 
+! Oceanic total heat flux at ice base (cell average)
      call getvara ('qt_ice_oce', iou1, imt*jmt*lm                       &
          & ,(/1,1,1/), (/imt,jmt,lm/), qt_ice_oce, 1., 0.)
-! Snow thickness (cell average)
+! Snow thickness (ice area weighted average)
       call getvara ('sisnthick', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), isnowthi, 1., 0.)
-! Solar heat flux over ice
+! Solar heat flux over ice (cell average)
       call getvara ('qsr_ice', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), aicesflx, 1., 0.)
-! Non Solar heat flux over ice
+! Non Solar heat flux over ice (cell average)
       call getvara ('qns_ice', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), aicenflx, 1., 0.)
-! Solar heat flux under the ice 
+! Solar heat flux under the ice (cell average)
       call getvara ('qtr_ice_bot', iou1, imt*jmt*lm                       &
           & ,(/1,1,1/), (/imt,jmt,lm/), iicesflx, 1., 0.)
-! Heat flux from the snow precipitation of ice
+! Heat flux from the snow precipitation of ice (cell average)
       call getvara ('hflx_snow_ai_cea', iou1, imt*jmt*lm,                   &
           & (/1,1,1/), (/imt,jmt,lm/), hflx_snow_ai_cea, 1., 0.)
-! Heat flux error
+! Heat flux error (cell average)
       call getvara ('hfxerr', iou1, imt*jmt*lm,                   &
           & (/1,1,1/), (/imt,jmt,lm/), hflx_err, 1., 0.)
 
@@ -236,15 +253,15 @@ SUBROUTINE calc (imt, jmt, lm)
           extent_tf = 0.0_dp
       end where
 
-! Thickness is given as a ice covered ave. Convert to thickness over cell.
-      ice_thick_over_cell = iicethic * soicecov
-! Repeat for snow Thickness is given as a ice covered ave. Convert to thickness over cell.
-      snow_thick_over_cell = isnowthi * soicecov
 
 !---------------------------------------------------
 !    Main loop over all months
 !---------------------------------------------------
       do cur_mon = 1, lm
+
+      ! Construct sea-ice area weights for each hemisphere
+      weight_nh = t_area_nh * soicecov(:,:,cur_mon)
+      weight_sh = t_area_sh * soicecov(:,:,cur_mon)
 !
 !   AREA INTEGRALS for each hemisphere
 !
@@ -261,20 +278,15 @@ SUBROUTINE calc (imt, jmt, lm)
 ! calculate sea-ice extent in each hemisphere
           extent_nh(cur_mon) = SUM(extent_tf(:, :, cur_mon) * t_area_nh)
           extent_sh(cur_mon) = SUM(extent_tf(:, :, cur_mon) * t_area_sh)
-! calculate sea-ice volume in each hemisphere
-          vol_nh(cur_mon) = SUM(ice_thick_over_cell(:, :, cur_mon) * t_area_nh)
-          vol_sh(cur_mon) = SUM(ice_thick_over_cell(:, :, cur_mon) * t_area_sh)
-! calculate snow volume in each hemisphere
-          vol_sno_nh(cur_mon) = SUM(snow_thick_over_cell(:, :, cur_mon) * t_area_nh)
-          vol_sno_sh(cur_mon) = SUM(snow_thick_over_cell(:, :, cur_mon) * t_area_sh)
+! calculate sea-ice volume in each hemisphere. Note iicethic * socecov is ice thickness per unit ocean area.
+          vol_nh(cur_mon) = SUM(iicethic(:, :, cur_mon) * weight_nh)
+          vol_sh(cur_mon) = SUM(iicethic(:, :, cur_mon) * weight_sh)
+! calculate snow volume in each hemisphere. Note isnowthi * socecov is snow thickness per unit ocean area.
+          vol_sno_nh(cur_mon) = SUM(isnowthi(:, :, cur_mon) * weight_nh)
+          vol_sno_sh(cur_mon) = SUM(isnowthi(:, :, cur_mon) * weight_sh)
 !
 !     AREA AVERAGES for each hemisphere
 !
-
-! Construct sea-ice area weights for each hemisphere
-          weight_nh = t_area_nh * soicecov(:,:,cur_mon)
-          weight_sh = t_area_sh * soicecov(:,:,cur_mon)
-
 ! calculate sea-ice thickness 
           CALL avg_2d(iicethic(:, :, cur_mon), weight_nh, imt, jmt, thick_nh(cur_mon), ss)
           CALL avg_2d(iicethic(:, :, cur_mon), weight_sh, imt, jmt, thick_sh(cur_mon), ss)
@@ -285,17 +297,19 @@ SUBROUTINE calc (imt, jmt, lm)
           CALL avg_2d(iicetemp(:, :, cur_mon), weight_nh, imt, jmt, surf_temp_nh(cur_mon), ss)
           CALL avg_2d(iicetemp(:, :, cur_mon), weight_sh, imt, jmt, surf_temp_sh(cur_mon), ss)
 ! calculate ice u velocities 
-! GJS: Bug: soicecov on T grid is being multiplied with iicevelu on the U grid
+! GJS: Bug: weight_nh on T grid is being multiplied with iicevelu on the U grid; need to use u_area and ice concentration averaged onto U grid
           CALL avg_2d(iicevelu(:, :, cur_mon), weight_nh, imt, jmt, ivelu_nh(cur_mon), ss)
           CALL avg_2d(iicevelu(:, :, cur_mon), weight_sh, imt, jmt, ivelu_sh(cur_mon), ss)
 ! calculate ice v velocities 
-! GJS: Bug: soicecov on T grid is being multiplied with iicevelv on the V grid
+! GJS: Bug: weight_nh on T grid is being multiplied with iicevelv on the V grid; need to use v_area and ice concentration averaged onto V grid
           CALL avg_2d(iicevelv(:, :, cur_mon), weight_nh, imt, jmt, ivelv_nh(cur_mon), ss)
           CALL avg_2d(iicevelv(:, :, cur_mon), weight_sh, imt, jmt, ivelv_sh(cur_mon), ss)
 ! calculate ice u wind stress
+! GJS: Bug: weight_nh on T grid is being multiplied with iicestru on the U grid; need to use u_area and ice concentration averaged onto U grid
           CALL avg_2d(iicestru(:, :, cur_mon), weight_nh, imt, jmt, itauu_nh(cur_mon), ss)
           CALL avg_2d(iicestru(:, :, cur_mon), weight_sh, imt, jmt, itauu_sh(cur_mon), ss)
 ! calculate ice v wind stress
+! GJS: Bug: weight_nh on T grid is being multiplied with iicestrv on the U grid; need to use v_area and ice concentration averaged onto V grid
           CALL avg_2d(iicestrv(:, :, cur_mon), weight_nh, imt, jmt, itauv_nh(cur_mon), ss)
           CALL avg_2d(iicestrv(:, :, cur_mon), weight_sh, imt, jmt, itauv_sh(cur_mon), ss)
 ! calculate oceanic heat flux at ice base
@@ -384,7 +398,7 @@ SUBROUTINE calc (imt, jmt, lm)
       print*,'-------------------------------------'
       print*,'S      ', iicesflx_ave
       print*,'NS     ', iicenflx_ave
-      print*,'NET    ', iicenflx_ave + iicesflx_ave
+      print*,'NET    ', iicenflx_ave + iicesflx_ave  ! == iicetflx_ave
      
 
 !---------------------------------------------------------
