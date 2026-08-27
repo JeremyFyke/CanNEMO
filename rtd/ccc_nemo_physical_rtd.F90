@@ -789,8 +789,8 @@ PROGRAM nemo_ocean_diag
     ! Upper Southern Ocean MOC
           do k = 1, km 
               do j =1, jmt   
-                  if (lat2d(i,j).le.-40.) then ! south of 40S 
-                    if (v_mask(i,j,k).gt.0.5) then      
+                  if (lat2d(imt,j).le.-40.) then ! south of 40S 
+                    if (v_mask(imt,j,k).gt.0.5) then      
                       if (over_psi(j, k).gt.over_max_SO_net(l)) then      
                           over_max_SO_net(l) = over_psi(j, k) 
                       endif
