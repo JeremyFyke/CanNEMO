@@ -81,7 +81,7 @@ SUBROUTINE calc (imt, jmt, lm)
 !     Output data 
 ! ======================================================================
 !     Integral quantities: ice area, extent, volume
-      REAL, DIMENSION(lm)      :: area_nh, area_sh, extent_nh      &
+      REAL, DIMENSION(lm)      :: ice_area_nh, ice_area_sh, extent_nh      &
           & , extent_sh, vol_nh, vol_sh, vol_sno_nh, vol_sno_sh
 
 !     Average quantities: ice thickness
@@ -266,15 +266,15 @@ SUBROUTINE calc (imt, jmt, lm)
 !   AREA INTEGRALS for each hemisphere
 !
 ! calculate sea-ice area in each hemisphere
-!          area_nh(cur_mon) = SUM(soicecov(1:imt-2, :, cur_mon)*e1t(1:imt-2,:)*e2t(1:imt-2,:), MASK=nh_mask(1:imt-2,:) > 0.5)
-!          area_nh(cur_mon) = SUM(soicecov(1:imt-2, :, cur_mon)*e1t(1:imt-2,:)*e2t(1:imt-2,:)*nh_mask(1:imt-2,:))
-          area_nh(cur_mon) = SUM(soicecov(:,:,cur_mon) * t_area_nh)
+!          ice_area_nh(cur_mon) = SUM(soicecov(1:imt-2, :, cur_mon)*e1t(1:imt-2,:)*e2t(1:imt-2,:), MASK=nh_mask(1:imt-2,:) > 0.5)
+!          ice_area_nh(cur_mon) = SUM(soicecov(1:imt-2, :, cur_mon)*e1t(1:imt-2,:)*e2t(1:imt-2,:)*nh_mask(1:imt-2,:))
+          ice_area_nh(cur_mon) = SUM(soicecov(:,:,cur_mon) * t_area_nh)
 ! calculate sea-ice area differently to test t_area_sh
 !          CALL avg_2d(soicecov(:, :, cur_mon), t_area * nh_mask, imt, jmt, test_calc(cur_mon), ss)
-!          print*, area_nh(cur_mon), test_calc(cur_mon)*ss    
-!          print*, (area_nh(cur_mon) - test_calc(cur_mon)*ss) / area_nh(cur_mon)*100
+!          print*, ice_area_nh(cur_mon), test_calc(cur_mon)*ss    
+!          print*, (ice_area_nh(cur_mon) - test_calc(cur_mon)*ss) / ice_area_nh(cur_mon)*100
      
-          area_sh(cur_mon) = SUM(soicecov(:, :, cur_mon) * t_area_sh)
+          ice_area_sh(cur_mon) = SUM(soicecov(:, :, cur_mon) * t_area_sh)
 ! calculate sea-ice extent in each hemisphere
           extent_nh(cur_mon) = SUM(extent_tf(:, :, cur_mon) * t_area_nh)
           extent_sh(cur_mon) = SUM(extent_tf(:, :, cur_mon) * t_area_sh)
@@ -312,9 +312,13 @@ SUBROUTINE calc (imt, jmt, lm)
 ! GJS: Bug: weight_nh on T grid is being multiplied with iicestrv on the U grid; need to use v_area and ice concentration averaged onto V grid
           CALL avg_2d(iicestrv(:, :, cur_mon), weight_nh, imt, jmt, itauv_nh(cur_mon), ss)
           CALL avg_2d(iicestrv(:, :, cur_mon), weight_sh, imt, jmt, itauv_sh(cur_mon), ss)
-! calculate oceanic heat flux at ice base
-         CALL avg_2d(qt_ice_oce(:, :, cur_mon), weight_nh, imt, jmt, iohflx_nh(cur_mon), ss)
-         CALL avg_2d(qt_ice_oce(:, :, cur_mon), weight_sh, imt, jmt, iohflx_sh(cur_mon), ss)
+! calculate oceanic heat flux at ice base, averaged over the ice area in each hemisphere.
+!     Alternatively, if we want the heat flux passing through the ice base, averaged over the ocean area in each hemisphere,
+!                    then remove the multiplication by ss / ice_area_nh
+         CALL avg_2d(qt_ice_oce(:, :, cur_mon), t_area_nh, imt, jmt, iohflx_nh(cur_mon), ss)
+         iohflx_nh(cur_mon) = iohflx_nh(cur_mon) * ss / ice_area_nh(cur_mon)
+         CALL avg_2d(qt_ice_oce(:, :, cur_mon), t_area_sh, imt, jmt, iohflx_sh(cur_mon), ss)
+         iohflx_sh(cur_mon) = iohflx_sh(cur_mon) * ss / ice_area_sh(cur_mon)
 !  Solar and non solar heat fluxes from atmosphere
           CALL avg_2d(aicenflx(:, :, cur_mon)        , t_area, imt, jmt, aicenflx_ave(cur_mon), ss)
           CALL avg_2d(hflx_snow_ai_cea(:, :, cur_mon), t_area, imt, jmt, hflx_snow_ai_cea_ave(cur_mon), ss)
@@ -333,8 +337,8 @@ SUBROUTINE calc (imt, jmt, lm)
       print*,'-------------------------------------'
       print*,'    Sea ice area (x10^6 km^2)        '
       print*,'-------------------------------------'
-      print*,'NH     ', area_nh/1e12
-      print*,'SH     ', area_sh/1e12
+      print*,'NH     ', ice_area_nh/1e12
+      print*,'SH     ', ice_area_sh/1e12
       print*,'-------------------------------------'
       print*,'    Sea ice extent (x10^6 km^2)      '
       print*,'-------------------------------------'
@@ -526,8 +530,8 @@ SUBROUTINE calc (imt, jmt, lm)
         call putvars ('time', iou, ntrec2, tdays_elapsed, 1., 0.)
 
 !       Area
-        call putvars ('Area_NH', iou, ntrec2, area_nh(cur_mon), 1., 0.)
-        call putvars ('Area_SH', iou, ntrec2, area_sh(cur_mon), 1., 0.)
+        call putvars ('Area_NH', iou, ntrec2, ice_area_nh(cur_mon), 1., 0.)
+        call putvars ('Area_SH', iou, ntrec2, ice_area_sh(cur_mon), 1., 0.)
 !       Extent
         call putvars ('Extent_NH', iou, ntrec2, extent_nh(cur_mon), 1., 0.)
         call putvars ('Extent_SH', iou, ntrec2, extent_sh(cur_mon), 1., 0.)
