@@ -11,6 +11,7 @@
  "parent_grid": null,
  "outfile": null,
  "meshfile": "domain_cfg.nc",
+ "maskfile": null,
  "bdyfile": null,
  "forcing": null,
  "ic_ind":  $dada_ic_min1,
