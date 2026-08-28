@@ -233,13 +233,24 @@ def sos_remap(args: Namespace) -> None:
     years=parseArgYears(args)
 
     # hard code for now...in future make it flexible
-    vV='so'
-    varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/')
-    # find all files that match format
-    fPattern=os.path.join(varPath,f'{vV}_*.nc')
+    myFile={'so':'sos','thetao':'tos'}
+    for vV in ['so','thetao']:
+      if vV == 'thetao':
+        outFile=outFile.replace('sss','sst')
+      else:
+        outFile=outFile.replace('sst','sss')
+      if 'ji-omr-3h3r-sr1' not in args.runid:
+        if (args.runid == 'ji-omr-3h3r-sday') or (args.runid == 'ji-omr-3h3r-srd'):
+          varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/day/{myFile[vV]}/tavg-u-hxy*/g*/v20190429/')
+          # find all files that match format
+          fPattern=os.path.join(varPath,f'{myFile[vV]}_*.nc')
+        else:
+          varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v20190429/')
+          # find all files that match format
+          fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
-    # identify file based on desired year
-    for year in years:
+      # identify file based on desired year
+      for year in years:
         if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
             yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
             file=matchFileYear(yr,fPattern)[0]
@@ -257,12 +268,19 @@ def sos_remap(args: Namespace) -> None:
             # extract desired year from file
             if len(file) > 1:
                 # concatenate multiple files
-                fstr=''
+                fstr=''; fcount=0
                 for fle in file:
+                  if ('tpt-u-hxy-u' not in fle) and ('tavg-ol-hm-sea' not in fle) and ('tavg-d' not in fle):
                     fstr+=f'{fle} '
-                err=subproc(f"ncrcat -h {fstr} -O {outFile}_y{fdates}_{vV}.nc")
-                selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.nc", f"{outFile}_y{startYear}_{vV}.nc")
-                cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
+                    fcount+=1
+                if len(fstr) == 0:
+                  sys.exit(f'No valid files among {file}')
+                if fcount==1:
+                  selYear(startYear, startYear, fstr.strip(' '), f"{outFile}_y{startYear}_{vV}.nc")
+                else:
+                  err=subproc(f"ncrcat -h {fstr.strip(' ')} -O {outFile}_y{fdates}_{vV}.nc")
+                  selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.nc", f"{outFile}_y{startYear}_{vV}.nc")
+                  cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
             else:
                 selYear(startYear, startYear, file[0], f"{outFile}_y{startYear}_{vV}.nc")
             checkFullYear(f"{outFile}_y{startYear}_{vV}.nc")
