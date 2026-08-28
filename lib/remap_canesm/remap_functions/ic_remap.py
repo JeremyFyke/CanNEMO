@@ -3,6 +3,7 @@ These functions allow remapping of initial conditions (either cold-start files, 
 
   ic_remap : remaps cold-start IC files
   rs_remap : remaps NEMO restart files
+  ice_ic   : create single-category ice file
 
 Written by: Jonathan Izett (2024/2025)
 """
@@ -15,7 +16,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, mulC, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
+from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, mulC, remap, selBox, selYear, setMiss2nn, smoothField, splitVar, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -48,14 +49,15 @@ def ic_remap(args: Namespace) -> None:
     if args.ts_var_in is not None:
         t_in=args.ts_var_in[0]
         s_in=args.ts_var_in[1]
-    for vV in vars2interp:
+    for v2I in vars2interp:
+        vV,vP=splitVar(v2I)
         print(f'{vV}')
         startYear=min(args.years)
         if int(args.his2cmor)==1:
             file=his2cmor(vV,startYear,outFile,args)
         else:
             varPath=os.path.join(*[args.parent_path,args.parent_experiment if args.parent_experiment is not None else '', args.parent_ensemble if args.parent_ensemble is not None else '', 
-                f'**/*mon/{vV}/**/' if args.parent_ensemble is not None else ''])
+                f'**/*mon/{vV}/{vP}/' if args.parent_ensemble is not None else ''])
             # find all files that match format in Omon
             # identify file based on desired year
             file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
@@ -71,15 +73,8 @@ def ic_remap(args: Namespace) -> None:
             elif len(file) > 1:
                 # concatenate multiple files
                 fstr='' ; fcnt=0
-                for fle in file:
-                  if 'tavg-ol-hxy' in fle:
-                    fcnt+=1
-                    fstr+=f'{fle} '
-                if fcnt == 1:
-                  selYear(startYear, startYear,fstr.split(' ')[0], f"{outFile}_y{startYear}_{vV}.tmp.nc")
-                else:
-                  err=subproc(f"ncrcat -h {fstr}-O {outFile}_yconcat_{vV}.tmp.nc")
-                  selYear(startYear, startYear, f"{outFile}_yconcat_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
+                err=subproc(f"ncrcat -h {fstr}-O {outFile}_yconcat_{vV}.tmp.nc")
+                selYear(startYear, startYear, f"{outFile}_yconcat_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
                 cleanTmp(f"{outFile}_yconcat_{vV}.nc")
                 err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {outFile}_y{startYear}_{vV}.tmp.nc -O {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc")
             else:
@@ -136,8 +131,8 @@ def ic_remap(args: Namespace) -> None:
             dd['preformed_salinity']=dd.pop(s_in)
         args.varattrs.pop(s_in,None)
 
-    for vV in vars2interp: # proceed
-
+    for v2I in vars2interp: # proceed
+        vV,_=splitVar(v2I)
         # fill any gaps in the sliced srcFile (two iterations)
         #fillMiss2(f"{outFile}_y{startYear}{args.ic_ind+1:02}.sliced.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.filled.tmp.nc")
         setMiss2nn(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc", f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.filled.tmp.nc")
@@ -366,37 +361,26 @@ def ice_ic(args: Namespace) -> None:
 
     # set default values for dictionaries trdict and umult that may not be provided
     #            thickness  snow thick  concent. ice temp. surface temp
-    vars2interp=['sithick','sisnthick','snd','siconc','simass','sisaltmass','iicetemp','ts','sitempbot']#/tavg-u-hxy-si'
+    vars2interp=['sithick','sisnthick','snd/tavg-u-hxy-sn','siconc','simass','sisaltmass','iicetemp','ts/tavg-u-hxy-si','sitempbot']#/tavg-u-hxy-si'
     massFile=False ; saltFile=False ; varsInterp=[]
-    for iV,vV in enumerate(vars2interp):
+    for iV,v2I in enumerate(vars2interp):
+        vV,vP=splitVar(v2I)
         print(f'{vV}')
         startYear=min(args.years)
         if int(args.his2cmor)==1:
             file=his2cmor(vV,startYear,outFile,args)
         else:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v*/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/{vP}/g*/v*/')
             # find all files that match mon format
             # identify file based on desired year
             file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
+            if file is None:
+              # get all files that match, even if not the indicated variable type
+              varpath=varPath.replace(vP,'**')
+              file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
         if file is not None:
             if vV == 'simass': massFile=True
             if vV == 'sisaltmass': saltFile=True
-            # get the correct snow thickness
-            if len(file) > 1 and vV == 'snd':
-              flist2=[]
-              for fle in file:
-                if '-hxy-sn' in fle:
-                  flist2.append(fle)
-              if len(flist2) > 0:
-                file=flist2.copy()
-            # get the temperature over sea ice if it is available
-            if len(file) > 1 and vV=='ts':
-              flist2=[]
-              for fle in file:
-                if 'tavg-u-hxy-si' in fle:
-                  flist2.append(fle)
-              if len(flist2) > 0:
-                file=flist2.copy()
 
             # extract desired year from file
             if len(file) > 1:

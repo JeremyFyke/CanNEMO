@@ -23,6 +23,25 @@ import socket
 #####################
 # GENERAL PROCESSING
 #####################
+def splitVar(varIn: str) -> Tuple[str,str]:
+    """
+    If a variable name is passed with a processing type (e.g., in CMIP7 so/tavg-ol-hxy-sea) then the variable
+    is split to allow specific variable to be identified and processed.
+
+    Inputs:
+      varIn - input variable name with/without path
+    Outputs:
+      varOut - just the variable name from varIn
+      varP - if /* included in the name, returns the identified; otherwise returns **
+    """
+
+    if '/' in varIn:
+      varOut,varP=varIn.split('/')
+    else:
+      varOut=varIn ; varP='**'
+
+    return varOut,varP
+
 def calc_nemo_chunk_dates(args: Namespace) -> None:
     """
     Compute the start and end date of the current chunk
@@ -420,7 +439,7 @@ def getZ(meshFile: str, outFile: str) -> None:
                    zz=np.squeeze(mF[dV].values)
                 break
             if zz is None: # depths not yet found; check 3d(4d) variable coordinates, assuming typical dimension order ([t,]z,y,x)
-                for dV in ['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']:
+                for dV in ['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature','bigthetao']:
                     if dV in mF.keys():
                         dims=mF[dV].dims
                         zdim=None
@@ -1041,7 +1060,8 @@ def concatFiles(catvarlist: list, ftemplateIn: str, fnameOut: str) -> None:
     """
     
     flist=[]; ccount=0
-    for vV in catvarlist:
+    for vC in catvarlist:
+        vV,_=splitVar(vC)
         fname=ftemplateIn.replace('VV',vV) 
         if os.path.isfile(fname):
             print(f"Adding: {fname}")

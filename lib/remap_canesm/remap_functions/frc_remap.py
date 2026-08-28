@@ -18,7 +18,7 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, subproc
+from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, splitVar, subproc
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
     """
@@ -233,24 +233,29 @@ def sos_remap(args: Namespace) -> None:
     years=parseArgYears(args)
 
     # hard code for now...in future make it flexible
-    myFile={'so':'sos','thetao':'tos'}
-    for vV in ['so','thetao']:
+    myFile={'so':'sos','bigthetao':'tos'}
+    for v2I in ['so/tavg-ol-hxy-sea','bigthetao/tavg-ol-hxy-sea']:
+      vV,vP=splitVar(v2I)
       if vV == 'thetao':
         outFile=outFile.replace('sss','sst')
       else:
         outFile=outFile.replace('sst','sss')
-        varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v20190429/')
-        # find all files that match format
-        fPattern=os.path.join(varPath,f'{vV}_*.nc')
+      varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v20190429/')
+      # find all files that match format
+      fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
       # identify file based on desired year
       for year in years:
         if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
             yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
             file=matchFileYear(yr,fPattern)[0]
+            if file is None:
+              file=matchFileYear(yr,fPattern.replace(vP,'**')[0]
         else:
             # find matching file
             file=matchFileYear(year,fPattern)[0]
+            if file is None:
+              file=matchFileYear(year,fPattern.replace(vP,'**')[0]
             yr=year
         fdates=f'{yr}-{year}'
         startYear=yr
@@ -262,19 +267,9 @@ def sos_remap(args: Namespace) -> None:
             # extract desired year from file
             if len(file) > 1:
                 # concatenate multiple files
-                fstr=''; fcount=0
-                for fle in file:
-                  if ('tpt-u-hxy-u' not in fle) and ('tavg-ol-hm-sea' not in fle) and ('tavg-d' not in fle):
-                    fstr+=f'{fle} '
-                    fcount+=1
-                if len(fstr) == 0:
-                  sys.exit(f'No valid files among {file}')
-                if fcount==1:
-                  selYear(startYear, startYear, fstr.strip(' '), f"{outFile}_y{startYear}_{vV}.nc")
-                else:
-                  err=subproc(f"ncrcat -h {fstr.strip(' ')} -O {outFile}_y{fdates}_{vV}.nc")
-                  selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.nc", f"{outFile}_y{startYear}_{vV}.nc")
-                  cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
+                err=subproc(f"ncrcat -h {fstr.strip(' ')} -O {outFile}_y{fdates}_{vV}.nc")
+                selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.nc", f"{outFile}_y{startYear}_{vV}.nc")
+                cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
             else:
                 selYear(startYear, startYear, file[0], f"{outFile}_y{startYear}_{vV}.nc")
             checkFullYear(f"{outFile}_y{startYear}_{vV}.nc")

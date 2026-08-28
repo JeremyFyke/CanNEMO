@@ -20,7 +20,7 @@ import xarray as xr
 import shlex
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, mulC, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
+from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, mulC, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, splitVar, subproc, subscript
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -81,10 +81,11 @@ def bdy_remap(args: Namespace) -> int:
     if args.ts_var_in is not None:
         t_in=args.ts_var_in[0]
         s_in=args.ts_var_in[1]
-    for iV,vV in enumerate(vars2interp):
+    for iV,v2I in enumerate(vars2interp):
+        vV,vP=splitVar(v2I)
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/{vP}/g*/v*/')
         
         # identify and process file based on desired year
         # can be slow on first pass, but then much quicker on subsequent years if reading from same file
@@ -109,7 +110,9 @@ def bdy_remap(args: Namespace) -> int:
                     fdates=f'{yr}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_*.nc'),file0=file0)
+                    if file is None:
+                      file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath.replace(vP,'**'),f'{vV}_*.nc'),file0=file0)
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
@@ -117,7 +120,9 @@ def bdy_remap(args: Namespace) -> int:
                     fdates=f'{year}'
                     sameFile=False
                 else:
-                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_Omon_*.nc'),file0=file0)
+                    file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_*.nc'),file0=file0)
+                    if file is None:
+                      file,fdates,sameFile=matchFileYear(year,os.path.join(varPath.replace(vP,'**'),f'{vV}_*.nc'),file0=file0)
                 yr=int(year)
 
             if (file is not None) and (not sameFile):
@@ -151,12 +156,13 @@ def bdy_remap(args: Namespace) -> int:
             yr=int(year)
 
         # multiply by const if needed
-        for vV in vars2interp: # only original list: variable specific
+        for v2I in vars2interp: # only original list: variable specific
+            vV,vP=splitVar(v2I)
             # multiply by constant if required
             if um2[vV]==1:
                 err=subproc(f"mv {outFile}.{vV}.sliced_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
             else:
-                mulC(um2[vV], f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc", f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
+                mulC(um2[v2I], f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc", f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
             for attr in args.varattrs[vV].keys():
                 print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
                 print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
@@ -189,8 +195,8 @@ def bdy_remap(args: Namespace) -> int:
                 dd['preformed_salinity']=dd.pop(s_in)
             args.varattrs.pop(s_in,None)
 
-        for vV in vars2interp: # proceed 
-
+        for v2I in vars2interp: # proceed 
+            vV,vP=splitVar(v2I)
             if (args.smooth_radius > 0):
                 smoothField(f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc",f"{outFile}.{vV}.smoothed.tmp.nc",radius=args.smooth_radius)
             else:
