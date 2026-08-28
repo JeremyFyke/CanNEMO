@@ -32,7 +32,9 @@
       !                          !    = 1 nn_date0 read in namelist ; nn_it000 : check consistancy between namelist and restart
       !                          !    = 2 nn_date0 read in restart  ; nn_it000 : check consistancy between namelist and restart
   cn_ocerst_in = "restart"
+  cn_ocerst_indir = "."         !  directory from which to read input ocean restarts
   cn_ocerst_out = "restart"
+  cn_ocerst_outdir = "."        !  directory in which to write output ocean restarts
    ln_clobber  = .true.    !  clobber (overwrite) an existing file
    nn_stock    =       8640   
    nn_write    =       0  
