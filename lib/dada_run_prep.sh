@@ -16,9 +16,9 @@ forcingYear() {
     echo $( fileYear $1)
   else
     # identify appropriate forcing year given loop and offsets
-    yearca=$(( $1 - run_start_year + 1 ))
-    yd=$(( iaf_loop_year - iaf_year_offset ))
-    fyl=$(( iaf_year_offset + 1 + (yd+yearca-1)%yd ))
+    yearca=$(( $1 - iaf_year_offset ))
+    yd=$((iaf_loop_year-iaf_year_offset))
+    fyl=$(( iaf_year_offset + 1 + (yd+yearca1-1)%yd ))
     echo ${fyl} | awk  '{printf "%04d",$1}'
   fi
 }
@@ -95,47 +95,26 @@ for index in $(seq 1 $inner_loop_count); do
         with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ice.nc -y ${dada_ic_year} -t -100 -m dada_ic_template.nc >> ic_status
       fi
       if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
-	      bgclist=("DIC" "Alkalini" "O2" "NO3" "POC" "PHY" "ZOO" "NCHL") # EO: files to check not vars to process
-	      inDBBGC=1
-	      for bvar in $bgclist ; do
-	        if [[ ! -L dada_ic_${bvar}_y${dada_ic_year}m01.nc ]] || [[! -e dada_ic_${bvar}_y${dada_ic_year}m01.nc ]] \
-	         	|| [[! -L dada_ic_${bvar}_y$((dada_ic_year-1))m12.nc ]] || [[! -e dada_ic_${bvar}_y$((dada_ic_year-1))m12.nc ]] ; then
-	          inDBBGC=0
-	        fi
-	      done
-	      echo "inDBBGC=" $inDBBGC > ic_status
-	      for bvar in $bgclist ; do
-          release dada_ic_${bvar}_y${dada_ic_year}m01.nc
-	        release dada_ic_${bvar}_y$((dada_ic_year-1))m12.nc
-	      done
-        if [[ $inDBBGC == 1 ]] ; then
+        access dada_ic_trc_y${dada_ic_year}m01.nc dada_ic_trc_y$( fileYear $run_start_year ).nc
+        access dada_ic_trc_y${dada_ic_year}m12.nc dada_ic_trc_y$( fileYear $((run_start_year-1)) ).nc
+	      if [[ -L dada_ic_trc_y${dada_ic_year}m01.nc &&  -e dada_ic_trc_y${dada_ic_year}m01.nc ]] \
+	        && [[ -L dada_ic_trc_y$((dada_ic_year-1))m12.nc && -e dada_ic_trc_y$((dada_ic_year-1))m12.nc ]] ; then
+	        inDBBGC=1
           # do not generate new files since they are both available
-          echo "BGC IC Already in DB" > ic_status
+          echo "BGC IC Already in DB" >> ic_status
         else
+          inDBBGC=0
           # generate new files since at least one is not available
-          # remap to a template rather than the domain because eORCA grids have an extra row in the y-direction
-          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 0 -o dada_ic_trc_yYYYYm01.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc > ic_status
-	  with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 11 -o dada_ic_trc_yYYYYm12.nc -y $((dada_ic_year-1)) -t 0 -m dada_ic_template.nc >> ic_status
-	  cat ic_status
-          if [[ -z "$(ls ./dada_ic_*y*m*.nc)" && -z "$(ls ./restart*.nc)" ]] ; then
+          release dada_ic_trc_y${dada_ic_year}m01.nc
+	        release dada_ic_trc_y$((dada_ic_year-1))m12.nc
+          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 0 -o dada_ic_trc_yYYYYm01.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc >> ic_status
+	        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 11 -o dada_ic_trc_yYYYYm12.nc -y $((dada_ic_year-1)) -t 0 -m dada_ic_template.nc >> ic_status
+          if [[ -z "$(ls ./dada_ic_trc*y*m*.nc)"  ]] ; then
             echo "ERROR: No BGC IC files generated!"
             exit 29
-	  fi
-	  # save newly created bgc files to database
-	  for ic_file in $(ls dada_ic_*y$( fileYear ${dada_ic_year} )m01.nc) ; do
-	     echo $ic_file
-             if [[ ! -L $ic_file ]] ; then
-	        save $ic_file ${ic_file/y$( fileYear ${dada_ic_year} )/y$( fileYear ${run_start_year} )} >> ic_status
-             fi
-          done
-	  for ic_file in $(ls dada_ic_*y$( fileYear $((dada_ic_year-1)) )m12.nc) ; do
-	     echo $ic_file
-             if [[ ! -L $ic_file ]] ; then
-	        save $ic_file ${ic_file/y$( fileYear $((dada_ic_year-1)) )/y$( fileYear $((run_start_year-1)) )} >> ic_status
-            fi
-          done
+	        fi
         fi
-        release dada_ic_template.nc # EO: check why this needs to be released
+        release dada_ic_template.nc 
       fi
     else
       # hot start; interpolate restart files from parent run
@@ -146,12 +125,17 @@ for index in $(seq 1 $inner_loop_count); do
     if [[ $inDB == 0 ]] && [[ ! -f dada_ic_ts.nc ]]  && [[ ! -d "$(ls -d ./mc_${runid}_*nemors)" ]] ; then
       echo "ERROR: No IC files generated!"
       exit 29
-    elif [[ $inDB == 0 ]] ; then
+    elif [[ $inDB == 0 ]] || [[ $inDBBGC == 0 ]] ; then
       # save initial condition files to the local run database
       if [[ $ocean_from_initialization == "on" ]] ; then
         for ic_file in $(ls dada_ic_*.nc) ; do
-          # JGI: do we need to save the BGC files twice?? (also above?)
-          save $ic_file $ic_file >> ic_status # EO: this will also save bgc ics with original dates...should harm nothing though
+          if [[ "$ic_file" == *"_y$((dada_ic_year-1))"* ]] && [[ $inDBBGC !- 0 ]] ; then
+            save $ic_file ${ic_file/y$( fileYear $((dada_ic_year-1)) )/y$( fileYear $((run_start_year-1)) )} >> ic_status
+          elif [[ "$ic_file" == *"_y$((dada_ic_year))"* ]] && [[ $inDBBGC !- 0 ]] ; then
+            save $ic_file ${ic_file/y$( fileYear $((dada_ic_year-1)) )/y$( fileYear $((run_start_year)) )} >> ic_status
+          elif [[ $inDB != 0 ]] ; then
+            save $ic_file $ic_file >> ic_status
+          fi
         done
       else
         for rs_file in $(ls -d mc_${runid}*nemors) ; do
@@ -159,7 +143,7 @@ for index in $(seq 1 $inner_loop_count); do
         done
       fi
     fi
-  fi
+  fi # END INITIAL CONDITIONS
     
   # boundary conditions (if a CanTODS simulation)
   if [[ $CanNEMO_CONFIG == *"CanTODS"* ]] ; then
@@ -190,7 +174,7 @@ for index in $(seq 1 $inner_loop_count); do
     done
     # check if files in database or generatated
     if [[ $DneB == 0 ]] && [ -z "$(ls ./dada_obc_*_y*.nc)" ] ; then
-      echo "ERROR: No OBC files!"
+      echo "ERROR: No physical OBC files!"
       exit 10
     fi
     if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
@@ -252,7 +236,7 @@ for index in $(seq 1 $inner_loop_count); do
     fi
   fi
 
-  # sea-surface salinity
+  # sea-surface salinity and temperature
   if [[ $nn_sssr != 0 ]]  && [[ "$EXPNAME" != *"OMIP" ]] ; then
     DneB=0  # check if any files are in the databse
     # loop through relevant forcing years
