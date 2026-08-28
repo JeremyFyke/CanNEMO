@@ -239,15 +239,9 @@ def sos_remap(args: Namespace) -> None:
         outFile=outFile.replace('sss','sst')
       else:
         outFile=outFile.replace('sst','sss')
-      if 'ji-omr-3h3r-sr1' not in args.runid:
-        if (args.runid == 'ji-omr-3h3r-sday') or (args.runid == 'ji-omr-3h3r-srd'):
-          varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/day/{myFile[vV]}/tavg-u-hxy*/g*/v20190429/')
-          # find all files that match format
-          fPattern=os.path.join(varPath,f'{myFile[vV]}_*.nc')
-        else:
-          varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v20190429/')
-          # find all files that match format
-          fPattern=os.path.join(varPath,f'{vV}_*.nc')
+        varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v20190429/')
+        # find all files that match format
+        fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
       # identify file based on desired year
       for year in years:

@@ -15,7 +15,7 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, mulC, remap, selBox, selYear, setMiss2nn, subproc, subscript
+from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, mulC, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
