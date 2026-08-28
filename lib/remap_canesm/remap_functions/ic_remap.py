@@ -70,12 +70,17 @@ def ic_remap(args: Namespace) -> None:
                 
             elif len(file) > 1:
                 # concatenate multiple files
-                fstr=''
+                fstr='' ; fcnt=0
                 for fle in file:
+                  if 'tavg-ol-hxy' in fle:
+                    fcnt+=1
                     fstr+=f'{fle} '
-                err=subproc(f"ncrcat -h {fstr} -O {outFile}_y{fdates}_{vV}.tmp.nc")
-                selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
-                cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
+                if fcnt == 1:
+                  selYear(startYear, startYear,fstr.split(' ')[0], f"{outFile}_y{startYear}_{vV}.tmp.nc")
+                else:
+                  err=subproc(f"ncrcat -h {fstr}-O {outFile}_yconcat_{vV}.tmp.nc")
+                  selYear(startYear, startYear, f"{outFile}_yconcat_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
+                cleanTmp(f"{outFile}_yconcat_{vV}.nc")
                 err=subproc(f"ncks -h -d time,{int(args.ic_ind)},{int(args.ic_ind)} {outFile}_y{startYear}_{vV}.tmp.nc -O {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc")
             else:
                 selYear(startYear, startYear, file[0], f"{outFile}_y{startYear}_{vV}.tmp.nc")
@@ -86,11 +91,17 @@ def ic_remap(args: Namespace) -> None:
             selBox(-180, 180, np.nanmax([-90,bS-args.Xdeg]), np.nanmin([90,bN+args.Xdeg]), f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.tmp.nc", 
                     f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc")
 
+            # smooth field if desired
+            if args.smooth_radius > 0:
+              smoothField(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc",  f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc", radius=args.smooth_radius)
+            else:
+              subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc")
+
             # multiply by constant if required
             if um2[vV]==1:
-                err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
+                err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
             else:
-                mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
+                mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
             for attr in args.varattrs[vV].keys():
                 print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
                 #print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
@@ -194,7 +205,7 @@ def rs_remap(args: Namespace) -> None:
     if os.path.islink("./nemors") or os.path.isdir("./nemors"):
       filePath=np.array(["./nemors"])
     else:
-      filePath=np.array(sorted(glob.glob(f'${RUNPATH}/mc_{args.runid}_*_nemors*')))
+      filePath=np.array(sorted(glob.glob(f'{RUNPATH}/mc_{args.runid}_*_nemors*')))
       if len(filePath) > 1:
           # do not want tiled files
           iP = np.array(['tiled' not in fP for fP in filePath])
@@ -216,7 +227,9 @@ def rs_remap(args: Namespace) -> None:
         # ensure coordinates are correctly assigned to variable metadata (for remapping)
         rsFile=glob.glob(os.path.join(filePath[0],f"*_{tT}.nc"))[0]
         print(f"Remapping {rsFile}")
-        changeCoords(rsFile,f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
+
+        # ensure coordinates are correctly assigned to variable metadata (for remapping)
+        changeCoords(f"{rsFile}",f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
 
         # loop through variables in file and assign coordinates as appropriate
         geoVars=[]; scalars=[]
@@ -228,9 +241,47 @@ def rs_remap(args: Namespace) -> None:
                 elif len(np.shape(attFle.variables[vV]))==0:
                     # keep track of scalars to add back to file at end
                     scalars.append(vV)
+        
+        # rebuilding restarts may result in several 0,0 coordinates (land tiles)
+        if args.parent_grid is not None:
+          # replace coordinates in the restart file with coordinates from the domain file
+          subproc(f"ncks -v nav_lat,nav_lon {args.parent_grid} -A {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+        else:
+          # otherwise best just to move 0,0 coordinates somewhere else! (in this case, ~Calgary which is definitely inland)
+          Ccoords="{nav_lon=-114; nav_lat=51;}"
+          subscript(f"ncap2 -s 'where(nav_lon==0 && nav_lat==0) {Ccoords}' {outFile.replace('TYPE',tT)}.sliced.tmp.nc -O {outFile.replace('TYPE',tT)}.sliced.tmp.nc")
+
+        # mask out land if mask provided
+        mask=False
+        if (args.maskfile is not None) and (os.path.isfile(args.maskfile)):
+          subproc(f"ncks -v tmask,umask,vmask,fmask {args.maskfile} -A {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+          for mtype in ['t','u','v','f']:
+            subscript(f"ncap2 -h -s '{mtype}mask0[$y,$x]={mtype}mask(0,:,:)' {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+          mask=True
         for gV in geoVars:
             # add coordinates to each variable
             addCoords(gV,f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
+            if mask:
+              if gV[0]=='u' or 'su' in gV:
+                mtype='u'
+              elif gV[0]=='v' or 'sv' in gV:
+                mtype='v'
+              else:
+                mtype='t'
+              if tT == 'restart_ice':
+                otype='0'
+              else:
+                with xr.open_dataset(f"{outFile.replace('TYPE',tT)}.atts.tmp.nc") as ds:
+                  if 'nav_lev' in ds.variables[gV].dims:
+                    otype=''
+                  else:
+                    otype='0'
+              subscript(f"ncap2 -h -s 'where({mtype}mask{otype}==0) {gV}=1e20' {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+              subproc(f"ncatted -h -a _FillValue,{gV},o,d,1e20 {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+              print(f"Masked {gV}")
+        if mask:
+          subproc(f"cp {outFile.replace('TYPE',tT)}.atts.tmp.nc masked_{tT}.nc")
+          subproc(f"ncks -h -x -v tmask,tmask0,vmask,vmask0,umask,umask0,fmask,fmask0 {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
 
         # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
         selBox(-180,180,np.nanmax([-90,bS-args.Xdeg]),np.nanmin([90,bN+args.Xdeg]),f"{outFile.replace('TYPE',tT)}.atts.tmp.nc",f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc")
@@ -239,8 +290,14 @@ def rs_remap(args: Namespace) -> None:
         #fillMiss2(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
         setMiss2nn(f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc")
 
+        # fill missing values vertically
+        if tT in ['restart','restart_trc']:
+          subproc(f"cdo -w --no_history vertfillmiss {outFile.replace('TYPE',tT)}.filled.tmp.nc {outFile.replace('TYPE',tT)}.filled2.tmp.nc")
+        else:
+          subproc(f"cp {outFile.replace('TYPE',tT)}.filled.tmp.nc {outFile.replace('TYPE',tT)}.filled2.tmp.nc")
+
         # remap to child grid
-        remap("grd.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled.tmp.nc", f"{outFile.replace('TYPE',tT)}.remapped.tmp.nc",args.remap_method)
+        remap("grd.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled2.tmp.nc", f"{outFile.replace('TYPE',tT)}.remapped.tmp.nc",args.remap_method)
 
         # interpolate vertically if appropriate
         # TODO: Interpolate vertical levels...doesn't seem to work properly?! For now, leave out since grids all eORCA
@@ -255,8 +312,11 @@ def rs_remap(args: Namespace) -> None:
 
         # add scalars back to file (they get dropped in cdo commands)
         err=subproc(f"cp {outFile.replace('TYPE',tT)}.remapped.tmp.nc {outFile.replace('TYPE',tT)}.nc")
+        s2add=''
         for sS in scalars:
-            err=subproc(f"ncks -h -v {sS} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}.nc")
+          s2add+=f'{sS},'
+        if s2add != '':
+          err=subscript(f"S1=$SECONDS ; ncks -h -v {s2add[0:-1]} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}.nc ; echo \"IT TOOK $(( SECONDS - S1 )) s to ADD ATTRIBUTES\" > attr.stat")
 
         if tT == 'restart' and int(args.flip_vel)==1:
             fixVelocities(f"{outFile.replace('TYPE',tT)}.nc",f"{outFile.replace('TYPE',tT)}.nc.velflip.nc")
@@ -275,7 +335,7 @@ def rs_remap(args: Namespace) -> None:
     os.makedirs(rs_tmp,exist_ok=True) 
     # move restart files to mc directory with expected file format
     for tT in ['restart','restart_ice','restart_trc']:
-      subscript(f"mv {outFile.replace('TYPE',tT)}.nc {rs_tmp}/{args.runid}_00000000_{tT}.nc")
+      subscript(f"ncks -6 {outFile.replace('TYPE',tT)}.nc {rs_tmp}/{args.runid}_00000000_{tT}.nc")
 
     return
 
