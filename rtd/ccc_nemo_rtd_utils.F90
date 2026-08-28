@@ -1,74 +1,34 @@
 module ccc_nemo_rtd_utils
       implicit none
       private
-      public area_ave, area_ave_flx, moc, noleap_days
+      public avg_2d, moc, noleap_days
 
 contains
 
       !=========================================================
-      ! Area averaging of 3d field over the selected regions 
+      ! Weighted average of 2d array
       !=========================================================
-      ! GJS: I think these averages should not be weighted by e3. They are 
-      ! meant to be 2D lateral averages, so one should interpolate the 3D field
-      ! vertically, then average that (using area-weighting to handle the
-      ! discretization properly). Our vertical interpolation happens to just
-      ! be selecting a k = const. level, which can be thought of as interpolating
-      ! to a non-uniform depth at the center of each tracer cell (i, j, k). 
-      ! However, I am leaving it as it is for now.  -- 2026-08-12
-      SUBROUTINE area_ave(e1,e2,e3, mask, a, imt,jmt,km,a_mean,ss,kk)
-            implicit none
-            integer imt, jmt, km, i, j, kk
-            real e1(imt,jmt),e2(imt,jmt), e3(imt,jmt,km)
-            real a(imt,jmt), mask(imt,jmt)
-            real a_mean, ss, s1, vol
-
-                s1=0.
-                ss=0.
-                do i=1,imt
-                    do j=1,jmt 
-                        if (mask(i,j).gt.0.5) then  ! mask the region of interst
-                            vol = e1(i,j)*e2(i,j)*e3(i,j,kk)
-                            ss=ss+vol
-                            s1=s1+a(i,j)*vol
-                        endif
-                    enddo
-                enddo
-
-                a_mean = 0.
-                if (ss.ne.0.) then
-                    a_mean =s1/ss
-                endif
-
-            return
-      END SUBROUTINE area_ave
-
-      !=========================================================
-      ! Area averaging of 2d field over the selected regions 
-      !=========================================================
-      SUBROUTINE area_ave_flx(e1,e2, mask, a, imt, jmt,a_mean,ss)
+      SUBROUTINE avg_2d(a, weight, imt, jmt, a_mean, ss)
             implicit none
             integer imt, jmt, i, j
-            real e1(imt,jmt),e2(imt,jmt)
-            real a(imt,jmt), mask(imt,jmt)
-            real a_mean, ss, s1, arc
-
-                s1=0.
-                ss=0.
-                do i=1,imt
-                    do j=1,jmt
-                            arc = e1(i,j)*e2(i,j)*mask(i,j)
-                            ss=ss+arc
-                            s1=s1+a(i,j)*arc
-                    enddo
+            real a(imt,jmt), weight(imt,jmt)
+            real a_mean, ss, s1
+            s1=0.
+            ss=0.
+            do i=1,imt
+                do j=1,jmt
+                    ss = ss + weight(i,j)
+                    s1 = s1 + a(i,j) * weight(i,j)
                 enddo
+            enddo
 
-                a_mean = 0.
-                if (ss.ne.0.) then
-                    a_mean =s1/ss
-                endif
+            a_mean = 0.
+            if (ss.ne.0.) then
+                a_mean = s1/ss
+            endif
 
             return
-      END SUBROUTINE area_ave_flx
+      END SUBROUTINE avg_2d
 
       !=========================================================
       ! Global meridional overturning (Sv) (true zonal mean only south of 20N)  

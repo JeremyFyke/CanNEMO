@@ -117,27 +117,28 @@ for i in $(seq 0 $(($n_suffix-1))); do
 done
 
 # Rebuild the mesh_mask file created by the model
-indir=${model1}_mesh_mask
-access $indir $indir nocp=off
-cd $indir
+indir=${prefix}_${job_start_YYYY}_m${job_start_MM}_mesh_mask
+if fdb exists $indir.nc; then
+    true # skip if rebuilt mesh mask exist
+else
+    access $indir $indir nocp=off
+    cd $indir
 
-# Define the pattern and do the rebld
-pfx=mesh_mask
-ln -s ../rebuild_nemo.exe .
-rebuild_nemo_tiles
-ncsave=${model1}_${pfx}.nc
-save ${pfx}.nc $ncsave
-# cleanup
-cd $wrkdir
-rm -rf $indir
+    # Define the pattern and do the rebld
+    pfx=mesh_mask
+    ln -s ../rebuild_nemo.exe .
+    rebuild_nemo_tiles
+    save ${pfx}.nc ${indir}.nc
+    # cleanup
+    cd $wrkdir
+    rm -rf $indir
+fi
 
-# Rebuild the restart files. These will be tarred below and saved alltogether, as
+# Rebuild the restart files. These will be saved alltogether, as
 # is custom for NEMO rs' historically.
 
 # Determine the restart to use
-#   - note that we expect to use tiled_nemors for most executions,
-#       but at the beginning of a run, we may have a restart that has tiled files
-#       but is still using the nemors suffix
+# TODO: remove this determinason and skip the restart building if the `_nemors` exist (if fdb exists ...)
 modellast="mc_${runid}_${yearlast}_m${monlast}";
 if fdb exists ${modellast}_tiled_nemors; then
     inrs=${modellast}_tiled_nemors

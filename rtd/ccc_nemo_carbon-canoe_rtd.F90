@@ -5,7 +5,8 @@ IMPLICIT NONE
 !  Purpose: Run-time diagnostics for NEMO (ORCA2) 
 !
 ! HISTORY:
-! G. Stanley    Aug  2026   Use tmaskutil to not double count
+! G. Stanley    Aug  2026 1. Use tmaskutil to not double count
+!                         2. Simplify area averages
 ! K. Rutherford Dec  2025   Updated to only open variables one month at a time, as in 
 !                           physical ocean rtd calculations.
 !
@@ -84,7 +85,7 @@ END PROGRAM nemo_ocean_diag
 
 SUBROUTINE calc (imt, jmt, km, lm)
 !     Does the required calculations and saves the output to netcdf
-      USE ccc_nemo_rtd_utils, only: area_ave, area_ave_flx, noleap_days
+      USE ccc_nemo_rtd_utils, only: avg_2d, noleap_days
 
       IMPLICIT NONE
       integer, parameter:: dp=kind(0.d0) ! double precision
@@ -95,11 +96,11 @@ SUBROUTINE calc (imt, jmt, km, lm)
       INTEGER imt, jmt, km, lm
       INTEGER i, j, k, l
 
+      ! GJS: These array dimensions could be definied immediately, since `imt, jmt, km, lm` are given.
 !     Grid-related arrays
-      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t, t_maskutil
+      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t, t_area, t_maskutil
       REAL, DIMENSION(:),       ALLOCATABLE ::   deptht
-      REAL, DIMENSION(:, :, :), ALLOCATABLE ::   t_mask
-      REAL, DIMENSION(:, :, :, :), ALLOCATABLE :: e3t
+      REAL, DIMENSION(:, :, :), ALLOCATABLE ::   t_mask, e3t
 
 !     Monthly DIC, CaCO3, TA, O2, NO3, NH4, dFe, PHY and Zoo, poc, goc
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: dic, caco3, tal, oxy, ph
@@ -126,8 +127,8 @@ SUBROUTINE calc (imt, jmt, km, lm)
 !     total ocean carbon, nitrogen      
       REAL, DIMENSION(:), ALLOCATABLE :: toc, ton
  
-! g_mask
-      REAL, DIMENSION(:, :), ALLOCATABLE :: g_mask
+! weight
+      REAL, DIMENSION(:, :), ALLOCATABLE :: weight
 
 ! ======================================================================
 !     Output data 
@@ -161,8 +162,8 @@ SUBROUTINE calc (imt, jmt, km, lm)
 !----------------
 ! Allocate Arrays
       ALLOCATE( lon2d(imt,jmt), lat2d(imt,jmt), e1t(imt,jmt), e2t(imt,jmt),      &
-         &      g_mask(imt,jmt), t_maskutil(imt,jmt), STAT=ierr(1) )
-      ALLOCATE( e3t(imt,jmt,km,lm), t_mask(imt,jmt,km), STAT=ierr(2) )
+         &      weight(imt,jmt), t_area(imt,jmt), t_maskutil(imt,jmt), STAT=ierr(1) )
+      ALLOCATE( e3t(imt,jmt,km), t_mask(imt,jmt,km), STAT=ierr(2) )
       ALLOCATE( deptht(km), STAT=ierr(3) )
       ALLOCATE( dic(imt,jmt,km), caco3(imt,jmt,km),tal (imt,jmt,km),    &
          &      oxy(imt,jmt,km), poc(imt,jmt,km),                       &
@@ -226,9 +227,9 @@ SUBROUTINE calc (imt, jmt, km, lm)
       CALL getvara ('nav_lat', iou6, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lat2d, 1., 0.)
       CALL getvara ('deptht', iou6, km, (/1/), (/km/), deptht, 1., 0.)
       CALL closefile (iou6)
-      CALL openfile(fname08,iou8) 
-      CALL getvara ('thkcello', iou8, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
-      CALL closefile(iou8)  
+
+      ! T grid area
+      t_area(:, :) = e1t(:, :) * e2t(:, :) * t_maskutil(:, :)
 
 !---------------------------------------------------
 ! Read in from NetCDF
@@ -245,6 +246,9 @@ SUBROUTINE calc (imt, jmt, km, lm)
       if (exists) then         
           CALL openfile (fname07,iou7)
       endif
+
+!     read T grid thickness from grid_t file
+      CALL openfile(fname08,iou8) 
 
 !  DIC, TA, PH, O2 
       dicvol(:)   = 0.0_dp
@@ -277,6 +281,9 @@ SUBROUTINE calc (imt, jmt, km, lm)
       !---------------------------------------------------
       ! Read in monthly data from NetCDF
       !---------------------------------------------------
+      ! T grid thickness
+         CALL getvara ('thkcello', iou8, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t, 1., 0.)
+
       !!! K Rutherford Dec 5 2025: looping through monthly data as in ccc_nemo_physical_rtd.F90
       !  DIC, TA, O2 
          CALL getvara('dissic',      iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),   dic, 1., 0.)                                 
@@ -332,38 +339,38 @@ SUBROUTINE calc (imt, jmt, km, lm)
 
          vol = 0.0_dp
          do k = 1, km   
-             g_mask(:, :)  = t_mask(:, :, k) * t_maskutil(:, :)
+             weight(:, :)  = t_area(:,:) * e3t(:,:,k) * t_mask(:,:,k)
              print*,'doing area averages...'
     !        DIC, TA, PH, O2 
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, dic(:, :, k),   imt, jmt, km, dicz,   dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, caco3(:, :, k), imt, jmt, km, caco3z, dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, tal(:, :, k),     imt, jmt, km, talz,   dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, oxy(:, :, k),     imt, jmt, km, oxyz,   dvol, k)
+             CALL avg_2d(dic(:, :, k)  , weight, imt, jmt, dicz,   dvol)
+             CALL avg_2d(caco3(:, :, k), weight, imt, jmt, caco3z, dvol)
+             CALL avg_2d(tal(:, :, k)  , weight, imt, jmt, talz,   dvol)
+             CALL avg_2d(oxy(:, :, k)  , weight, imt, jmt, oxyz,   dvol)
 
     !        POC, GOC
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, poc(:, :, k), imt, jmt, km, pocz, dvol, k)
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, goc(:, :, k), imt, jmt, km, gocz, dvol, k)
+             CALL avg_2d(poc(:, :, k)  , weight, imt, jmt, pocz, dvol)
+             CALL avg_2d(goc(:, :, k)  , weight, imt, jmt, gocz, dvol)
 
     !        NO3, NH4
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, no3(:, :, k), imt, jmt, km, no3z, dvol, k)
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, nh4(:, :, k), imt, jmt, km, nh4z, dvol, k)
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, dfe(:, :, k), imt, jmt, km, dfez, dvol, k)  
+             CALL avg_2d(no3(:, :, k)  , weight, imt, jmt, no3z, dvol)
+             CALL avg_2d(nh4(:, :, k)  , weight, imt, jmt, nh4z, dvol)
+             CALL avg_2d(dfe(:, :, k)  , weight, imt, jmt, dfez, dvol)
 
     !        PHY, PHY2, ZOO, ZOO2
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, phy(:, :, k),   imt, jmt, km, phyz,   dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, phy2(:, :, k),  imt, jmt, km, phy2z,  dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, phyn(:, :, k),  imt, jmt, km, phynz,  dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, phy2n(:, :, k), imt, jmt, km, phy2nz, dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, zoo(:, :, k),   imt, jmt, km, zooz,   dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, zoo2(:, :, k),  imt, jmt, km, zoo2z,  dvol, k) 
+             CALL avg_2d(phy(:, :, k)  , weight, imt, jmt, phyz,   dvol)
+             CALL avg_2d(phy2(:, :, k) , weight, imt, jmt, phy2z,  dvol)
+             CALL avg_2d(phyn(:, :, k) , weight, imt, jmt, phynz,  dvol)
+             CALL avg_2d(phy2n(:, :, k), weight, imt, jmt, phy2nz, dvol)
+             CALL avg_2d(zoo(:, :, k)  , weight, imt, jmt, zooz,   dvol)
+             CALL avg_2d(zoo2(:, :, k) , weight, imt, jmt, zoo2z,  dvol)
 
              if (exists) then
     !            PPPHY, PPPHY2      
-                 CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ph(:, :, k),     imt, jmt, km, phz,      dvol, k)  
-                 CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ppphy(:, :, k),   imt, jmt, km, ppphyz,   dvol, k) 
-                 CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ppphy2(:, :, k),  imt, jmt, km, ppphy2z,  dvol, k) 
-                 CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, nfix(:, :, k),    imt, jmt, km, nfixz,    dvol, k) 
-                 CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, irondep(:, :, k), imt, jmt, km, irondepz, dvol, k) 
+                 CALL avg_2d(ph(:, :, k)     , weight, imt, jmt, phz,      dvol)
+                 CALL avg_2d(ppphy(:, :, k)  , weight, imt, jmt, ppphyz,   dvol)
+                 CALL avg_2d(ppphy2(:, :, k) , weight, imt, jmt, ppphy2z,  dvol)
+                 CALL avg_2d(nfix(:, :, k)   , weight, imt, jmt, nfixz,    dvol)
+                 CALL avg_2d(irondep(:, :, k), weight, imt, jmt, irondepz, dvol)
              endif 
     !================================================================
     !        Assign outputs
@@ -477,13 +484,13 @@ SUBROUTINE calc (imt, jmt, km, lm)
 
           if (exists) then 
     !        EPC100, EPCAL100  
-             CALL area_ave_flx(e1t, e2t, t_maskutil, epc100(:,:),   imt, jmt,   epc100glo(l), dum) 
-             CALL area_ave_flx(e1t, e2t, t_maskutil, epcal100(:,:), imt, jmt, epcal100glo(l), dum) 
+             CALL avg_2d(epc100(:,:),   t_area, imt, jmt, epc100glo(l),   dum) 
+             CALL avg_2d(epcal100(:,:), t_area, imt, jmt, epcal100glo(l), dum) 
 
     !        Cflux, Oflux, Nfix, Irondep  
-             CALL area_ave_flx(e1t, e2t, t_maskutil, cflux(:,:),   imt, jmt, cglo(l),       dum) 
-             CALL area_ave_flx(e1t, e2t, t_maskutil, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
-             !CALL area_ave_flx(e1t, e2t, t_maskutil, ph(:,:,1),   imt, jmt, phglo(l),   dum) 
+             CALL avg_2d(cflux(:,:),    t_area, imt, jmt, cglo(l),      dum) 
+             CALL avg_2d(oflux(:,:),    t_area, imt, jmt, ofluxglo(l),  dum) 
+            !CALL avg_2d(ph(:,:,1),     t_area, imt, jmt, phglo(l),     dum) 
 
     !       <PISCES OR 01/15/2014> convert into PgC/y 
              cglo(l)         = cglo(l)        * dum * 12.e-15 * 86400. * 365.
@@ -495,6 +502,44 @@ SUBROUTINE calc (imt, jmt, km, lm)
           endif
       enddo ! time loop
       CALL closeall ! close all open netcdf files
+
+      !---------------------------------------------------
+      !   Main outputs 
+      !--------------------------------------------------
+
+      print*,'DIC        ', dicvol
+      print*,'DICz       ', dic_z
+      print*,'CaCO3      ', caco3vol
+      print*,'CaCO3z     ', caco3_z
+      print*,'TAL        ', talvol
+      print*,'TALz       ', tal_z
+      print*,'O2         ', oxyvol
+      print*,'O2z        ', oxy_z
+      print*,'POC        ', pocvol
+      print*,'POCz       ', poc_z
+      print*,'GOC        ', gocvol
+      print*,'GOCz       ', goc_z
+      print*,'NO3        ', no3vol
+      print*,'NO3z       ', no3_z
+      print*,'NH4        ', nh4vol
+      print*,'NH4z       ', nh4_z
+      print*,'dFe        ', dfevol
+      print*,'dFez       ', dfe_z
+      print*,'TC         ', toc
+      print*,'TN         ', ton
+
+      if (exists) then
+            print*,'PH         ', phvol
+            print*,'PHz        ', ph_z
+            print*,'PPPHY      ', ppphyvol
+            print*,'PPPHY2     ', ppphy2vol
+            print*,'EPC100     ', epc100glo
+            print*,'EPCAL100   ', epcal100glo
+            print*,'CFLX       ', cglo
+            print*,'OFLX       ', ofluxglo
+            print*,'NFIX       ', nfixvol
+            print*,'Irondep    ', irondepvol
+      endif
 
 !---------------------------------------------------------
 !     NETCDF RTD output: Time series information section
