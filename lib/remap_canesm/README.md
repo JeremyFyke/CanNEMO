@@ -88,6 +88,7 @@ python remap_canesm.py -t <type> [options]
 | `--outfile` | `-o` | str | Output file prefix (auto-generated if None) |
 | `--meshfile` | `-m` | str | Target mesh file for remapping |
 | `--bdyFile` | `-B` | str | Boundary coordinate file for specific boundaries |
+| `--maskFile` | `-k` | str | File containing t, u, and v masks from parent grid. |
 | `--forcing` | `-F` | str | Forcing type: `CanESM` (default) or `OMIP` |
 | `--ic_ind` | `-i` | int | Time index for initial condition selection |
 | `--hot_start` | `-H` | int | Generate hotstart from NEMO restart (1) or cold start (0) |
@@ -136,6 +137,10 @@ Remaps cold-start initial condition files (temperature and salinity) from a pare
 
 Remaps NEMO restart files for hot starts on a different domain.
 
+#### `ice_ice(args)`
+
+Creates a single-category ice restart file from available CMORized outputs.
+
 ---
 
 ### Module: `bdy_remap.py`
@@ -149,6 +154,7 @@ Remaps global CMORized fields onto child domain boundaries with spatial interpol
 #### `bdy_slc(args)`
 
 Alternative function for extracting boundaries without remapping (useful when child domain is a subset of parent).
+(Deprecated)
 
 ---
 
@@ -325,6 +331,13 @@ The scripts generate numerous temporary files with `.tmp.nc` extensions. These a
 ---
 
 ## Troubleshooting
+
+In each case, outputs files are written to the work directory that provide some information about the remapping and where errors have ocurred. These files are:
+- ic_status
+- frc_status
+- bc_status
+- sos_status
+- rvr_status
 
 ### No Files Found
 
