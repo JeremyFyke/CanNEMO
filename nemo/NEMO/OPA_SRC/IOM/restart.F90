@@ -57,7 +57,7 @@ CONTAINS
       INTEGER, INTENT(in) ::   kt     ! ocean time-step
       !!
       CHARACTER(LEN=20)   ::   clkt     ! ocean time-step deine as a character
-      CHARACTER(LEN=50)   ::   clname   ! ice output restart file name
+      CHARACTER(LEN=100)   ::   clname   ! ice output restart file name
       !!----------------------------------------------------------------------
       !
       IF( kt == nit000 ) THEN   ! default definitions

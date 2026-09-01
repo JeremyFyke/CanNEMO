@@ -52,7 +52,7 @@ CONTAINS
       INTEGER, INTENT(in) ::   kt       ! number of iteration
       !
       CHARACTER(LEN=20)   ::   clkt     ! ocean time-step define as a character
-      CHARACTER(LEN=50)   ::   clname   ! ice output restart file name
+      CHARACTER(LEN=100)   ::   clname   ! ice output restart file name
       !!----------------------------------------------------------------------
       !
       IF( kt == nit000 )   lrst_ice = .FALSE.   ! default definition
