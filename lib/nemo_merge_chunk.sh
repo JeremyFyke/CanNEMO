@@ -14,8 +14,8 @@ set -e
 is_defined $nemo_hist_file_suffix_list   || bail "nemo_merge_chunk.sh: nemo_hist_file_suffix_list must be defined!"
 
 # Set nemo dates - first and last calendar date YYYYMMDD determined from user input start/stop
-start_date=$(printf "%04d%02d%02d" $job_start_YYYY $job_start_MM $job_start_DD)
-stop_date=$(printf "%04d%02d%02d" $job_stop_YYYY $job_stop_MM $job_stop_DD)
+start_date=${job_start_YYYY}${job_start_MM}${job_start_DD}
+stop_date=${job_stop_YYYY}${job_stop_MM}${job_stop_DD}
 
 # Access the history files (and add the mesh_grid)
 nemo_hist_file_suffix_list_array_save=($nemo_hist_file_suffix_list $nemo_hist_file_1y_suffix_list)
