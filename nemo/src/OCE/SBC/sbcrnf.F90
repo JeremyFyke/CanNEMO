@@ -38,6 +38,7 @@ MODULE sbcrnf
    CHARACTER(len=100)         ::   cn_dir            !: Root directory for location of rnf files
    INTEGER           , PUBLIC ::   nn_rnf_depth      !: depth       river runoffs attribute specified in a file
    LOGICAL                    ::      ln_rnf_depth_ini  !: depth       river runoffs  computed at the initialisation
+   REAL(wp)                   ::      rn_rnf_depth_alpha!: Shape of the curve for the rnf_depth calculation (1.0: linear ==> 0.5:square root)
    REAL(wp)                   ::      rn_rnf_max        !: maximum value of the runoff climatologie (ln_rnf_depth_ini =T)
    REAL(wp)                   ::      rn_dep_max        !: depth over which runoffs is spread       (ln_rnf_depth_ini =T)
    INTEGER                    ::      nn_rnf_depth_file !: create (=1) a runoff depth file or not (=0)
@@ -208,7 +209,9 @@ CONTAINS
       !
       zfact = 0.5_wp
       !
-      IF( nn_rnf_depth .EQ. 1 .OR. ln_rnf_depth_ini ) THEN      !==   runoff distributed over several levels   ==!
+      IF( nn_rnf_depth .EQ. 2 ) CALL rnf_depth(rnf, Kmm)
+      !
+      IF( nn_rnf_depth .GT. 0 .OR. ln_rnf_depth_ini ) THEN      !==   runoff distributed over several levels   ==!
          IF( ln_linssh ) THEN    !* constant volume case : just apply the runoff input flow
             DO_2D_OVR( nn_hls-1, nn_hls, nn_hls-1, nn_hls )
                DO jk = 1, nk_rnf(ji,jj)
@@ -256,12 +259,11 @@ CONTAINS
       INTEGER           ::   ierror, inum  ! temporary integer
       INTEGER           ::   ios           ! Local integer output status for namelist read
       INTEGER           ::   nbrec         ! temporary integer
-      REAL(wp), DIMENSION(jpi,jpj)   :: zacoef
       REAL(wp), DIMENSION(jpi,jpj,2) :: zrnfcl
       !!
-      NAMELIST/namsbc_rnf/ cn_dir            , nn_rnf_depth, ln_rnf_tem, ln_rnf_sal, ln_rnf_icb,   &
-         &                 sn_rnf, sn_cnf    , sn_i_rnf, sn_s_rnf    , sn_t_rnf  , sn_dep_rnf,   &
-         &                 ln_rnf_mouth      , rn_hrnf     , rn_avt_rnf, rn_rfact,     &
+      NAMELIST/namsbc_rnf/ cn_dir            , nn_rnf_depth, ln_rnf_tem, ln_rnf_sal, ln_rnf_icb,      &
+         &                 sn_rnf, sn_cnf    , sn_i_rnf, sn_s_rnf    , sn_t_rnf  , sn_dep_rnf,        &
+         &                 ln_rnf_mouth      , rn_hrnf     , rn_avt_rnf, rn_rfact,rn_rnf_depth_alpha, &
          &                 ln_rnf_depth_ini  , rn_dep_max  , rn_rnf_max, nn_rnf_depth_file
       !!----------------------------------------------------------------------
       !
@@ -391,12 +393,20 @@ CONTAINS
             END DO
          END_2D
          !
+      ELSE IF( nn_rnf_depth .EQ. 2 ) THEN                    ! depth of runoffs set from a file
+         IF(lwp) WRITE(numout,*)
+         IF(lwp) WRITE(numout,*) '   ==>>>   runoffs depth calculated on the fly'
+         IF(lwp) WRITE(numout,*) '        max value of the runoff climatologie (over global domain) rn_rnf_max = ', rn_rnf_max
+         IF(lwp) WRITE(numout,*) '        depth over which runoffs is spread                        rn_dep_max = ', rn_dep_max
+         IF(lwp) WRITE(numout,*) '        Shape of the curve                                rn_rnf_depth_alpha = ', rn_rnf_depth_alpha
+
       ELSE IF( ln_rnf_depth_ini ) THEN           ! runoffs applied at the surface
          !
          IF(lwp) WRITE(numout,*)
          IF(lwp) WRITE(numout,*) '   ==>>>   depth of runoff computed once from max value of runoff'
          IF(lwp) WRITE(numout,*) '        max value of the runoff climatologie (over global domain) rn_rnf_max = ', rn_rnf_max
          IF(lwp) WRITE(numout,*) '        depth over which runoffs is spread                        rn_dep_max = ', rn_dep_max
+         IF(lwp) WRITE(numout,*) '        Shape of the curve                                rn_rnf_depth_alpha = ', rn_rnf_depth_alpha
          IF(lwp) WRITE(numout,*) '        create (=1) a runoff depth file or not (=0)      nn_rnf_depth_file  = ', nn_rnf_depth_file
 
          CALL iom_open( TRIM( sn_rnf%clname ), inum )    !  open runoff file
@@ -408,42 +418,7 @@ CONTAINS
          END DO
          CALL iom_close( inum )
          !
-         h_rnf (:,:) = e3t(:,:,1,Kmm)
-         !
-         if (rn_rnf_max.ne.0) then 
-             zacoef = rn_dep_max / rn_rnf_max            ! coef of linear relation between runoff and its depth (150m for max of runoff)
-         else
-             zacoef = rn_dep_max / zrnfcl(:,:,1) 
-         endif
-         !
-         WHERE( zrnfcl(:,:,1) > 0._wp )  h_rnf(:,:) = zacoef * zrnfcl(:,:,1)   ! compute depth for all runoffs
-         !
-         DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )                ! take in account min depth of ocean rn_hmin
-            IF( zrnfcl(ji,jj,1) > 0._wp ) THEN
-               jk = mbkt(ji,jj)
-               h_rnf(ji,jj) = MIN( h_rnf(ji,jj), gdept_0(ji,jj,jk ) )
-            ENDIF
-         END_2D
-         !
-         nk_rnf(:,:) = 0                       ! number of levels on which runoffs are distributed
-         DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
-            IF( zrnfcl(ji,jj,1) > 0._wp ) THEN
-               jk = 2
-               DO WHILE ( jk < mbkt(ji,jj) .AND. gdept_0(ji,jj,jk) < h_rnf(ji,jj) ) ;  jk = jk + 1
-               END DO
-               nk_rnf(ji,jj) = jk
-            ELSE
-               nk_rnf(ji,jj) = 1
-            ENDIF
-         END_2D
-         !
-         DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )                          ! set the associated depth
-            h_rnf(ji,jj) = 0._wp
-            DO jk = 1, nk_rnf(ji,jj)
-               h_rnf(ji,jj) = h_rnf(ji,jj) + e3t(ji,jj,jk,Kmm)
-            END DO
-         END_2D
-         h_rnf=h_rnf*tmask(:,:,1)
+         CALL rnf_depth(zrnfcl(:,:,1), Kmm)
          !
          IF( nn_rnf_depth_file == 1 ) THEN      !  save  output nb levels for runoff
             IF(lwp) WRITE(numout,*) '   ==>>>   create runoff depht file'
@@ -469,8 +444,8 @@ CONTAINS
          !                                      !    - set to zero SSS damping (ln_ssr=T)
          !                                      !    - mixed upstream-centered (ln_traadv_cen2=T)
          !
-         IF( nn_rnf_depth .EQ. 1 )   CALL ctl_warn( 'sbc_rnf_init: increased mixing turned on but effects may already',   &
-            &                                              'be spread through depth by nn_rnf_depth == 1'               )
+         IF( nn_rnf_depth .GT. 0 )   CALL ctl_warn( 'sbc_rnf_init: increased mixing turned on but effects may already',   &
+            &                                              'be spread through depth by nn_rnf_depth == >0'               )
          !
          nkrnf = 0                                  ! Number of level over which Kz increase
          IF( rn_hrnf > 0._wp ) THEN
@@ -498,6 +473,53 @@ CONTAINS
       !
    END SUBROUTINE sbc_rnf_init
 
+   SUBROUTINE rnf_depth(zrnf, Kmm)
+      !!----------------------------------------------------------------------
+      !!                  ***  ROUTINE rnf_depth  ***
+      !!
+      !! ** Purpose :   define the river depth field
+      !!
+      !! ** Method  :   
+      !!
+      !! ** Action  :   
+      !!                
+      !!----------------------------------------------------------------------
+
+      INTEGER                   , INTENT(in   ) ::   Kmm      ! ocean time level index
+      REAL(wp), INTENT(in), DIMENSION(jpi,jpj) :: zrnf
+
+      INTEGER           ::   ji, jj, jk, jm    ! dummy loop indices
+
+         h_rnf (:,:) = 0.
+         !
+         WHERE( zrnf > 0._wp )  h_rnf(:,:) = (zrnf / rn_rnf_max)**rn_rnf_depth_alpha * rn_dep_max  ! compute depth for all runoffs
+         !
+         nk_rnf(:,:) = 0                       ! number of levels on which runoffs are distributed
+         DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
+            IF( zrnf(ji,jj) > 0._wp ) THEN
+               jk = 2
+               ! stop when reach the bottom (mbkt), or when h_rnf is reached, or when rn_dep_max is reached
+               DO WHILE ( jk < mbkt(ji,jj) .AND. gdepw_0(ji,jj,jk+1) < h_rnf(ji,jj) .AND. gdepw_0(ji,jj,jk+1) < rn_dep_max ) ;  jk = jk + 1
+               END DO
+               nk_rnf(ji,jj) = jk
+            ELSE
+               nk_rnf(ji,jj) = 1
+            ENDIF
+         END_2D
+         !
+         DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )                          ! set the associated depth
+            h_rnf(ji,jj) = 0._wp
+            IF( zrnf(ji,jj) > 0._wp ) THEN
+               DO jk = 1, nk_rnf(ji,jj)
+                  h_rnf(ji,jj) = h_rnf(ji,jj) + e3t(ji,jj,jk,Kmm)
+               END DO
+            ENDIF
+         END_2D
+         h_rnf=h_rnf*tmask(:,:,1)
+
+         CALL iom_put( 'rodepth'     , h_rnf(:,:)                         )   ! output runoff depth fields
+         !
+   END SUBROUTINE rnf_depth
 
    SUBROUTINE rnf_mouth
       !!----------------------------------------------------------------------
