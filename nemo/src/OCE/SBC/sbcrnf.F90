@@ -497,7 +497,7 @@ CONTAINS
             IF( zrnf(ji,jj) > 0._wp ) THEN
                jk = 1
                ! stop when reach the bottom (mbkt), or when h_rnf is reached, or when rn_dep_max is reached
-               DO WHILE ( jk < mbkt(ji,jj) .AND. gdepw(ji,jj,jk+1) < h_rnf(ji,jj) .AND. gdepw(ji,jj,jk+1) < rn_dep_max )
+               DO WHILE ( jk < mbkt(ji,jj) .AND. gdepw_0(ji,jj,jk+1) < h_rnf(ji,jj) .AND. gdepw_0(ji,jj,jk+1) < rn_dep_max )
                  jk = jk + 1
                END DO
                nk_rnf(ji,jj) = jk
@@ -514,7 +514,7 @@ CONTAINS
          END_2D
          h_rnf=h_rnf*tmask(:,:,1)
 
-         CALL iom_put( 'rodepth'     , h_rnf(:,:)                         )   ! output runoff depth fields
+         IF( iom_use('rodepth') )   CALL iom_put( 'rodepth'     , h_rnf(:,:)                         )   ! output runoff depth fields
          !
    END SUBROUTINE rnf_depth
 

@@ -208,7 +208,7 @@ sn_rcv_mslp   =       'coupled'              ,    'no'    ,     ''      ,       
 &namsbc_rnf    !   runoffs                                              (ln_rnf =T)
 !-----------------------------------------------------------------------
    nn_rnf_depth = 2          !  2: used the computed depth at every time step from the runoff values (with options rn_rnf_max, rn_dep_max and rn_rnf_depth_alpha)
-      rn_rnf_max  = 0.027103 !  max value of the runoff climatologie over global domain ( ln_rnf_depth_ini = .true )
+      rn_rnf_max  = 0.01     !  max value of the runoff climatologie over global domain ( ln_rnf_depth_ini = .true )
       rn_dep_max  = 12.      !  depth over which runoffs is spread ( ln_rnf_depth_ini = .true )
       rn_rnf_depth_alpha = 0.5 ! Shape of the curve for the rnf_depth calculation (1.0: linear ==> 0.5: square root)
    ln_rnf_mouth = .false.    !  specific treatment at rivers mouths
