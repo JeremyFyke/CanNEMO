@@ -18,7 +18,7 @@ import xarray as xr
 # utilities for remapping
 from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, \
                                         fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, maskRestartVar, \
-                                        mulC, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
+                                        mulC, remap, selBox, selYear, setMiss2nn, smoothField, splitVar, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -110,7 +110,7 @@ def ic_remap(args: Namespace) -> None:
     if int(args.convertS2teos10)==1:
         if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc"):
             sys.exit(f"Error: missing S IC file!")
-        if int(args.convertS2teos10)==1: # T and S
+        if int(args.convertT2teos10)==1: # T and S
             if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc"):
                 sys.exit(f"Error: missing T IC file!")
             convert2teos10(tIn=t_in,sIn=s_in,tfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",

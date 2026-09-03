@@ -177,7 +177,7 @@ elif args.type==0:
     if args.hot_start==0:
         # restart from rest using history/CMORized files
         if args.trdict is None:
-            args.trdict={'bigthetao':'temperature','thetao':'temperature','so':'salinity'}
+            args.trdict={f"{ts_var_in[0].split('/')[0]}":'temperature',:f"{ts_var_in[1].split('/')[0]}":'salinity'}
         if args.varattrs is None:
             args.varattrs={el:{} for el in args.trdict.keys()}
         ic_remap(args)
@@ -192,15 +192,15 @@ elif args.type==-100:
 elif args.type==1:
     # set default values for dictionaries trdict and uconv that may not be provided
     if args.trdict is None:
-        args.trdict={'bigthetao':'votemper','bigthetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
-        args.gridTypes={'bigthetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
+        args.trdict={f"{ts_var_in[0].split('/')[0]}":'votemper',f"{ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
+        args.gridTypes={'bigthetao':'t','thetao','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount=bdy_remap(args)
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:
     if args.trdict is None:
-        args.trdict={'bigthetao':'votemper','bigthetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+        args.trdict={f"{ts_var_in[0].split('/')[0]}":'votemper',f"{ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount,fexpect=frc_slice(args)

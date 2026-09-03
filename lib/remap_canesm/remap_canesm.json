@@ -29,5 +29,6 @@
  "remap_method": "${dada_remap_method}",
  "convertT2teos10": ${dada_convertT2teos10},
  "convertS2teos10": ${dada_convertS2teos10},
- "smooth_radius": ${dada_smooth_radius}
+ "smooth_radius": ${dada_smooth_radius},
+ "ts_var_in":["bigthetao/tavg-ol-hxy-sea","so/tavg-ol-hxy-sea"]
 }

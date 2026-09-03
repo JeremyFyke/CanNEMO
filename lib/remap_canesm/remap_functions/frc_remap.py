@@ -250,12 +250,12 @@ def sos_remap(args: Namespace) -> None:
             yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
             file=matchFileYear(yr,fPattern)[0]
             if file is None:
-              file=matchFileYear(yr,fPattern.replace(vP,'**')[0]
+              file=matchFileYear(yr,fPattern.replace(vP,'**'))[0]
         else:
             # find matching file
             file=matchFileYear(year,fPattern)[0]
             if file is None:
-              file=matchFileYear(year,fPattern.replace(vP,'**')[0]
+              file=matchFileYear(year,fPattern.replace(vP,'**'))[0]
             yr=year
         fdates=f'{yr}-{year}'
         startYear=yr
