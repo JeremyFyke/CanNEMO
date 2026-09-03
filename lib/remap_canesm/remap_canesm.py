@@ -77,7 +77,7 @@ parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather t
 parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
 parser.add_argument('-S','--convertS2teos10',help='If 1, convert from Sp to S* (default 0)')
 parser.add_argument('-T','--convertT2teos10',help='If 1, convert from pt to CT (requires -S unless salinity is already S*) (default 0)')
-parser.add_argument('-z','--ts_var_in',help='Array containing names of temperature and salinity in input variables, eg [bigthetao/tavg-ol-hxy-sea, so/tavg-ol-hxy-sea] (default). A certain type of processing (i.e., for CMI7) can be specified with "/"',type=json.loads)
+parser.add_argument('-z','--ts_var_in',help='Array containing names of temperature and salinity in input variables, eg [bigthetao/tavg-ol-hxy-sea, so/tavg-ol-hxy-sea] (default). A certain type of processing (i.e., for CMI7) can be specified with "/"',action='append')
 parser.add_argument('-b','--remap_method',help='cdo remap method name, one of remapdis, remapnn, remapbil (default)',choices=['remapdis', 'remapnn', 'remapbil'])
 parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0 (default)',type=float)
 parser.add_argument('-N','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n \
@@ -177,7 +177,7 @@ elif args.type==0:
     if args.hot_start==0:
         # restart from rest using history/CMORized files
         if args.trdict is None:
-            args.trdict={f"{ts_var_in[0].split('/')[0]}":'temperature',:f"{ts_var_in[1].split('/')[0]}":'salinity'}
+            args.trdict={f"{args.ts_var_in[0].split('/')[0]}":'temperature',f"{args.ts_var_in[1].split('/')[0]}":'salinity'}
         if args.varattrs is None:
             args.varattrs={el:{} for el in args.trdict.keys()}
         ic_remap(args)
@@ -192,15 +192,15 @@ elif args.type==-100:
 elif args.type==1:
     # set default values for dictionaries trdict and uconv that may not be provided
     if args.trdict is None:
-        args.trdict={f"{ts_var_in[0].split('/')[0]}":'votemper',f"{ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
-        args.gridTypes={'bigthetao':'t','thetao','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
+        args.trdict={f"{args.ts_var_in[0].split('/')[0]}":'votemper',f"{args.ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
+        args.gridTypes={'bigthetao':'t','thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount=bdy_remap(args)
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:
     if args.trdict is None:
-        args.trdict={f"{ts_var_in[0].split('/')[0]}":'votemper',f"{ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+        args.trdict={f"{args.ts_var_in[0].split('/')[0]}":'votemper',f"{args.ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount,fexpect=frc_slice(args)

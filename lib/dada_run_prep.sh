@@ -66,6 +66,15 @@ for index in $(seq 1 $inner_loop_count); do
 
   # Sourcing this file will populate variables relying on "inner loop" timers, set directly above
   # Notably $model and $model_rs 
+
+  # set appropriate T/S variables
+  if [[ "$dada_parent_path" == *"CMIP6/CCCma/CCCma/"* ]] ; then
+    tvar_in='thetao' ; svar_in='so'
+    convertT2teos10=1
+    convertS2teos10=1
+  else
+    tvar_in='bigthetao/tavg-ol-hxy-sea' ; svar_in='so/tavg-ol-hxy-sea'
+  fi
   source ${WRK_DIR}/config/shell_parameters
 
   # copy remapping JSON file locally and replace variables
@@ -97,7 +106,7 @@ for index in $(seq 1 $inner_loop_count); do
         # remap to a template rather than the domain because eORCA grids have an extra row in the y-direction
         inDB=0
         release dada_ic_ts.nc  # release links in case one of the files exist
-        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ts.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc > ic_status
+        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ts.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc -z $tvar_in -z $svar_in > ic_status
         with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ice.nc -y ${dada_ic_year} -t -100 -m dada_ic_template.nc >> ic_status
       fi
       if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
