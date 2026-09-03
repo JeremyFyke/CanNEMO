@@ -393,7 +393,7 @@ CONTAINS
             END DO
          END_2D
          !
-      ELSE IF( nn_rnf_depth .EQ. 2 ) THEN                    ! depth of runoffs set from a file
+      ELSE IF( nn_rnf_depth .EQ. 2 ) THEN                    ! depth of runoffs calculated on the fly
          IF(lwp) WRITE(numout,*)
          IF(lwp) WRITE(numout,*) '   ==>>>   runoffs depth calculated on the fly'
          IF(lwp) WRITE(numout,*) '        max value of the runoff climatologie (over global domain) rn_rnf_max = ', rn_rnf_max
@@ -490,20 +490,17 @@ CONTAINS
 
       INTEGER           ::   ji, jj, jk, jm    ! dummy loop indices
 
-         h_rnf (:,:) = 0.
+         h_rnf(:,:) = (zrnf / rn_rnf_max)**rn_rnf_depth_alpha * rn_dep_max  ! compute depth for all runoffs
          !
-         WHERE( zrnf > 0._wp )  h_rnf(:,:) = (zrnf / rn_rnf_max)**rn_rnf_depth_alpha * rn_dep_max  ! compute depth for all runoffs
-         !
-         nk_rnf(:,:) = 0                       ! number of levels on which runoffs are distributed
+         nk_rnf(:,:) = 1                       ! number of levels on which runoffs are distributed
          DO_2D( nn_hls, nn_hls, nn_hls, nn_hls )
             IF( zrnf(ji,jj) > 0._wp ) THEN
-               jk = 2
+               jk = 1
                ! stop when reach the bottom (mbkt), or when h_rnf is reached, or when rn_dep_max is reached
-               DO WHILE ( jk < mbkt(ji,jj) .AND. gdepw_0(ji,jj,jk+1) < h_rnf(ji,jj) .AND. gdepw_0(ji,jj,jk+1) < rn_dep_max ) ;  jk = jk + 1
+               DO WHILE ( jk < mbkt(ji,jj) .AND. gdepw(ji,jj,jk+1) < h_rnf(ji,jj) .AND. gdepw(ji,jj,jk+1) < rn_dep_max )
+                 jk = jk + 1
                END DO
                nk_rnf(ji,jj) = jk
-            ELSE
-               nk_rnf(ji,jj) = 1
             ENDIF
          END_2D
          !
