@@ -51,6 +51,10 @@ for index in $(seq 1 $inner_loop_count); do
   
   # years spanned by this loop (+/-1)
   year1=$(( inner_loop_start_year - 1 ))
+  if (( year1 == iaf_year_offset )) || (( year1 == dada_year_offset )) ; then
+    # avoid case where the first year is the same as the looping year (don't want previous year's forcing)
+    year1=$inner_loop_start_year
+  fi
   year2=$(( inner_loop_stop_year + 1 ))
   
   # set time params needed for accessing files. Consider replacing with consistent
