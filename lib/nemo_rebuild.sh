@@ -128,7 +128,12 @@ else
     pfx=mesh_mask
     ln -s ../rebuild_nemo.exe .
     rebuild_nemo_tiles
-    save ${pfx}.nc ${indir}.nc
+    if (( with_delhistFE==0 || with_dump_hist==1 )) && (( with_nc_compress>0 )); then
+      echo "Compressing mesh mask in rebuild"
+      ncks -4 -L ${with_nc_compress} ${pfx}.nc -O ${pfx}_compressed.nc && save ${pfx}_compressed.nc ${indir}.nc
+    else
+      save ${pfx}.nc ${indir}.nc
+    fi
     # cleanup
     cd $wrkdir
     rm -rf $indir
