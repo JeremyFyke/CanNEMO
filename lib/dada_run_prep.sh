@@ -134,7 +134,7 @@ for index in $(seq 1 $inner_loop_count); do
     else
       # hot start; interpolate restart files from parent run
       inDB=0
-      access nemors mc_${runid}_${dada_ic_year}_m$(printf '%02d' "${dada_ic_month}")_nemors na
+      access nemors mc_${runid}_$((run_start_year-1))_m12_nemors na
       with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -y ${dada_ic_year} -t 0 -H 1 > ic_status
     fi
     if [[ $inDB == 0 ]] && [[ ! -f dada_ic_ts.nc ]] && [[ ! -d "$(ls -d ./mc_${runid}_*nemors)" ]] ; then
