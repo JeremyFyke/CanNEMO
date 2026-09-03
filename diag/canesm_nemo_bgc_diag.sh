@@ -16,21 +16,13 @@ set -e
 # NEMO priority level
   output_level=${output_level}
 
-# First and last month/year of 12-month period
-  fyear=$start_year
-  lyear=$stop_year
-  fmon=$start_month
-  lmon=$stop_month
-  fmon1=$((10#$fmon))
-
 # Previous year
-  if [[ $lmon -eq 12 ]] && [[ "$fyear" == "$run_start_year" ]] && [[ $ocean_from_initialization == 'on' ]]; then
+  if [[ "$start_year" == "$run_start_year" ]] && [[ $ocean_from_initialization == 'on' ]]; then
     # use the current year because output.init.nc is used in that case (below)
     file_state="initial_trc"
   else
     file_state="restart_trc"
   fi
-  fyear=$(printf "%04d" ${fyear})
 
 # Access file containing grid information
   orca_grid_info=${model}mesh_mask.nc
@@ -39,21 +31,21 @@ set -e
 # Access fiels for BGCM diag 
   sfx='1m_grid_t'
   diag_hist="${model1}${sfx}.nc"
-  access ${sfx}_${fmon} $diag_hist na
+  access ${sfx}_${start_date} $diag_hist na
   sfx='1m_diad_t'
   diag_hist="${model1}${sfx}.nc"
-  access ${sfx}_${fmon} $diag_hist na
+  access ${sfx}_${start_date} $diag_hist na
   sfx='1m_btrc_t'
   diag_hist="${model1}${sfx}.nc"
-  access ${sfx}_${fmon} $diag_hist na
+  access ${sfx}_${start_date} $diag_hist na
 
 
 ##########################
 # CMIP6 nemo diagnostics #
 ##########################
-  ln -s 1m_grid_t_${fmon} grid_t  || ( echo "Link to grid_t failed" ; exit 1 )
-  ln -s 1m_diad_t_${fmon} diad_t  || ( echo "Link to diad_t failed" ; exit 1 )
-  ln -s 1m_btrc_t_${fmon} ptrc_t  || ( echo "Link to ptrc_t failed" ; exit 1 ) # OR Jan 09 '23 changed from ptrc_t 
+  ln -s 1m_grid_t_${start_date} grid_t  || ( echo "Link to grid_t failed" ; exit 1 )
+  ln -s 1m_diad_t_${start_date} diad_t  || ( echo "Link to diad_t failed" ; exit 1 )
+  ln -s 1m_btrc_t_${start_date} ptrc_t  || ( echo "Link to ptrc_t failed" ; exit 1 ) # OR Jan 09 '23 changed from ptrc_t
 
   if [[ $CanNEMO_CONFIG == *'CMOC'* && ${output_level} -gt 0 ]]; then
 
@@ -85,14 +77,9 @@ set -e
     # Get globally averaged surface salinity from previous year
     if [ $process_abio -gt 0 ]; then
       # Access the nemo restart files
-      if [ $lmon -eq 12 ]; then
-        # previous year
-        model_without_date=$(echo "${model_rs_ocn%_}")
-        model_rs_prev=$(echo "${model_without_date%_*}")${job_restart_YYYY}${job_restart_MM}${job_restart_DD}
-        diag_rs1="${model_rs_prev}_nemors" # previous year
-      else
-        diag_rs1="${model_rs_ocn}nemors" # previous year
-      fi	      
+      model_without_date=$(echo "${model_rs_ocn%_}")
+      model_rs_prev=$(echo "${model_without_date%_*}")${job_restart_YYYY}${job_restart_MM}${job_restart_DD}
+      diag_rs1="${model_rs_prev}_nemors" # previous year
       access rsp $diag_rs1 || ( echo "$diag_rs1 does not exist" ; exit 1 )
     fi
     if [ -L rsp ] ; then
@@ -108,47 +95,45 @@ set -e
     cmoc_destfile="1m_diad_t"
 
 # Extract some grid variables from 1m_diad_t
-    ncks -v nav_lat,nav_lon 1m_diad_t_${fmon} 1m_diad_t_header
+    ncks -v nav_lat,nav_lon 1m_diad_t_${start_date} 1m_diad_t_header
 
 # Save time series
     for f in $cmoc_outvars; do
       ncks -A 1m_diad_t_header $f.nc
-      save $f.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_${cmoc_destfile}_${f}.nc
+      save $f.nc sc_${runid}_${start_date}_${stop_date}_${cmoc_destfile}_${f}.nc
     done
 
 # Calculate annual averages for select variables
-    if [ $fmon1 -eq 1 ] ; then
-      cmoc_annual_ptrc=""
-      if [[ ${output_level} -gt 3 ]]; then
-        cmoc_annual_ptrc="cfc11 cfc12 sf6"
-      fi
-      cmoc_annual_ptrc+=" nchl di14c dic dicabio dicnat no3 o2 alkalini poc zoo phy"
-      cmoc_annual_diad="cflx_14c cflx cflx_abio cflx_nat ph3d phabio phnat co3 co3sata co3satc ppphy co3abio co3nat o2sol"
-
-      cmoc_src_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1m_btrc_t  # OR Jan 09 '23 changed from ptrc_t
-      cmoc_dest_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1y_btrc_t # OR Jan 09 '23 changed from ptrc_t
-      for f in ${cmoc_annual_ptrc}; do
-        release tmp.nc
-        access  tmp.nc ${cmoc_src_file}_$f.nc na
-        if [ -s tmp.nc ] ; then
-          cdo yearmonmean tmp.nc ann_$f.nc
-          save ann_$f.nc ${cmoc_dest_file}_$f.nc
-          release tmp.nc
-        fi
-      done
-
-      cmoc_src_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1m_diad_t
-      cmoc_dest_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1y_diad_t
-      for f in ${cmoc_annual_diad}; do
-        release tmp.nc
-        access  tmp.nc ${cmoc_src_file}_$f.nc na
-        if [ -s tmp.nc ] ; then
-          cdo yearmonmean tmp.nc ann_$f.nc
-          save ann_$f.nc ${cmoc_dest_file}_$f.nc
-          release tmp.nc
-        fi
-      done
+    cmoc_annual_ptrc=""
+    if [[ ${output_level} -gt 3 ]]; then
+      cmoc_annual_ptrc="cfc11 cfc12 sf6"
     fi
+    cmoc_annual_ptrc+=" nchl di14c dic dicabio dicnat no3 o2 alkalini poc zoo phy"
+    cmoc_annual_diad="cflx_14c cflx cflx_abio cflx_nat ph3d phabio phnat co3 co3sata co3satc ppphy co3abio co3nat o2sol"
+
+    cmoc_src_file=sc_${runid}_${start_date}_${stop_date}_1m_btrc_t  # OR Jan 09 '23 changed from ptrc_t
+    cmoc_dest_file=sc_${runid}_${start_date}_${stop_date}_1y_btrc_t # OR Jan 09 '23 changed from ptrc_t
+    for f in ${cmoc_annual_ptrc}; do
+      release tmp.nc
+      access  tmp.nc ${cmoc_src_file}_$f.nc na
+      if [ -s tmp.nc ] ; then
+        cdo yearmonmean tmp.nc ann_$f.nc
+        save ann_$f.nc ${cmoc_dest_file}_$f.nc
+        release tmp.nc
+      fi
+    done
+
+    cmoc_src_file=sc_${runid}_${start_date}_${stop_date}_1m_diad_t
+    cmoc_dest_file=sc_${runid}_${start_date}_${stop_date}_1y_diad_t
+    for f in ${cmoc_annual_diad}; do
+      release tmp.nc
+      access  tmp.nc ${cmoc_src_file}_$f.nc na
+      if [ -s tmp.nc ] ; then
+        cdo yearmonmean tmp.nc ann_$f.nc
+        save ann_$f.nc ${cmoc_dest_file}_$f.nc
+        release tmp.nc
+      fi
+    done
 
   # Similar but for CANOE configurations
   elif [[ $CanNEMO_CONFIG == *'CANOE'* && ${output_level} -gt 0 ]]; then
@@ -172,41 +157,39 @@ set -e
     ./nemo_diag_canoe.exe
 
 # Extract some grid variables from 1m_diad_t
-    ncks -v nav_lat,nav_lon 1m_diad_t_${fmon} 1m_diad_t_header
+    ncks -v nav_lat,nav_lon 1m_diad_t_${start_date} 1m_diad_t_header
 
 # Save time series
     for f in $canoe_outvars; do
       ncks -A 1m_diad_t_header $f.nc
-      save $f.nc sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_${canoe_destfile}_${f}.nc
+      save $f.nc sc_${runid}_${start_date}_${stop_date}_${canoe_destfile}_${f}.nc
     done
 
-    if [ $fmon1 -eq 1 ] ; then
-      canoe_annual_ptrc="nchl dchl dfe dic no3 o2 talk caco3 nh4 zoo zoo2 phy2c phyc phyn phy2n phyfe phy2fe poc goc"
-      canoe_annual_diad="cflx ph3d co3 co3sata co3satc dcal graz1 graz2 pfen pfed pcal ppphy ppphy2 o2sol irondep"
+    canoe_annual_ptrc="nchl dchl dfe dic no3 o2 talk caco3 nh4 zoo zoo2 phy2c phyc phyn phy2n phyfe phy2fe poc goc"
+    canoe_annual_diad="cflx ph3d co3 co3sata co3satc dcal graz1 graz2 pfen pfed pcal ppphy ppphy2 o2sol irondep"
 
-      canoe_src_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1m_btrc_t  # OR Jan 09 '23 changed from ptrc_t
-      canoe_dest_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1y_btrc_t # OR Jan 09 '23 changed from ptrc_t
-      for f in ${canoe_annual_ptrc}; do
+    canoe_src_file=sc_${runid}_${start_date}_${stop_date}_1m_btrc_t  # OR Jan 09 '23 changed from ptrc_t
+    canoe_dest_file=sc_${runid}_${start_date}_${stop_date}_1y_btrc_t # OR Jan 09 '23 changed from ptrc_t
+    for f in ${canoe_annual_ptrc}; do
+      release tmp.nc
+      access  tmp.nc ${canoe_src_file}_$f.nc na
+      if [ -s tmp.nc ] ; then
+        cdo yearmonmean tmp.nc ann_$f.nc
+        save ann_$f.nc ${canoe_dest_file}_$f.nc
         release tmp.nc
-        access  tmp.nc ${canoe_src_file}_$f.nc na
-        if [ -s tmp.nc ] ; then
-          cdo yearmonmean tmp.nc ann_$f.nc
-          save ann_$f.nc ${canoe_dest_file}_$f.nc
-          release tmp.nc
-        fi
-      done
+      fi
+    done
 
-      canoe_src_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1m_diad_t
-      canoe_dest_file=sc_${runid}_${fyear}${fmon}_${lyear}${lmon}_1y_diad_t
-      for f in ${canoe_annual_diad}; do
+    canoe_src_file=sc_${runid}_${start_date}_${stop_date}_1m_diad_t
+    canoe_dest_file=sc_${runid}_${start_date}_${stop_date}_1y_diad_t
+    for f in ${canoe_annual_diad}; do
+      release tmp.nc
+      access  tmp.nc ${canoe_src_file}_$f.nc na
+      if [ -s tmp.nc ] ; then
+        cdo yearmonmean tmp.nc ann_$f.nc
+        save ann_$f.nc ${canoe_dest_file}_$f.nc
         release tmp.nc
-        access  tmp.nc ${canoe_src_file}_$f.nc na
-        if [ -s tmp.nc ] ; then
-          cdo yearmonmean tmp.nc ann_$f.nc
-          save ann_$f.nc ${canoe_dest_file}_$f.nc
-          release tmp.nc
-        fi
-      done
-    fi
+      fi
+    done
 
   fi
