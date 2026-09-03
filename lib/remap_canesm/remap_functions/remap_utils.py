@@ -826,6 +826,173 @@ def cleanTmp(pattern: str) -> None:
 
     return
 
+def maskRestartVar(var2mask: str, maskFile: str, varFile: str) -> str:
+    """
+    Identify the appropriate mask for a variable in a restart file.
+    Attempts to infer from how the mask is applied.
+
+    Inputs:
+      var2mask - name of variable to check
+      maskFile - path to file containing t, u, v, f, and w masks
+      varFile - file containing var2mask
+
+    Outputs:
+      maskName - name of the mask; if only surface, appends 0 (e.g., tmask or tmask0)
+                 If no mask is requuired, returns None
+    """
+
+    def checkIfSame(varIn):
+      """
+      Check if all values are identical.
+      """
+      allSame=False
+      if np.nanmin(v2check)==np.nanmax(v2check):
+        allSame=True
+    
+      return allSame
+    
+    def landVar(varIn,maskIn,hasZ,ocn=False):
+      """
+      Mask the variable.
+      """
+      if ocn:
+        maskIn=np.invert(maskIn)
+      if hasZ:
+        maskedVar=varIn[maskIn]
+      else:
+        maskedVar=varIn[maskIn[0,:,:]]
+    
+      return maskedVar
+    
+    def check0Land(varIn,masksIn,hasZ):
+      """
+      Check if all values are 0 in "land" for each mask.
+      """
+      ms=[] ; foundMask=False
+      for mm in masksIn.keys():
+        vLand=landVar(varIn,masksIn[mm],hasZ)
+        if np.logical_and(np.nanmax(vLand)==0,np.nanmin(vLand)==0):
+          foundMask=True
+          ms.append(mm)
+      return ms, foundMask
+    
+    def checkSameLand(varIn,masksIn,hasZ):
+      """
+      Check if non-0 land values are identical in specified grids.
+      """
+      ms=[] ; foundMask=False
+      for mm in masksIn.keys():
+        vLand=landVar(varIn,masksIn[mm],hasZ)
+        vLand=vLand[vLand!=0]
+        if np.nanmax(vLand)==np.nanmin(vLand):
+          foundMask=True
+          ms.append(mm)
+      return ms, foundMask
+
+    def plotUncertain(v4plot,mask4plot,hasZ):
+      """
+      Plot variables with unknown masks.
+      """
+      import matplotlib as mpl
+      mpl.use('Agg')
+      import matplotlib.pyplot as plt
+
+      for mm in mask4plot.keys():
+        for ii in [0,1]:
+          msk=mask4plot[mm].copy()
+          if ii == 1:
+            msk=np.invert(msk)
+          plt.close('all')
+          v2plot=v4plot.copy()
+          if hasZ:
+            v2plot[msk]=np.nan
+            v2plot=v2plot[0,:,:]
+          else:
+            v2plot[msk[0,:,:]]=np.nan
+          plt.pcolor(v2plot)
+          plt.colorbar()
+          plt.title(f"{var2mask} | {mm}mask\n{np.nanmin(v2plot)}-{np.nanmax(v2plot)}")
+          if ii==1:
+            plt.savefig(f"{var2mask}_{mm}mask_land.png")
+          else:
+            plt.savefig(f"{var2mask}_{mm}mask_ocean.png")
+          plt.close('all')
+
+    with xr.open_dataset(maskFile) as msk:
+      masks={}
+      for mM in ['t','u','v','w','f']:
+        if f"{mM}mask" in msk.keys():
+          masks[mM]=msk[f'{mM}mask'].values==0
+      with xr.open_dataset(varFile) as fIn:
+          if 'x' not in fIn.variables[var2mask].dims and 'y' not in fIn.variables[var2mask].dims or var2mask == 'nav_lon' or var2mask == 'nav_lat':
+            return None
+
+          # prep variable and identify if it is 3D
+          zVar=False ; k0='0'
+          if 'nav_lev' in fIn.variables[var2mask].dims:
+            zVar=True ; k0=''
+          if 'numcat' in fIn.variables[var2mask].dims:
+             v2check=fIn[var2mask].sum(dim='numcat',skipna=True).values.squeeze()
+          else:
+             v2check=fIn[var2mask].values.squeeze()
+
+          # Don't bother masking if all values identical everywhere
+          if checkIfSame(v2check):
+            # No mask required
+            return None
+
+          # check which mask has all 0 values over land
+          m0,fM=check0Land(v2check,masks,zVar)
+          if fM and (len(m0) == 1):
+            # only one mask has 0-values everywhere over land
+            return f"{m0[0]}mask{k0}"
+
+          # Check which mask has constant (but non-0) values over land
+          if not fM:
+            mS,fM=checkSameLand(v2check,masks,zVar)
+            if fM and len(mS) == 1:
+              # only one mask has constant (but non-0) values over land
+              return f"{mS[0]}mask{k0}"
+          else:
+            mS=m0.copy()
+
+          # Try defaulting to mask based on name or sequence
+          if fM:
+            mO=mS.copy()
+          else:
+            mO=list(masks.keys())
+          for sV in ['u','v','w']:
+            if var2mask[0]==sV and sV in mO and (var2mask not in ['v_ip','v_il']):
+              m0,defaultMask=check0Land(v2check,{f'{sV}':masks[sV]},zVar)
+              if not defaultMask:
+                m0,defaultMask=checkSameLand(v2check,{f'{sV}':masks[sV]},zVar)
+              if defaultMask:
+                return f"{sV}mask{k0}"
+          for mm in ['t','u','v','f','w']:
+            mask2check={}
+            if mm in mO:
+                m0,defaultMask=check0Land(v2check,{f"{mm}":masks[mm]},zVar)
+                if not defaultMask:
+                  m0,defaultMask=checkSameLand(v2check,{f"{mm}":masks[mm]},zVar)
+                if defaultMask:
+                  return f"{mm}mask{k0}"
+
+          # If made it this far, try hard coding some variables
+          if var2mask in ['dissl','en']:
+            if 'wmask' in masks.keys():
+              return f'wmask{k0}'
+            else:
+              return f'tmask{k0}'
+          elif var2mask[0]=='u':
+            return f'umask{k0}'
+          elif var2mask[0]=='v':
+            return f'vmask{k0}'
+
+          # otherwise error - mask cannot be automatically identified
+          for mm in masks.keys():
+            plotUncertain(v2check,masks,zVar)
+          sys.exit(f"{var2mask}` : mask unknown!! No masks eliminate land")
+    
 def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: Optional[str]=None, sfileIn: Optional[str]=None, tfileOut: Optional[str]=None, sfileOut: Optional[str]=None, convertT: Optional[bool] = False, convertS: Optional[bool] = False) -> None:
     """
     Convert potential temperature and/or salinity to conservative temperature (CT) and/or preformed salinity (S*).

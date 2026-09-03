@@ -16,7 +16,9 @@ import sys
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, mulC, remap, selBox, selYear, setMiss2nn, smoothField, splitVar, subproc, subscript
+from remap_functions.remap_utils import addCoords, addMetaData, changeCoords, checkMeshFile, cleanTmp, concatFiles, convert2teos10, \
+                                        fillMiss2, fixVelocities, getZ, his2cmor, intZ, matchFileYear, maskRestartVar, \
+                                        mulC, remap, selBox, selYear, setMiss2nn, smoothField, subproc, subscript
 
 def ic_remap(args: Namespace) -> None:
     """
@@ -172,7 +174,6 @@ def ic_remap(args: Namespace) -> None:
 
     return
 
-
 def rs_remap(args: Namespace) -> None:
     """
     Remap restart files for hot start.
@@ -219,7 +220,6 @@ def rs_remap(args: Namespace) -> None:
 
     # loop through different restart file types
     for tT in ['restart','restart_ice','restart_trc']:
-        # ensure coordinates are correctly assigned to variable metadata (for remapping)
         rsFile=glob.glob(os.path.join(filePath[0],f"*_{tT}.nc"))[0]
         print(f"Remapping {rsFile}")
 
@@ -248,35 +248,44 @@ def rs_remap(args: Namespace) -> None:
 
         # mask out land if mask provided
         mask=False
-        if (args.maskfile is not None) and (os.path.isfile(args.maskfile)):
-          subproc(f"ncks -v tmask,umask,vmask,fmask {args.maskfile} -A {outFile.replace('TYPE',tT)}.atts.tmp.nc")
-          for mtype in ['t','u','v','f']:
-            subscript(f"ncap2 -h -s '{mtype}mask0[$y,$x]={mtype}mask(0,:,:)' {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
-          mask=True
+        if (args.parent_mask is not None) and (os.path.isfile(args.parent_mask)):
+          with xr.open_dataset(args.parent_mask) as apm:
+            if 'time_counter' in apm.variables['tmask'].dims:
+              subproc(f"ncwa -a time_counter {args.parent_mask} -O parent_mask_notime.nc")
+              args.parent_mask="parent_mask_notime.nc"
+          mask=True ; masks={} ; fillVal=''
+          for mV in ['t','u','v','w','f']:
+            for m2 in ['','0']:
+              masks[f"{mV}mask{m2}"]=''
+          print('Masking parent:\n| Variable | Mask |\n| ----- | ----- |')
         for gV in geoVars:
             # add coordinates to each variable
             addCoords(gV,f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
             if mask:
-              if gV[0]=='u' or 'su' in gV:
-                mtype='u'
-              elif gV[0]=='v' or 'sv' in gV:
-                mtype='v'
+              mtype=maskRestartVar(gV,args.parent_mask,f"{outFile.replace('TYPE',tT)}.atts.tmp.nc")
+              if mtype is None:
+                print(f"{gV} | no masking required")
               else:
-                mtype='t'
-              if tT == 'restart_ice':
-                otype='0'
-              else:
-                with xr.open_dataset(f"{outFile.replace('TYPE',tT)}.atts.tmp.nc") as ds:
-                  if 'nav_lev' in ds.variables[gV].dims:
-                    otype=''
-                  else:
-                    otype='0'
-              subscript(f"ncap2 -h -s 'where({mtype}mask{otype}==0) {gV}=1e20' {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
-              subproc(f"ncatted -h -a _FillValue,{gV},o,d,1e20 {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
-              print(f"Masked {gV}")
+                print(f"{gV} | {mtype}")
+                masks[f"{mtype}"]+=f"{gV}=1e20 ;"
+                fillVal+=f"-a _FillValue,{gV},o,d,1e20 "
         if mask:
-          subproc(f"cp {outFile.replace('TYPE',tT)}.atts.tmp.nc masked_{tT}.nc")
-          subproc(f"ncks -h -x -v tmask,tmask0,vmask,vmask0,umask,umask0,fmask,fmask0 {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+          maskcmd='' ; masks2get=[]
+          for mm in masks.keys():
+            if masks[mm] != '':
+              if mm[0] not in masks2get:
+                masks2get.append(f"{mm[0]}mask")
+              mcmd=f"where({mm}==0) "+"{"+masks[mm]+"} ; "
+              maskcmd+=mcmd
+          if maskcmd != '':
+            maskget='' ; mask0=''
+            for m2g in masks2get:
+              maskget+=f"{m2g},"
+              mask0+=f"{m2g}0={m2g}(0,:,:) ; "
+            subproc(f"ncks -v {maskget[0:-1]} {args.parent_mask} -A {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+            subscript(f"ncap2 -h -s '{mask0}{maskcmd}' {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+            subproc(f"ncks -h -x -v tmask,tmask0,vmask,vmask0,umask,umask0,fmask,fmask0,wmask,wmask0 {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
+            subproc(f"ncatted -h {fillVal}{outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.atts.tmp.nc")
 
         # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
         selBox(-180,180,np.nanmax([-90,bS-args.Xdeg]),np.nanmin([90,bN+args.Xdeg]),f"{outFile.replace('TYPE',tT)}.atts.tmp.nc",f"{outFile.replace('TYPE',tT)}.sliced.tmp.nc")
@@ -293,6 +302,17 @@ def rs_remap(args: Namespace) -> None:
 
         # remap to child grid
         remap("grd.tmp.nc", f"{outFile.replace('TYPE',tT)}.filled2.tmp.nc", f"{outFile.replace('TYPE',tT)}.remapped.tmp.nc",args.remap_method)
+
+        # mask salinity in remapped file
+        if (args.child_mask is not None) and (os.path.isfile(args.child_mask)) and (tT == 'restart') and ('sn' in geoVars and 'sb' in geoVars):
+          with xr.open_dataset(args.child_mask) as apm:
+            if 'time_counter' in apm.variables['tmask'].dims:
+              subproc(f"ncwa -a time_counter {args.child_mask} -O child_mask_notime.nc")
+              args.parent_mask="child_mask_notime.nc"
+          subproc(f"ncks -v tmask {args.child_mask} -A {outFile.replace('TYPE',tT)}.remapped.tmp.nc")
+          maskcmd=f"where(tmask==0) "+"{sn=0 ; sb=0 ;} ; "
+          subscript(f"ncap2 -h -s '{maskcmd}' {outFile.replace('TYPE',tT)}.remapped.tmp.nc -O {outFile.replace('TYPE',tT)}.remapped.tmp.nc")
+          subproc(f"ncks -h -x -v tmask {outFile.replace('TYPE',tT)}.remapped.tmp.nc -O {outFile.replace('TYPE',tT)}.remapped.tmp.nc")
 
         # interpolate vertically if appropriate
         # TODO: Interpolate vertical levels...doesn't seem to work properly?! For now, leave out since grids all eORCA
@@ -311,7 +331,7 @@ def rs_remap(args: Namespace) -> None:
         for sS in scalars:
           s2add+=f'{sS},'
         if s2add != '':
-          err=subscript(f"S1=$SECONDS ; ncks -h -v {s2add[0:-1]} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}.nc ; echo \"IT TOOK $(( SECONDS - S1 )) s to ADD ATTRIBUTES\" > attr.stat")
+          err=subscript(f" ncks -h -v {s2add[0:-1]} {outFile.replace('TYPE',tT)}.atts.tmp.nc -A {outFile.replace('TYPE',tT)}.nc ; echo \"IT TOOK $(( SECONDS - S1 )) s to ADD ATTRIBUTES\" > attr.stat")
 
         if tT == 'restart' and int(args.flip_vel)==1:
             fixVelocities(f"{outFile.replace('TYPE',tT)}.nc",f"{outFile.replace('TYPE',tT)}.nc.velflip.nc")
@@ -330,7 +350,7 @@ def rs_remap(args: Namespace) -> None:
     os.makedirs(rs_tmp,exist_ok=True) 
     # move restart files to mc directory with expected file format
     for tT in ['restart','restart_ice','restart_trc']:
-      subscript(f"ncks -6 {outFile.replace('TYPE',tT)}.nc {rs_tmp}/{args.runid}_00000000_{tT}.nc")
+      subscript(f"ncks -6 {outFile.replace('TYPE',tT)}.nc {rs_tmp}/{args.runid}_00000000_{tT}.nc && rm -f {outFile.replace('TYPE',tT)}.nc")
 
     return
 

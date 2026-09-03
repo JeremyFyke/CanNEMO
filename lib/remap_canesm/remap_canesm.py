@@ -61,7 +61,8 @@ parser.add_argument('-g','--parent_grid',help='Parent meshfile. Only needed if r
 parser.add_argument('-o','--outfile',help='Prefix for output file. If None, default name is created based on type of file being produced.')
 parser.add_argument('-m','--meshfile',help='Meshfile for remapping.')
 parser.add_argument('-B','--bdyfile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
-parser.add_argument('-k','--maskfile',help='File containing t, u, v, and f masks from the parent domain')
+parser.add_argument('-K','--parent_mask',help='File containing t, u, v, and f masks from the parent domain')
+parser.add_argument('-k','--child_mask',help='File containing t, u, v, and f masks from the child domain')
 parser.add_argument('-F','--forcing',help='Type of forcing CanESM (default) or OMIP')
 parser.add_argument('-i','--ic_ind',help='Index in file of desired time for initial condition.')
 parser.add_argument('-H','--hot_start',help='If remapping IC, generate hotstart file from NEMO restart.')
@@ -192,7 +193,7 @@ elif args.type==1:
     # set default values for dictionaries trdict and uconv that may not be provided
     if args.trdict is None:
         args.trdict={'bigthetao':'votemper','bigthetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
-        args.gridTypes={'thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
+        args.gridTypes={'bigthetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount=bdy_remap(args)
