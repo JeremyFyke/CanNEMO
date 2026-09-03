@@ -244,7 +244,7 @@ def rs_remap(args: Namespace) -> None:
         else:
           # otherwise best just to move 0,0 coordinates somewhere else! (in this case, ~Calgary which is definitely inland)
           Ccoords="{nav_lon=-114; nav_lat=51;}"
-          subscript(f"ncap2 -s 'where(nav_lon==0 && nav_lat==0) {Ccoords}' {outFile.replace('TYPE',tT)}.sliced.tmp.nc -O {outFile.replace('TYPE',tT)}.sliced.tmp.nc")
+          subscript(f"ncap2 -s 'where(nav_lon==0 && nav_lat==0) {Ccoords}' {outFile.replace('TYPE',tT)}.atts.tmp.nc -O {outFile.replace('TYPE',tT)}.sliced.tmp.nc")
 
         # mask out land if mask provided
         mask=False
