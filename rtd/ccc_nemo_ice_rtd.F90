@@ -28,14 +28,15 @@ PROGRAM nemo_ice_diag
 ! 
 ! History:
 !
-! Author      Date         Comment
-! ------      ----         -------
-! G. Stanley  Aug  2026   1. Use tmaskutil to not double count
-!                         2. Simplify area averages
-!                         3. Fix ice vel u and v to be weighted by conc in SH
-!    ?        Dec 15/15   Abstract all calculations to ccc_nemo_rtd_utils
-!                         module, which is shared between all rtd.
-! N. Swart    OCT 29/15   Initial implementation based on physical RTD
+! Author                       Date         Comment
+! ------                       ----         -------
+! G. Stanley, D. Ringeisen     Aug 2026    Fix ice and snow thicknesses and volumes in NH and SH
+! G. Stanley                   Aug 2026    1. Use tmaskutil to not double count
+!                                          2. Simplify area averages
+!                                          3. Fix ice vel u and v to be weighted by conc in SH
+!    ?                         Dec 15/15   Abstract all calculations to ccc_nemo_rtd_utils
+!                                          module, which is shared between all rtd.
+! N. Swart                     OCT 29/15   Initial implementation based on physical RTD
 !
 ! ======================================================================
       IMPLICIT NONE 
