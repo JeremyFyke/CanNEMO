@@ -12,7 +12,7 @@
 
       <file_group id="1d" output_freq="1d"  enabled=".TRUE."> <!-- real monthly files -->
       
-        <file id="file10" name_suffix="_scalar" description="ocean scalar variables">
+        <file id="file20" name_suffix="_scalar" description="ocean scalar variables">
           <field field_ref="voltot"           name="volo"          level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="temptot"          name="bigthetaoga"   level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
           <field field_ref="saltot"           name="soga"          level="0" /> <!-- (Omon*) HIGH=1 in CMIP7, but in RTD -->
@@ -20,7 +20,7 @@
           <field field_ref="sshthster"        name="zostoga"       level="0" /> <!-- (Omon*) reference state needs to be updated -->
         </file>
 
-        <file id="file11" name_suffix="_grid_T" description="ocean T grid variables">
+        <file id="file21" name_suffix="_grid_T" description="ocean T grid variables">
           <field field_ref="toce"             name="bigthetao"      level="0" /> <!-- (Omon*) -->
           <field field_ref="soce"             name="so"             level="0" /> <!-- (Omon*) -->
           <field field_ref="e3t"              name="thkcello"       level="0" /> <!-- (Omon*) -->
@@ -42,21 +42,21 @@
           <field field_ref="agessc"           name="agessc"         level="0" /> <!-- (Omon*) -->
         </file>
 
-        <file id="file12" name_suffix="_grid_U" description="ocean U grid variables">
+        <file id="file22" name_suffix="_grid_U" description="ocean U grid variables">
           <field field_ref="uoce"        name="uo"       level="0" /> <!-- (Omon*) -->
           <field field_ref="uoce_eiv"    name="uoce_eiv" level="0" /> <!-- only rtd -->
           <field field_ref="utau"        name="tauuo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3u"         name="thkcelluo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
         </file>
 
-        <file id="file13" name_suffix="_grid_V" description="ocean V grid variables">
+        <file id="file23" name_suffix="_grid_V" description="ocean V grid variables">
           <field field_ref="voce"        name="vo"       level="0" /> <!-- (Omon*) -->
           <field field_ref="voce_eiv"    name="voce_eiv" level="0" /> <!-- only rtd -->
           <field field_ref="vtau"        name="tauvo"    level="0" /> <!-- (Omon*) -->
           <field field_ref="e3v"         name="thkcellvo" level="0" /> <!-- (Omon*) level = 3 in CMIP7, but needed for rtd -->
         </file>
 
-        <file id="file14" name_suffix="_grid_W" description="ocean W grid variables">
+        <file id="file24" name_suffix="_grid_W" description="ocean W grid variables">
           <field field_ref="woce"        name="wo"        level="0" /> <!-- (Omon*) -->
           <field field_ref="woce_eiv"    name="woce_eiv"  level="0" /> <!-- only rtd -->
         </file>
