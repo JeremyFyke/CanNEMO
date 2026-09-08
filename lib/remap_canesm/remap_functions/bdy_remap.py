@@ -20,7 +20,9 @@ import xarray as xr
 import shlex
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, getZ, his2cmor, intZ, matchFileYear, mulC, offsetYear, parseArgYears, remap, selBox, selYear, setMiss2nn, smoothField, splitVar, subproc, subscript
+from remap_functions.remap_utils import addMetaData, checkBdyFile, checkMeshFile, cleanTmp, concatFiles, convert2teos10, fillMiss2, \
+                                        getZ, his2cmor, intZ, matchFileYear, mulC, offsetYear, parseArgYears, remap, selBox, selYear, \
+                                        setMiss2nn, smoothField, splitVar, subproc, subscript
 
 def bdy_remap(args: Namespace) -> int:
     """
@@ -76,7 +78,6 @@ def bdy_remap(args: Namespace) -> int:
 
     # loop through each variable and interpolate to the regional boundaries
     vars2interp=list(args.trdict.keys())
-    gridTypes=args.gridTypes
     um2={el:args.umult.get(el,1) for el in vars2interp}
     if args.ts_var_in is not None:
         t_in=args.ts_var_in[0]
@@ -85,7 +86,7 @@ def bdy_remap(args: Namespace) -> int:
         vV,vP=splitVar(v2I)
         # get history file in format that matches CMORized files
         if int(args.his2cmor) != 1:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/{vP}/g*/v*/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/glb/*mon/{vV}/{vP}/g*/v*/')
         
         # identify and process file based on desired year
         # can be slow on first pass, but then much quicker on subsequent years if reading from same file
@@ -112,7 +113,7 @@ def bdy_remap(args: Namespace) -> int:
                 else:
                     file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_*.nc'),file0=file0)
                     if file is None:
-                      file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath.replace(vP,'**'),f'{vV}_*.nc'),file0=file0)
+                      file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath.replace(vP,'**').replace('glb','**'),f'{vV}_*.nc'),file0=file0)
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
@@ -122,7 +123,7 @@ def bdy_remap(args: Namespace) -> int:
                 else:
                     file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_*.nc'),file0=file0)
                     if file is None:
-                      file,fdates,sameFile=matchFileYear(year,os.path.join(varPath.replace(vP,'**'),f'{vV}_*.nc'),file0=file0)
+                      file,fdates,sameFile=matchFileYear(year,os.path.join(varPath.replace(vP,'**').replace('glb','**'),f'{vV}_*.nc'),file0=file0)
                 yr=int(year)
 
             if (file is not None) and (not sameFile):
@@ -159,13 +160,12 @@ def bdy_remap(args: Namespace) -> int:
         for v2I in vars2interp: # only original list: variable specific
             vV,vP=splitVar(v2I)
             # multiply by constant if required
-            if um2[vV]==1:
+            if um2[v2I]==1:
                 err=subproc(f"mv {outFile}.{vV}.sliced_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
             else:
                 mulC(um2[v2I], f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc", f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
-            for attr in args.varattrs[vV].keys():
-                print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
-                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
+            for attr in args.varattrs[v2I].keys():
+                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[v2I][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
                 err=subproc(f"mv {outFile}.{vV}.sliced3_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
 
         # teos10 conversions
@@ -217,8 +217,12 @@ def bdy_remap(args: Namespace) -> int:
 
             # remap to boundaries
             for bdy in blist:
-                remap(f"bdy.{gridTypes[vV]}.{bdy}.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",args.remap_method)
-                subproc(f"ncrename -h -v longitude,glam{gridTypes[vV]} -v latitude,gphi{gridTypes[vV]} {outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc -O {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
+                if vV in args.gridTypes.keys():
+                  gKey=vV
+                else:
+                  gKey=v2I
+                remap(f"bdy.{args.gridTypes[gKey]}.{bdy}.tmp.nc", f"{outFile}.{vV}.z.tmp.nc", f"{outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc",args.remap_method)
+                subproc(f"ncrename -h -v longitude,glam{args.gridTypes[gKey]} -v latitude,gphi{args.gridTypes[gKey]} {outFile.replace('BDY',bdy)}_y{fdates}.{vV}.tmp.nc -O {outFile.replace('BDY',bdy).replace('YYYY',f'{year}')}.{vV}.nc")
 
         # remove intermediate variable files
         cleanTmp(f"{outFile.replace('BDY',bdy)}*.tmp.nc*")
@@ -238,8 +242,15 @@ def bdy_remap(args: Namespace) -> int:
             for fF in sorted(glob.glob(f"{outFileBdy.replace('YYYY','*')}")):
                 # rename depth variable (shouldn't matter since all the same depth...)
                 # and add attributes
-                vat=",".join([f"{iv}@grid={gridTypes.get(iv,'t').upper()}" for iv in args.trdict.keys()])
-                err=subproc(f"cdo --no_history setattribute,{vat} {fF} {fF}2")
+                vat=""
+                for v2I in vars2interp:
+                  vV=splitVar(v2I)[0]
+                  if vV in args.gridTypes.keys():
+                    gKey=vV
+                  else:
+                    gKey=v2I
+                  vat+=f"{vV}@grid={args.gridTypes.get(gKey,'t').upper()},"              
+                err=subproc(f"cdo --no_history setattribute,{vat[0:-1]} {fF} {fF}2")
                 err=subproc(f"ncrename -h -v .lev,deptht {fF}2 -O {fF}")
                 err=subproc(f"rm -f {fF}2")
     
@@ -247,8 +258,8 @@ def bdy_remap(args: Namespace) -> int:
                 for iD,dD in enumerate(dimNames.keys()):
                     err=subproc(f"ncrename -h -d .{dD},{dimNames[dD]} {fF} -O {fF}")
                 for iV,vV in enumerate(varNames.keys()):
-                    if varNames[vV] != vV:
-                        err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
+                    if varNames[vV] != splitVar(vV)[0]:
+                        err=subproc(f"ncrename -h -v .{splitVar(vV)[0]},{varNames[vV]} {fF} -O {fF}")
                     if vV not in ['t','x','y']:
                         try:
                             err=subscript(f'ncatted -h -a coordinates,{varNames[vV]},a,c,"nav_lat nav_lon" {fF} -O {fF}')

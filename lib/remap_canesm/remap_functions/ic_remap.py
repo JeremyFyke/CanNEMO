@@ -53,16 +53,19 @@ def ic_remap(args: Namespace) -> None:
         s_in=args.ts_var_in[1]
     for v2I in vars2interp:
         vV,vP=splitVar(v2I)
-        print(f'{vV}')
+        print(f'{v2I} - {vV} {vP}')
         startYear=min(args.years)
         if int(args.his2cmor)==1:
             file=his2cmor(vV,startYear,outFile,args)
         else:
             varPath=os.path.join(*[args.parent_path,args.parent_experiment if args.parent_experiment is not None else '', args.parent_ensemble if args.parent_ensemble is not None else '', 
-                f'**/*mon/{vV}/{vP}/' if args.parent_ensemble is not None else ''])
+                f'**/glb/*mon/{vV}/{vP}/g*/v*/'])
             # find all files that match format in Omon
             # identify file based on desired year
             file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
+            if file is None:
+              varPath=varPath.replace(vP,'**').replace('glb','**')
+              file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
         if file is not None:
             # extract desired year from file
             if len(file)==12: # monthly files; select one rather than joining and re-slicing
@@ -74,7 +77,9 @@ def ic_remap(args: Namespace) -> None:
                 
             elif len(file) > 1:
                 # concatenate multiple files
-                fstr='' ; fcnt=0
+                fstr=''
+                for fle in file:
+                    fstr+=f'{fle} '
                 err=subproc(f"ncrcat -h {fstr}-O {outFile}_yconcat_{vV}.tmp.nc")
                 selYear(startYear, startYear, f"{outFile}_yconcat_{vV}.tmp.nc", f"{outFile}_y{startYear}_{vV}.tmp.nc")
                 cleanTmp(f"{outFile}_yconcat_{vV}.nc")
@@ -95,12 +100,12 @@ def ic_remap(args: Namespace) -> None:
               subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc")
 
             # multiply by constant if required
-            if um2[vV]==1:
+            if um2[v2I]==1:
                 err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
             else:
-                mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
-            for attr in args.varattrs[vV].keys():
-                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced3.tmp.nc")
+                mulC(um2[v2I], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
+            for attr in args.varattrs[v2I].keys():
+                err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[v2I][attr]}\' {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced3.tmp.nc")
                 err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced3.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
     
     # teos10 conversions
@@ -153,8 +158,8 @@ def ic_remap(args: Namespace) -> None:
         # rename variables
         fF=f"{outFile}_y{startYear}{args.ic_ind+1:02}.{vV}.iz.tmp.nc"
         varNames={**args.trdict,'longitude':'nav_lon','latitude':'nav_lat','i':'x','j':'y'}
-        if not vV==varNames[vV]:
-            err=subproc(f"ncrename -h -v .{vV},{varNames[vV]} {fF} -O {fF}")
+        if vV!=varNames[v2I]:
+            err=subproc(f"ncrename -h -v .{vV},{varNames[v2I]} {fF} -O {fF}")
 
     # combine files
     print(f'\rConcatenating files')

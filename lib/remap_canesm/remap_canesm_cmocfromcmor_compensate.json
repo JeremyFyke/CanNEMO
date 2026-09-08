@@ -28,12 +28,12 @@
  "flip_vel": 0,
  "remap_method": "${dada_remap_method}",
  "smooth_radius": ${dada_smooth_radius},
- "variables": [["dissic", "DIC",      1e-3,           {"units":"mol C L-1"}],
-	       ["talk",   "Alkalini", 1e-3,           {"units":"mol eq L-1"}],
-	       ["o2",     "O2",       1e-3,           {"units":"mol O2 L-1"}],
-	       ["no3",    "NO3",      6.625e-3,       {"units":"mol C L-1", "long_name":"NO3 in C units"}],
-	       ["detoc",  "POC",      0.150943e-3,    {"units":"mol C L-1"}],
-	       ["phyc",   "PHY",      0.150943e-3,    {"units":"mol C L-1"}],
-	       ["zooc",   "ZOO",      0.150943e-3,    {"units":"mol C L-1"}],
-	       ["chl",    "NCHL",        1,           {"units":"g L-1"}]]
+ "variables": [["dissic/tavg-ol-hxy-sea", "DIC",      1e-3,           {"units":"mol C L-1"}],
+	       ["talk/tavg-ol-hxy-sea",   "Alkalini", 1e-3,           {"units":"mol eq L-1"}],
+	       ["o2/tavg-ol-hxy-sea",     "O2",       1e-3,           {"units":"mol O2 L-1"}],
+	       ["no3/tavg-ol-hxy-sea",    "NO3",      6.625e-3,       {"units":"mol C L-1", "long_name":"NO3 in C units"}],
+	       ["detoc/tavg-ol-hxy-sea",  "POC",      0.150943e-3,    {"units":"mol C L-1"}],
+	       ["phyc/tavg-ol-hxy-sea",   "PHY",      0.150943e-3,    {"units":"mol C L-1"}],
+	       ["zooc/tavg-ol-hxy-sea",   "ZOO",      0.150943e-3,    {"units":"mol C L-1"}],
+	       ["chl/tavg-ol-hxy-sea",    "NCHL",        1,           {"units":"g L-1"}]]
 }

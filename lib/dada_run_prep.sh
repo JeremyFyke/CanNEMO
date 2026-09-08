@@ -18,7 +18,7 @@ forcingYear() {
     # identify appropriate forcing year given loop and offsets
     yearca=$(( $1 - iaf_year_offset ))
     yd=$((iaf_loop_year-iaf_year_offset))
-    fyl=$(( iaf_year_offset + 1 + (yd+yearca-1)%yd ))
+    fyl=$(( iaf_year_offset + 1 + ((yearca - 1)%yd + yd)%yd ))
     echo ${fyl} | awk  '{printf "%04d",$1}'
   fi
 }
@@ -111,9 +111,17 @@ for index in $(seq 1 $inner_loop_count); do
         with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ice.nc -y ${dada_ic_year} -t -100 -m dada_ic_template.nc >> ic_status
       fi
       if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
-        access dada_ic_trc_y${dada_ic_year}m01.nc dada_ic_trc_y$( fileYear $run_start_year ).nc na
-        access dada_ic_trc_y${dada_ic_year}m12.nc dada_ic_trc_y$( fileYear $((run_start_year-1)) ).nc na
-	      if [[ -L dada_ic_trc_y${dada_ic_year}m01.nc &&  -e dada_ic_trc_y${dada_ic_year}m01.nc ]] ; then
+        dim=$(printf "%02d",${dada_ic_month})
+        dim2=$(( dada_ic_month - 1 ))
+        if [[ "${dim2}" == 0 ]] ; then
+          dim2=12 ; diy2=$((dada_ic_year-1))
+        else
+          diy2=$dada_ic_year
+        fi
+        dim2s=$(printf "%02d",$dim2})
+        access dada_ic_trc1.nc dada_ic_trc_y$( fileYear $run_start_year )m01.nc na
+        access dada_ic_trc2.nc dada_ic_trc_y$( fileYear $((run_start_year-1)) )m12.nc na
+	      if [[ -L dada_ic_trc1.nc &&  -e dada_ic_trc1.nc ]] ; then
           # require that m01 file be available
 	        inDBBGC=1
           # do not generate new files since they are both available
@@ -123,8 +131,10 @@ for index in $(seq 1 $inner_loop_count); do
           # generate new files since at least one is not available
           release dada_ic_trc_y${dada_ic_year}m01.nc
 	        release dada_ic_trc_y$((dada_ic_year-1))m12.nc
-          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 0 -o dada_ic_trc_yYYYYm01.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc >> ic_status
-	        with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i 11 -o dada_ic_trc_yYYYYm12.nc -y $((dada_ic_year-1)) -t 0 -m dada_ic_template.nc >> ic_status
+          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -o dada_ic_trc_yYYYYm${dim}.nc -y ${dada_ic_year} -t 0 -m dada_ic_template.nc >> ic_status
+          if [[ "$diy2" != "$iaf_year_offset" ]] && [[ "$diy2" != "$dada_year_offset" ]] && [[ ! -L dada_ic_trc2.nc || ! -e dada_ic_trc2.nc ]] ; then
+	          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -j remap_bgc.json -i $(( dim2-1 )) -o dada_ic_trc_yYYYYm${dim2s}.nc -y $diy2 -t 0 -m dada_ic_template.nc >> ic_status
+          fi
           if [[ -z "$(ls ./dada_ic_trc*y*m*.nc)"  ]] ; then
             echo "ERROR: No BGC IC files generated!"
             exit 29
@@ -145,11 +155,11 @@ for index in $(seq 1 $inner_loop_count); do
       # save initial condition files to the local run database
       if [[ "$ocean_from_initialization" == "on" ]] ; then
         for ic_file in $(ls dada_ic_*.nc) ; do
-          if [[ "$ic_file" == *"_y$((dada_ic_year-1))"* ]] && [[ $inDBBGC != 0 ]] ; then
-            save $ic_file ${ic_file/y$( fileYear $((dada_ic_year-1)) )/y$( fileYear $((run_start_year-1)) )} >> ic_status
-          elif [[ "$ic_file" == *"_y$((dada_ic_year))"* ]] && [[ $inDBBGC != 0 ]] ; then
-            save $ic_file ${ic_file/y$( fileYear $((dada_ic_year-1)) )/y$( fileYear $((run_start_year)) )} >> ic_status
-          elif [[ $inDB != 0 ]] ; then
+          if [[ "$ic_file" == *"_y${diy2}m${dim2s}"* ]] && [[ $inDBBGC == 0 ]] ; then
+            save $ic_file ${ic_file/y$( fileYear ${diy2} )m${dim2s}/y$( fileYear $((run_start_year-1)) )m12} >> ic_status
+          elif [[ "$ic_file" == *"_y${dada_ic_year}m${dim}"* ]] && [[ $inDBBGC == 0 ]] ; then
+            save $ic_file ${ic_file/y$( fileYear ${dada_ic_year} )m${dim}/y$( fileYear $((run_start_year)) )m01} >> ic_status
+          elif [[ $inDB == 0 ]] ; then
             save $ic_file $ic_file >> ic_status
           fi
         done

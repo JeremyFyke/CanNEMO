@@ -175,7 +175,7 @@ elif args.type==0:
     if args.hot_start==0:
         # restart from rest using history/CMORized files
         if args.trdict is None:
-            args.trdict={f"{args.ts_var_in[0].split('/')[0]}":'temperature',f"{args.ts_var_in[1].split('/')[0]}":'salinity'}
+            args.trdict={args.ts_var_in[0]:'temperature',args.ts_var_in[1]:'salinity'}
         if args.varattrs is None:
             args.varattrs={el:{} for el in args.trdict.keys()}
         ic_remap(args)
@@ -190,7 +190,7 @@ elif args.type==-100:
 elif args.type==1:
     # set default values for dictionaries trdict and uconv that may not be provided
     if args.trdict is None:
-        args.trdict={f"{args.ts_var_in[0].split('/')[0]}":'votemper',f"{args.ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
+        args.trdict={args.ts_var_in[0]:'votemper',args.ts_var_in[1]:'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
         args.gridTypes={'bigthetao':'t','thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
