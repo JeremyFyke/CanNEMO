@@ -179,8 +179,6 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
                   fstr=''
                   for fle in file:
                       fstr+=f'{fle} '
-                      print(fle)
-                  print("")
                   err=subproc(f"ncrcat -h {fstr}-O {outFile}_y{fdates}_{vV}.nc")
                   selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.nc", f"{outFile}_y{year:04}_{vV}.nc")
                   cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")

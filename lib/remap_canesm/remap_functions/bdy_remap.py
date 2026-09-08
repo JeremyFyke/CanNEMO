@@ -165,19 +165,20 @@ def bdy_remap(args: Namespace) -> int:
                 mulC(um2[v2I], f"{outFile}.{vV}.sliced_{yr:04}.tmp.nc", f"{outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
             for attr in args.varattrs[vV].keys():
                 print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
-                print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
                 err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
-                print(err)
                 err=subproc(f"mv {outFile}.{vV}.sliced3_{yr:04}.tmp.nc {outFile}.{vV}.sliced2_{yr:04}.tmp.nc")
 
         # teos10 conversions
         if int(args.convertS2teos10)==1:
-            if not os.path.isfile(f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc"):
+            sFile=f"{outFile}.{splitVar(s_in)[0]}.sliced2_{yr:04}.tmp.nc"
+            if not os.path.isfile(sFile):
                 sys.exit(f"Error: missing S BDY files for {yr:04}!")
             if int(args.convertT2teos10)==1: # T and S
-                if not os.path.isfile(f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc"):
+                tFile=f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc" 
+                if not os.path.isfile(tFile):
                     sys.exit(f"Error: missing T BDY files for {yr:04}!")
-                convert2teos10(tIn=t_in,sIn=s_in,tfileIn=f"{outFile}.{t_in}.sliced2_{yr:04}.tmp.nc",sfileIn=f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc",tfileOut=f"{outFile}.conservative_temperature.sliced2_{yr:04}.tmp.nc",
+                convert2teos10(tIn=splitVar(t_in)[0], sIn=splitVar(s_in)[0], tfileIn=tFile, sfileIn=sFile,
+                        tfileOut=f"{outFile}.conservative_temperature.sliced2_{yr:04}.tmp.nc",
                         sfileOut=f"{outFile}.preformed_salinity.sliced2_{yr:04}.tmp.nc",convertT=True,convertS=True)
                 # replace original T variable with converted one
                 vars2interp.remove(t_in)
@@ -186,7 +187,7 @@ def bdy_remap(args: Namespace) -> int:
                     dd['conservative_temperature']=dd.pop(t_in)
                 args.varattrs.pop(t_in,None)
             else: #S only
-                convert2teos10(sIn=s_in,sfileIn=f"{outFile}.{s_in}.sliced2_{yr:04}.tmp.nc",
+                convert2teos10(sIn=splitVar(s_in)[0],sfileIn=sFile,
                         sfileOut=f"{outFile}.preformed_salinity.sliced2_{yr:04}.tmp.nc",convertT=False,convertS=True)
             # replace original S with converted one
             vars2interp.remove(s_in)

@@ -79,7 +79,6 @@ def rvr_remap(args: Namespace) -> None:
                 if 'flist1' not in locals():
                     flist1=np.array(sorted(glob.glob(args.rvr)))
                 if len(flist1)==0:
-                    print(args.rvr)
                     print('No files for remapping rivers!')
                 else:
                     try:

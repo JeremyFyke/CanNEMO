@@ -410,8 +410,6 @@ def addMetaData(args: Namespace, outFile: str) -> None:
     aDict=args.__dict__
     for aA, aV in vars(args).items():
         if not aA in {'varattrs',}: # set of keys to exclude
-            print(aA,aV)
-            print(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
             err=subscript(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
 
     return
@@ -478,7 +476,6 @@ def intZ(inFile: str, outFile: str, dpth_txt: str) -> None:
     """
 
     cmd=f"cdo -w --no_history intlevel,extrapolate=True,level={dpth_txt} {inFile} {outFile}.int.tmp.nc"
-    print(cmd)
     err=subproc(cmd)
     # fill any missing values vertically
     subproc(f"cdo -w --no_history vertfillmiss {outFile}.int.tmp.nc {outFile}")
@@ -1120,9 +1117,13 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
         Writes a new "CMOR-like" file to fOut
     """
     if args.parent_name.lower()=='glorys':
+        swappedTheta=False
+        if var4cmor=='bigthetao':
+          swappedThetao=True
+          var4cmor='thetao'
         ftype={'thetao':'grid_[tT]','so':'grid_[tT]','zos':'grid_[tT]','uo':'grid_[tT]','vo':'grid_[tT]'}
     else:
-        ftype={'thetao':'grid_[tT]','so':'grid_[tT]','zos':'grid_[tT]','uo':'grid_[uU]','vo':'grid_[vV]'}
+        ftype={'bigthetao':'grid_[tT]','thetao':'grid_[tT]','so':'grid_[tT]','zos':'grid_[tT]','uo':'grid_[uU]','vo':'grid_[vV]'}
     lev={'grid_[tT]':'deptht','grid_[uU]':'depthu','grid_[vV]':'depthv'}
 
     # find correct file
@@ -1133,7 +1134,6 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
     flist=np.array(sorted(glob.glob(varPath,recursive=True)))
     if len(flist)==0 and 'glorys' in args.parent_name.lower():
       varPath=os.path.join(pPath,f"cmems_mod_glo_*{fYear}*.nc")
-      print(varPath)
       flist=np.array(sorted(glob.glob(varPath,recursive=True)))
       # keep only files that contain variable name or "multi-var"
       flist=flist[np.array([np.logical_or(var4cmor in fle,'multi-var' in fle) for fle in flist])]
@@ -1212,6 +1212,10 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
             cmfile=[f'{cmfile}.gridded.tmp.nc']
         else:
             cmfile=[f'{cmfile}.ij.tmp.nc']
+
+    if args.parent_name.lower()=='glorys':
+        if swappedTheta:
+          subproc(f"ncrename -h -v thetao,bigthetao {cmfile} -O {cmfile}")
 
     return cmfile
 

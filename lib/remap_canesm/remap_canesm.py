@@ -138,7 +138,6 @@ if (not 'variables' in args.keys()) or (args['variables'] is None) or (type(args
     args['variables']=None #homogenize
 arr=np.array(args.pop('variables'))
 s=np.shape(arr)
-print(arr)
 # case list of variable names
 if len(s)==1: # not None and has only input variable names; assume input and output names are the same
     args['trdict']={el:el for el in arr}
@@ -165,7 +164,6 @@ if args['trdict'] is not None and args['gridTypes'] is None:
 
 # convert args back to namespace object
 args=argparse.Namespace(**args)
-print(args)
 # keep track of how long it takes to remap
 start=time.time()
 

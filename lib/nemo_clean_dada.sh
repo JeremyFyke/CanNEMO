@@ -36,37 +36,35 @@ for index in $(seq 1 $inner_loop_count); do
     # no matter the loop_year parameter, DADA files get labelled with the model year
     yd=$((iaf_loop_year-iaf_year_offset))
     ym2=$(( inner_loop_start_year - 2 - iaf_year_offset ))
-    fym2=$(( iaf_year_offset + 1 + (yd+ym2-1)%yd ))
+    fym2=$(( iaf_year_offset + 1 + ((ym2 - 1)%yd + yd)%yd ))
 
     safe2delete=1
-    for ym in $(seq -1 2 ); do
-      ymiym=$(( inner_loop_start_year + ym - iaf_year_offset ))
-      fymym=$(( iaf_year_offset + 1 + (yd+ym2-1)%yd ))
-      if [[ "${fym2}" == "${fymym}" ]] ; then
+    for yp in $(seq -1 2 ); do
+      ypym=$(( inner_loop_start_year + yp - iaf_year_offset ))
+      fypyp=$(( iaf_year_offset + 1 + ((ypyp - 1)%yd + yd)%yd ))
+      if [[ "${fym2}" == "${fypyp}" ]] ; then
         safe2delete=0
         break
       fi
     done
 
-    if [[ "$fym2" != "$fyp1" ]] ; then
-      # get list of all forcing files
-      # start by copying imsi_get_input_files (will be modified to identify only the relevant files)
-      \cp ${WRK_DIR}/config/imsi_get_input_files.sh imsi_del_input_files.txt
-      # delete all lines in that do not access a dada file
-      sed -i '/access/!d; /dada/!d' imsi_del_input_files.txt
-      # remove all NextYear and PreviousYear files from list (avoid duplication)
-      sed -i '/NextYear\|PrevYear/d' imsi_del_input_files.txt
+    # get list of all forcing files
+    # start by copying imsi_get_input_files (will be modified to identify only the relevant files)
+    \cp ${WRK_DIR}/config/imsi_get_input_files.sh imsi_del_input_files.txt
+    # delete all lines in that do not access a dada file
+    sed -i '/access/!d; /dada/!d' imsi_del_input_files.txt
+    # remove all NextYear and PreviousYear files from list (avoid duplication)
+    sed -i '/NextYear\|PrevYear/d' imsi_del_input_files.txt
 
-      # loop through each file remaining in the list of names
-      while read lne ; do
-        # get the name of the file to delete and delete if it is associated
-        # with the current year minus 2
-        fle=${lne/y\$\{forcing_year\}/y${fym2}}
-        fle=${fle##* }
-        if [[ "$fle" == *"dada_"* ]] && [[ "$fle" == *"_y${fym2}"* ]] ; then
-          ( access tmp.nc $fle && delete tmp.nc && echo "Deleted $fle" ) || ( echo "Could not delete $fle" && release tmp.nc )
-        fi
-      done < imsi_del_input_files.txt 
-    fi
+    # loop through each file remaining in the list of names
+    while read lne ; do
+      # get the name of the file to delete and delete if it is associated
+      # with the current year minus 2
+      fle=${lne/y\$\{forcing_year\}/y${fym2}}
+      fle=${fle##* }
+      if [[ "$fle" == *"dada_"* ]] && [[ "$fle" == *"_y${fym2}"* ]] ; then
+        ( access tmp.nc $fle && delete tmp.nc && echo "Deleted $fle" ) || ( echo "Could not delete $fle" && release tmp.nc )
+      fi
+    done < imsi_del_input_files.txt 
   fi
 done

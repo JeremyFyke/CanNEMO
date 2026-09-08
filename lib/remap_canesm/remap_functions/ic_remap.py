@@ -100,21 +100,19 @@ def ic_remap(args: Namespace) -> None:
             else:
                 mulC(um2[vV], f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.smoothed.tmp.nc",f"{outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
             for attr in args.varattrs[vV].keys():
-                print('attr: ', attr, '  varattrs[attr]: ',args.varattrs[vV][attr])
-                #print(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}.{vV}.sliced2_{yr:04}.tmp.nc {outFile}.{vV}.sliced3_{yr:04}.tmp.nc")
                 err=subproc(f"cdo --no_history setattribute,{vV}@{attr}=\'{args.varattrs[vV][attr]}\' {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced3.tmp.nc")
-                #print(err)
                 err=subproc(f"mv {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced3.tmp.nc {outFile}_y{startYear}{args.ic_ind+1:02}_{vV}.sliced2.tmp.nc")
     
     # teos10 conversions
     if int(args.convertS2teos10)==1:
-        if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc"):
-            sys.exit(f"Error: missing S IC file!")
+        sFile=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{splitVar(s_in)[0]}.sliced2.tmp.nc"
+        if not os.path.isfile(sFile):
+            raise Exception(f"ERROR!\nLooking for: {sFile}\nAvailable:{glob.glob(f'{outFile}_y{startYear}{args.ic_ind+1:02}_*.sliced2.tmp.nc')}")
         if int(args.convertT2teos10)==1: # T and S
-            if not os.path.isfile(f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc"):
-                sys.exit(f"Error: missing T IC file!")
-            convert2teos10(tIn=t_in,sIn=s_in,tfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{t_in}.sliced2.tmp.nc",
-                            sfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc", 
+            tFile=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{splitVar(t_in)[0]}.sliced2.tmp.nc"
+            if not os.path.isfile(tFile):
+                raise Exception(f"ERROR!\nLooking for: {tFile}\nAvailable:{glob.glob(f'{outFile}_y{startYear}{args.ic_ind+1:02}_*.sliced2.tmp.nc')}")
+            convert2teos10(tIn=splitVar(t_in)[0], sIn=splitVar(s_in)[0], tfileIn=tFile, sfileIn=sFile,
                             tfileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_conservative_temperature.sliced2.tmp.nc",
                             sfileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc",convertT=True,convertS=True)
             # replace original T with converted one
@@ -124,7 +122,7 @@ def ic_remap(args: Namespace) -> None:
                 dd['conservative_temperature']=dd.pop(t_in)
             args.varattrs.pop(t_in,None)
         else: #S only
-            convert2teos10(sIn=s_in,sfileIn=f"{outFile}_y{startYear}{args.ic_ind+1:02}_{s_in}.sliced2.tmp.nc",
+            convert2teos10(sIn=splitVar(s_in)[0],sfileIn=sFile,
                             sileOut=f"{outFile}_y{startYear}{args.ic_ind+1:02}_preformed_salinity.sliced2.tmp.nc",convertT=False,convertS=True)
         # replace original S with converted one
         vars2interp.remove(s_in)
@@ -201,7 +199,7 @@ def rs_remap(args: Namespace) -> None:
     if os.path.islink("./nemors") or os.path.isdir("./nemors"):
       filePath=np.array(["./nemors"])
     else:
-      filePath=np.array(sorted(glob.glob(f'{RUNPATH}/mc_{args.runid}_*_nemors*')))
+      filePath=np.array(sorted(glob.glob(f'RUNPATH/mc_{args.runid}_*_nemors*')))
       if len(filePath) > 1:
           # do not want tiled files
           iP = np.array(['tiled' not in fP for fP in filePath])
@@ -346,7 +344,7 @@ def rs_remap(args: Namespace) -> None:
     cleanTmp("*.tmp.*nc*")
 
     # create restart directory
-    rs_tmp=f"mc_{args.runid}_{min(args.years):04}_m{args.ic_ind+1:02}_nemors"
+    rs_tmp=f"mc_{args.runid}_{min(args.years)-1:04}_m12_nemors"
     os.makedirs(rs_tmp,exist_ok=True) 
     # move restart files to mc directory with expected file format
     for tT in ['restart','restart_ice','restart_trc']:
