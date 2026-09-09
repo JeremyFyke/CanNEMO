@@ -238,7 +238,7 @@ def sos_remap(args: Namespace) -> None:
     myFile={'so':'sos','bigthetao':'tos'}
     for v2I in ['so/tavg-ol-hxy-sea','bigthetao/tavg-ol-hxy-sea']:
       vV,vP=splitVar(v2I)
-      if vV == 'thetao':
+      if 'thetao' in vV:
         outFile=outFile.replace('sss','sst')
       else:
         outFile=outFile.replace('sst','sss')
