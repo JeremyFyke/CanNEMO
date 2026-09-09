@@ -59,7 +59,7 @@ for index in $(seq 1 $inner_loop_count); do
     fi
   fi
   year2=$(( inner_loop_stop_year + 1 ))
-  
+
   # set time params needed for accessing files. Consider replacing with consistent
   # timers (e.g. inner_loop_start). Interface like this maybe should be defined in
   # shell parameters.
@@ -170,7 +170,7 @@ for index in $(seq 1 $inner_loop_count); do
       fi
     fi
   fi # END INITIAL CONDITIONS
-    
+
   # boundary conditions (if a CanTODS simulation)
   if [[ $CanNEMO_CONFIG == *"CanTODS"* ]] ; then
     DneB=0  # check if any files are in the databse ( "any in DB"="ne in DD"="DneB" :) )

@@ -38,9 +38,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
         vRep={'ncar_precip':'prec','ncar_rad':'rad','q_10':'humi','slp':'slp',
               't_10':'tair','u_10':'u','v_10':'v'}
     else:
-        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','ps']
+        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','ps','psl']
         vRep={'tas':'tair','uas':'u','vas':'v','huss':'humi','rsds':'qsr',
-            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp'}
+            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp','psl':'slp'}
 
     if args.outfile is None:
         outFile=f'VAR_cantods025_yYYYY'
@@ -132,9 +132,9 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
         vRep={'ncar_precip':'prec','ncar_rad':'rad','q_10':'humi','slp':'slp',
               't_10':'tair','u_10':'u','v_10':'v'}
     else:
-        fVars=['tas','uas','vas','huss','rsds','rlds','pr','prsn','ps']
+        fVars=['rlds','psl','tas','uas','vas','huss','rsds','pr','prsn','ps','psl']
         vRep={'tas':'tair','uas':'u','vas':'v','huss':'humi','rsds':'qsr',
-            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp'}
+            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp','psl':'slp'}
 
     # loop through desired years
     fcount=0
@@ -162,9 +162,13 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
+                if (file is None) and ("MIP-DRS7" in args.parent_path) and (vV != 'ps'):
+                  file=checkLowerFreq(yr,fPattern,args.mor,vV)[0]
             else:
                 # find matching file
                 file=matchFileYear(year,fPattern)[0]
+                if (file is None) and ("MIP-DRS7" in args.parent_path) and (vV != 'ps'):
+                  file=checkLowerFreq(year,fPattern,args.mor,vV)[0]
                 yr=year
             fdates=f'{yr}-{year}'
             startYear=yr
@@ -238,7 +242,7 @@ def sos_remap(args: Namespace) -> None:
         outFile=outFile.replace('sss','sst')
       else:
         outFile=outFile.replace('sst','sss')
-      varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/{vV}/**/g*/v20190429/')
+      varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'glb/*mon/{vV}/{vP}/g*/v*/')
       # find all files that match format
       fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
@@ -248,12 +252,12 @@ def sos_remap(args: Namespace) -> None:
             yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
             file=matchFileYear(yr,fPattern)[0]
             if file is None:
-              file=matchFileYear(yr,fPattern.replace(vP,'**'))[0]
+              file=matchFileYear(yr,fPattern.replace(vP,'**').replace('glb','**'))[0]
         else:
             # find matching file
             file=matchFileYear(year,fPattern)[0]
             if file is None:
-              file=matchFileYear(year,fPattern.replace(vP,'**'))[0]
+              file=matchFileYear(year,fPattern.replace(vP,'**').replace('glb','**'))[0]
             yr=year
         fdates=f'{yr}-{year}'
         startYear=yr
@@ -264,6 +268,9 @@ def sos_remap(args: Namespace) -> None:
             # get desired time from file
             # extract desired year from file
             if len(file) > 1:
+                fstr=''
+                for fle in file:
+                  fstr+=f'{fle} '
                 # concatenate multiple files
                 err=subproc(f"ncrcat -h {fstr.strip(' ')} -O {outFile}_y{fdates}_{vV}.nc")
                 selYear(startYear, startYear, f"{outFile}_y{fdates}_{vV}.nc", f"{outFile}_y{startYear}_{vV}.nc")
@@ -292,4 +299,30 @@ def sos_remap(args: Namespace) -> None:
 
     # remove intermediate files
     cleanTmp(f"*.tmp.nc")
+
+def checkLowerFreq(yIn: int, pattIn: str, freqIn: str,varIn: str) -> Tuple[str,str]:
+  """
+  If forcing not available at desired frequency, check for the next
+  available frequency.
+  """
+
+  fileOut=None
+  freqOut=None
+
+  freqs=np.array(['3hr','6hr','day','mon'])
+  try:
+    iF=np.where(freqs==freqIn)[0][0]
+  except:
+    return fileOut,freqOut
+
+  for iF2 in range(int(iF),len(freqs)):
+    fileOut=matchFileYear(yIn,pattIn.replace(freqIn,freqs[iF2]).replace(f"{varIn}/**",f"{varIn}/tavg-u-hxy-u/**"))[0]
+
+    if fileOut is not None:
+      print(f"Found {varIn} files at {freqs[iF2]} frequency")
+      freqOut=freqs[iF2]
+      break
+
+  return fileOut,freqOut
+
 
