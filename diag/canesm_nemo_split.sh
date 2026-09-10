@@ -32,21 +32,23 @@ set -e
     sfx=$(echo "$usfx" | tr '[:upper:]' '[:lower:]')
     diag_hist="${model1}${sfx}.nc"
     # Access the history files
-    access ${sfx}_${start_date} $diag_hist
+    access ${sfx}_${start_date} $diag_hist na
 
-    # split to time series
-    # Get the list of variable (use "coordinates" as the key word because it won't apply to the coordinates variables, e.g. nav_lat)
-    vars_list=$( (ncdump -h ${sfx}_${start_date} | grep coordinates | awk -F: '{print $1}') )
-    [ -z "$vars_list" ] && sleep 30 && vars_list=$( (ncdump -h ${sfx}_${start_date} | grep coordinates | awk -F: '{print $1}') )
-    [ -z "$vars_list" ] && bail 'error: fail to make var_lists'
-    for var in $vars_list; do
-        # produce one file per variables (3 times because the file system can failed)
-      ncks -v $var ${sfx}_${start_date} xxx-${sfx}_${var}.nc || \
-          (sleep 5 && ncks $dflt -v $var ${sfx}_${start_date} xxx-${sfx}_${var}.nc) || \
-          (sleep 5 && ncks $dflt -v $var ${sfx}_${start_date} xxx-${sfx}_${var}.nc)
-    done
-    # release the history files
-    release  ${sfx}_${start_date}
+    if [ -s ${sfx}_${start_date} ] ; then
+       # split to time series
+       # Get the list of variable (use "coordinates" as the key word because it won't apply to the coordinates variables, e.g. nav_lat)
+       vars_list=$( (ncdump -h ${sfx}_${start_date} | grep coordinates | awk -F: '{print $1}') )
+       [ -z "$vars_list" ] && sleep 30 && vars_list=$( (ncdump -h ${sfx}_${start_date} | grep coordinates | awk -F: '{print $1}') )
+       [ -z "$vars_list" ] && bail 'error: fail to make var_lists'
+       for var in $vars_list; do
+           # produce one file per variables (3 times because the file system can failed)
+         ncks -v $var ${sfx}_${start_date} xxx-${sfx}_${var}.nc || \
+             (sleep 5 && ncks $dflt -v $var ${sfx}_${start_date} xxx-${sfx}_${var}.nc) || \
+             (sleep 5 && ncks $dflt -v $var ${sfx}_${start_date} xxx-${sfx}_${var}.nc)
+       done
+       # release the history files
+       release  ${sfx}_${start_date}
+    fi
   done
 
   # Save time series (now, at the end when all the time series are produced).

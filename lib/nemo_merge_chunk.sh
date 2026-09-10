@@ -55,16 +55,17 @@ if [ -d ${nemo_hist_output_dir} ] ; then
      freq=${nemo_file_freqs_array[$i]}
 
      pfx=${runid}_${start_date}_${stop_date}_${freq}_$sfx
+     hist_files=${runid}_${freq}_*_${sfx}.nc
      #skip the following if the final product already exists
-     if [ ! -s ${pfx}.nc ] ; then
+     if compgen -G "$hist_files" > /dev/null && [[ ! -s ${pfx}.nc ]] ; then
         # Merge chunked model run output, if necessary
         if (( number_of_model_internal_chunks > number_of_model_chunks )) ; then
            rm -f ${pfx}_merged
            if [ $freq == "1ts" ] ; then  # without temporal records, keep only the last one
-              mv $(ls ${runid}_${freq}_*_${sfx}.nc | tail -n 1) ${pfx}_merged
+              mv $(ls ${hist_files} | tail -n 1) ${pfx}_merged
            else
-              ncrcat ${dflt} ${runid}_${freq}_*_${sfx}.nc ${pfx}_merged
-              rm ${runid}_${freq}_*_$sfx.nc
+              ncrcat ${dflt} ${hist_files} ${pfx}_merged
+              rm ${hist_files}
            fi
            mv ${pfx}_merged ${pfx}.nc
         elif [ -n "$dflt" ] ; then

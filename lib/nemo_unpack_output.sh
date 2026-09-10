@@ -36,11 +36,13 @@ if [ -d ${nemo_hist_output_dir} ] ; then
      lsfx=$(echo "$sfx" | tr '[:upper:]' '[:lower:]')
      freq=${nemo_file_freqs_array[$i]}
 
-     histfile=$(ls ${runid}_*_${freq}_${sfx}.nc)
-     for file in $histfile; do
-         save $file ${uxxx}_${file/$sfx/$lsfx}
-         release $file
-     done
+     hist_files=${runid}_*_${freq}_${sfx}.nc
+     if compgen -G "$hist_files" > /dev/null ; then
+        for file in $hist_files ; do
+            save $file ${uxxx}_${file/$sfx/$lsfx}
+            release $file
+        done
+     fi
 
   done
   cd $wrkdir
