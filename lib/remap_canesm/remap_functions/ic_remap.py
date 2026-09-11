@@ -64,7 +64,7 @@ def ic_remap(args: Namespace) -> None:
             # identify file based on desired year
             file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
             if file is None:
-              varPath=varPath.replace(vP,'**').replace('glb','**')
+              varPath=varPath.replace(f'{vP}/g*','**').replace('**/glb','**').replace('**/*mon','*mon')
               file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
         if file is not None:
             # extract desired year from file

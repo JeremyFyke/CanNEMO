@@ -18,7 +18,7 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, splitVar, subproc
+from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, splitVar, subproc, subscript
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
     """
@@ -60,7 +60,7 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}.1948-2009.23OCT2012.nc')
         else:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/tavg-*/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/tavg-*/**')
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
@@ -71,12 +71,12 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
                 if file is None:
-                  file=matchFileYear(yr,fPattern.replace('tavg-*/','')[0]
+                  file=matchFileYear(yr,fPattern.replace('tavg-*/**','**'))[0]
             else:
                 # find matching file
                 file=matchFileYear(year,fPattern)[0]
                 if file is None:
-                  file=matchFileYear(year,fPattern.replace('tavg-*/','')[0]
+                  file=matchFileYear(year,fPattern.replace('tavg-*/**','**'))[0]
                 yr=year
             print(f'{vV} - {year} ({yr})')
 
@@ -93,7 +93,7 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
                     err=subproc(f"ln -sf {file[0]} {outFile}.{vV}.concat.tmp.nc")
                 selYear(yr, yr, f"{outFile}.{vV}.concat.tmp.nc", f"{outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
                 # correct SLP units
-                if vV == psl:
+                if vV == 'psl':
                   subscript(f"ncap2 -s 'where(psl < 8000) psl=100.0*psl'  {outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc -O {outFile.replace('VAR',vRep[vV]).replace('yYYYY',f'y{year:04}')}.nc")
                 # for some reason, some files don't contain the correct number of time steps (e.g., missing first or last)
                 # identify the missing time step and append it to the file
@@ -161,8 +161,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             startYear=year
           else:
             omip=False
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/tavg-*/')
-            pcount+=1
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/tavg-*/**/')
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
@@ -171,14 +170,14 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
                 if file is None:
-                  file=matchFileYear(yr,fPattern.replace('tavg-*/',''))[0]
+                  file=matchFileYear(yr,fPattern.replace('tavg-*/**','**'))[0]
                   if (file is None) and ("MIP-DRS7" in args.parent_path):
                     file=checkLowerFreq(yr,fPattern,args.mor,vV)[0]
             else:
                 # find matching file
                 file=matchFileYear(year,fPattern)[0]
                 if file is None:
-                  file=matchFileYear(year,fPattern.replace('tavg-*/',''))[0]
+                  file=matchFileYear(year,fPattern.replace('tavg-*/**','**'))[0]
                   if (file is None) and ("MIP-DRS7" in args.parent_path):
                     file=checkLowerFreq(year,fPattern,args.mor,vV)[0]
                 yr=year
@@ -206,7 +205,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               selBox(-180, 180, bS-args.Xdeg, 90, f"{outFile}_y{year:04}_{vV}.nc", f"{outFile}_y{year:04}_{vV}.sliced.tmp.nc")
 
               # correct SLP units
-              if vV == psl:
+              if vV == 'psl':
                 subscript(f"ncap2 -s 'where(psl < 8000) psl=100.0*psl' {outFile}_y{year:04}_{vV}.sliced.tmp.nc -O {outFile}_y{year:04}_{vV}.sliced.tmp.nc")
           
               # fill any gaps in the sliced srcFile (two iterations)
@@ -268,12 +267,12 @@ def sos_remap(args: Namespace) -> None:
             yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
             file=matchFileYear(yr,fPattern)[0]
             if file is None:
-              file=matchFileYear(yr,fPattern.replace(vP,'**').replace('glb','**'))[0]
+              file=matchFileYear(yr,fPattern.replace(vP,'**').replace('glb/*','*').replace('**/g*','**'))[0]
         else:
             # find matching file
             file=matchFileYear(year,fPattern)[0]
             if file is None:
-              file=matchFileYear(year,fPattern.replace(vP,'**').replace('glb','**'))[0]
+              file=matchFileYear(year,fPattern.replace(vP,'**').replace('glb/*','*').replace('**/g*','**'))[0]
             yr=year
         fdates=f'{yr}-{year}'
         startYear=yr
@@ -332,7 +331,7 @@ def checkLowerFreq(yIn: int, pattIn: str, freqIn: str,varIn: str) -> Tuple[str,s
     return fileOut,freqOut
 
   for iF2 in range(int(iF),len(freqs)):
-    fileOut=matchFileYear(yIn,pattIn.replace(freqIn,freqs[iF2]).replace(f"{varIn}/**",f"{varIn}/tavg-u-hxy-u/**"))[0]
+    fileOut=matchFileYear(yIn,pattIn.replace(freqIn,freqs[iF2]).replace(f"{varIn}/**",f"{varIn}/tavg-*/**"))[0]
 
     if fileOut is not None:
       print(f"Found {varIn} files at {freqs[iF2]} frequency")
