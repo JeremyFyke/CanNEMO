@@ -113,7 +113,7 @@ def bdy_remap(args: Namespace) -> int:
                 else:
                     file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath,f'{vV}_*.nc'),file0=file0)
                     if file is None:
-                      file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath.replace(vP,'**').replace('glb','**'),f'{vV}_*.nc'),file0=file0)
+                      file,fdates,sameFile=matchFileYear(yr,os.path.join(varPath.replace(vP,'**').replace('**/glb','**'),f'{vV}_*.nc'),file0=file0)
             else:
                 # find matching file
                 if int(args.his2cmor)==1:
@@ -123,7 +123,7 @@ def bdy_remap(args: Namespace) -> int:
                 else:
                     file,fdates,sameFile=matchFileYear(year,os.path.join(varPath,f'{vV}_*.nc'),file0=file0)
                     if file is None:
-                      file,fdates,sameFile=matchFileYear(year,os.path.join(varPath.replace(vP,'**').replace('glb','**'),f'{vV}_*.nc'),file0=file0)
+                      file,fdates,sameFile=matchFileYear(year,os.path.join(varPath.replace(vP,'**').replace('**/glb','**'),f'{vV}_*.nc'),file0=file0)
                 yr=int(year)
 
             if (file is not None) and (not sameFile):

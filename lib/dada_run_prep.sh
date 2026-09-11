@@ -52,7 +52,7 @@ for index in $(seq 1 $inner_loop_count); do
   
   # years spanned by this loop (+/-1)
   year1=$(( inner_loop_start_year - 1 ))
-  if [[ "$inner_loop_start_date" == "$run_start_date" ]] ; then
+  if [[ "$inner_loop_start_year" == "$run_start_year" ]] ; then
     # avoid case where the first year is the same as the looping year (don't want previous year's forcing)
     if [[ "$year1" == "$iaf_year_offset" ]] || [[ "$year1" == "$dada_year_offset" ]] ; then
       year1=$inner_loop_start_year
@@ -111,14 +111,14 @@ for index in $(seq 1 $inner_loop_count); do
         with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -o dada_ic_ice.nc -y ${dada_ic_year} -t -100 -m dada_ic_template.nc >> ic_status
       fi
       if [[ "${CanNEMO_CONFIG}" == *"CMOC"* ]] ; then
-        dim=$(printf "%02d",${dada_ic_month})
+        dim=$(awk '{printf "%02d",$dada_ic_month}')
         dim2=$(( dada_ic_month - 1 ))
         if [[ "${dim2}" == 0 ]] ; then
           dim2=12 ; diy2=$((dada_ic_year-1))
         else
           diy2=$dada_ic_year
         fi
-        dim2s=$(printf "%02d",$dim2})
+        dim2s=$(awk '{printf "%02d",$dim2}')
         access dada_ic_trc1.nc dada_ic_trc_y$( fileYear $run_start_year )m01.nc na
         access dada_ic_trc2.nc dada_ic_trc_y$( fileYear $((run_start_year-1)) )m12.nc na
 	      if [[ -L dada_ic_trc1.nc &&  -e dada_ic_trc1.nc ]] ; then
@@ -188,11 +188,11 @@ for index in $(seq 1 $inner_loop_count); do
         # file not in database; proceed
         if [[ ! -L obc_pac.nc ]] && [[ ! -e obc_pac.nc ]] ; then
           # get the Pacfific boundary file for remapping
-          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -y $( fileYear ${year} ) -o dada_obc_pac_yYYYY.nc -t 1 -B dada_bdy_pac.nc >> bc_status
+          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -y $( fileYear ${year} ) -o dada_obc_pac_yYYYY.nc -t 1 -B dada_bdy_pac.nc -z $tvar_in -z $svar_in >> bc_status
         fi
         if [[ ! -L obc_atl.nc ]] && [[ ! -e obc_atl.nc ]] ; then
           # get the atlantic boundary file for remapping
-          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -y $( fileYear ${year} ) -o dada_obc_atl_yYYYY.nc -t 1 -B dada_bdy_atl.nc >> bc_status
+          with_venv "$DADA_VENV" python3 ${CANESM_SRC_ROOT}/CanNEMO/lib/remap_canesm/remap_canesm.py -y $( fileYear ${year} ) -o dada_obc_atl_yYYYY.nc -t 1 -B dada_bdy_atl.nc -z $tvar_in -z $svar_in >> bc_status
         fi
       fi
       release obc_pac.nc  # release any potential links

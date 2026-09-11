@@ -38,9 +38,9 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
         vRep={'ncar_precip':'prec','ncar_rad':'rad','q_10':'humi','slp':'slp',
               't_10':'tair','u_10':'u','v_10':'v'}
     else:
-        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','ps','psl']
+        vars2process=['tas','uas','vas','huss','rsds','rlds','pr','prsn','psl']
         vRep={'tas':'tair','uas':'u','vas':'v','huss':'humi','rsds':'qsr',
-            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp','psl':'slp'}
+            'rlds':'qlw','pr':'prec','prsn':'snow','psl':'slp'}
 
     if args.outfile is None:
         outFile=f'VAR_cantods025_yYYYY'
@@ -132,9 +132,9 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
         vRep={'ncar_precip':'prec','ncar_rad':'rad','q_10':'humi','slp':'slp',
               't_10':'tair','u_10':'u','v_10':'v'}
     else:
-        fVars=['rlds','psl','tas','uas','vas','huss','rsds','pr','prsn','ps','psl']
+        fVars=['rlds','tas','uas','vas','huss','rsds','pr','prsn','psl']
         vRep={'tas':'tair','uas':'u','vas':'v','huss':'humi','rsds':'qsr',
-            'rlds':'qlw','pr':'prec','prsn':'snow','ps':'slp','psl':'slp'}
+            'rlds':'qlw','pr':'prec','prsn':'snow','psl':'slp'}
 
     # loop through desired years
     fcount=0
@@ -155,6 +155,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
           else:
             omip=False
             varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/**/')
+            pcount+=1
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
@@ -162,12 +163,12 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
-                if (file is None) and ("MIP-DRS7" in args.parent_path) and (vV != 'ps'):
+                if (file is None) and ("MIP-DRS7" in args.parent_path):
                   file=checkLowerFreq(yr,fPattern,args.mor,vV)[0]
             else:
                 # find matching file
                 file=matchFileYear(year,fPattern)[0]
-                if (file is None) and ("MIP-DRS7" in args.parent_path) and (vV != 'ps'):
+                if (file is None) and ("MIP-DRS7" in args.parent_path):
                   file=checkLowerFreq(year,fPattern,args.mor,vV)[0]
                 yr=year
             fdates=f'{yr}-{year}'

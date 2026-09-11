@@ -45,7 +45,7 @@ def rvr_remap(args: Namespace) -> None:
 
     print(f'Finding river inputs forcing from {args.parent_name}_{args.parent_experiment}_{args.parent_ensemble}.')
     # find all files that match format
-    rvrPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'glb/*mon/friver/**/')
+    rvrPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/*mon/friver/**/')
     # find all files that match format
     fPattern=os.path.join(rvrPath,f'friver_*.nc')
 
@@ -56,9 +56,7 @@ def rvr_remap(args: Namespace) -> None:
             yr=year
         file0=matchFileYear(yr,fPattern)[0]
         if file0 is None:
-          file0=matchFileYear(yr,fPattern.replace('glb','**'))[0]
-          if file0 is None:
-            print(f'No river file found for {year} ({yr}).')
+          print(f'No river file found for {year} ({yr}).')
         else:
             fr1=True    # flag if file contains friver (instead of runoff)
             # concatenate multiple files
