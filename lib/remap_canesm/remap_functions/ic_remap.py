@@ -399,7 +399,7 @@ def ice_ic(args: Namespace) -> None:
             file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
             if file is None:
               # get all files that match, even if not the indicated variable type
-              varpath=varPath.replace(vP,'**')
+              varPath=varPath.replace(f'{vP}/g*','**').replace('**/*mon','*mon')
               file,fileDates,_=matchFileYear(startYear,os.path.join(varPath,f'{vV}_*.nc'))
         if file is not None:
             if vV == 'simass': massFile=True
