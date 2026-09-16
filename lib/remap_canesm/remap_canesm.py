@@ -54,6 +54,7 @@ parser.add_argument('-a','--iaf_loop_year',help='Reference year for loop if offs
 parser.add_argument('-B','--bdyfile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
 parser.add_argument('-b','--remap_method',help='cdo remap method name, one of remapdis, remapnn, remapbil (default)',choices=['remapdis', 'remapnn', 'remapbil'])
 parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
+parser.add_argument('-C','--correctPrecip',help='If 1, correct negative rainfall by summing pr + prsn')
 parser.add_argument('-e','--parent_ensemble',help='Ensemble identifier for parent run.')
 parser.add_argument('-F','--forcing',help='Type of forcing CanESM (default) or OMIP')
 parser.add_argument('-f','--nemo_freq_months',help='If type==-1')
@@ -90,6 +91,7 @@ parser.add_argument('-z','--ts_var_in',help='Array containing names of temperatu
 # save dictionary of default values:
 defaults={'convertS2teos10':0,
           'convertT2teos10':0,
+          'correctPrecip':0,
           'ts_var_in':['bigthetao/tavg-ol-hxy-sea','so/tavg-ol-hxy-sea'],
           'remap_method':'remapbil',
           'smooth_radius':0}

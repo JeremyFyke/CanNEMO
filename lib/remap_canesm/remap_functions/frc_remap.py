@@ -223,6 +223,11 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               if omip:
                 subproc(f"rm -f {file[0]}")
 
+    # apply correction for negative total precipitation
+    if int(args.correctPrecip) == 1:
+      subproc(f"cdo --no_history merge {outFile.replace('VAR','prec').replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('VAR','snow').replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('VAR','totprec').replace('yYYYY',f'y{year:04}')}.tmp.nc")
+      subscript(f"ncap2 -s 'pr=pr+prsn' {outFile.replace('VAR','totprec').replace('yYYYY',f'y{year:04}')}.tmp.nc -O {outFile.replace('VAR','prec').replace('yYYYY',f'y{year:04}')}.nc")
+
     # remove intermediate files
     cleanTmp(f"*.tmp.nc")
 
