@@ -835,14 +835,14 @@
           <field ref="ZOO"      level="0" />
           <field ref="NCHL"     level="1" />
           <field ref="NO3"      level="0" />
-          <field ref="DICnat"   level="1" />
-          <field ref="DICabio"  level="1" />
-          <field ref="O2abio"   level="0" />
+          <field ref="DICnat"   level="4" />
+          <field ref="DICabio"  level="4" />
+          <field ref="O2abio"   level="4" />
           <field ref="agessc"   level="0" /> <!-- cmip6 requested as priority 1, DY -->
-          <field ref="cfc11"    level="1" />
-          <field ref="cfc12"    level="1" />
-          <field ref="sf6"      level="2" />
-          <field ref="DI14C"    level="1" />
+          <field ref="cfc11"    level="3" />
+          <field ref="cfc12"    level="3" />
+          <field ref="sf6"      level="3" />
+          <field ref="DI14C"    level="3" />
           <field ref="Tad"       name="pathetao" description="sea_water_additional_potential_temperature"    level="1" />
           <field ref="Tre"       name="prthetao" description="sea_water_redistributed_potential_temperature" level="1" />
        </file>
@@ -854,30 +854,30 @@
           <field ref="PPPHY"     level="0" />
           <field ref="Cflx"      level="0" />
           <field ref="Oflx"      level="0" />
-          <field ref="Cflx_abio" level="1" />
-          <field ref="Cflx_nat"  level="1" />
-          <field ref="Oflx_abio" level="0" />
-          <field ref="Cflx_14C"  level="1"/>
+          <field ref="Cflx_abio" level="4" />
+          <field ref="Cflx_nat"  level="4" />
+          <field ref="Oflx_abio" level="4" />
+          <field ref="Cflx_14C"  level="3"/>
           <field ref="Nfix"      level="0" />
           <field ref="Denit"     level="3" />
           <field ref="EPC100"    level="0" />
           <field ref="EPCALC100" level="0" />
           <field ref="BUPOC"     level="4" />
           <field ref="BUCALC"    level="4" />
-          <field ref="Dpco2"     level="3" />
+          <field ref="Dpco2"     level="1" />
           <field ref="Dpo2"      level="3" />
           <field ref="spco2"     level="1" />
-          <field ref="spco2a"    level="1" />
-          <field ref="spco2n"    level="1" />
-          <field ref="LNnut"     level="3" />
-          <field ref="LNFe"      level="3" />
-          <field ref="LNlight"   level="3" />
+          <field ref="spco2a"    level="4" />
+          <field ref="spco2n"    level="4" />
+          <field ref="LNnut"     level="2" />
+          <field ref="LNFe"      level="2" />
+          <field ref="LNlight"   level="2" />
           <field ref="PAR"       level="0" />
           <field ref="Mumax"     level="4" />
           <field ref="oomask"    level="4" />
-          <field ref="cfc11qtr"  level="1" />
-          <field ref="cfc12qtr"  level="1" />
-          <field ref="sf6qtr"    level="2" />
+          <field ref="cfc11qtr"  level="4" />
+          <field ref="cfc12qtr"  level="4" />
+          <field ref="sf6qtr"    level="4" />
        </file>
 
       </group>

@@ -833,7 +833,7 @@
 
       subroutine putvara (name, ncid, ln, is, ic, din, s, o)
 !=======================================================================
-!     write data
+!     write float data
 
 !     input:
 !       name = name of variable to be written
@@ -874,9 +874,10 @@
       return
       end
 
+
       subroutine getvara (name, ncid, ln, is, ic, dout, s, o)
 !=======================================================================
-!     read data
+!     read float data 
 
 !     input:
 !       name = name of variable to be written
@@ -1043,3 +1044,94 @@
 
       return
       end
+
+      subroutine getvard (name, ncid, ln, is, ic, dout, s, o)
+!=======================================================================
+!     read double data 
+
+!     input:
+!       name = name of variable to be written
+!       ncid = iou unit
+!       ln   = length of data
+!       is   = starting point for read in each dimension
+!       ic   = count (or length) for read in each dimension
+!       s    = data scalar
+!       o    = data offset
+!     output:
+!       dout = data (default double)
+!=======================================================================
+
+      implicit none
+
+      include 'netcdf.inc'
+
+      character(*), intent(in) :: name
+
+      integer, intent(in) :: is(10), ic(10), ln, ncid
+      integer i, iv, nd
+
+      real(kind=8), intent(in) :: o, s
+      real(kind=8) dout(ln)
+      real(kind=8) din(ln), offset, scale
+
+      i = nf_inq_varid (ncid, name, iv)
+      if (i .ne. nf_noerr) then
+        print*, '==> Warning: netcdf variable ',trim(name), ' not found'
+        return
+      endif
+      scale = 1.0
+      offset = 0.0
+      i = nf_inq_varndims(ncid, iv, nd)
+      call checkerror (i,'getvara nf_inq_varndims '//name)
+      i = nf_get_att_double (ncid, iv, 'add_offset', offset)
+      i = nf_get_att_double (ncid, iv, 'scale_factor', scale)
+      i = nf_get_vara_double (ncid, iv, is(1:nd), ic(1:nd), din)
+      call checkerror(i,'getvara '//name)
+      dout(1:ln) = (din(1:ln)*scale + offset)*s + o
+
+      return
+      end
+
+      subroutine putvard (name, ncid, ln, is, ic, din, s, o)
+!=======================================================================
+!     write data
+
+!     input:
+!       name = name of variable to be written
+!       ncid = iou unit
+!       ln   = length of data
+!       is   = starting point for write in each dimension
+!       ic   = count (or length) for write in each dimension
+!       din  = data to be written (default real)
+!       s    = data scalar
+!       o    = data offset
+!=======================================================================
+
+      implicit none
+
+      include 'netcdf.inc'
+
+      character(*), intent(in) :: name
+
+      integer, intent(in) :: is(10), ic(10), ln, ncid
+      integer i, iv, nd
+
+      real(kind=8), intent(in) :: din(ln), o, s
+      real(kind=8) rs
+      real(kind=8) dout(ln)
+
+      rs = 0.0
+      if (s .ne. 0.) rs = 1.0/s
+      do i=1,ln
+        dout(i) = (din(i) - o)*rs
+      enddo
+      i = nf_inq_varid (ncid, name, iv)
+      call checkerror (i,'putvara nf_inq_varid '//name)
+      i = nf_inq_varndims(ncid, iv, nd)
+      call checkerror (i,'putvara nf_inq_varndims '//name)
+      i = nf_put_vara_double (ncid, iv, is(1:nd), ic(1:nd), dout)
+      call checkerror(i,'putvara '//name)
+
+      return
+      end
+
