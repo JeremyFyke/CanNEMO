@@ -569,7 +569,7 @@ def subscript(cmd: str) -> bytes:
     """
 
     with open("tmp.sh","w") as shFile:
-        shFile.write(f"#!/bin/bash\n\nsource ~/.profile\n\n{cmd}")
+        shFile.write(f"#!/bin/bash\n\n{cmd}")
     err=subproc("chmod +x tmp.sh")
     err=subproc("./tmp.sh")          # run temporary shell script
     err=subproc("rm -f tmp.sh")    # remove temporary shell script
