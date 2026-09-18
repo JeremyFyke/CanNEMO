@@ -18,8 +18,8 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, correctPrecip,
-                                        fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox,
+from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, correctPrecip, \
+                                        fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, \
                                         selYear, splitVar, subproc, subscript
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
@@ -190,7 +190,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               print(f'No {vV} files found for {year} ({yr}).')
           else:
               # apply precipitation correction
-              if int(args.corectPrecip) == 1 and vV == 'pr':
+              if int(args.correctPrecip) == 1 and vV == 'pr':
                 file=correctPrecip(file)
               # get desired time from file
               # extract desired year from file

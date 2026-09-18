@@ -569,7 +569,7 @@ def subscript(cmd: str) -> bytes:
     """
 
     with open("tmp.sh","w") as shFile:
-        shFile.write(f"#!/bin/bash\n\n{cmd}")
+        shFile.write(f"#!/bin/bash\n\n{cmd}\n")
     err=subproc("chmod +x tmp.sh")
     err=subproc("./tmp.sh")          # run temporary shell script
     err=subproc("rm -f tmp.sh")    # remove temporary shell script
@@ -1005,12 +1005,12 @@ def correctPrecip(precipFiles: List[str]) -> List[str]:
     outList=[]
     for prF in precipFiles:
       prsnF=prF.replace('/pr/','/prsn/').replace('/pr_','/prsn_')
-      outPattern=os.basename(prF)
-      if os.path.isfile(prsnF):a
-        subproc(f"cdo --no_history merge {prF} {prsnF} {outPattern.replace('pr_','pr2_').tmp.nc")
-        subscript(f"ncap2 -s 'pr=pr+prsn' {outPattern.replace('pr_','pr2_').tmp.nc -O {outPattern.replace('pr_','totprec_').tmp.nc")
-      if os.path.isfile(f"{outPattern.replace('pr_','totprec_').tmp.nc"):
-        outList+=f"{outPattern.replace('pr_','totprec_').tmp.nc"
+      outPattern=os.path.basename(prF)
+      if os.path.isfile(prsnF):
+        subproc(f"cdo --no_history merge {prF} {prsnF} {outPattern.replace('pr_','pr2_')}.tmp.nc")
+        subscript(f"ncap2 -s 'pr=pr+prsn' {outPattern.replace('pr_','pr2_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")
+      if os.path.isfile(f"{outPattern.replace('pr_','totprec_')}.tmp.nc"):
+        outList.append(f"{outPattern.replace('pr_','totprec_')}.tmp.nc")
 
     if len(outList) == 0:
       raise RuntimeError(f"Could not apply precipitation correction!!")
