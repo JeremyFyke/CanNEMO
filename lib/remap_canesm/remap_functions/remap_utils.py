@@ -989,7 +989,34 @@ def maskRestartVar(var2mask: str, maskFile: str, varFile: str) -> str:
           for mm in masks.keys():
             plotUncertain(v2check,masks,zVar)
           sys.exit(f"{var2mask}` : mask unknown!! No masks eliminate land")
-    
+
+def correctPrecip(precipFiles: List[str]) -> List[str]:
+    """
+    Correct negative precipitation by summing pr + prsn
+    Takes list of pr files and finds matching prsn file.
+    Error if no matches found.
+
+    Inputs:
+      precipFiles: list of files containing pr
+    Outputs:
+      List of corrected files.
+    """
+
+    outList=[]
+    for prF in precipFiles:
+      prsnF=prF.replace('/pr/','/prsn/').replace('/pr_','/prsn_')
+      outPattern=os.basename(prF)
+      if os.path.isfile(prsnF):a
+        subproc(f"cdo --no_history merge {prF} {prsnF} {outPattern.replace('pr_','pr2_').tmp.nc")
+        subscript(f"ncap2 -s 'pr=pr+prsn' {outPattern.replace('pr_','pr2_').tmp.nc -O {outPattern.replace('pr_','totprec_').tmp.nc")
+      if os.path.isfile(f"{outPattern.replace('pr_','totprec_').tmp.nc"):
+        outList+=f"{outPattern.replace('pr_','totprec_').tmp.nc"
+
+    if len(outList) == 0:
+      raise RuntimeError(f"Could not apply precipitation correction!!")
+
+    return outList
+
 def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: Optional[str]=None, sfileIn: Optional[str]=None, tfileOut: Optional[str]=None, sfileOut: Optional[str]=None, convertT: Optional[bool] = False, convertS: Optional[bool] = False) -> None:
     """
     Convert potential temperature and/or salinity to conservative temperature (CT) and/or preformed salinity (S*).

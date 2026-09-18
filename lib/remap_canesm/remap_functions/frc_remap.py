@@ -18,7 +18,9 @@ from typing import Tuple
 import xarray as xr
 
 # utilities for remapping
-from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox, selYear, splitVar, subproc, subscript
+from remap_functions.remap_utils import addMetaData, checkMeshFile, checkFullYear, cleanTmp, correctPrecip,
+                                        fillMiss2, matchFileYear, offsetYear, parseArgYears, remap, selBox,
+                                        selYear, splitVar, subproc, subscript
 
 def frc_slice(args: Namespace) -> Tuple[int, int]:
     """
@@ -187,6 +189,9 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
           if file is None:
               print(f'No {vV} files found for {year} ({yr}).')
           else:
+              # apply precipitation correction
+              if int(args.corectPrecip) == 1 and vV == 'pr':
+                file=correctPrecip(file)
               # get desired time from file
               # extract desired year from file
               if len(file) > 1:
@@ -199,6 +204,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
                   cleanTmp(f"{outFile}_y{fdates}_{vV}.nc")
               else:
                   selYear(startYear, startYear, file[0], f"{outFile}_y{year:04}_{vV}.nc")
+
               checkFullYear(f"{outFile}_y{year:04}_{vV}.nc")
           
               # subsample srcFile to be within +/- X degrees of southernmost point to speed things up
@@ -222,11 +228,6 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               
               if omip:
                 subproc(f"rm -f {file[0]}")
-
-    # apply correction for negative total precipitation
-    if int(args.correctPrecip) == 1:
-      subproc(f"cdo --no_history merge {outFile.replace('VAR','prec').replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('VAR','snow').replace('yYYYY',f'y{year:04}')}.nc {outFile.replace('VAR','totprec').replace('yYYYY',f'y{year:04}')}.tmp.nc")
-      subscript(f"ncap2 -s 'pr=pr+prsn' {outFile.replace('VAR','totprec').replace('yYYYY',f'y{year:04}')}.tmp.nc -O {outFile.replace('VAR','prec').replace('yYYYY',f'y{year:04}')}.nc")
 
     # remove intermediate files
     cleanTmp(f"*.tmp.nc")
