@@ -171,17 +171,17 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             if (args.iaf_year_offset is not None) and (args.iaf_loop_year is not None):
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
+                if (file is None) and ("MIP-DRS7" in args.parent_path):
+                  file=checkLowerFreq(yr,fPattern,args.mor,vV)[0]
                 if file is None:
                   file=matchFileYear(yr,fPattern.replace('tavg-*/**','**'))[0]
-                  if (file is None) and ("MIP-DRS7" in args.parent_path):
-                    file=checkLowerFreq(yr,fPattern,args.mor,vV)[0]
             else:
                 # find matching file
                 file=matchFileYear(year,fPattern)[0]
+                if (file is None) and ("MIP-DRS7" in args.parent_path):
+                  file=checkLowerFreq(year,fPattern,args.mor,vV)[0]
                 if file is None:
                   file=matchFileYear(year,fPattern.replace('tavg-*/**','**'))[0]
-                  if (file is None) and ("MIP-DRS7" in args.parent_path):
-                    file=checkLowerFreq(year,fPattern,args.mor,vV)[0]
                 yr=year
             fdates=f'{yr}-{year}'
             startYear=yr
@@ -191,7 +191,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
           else:
               # apply precipitation correction
               if int(args.correctPrecip) == 1 and vV == 'pr':
-                file=correctPrecip(file)
+                file=correctPrecip(file,y1=startYear,y2=startYear)
               # get desired time from file
               # extract desired year from file
               if len(file) > 1:
@@ -213,6 +213,14 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
               # correct SLP units
               if vV == 'psl':
                 subscript(f"ncap2 -s 'where(psl < 8000) psl=100.0*psl' {outFile}_y{year:04}_{vV}.sliced.tmp.nc -O {outFile}_y{year:04}_{vV}.sliced.tmp.nc")
+              # correct huss units
+              if vV == 'huss':
+                hC=False
+                with xr.open_dataset(f"{outFile}_y{year:04}_{vV}.sliced.tmp.nc") as hfl:
+                  if np.nanmax(hfl['huss'].values) < 0.01:
+                    hC=True
+                if hC:
+                  subscript(f"ncap2 -s huss=10.0*huss {outFile}_y{year:04}_{vV}.sliced.tmp.nc -O {outFile}_y{year:04}_{vV}.sliced.tmp.nc")
           
               # fill any gaps in the sliced srcFile (two iterations)
               fillMiss2(f"{outFile}_y{year:04}_{vV}.sliced.tmp.nc", f"{outFile}_y{year:04}_{vV}.filled.tmp.nc")

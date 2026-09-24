@@ -990,7 +990,7 @@ def maskRestartVar(var2mask: str, maskFile: str, varFile: str) -> str:
             plotUncertain(v2check,masks,zVar)
           sys.exit(f"{var2mask}` : mask unknown!! No masks eliminate land")
 
-def correctPrecip(precipFiles: List[str]) -> List[str]:
+def correctPrecip(precipFiles: List[str], y1: Optional[int] = None, y2: Optional[int] = None) -> List[str]:
     """
     Correct negative precipitation by summing pr + prsn
     Takes list of pr files and finds matching prsn file.
@@ -998,6 +998,7 @@ def correctPrecip(precipFiles: List[str]) -> List[str]:
 
     Inputs:
       precipFiles: list of files containing pr
+      y1/y2: years to select from input file (e.g., in case of multi-year files)
     Outputs:
       List of corrected files.
     """
@@ -1007,8 +1008,11 @@ def correctPrecip(precipFiles: List[str]) -> List[str]:
       prsnF=prF.replace('/pr/','/prsn/').replace('/pr_','/prsn_')
       outPattern=os.path.basename(prF)
       if os.path.isfile(prsnF):
-        subproc(f"cdo --no_history merge {prF} {prsnF} {outPattern.replace('pr_','pr2_')}.tmp.nc")
-        subscript(f"ncap2 -s 'pr=pr+prsn' {outPattern.replace('pr_','pr2_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")
+        selYear(y1, y2, prF,f"{outPattern.replace('pr_','pry_')}.tmp.nc")
+        selYear(y1, y2, prsnF,f"{outPattern.replace('pr_','prsny_')}.tmp.nc")
+        subproc(f"cdo --no_history merge {outPattern.replace('pr_','pry_')}.tmp.nc {outPattern.replace('pr_','prsny_')}.tmp.nc {outPattern.replace('pr_','pr2_')}.tmp.nc")
+        subscript(f"ncap2 -s 'where(pr < prsn) pr=prsn' {outPattern.replace('pr_','pr2_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")
+        subproc(f"ncks -x -v prsn {outPattern.replace('pr_','totprec_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")
       if os.path.isfile(f"{outPattern.replace('pr_','totprec_')}.tmp.nc"):
         outList.append(f"{outPattern.replace('pr_','totprec_')}.tmp.nc")
 
