@@ -342,6 +342,7 @@ def checkLowerFreq(yIn: int, pattIn: str, freqIn: str, varIn: str, type: str) ->
   try:
     iF=np.where(freqs==freqIn)[0][0]
   except:
+    print(f"Cannot search higher frequency than {freqIn} because it is not one of {freqs}")
     return fileOut,freqOut
 
   # If desired CMIP7 type not found, look for other type
@@ -352,9 +353,8 @@ def checkLowerFreq(yIn: int, pattIn: str, freqIn: str, varIn: str, type: str) ->
     fileOut=matchFileYear(yIn,pattIn.replace(f"{varIn}/{type}-*",f"{varIn}/tpt-*/**"))[0]
     typeOut='tpt'
   if fileOut is not None:
-    print(f"Found {typeOut} {varIn} files at {freqs[iF2]} frequency")
-    freqOut=freqs[iF2]
-    break
+    print(f"Found {typeOut} {varIn} (not {type}) files at {freqIn} frequency")
+    return fileOut,freqIn
 
   # look for avg files if lower frequency than desired
   for iF2 in range(int(iF+1),len(freqs)):
@@ -363,7 +363,7 @@ def checkLowerFreq(yIn: int, pattIn: str, freqIn: str, varIn: str, type: str) ->
     if fileOut is not None:
       print(f"Found tavg {varIn} files at {freqs[iF2]} frequency")
       freqOut=freqs[iF2]
-      break
+      return fileOut,freqOut
 
   return fileOut,freqOut
 
