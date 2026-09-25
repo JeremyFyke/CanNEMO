@@ -380,7 +380,7 @@ def checkFullYear(frcFile: str) -> None:
             print("  Not enough data in file.")
             print("  Timestep  Days  N in File  N Expected  First Time Last Time")
             print(f"  {tstep} {dstep} {ninf} {nexp} {time[0]} {time[-1]}")
-            if time[0].hour < tstep.seconds/(60*60):
+            if time[0].hour <= tstep.seconds/(60*60):
                 print("  -> Repeating final step at end.")
                 subproc(f"ncks -d time,-1 {frcFile} -O {frcFile}.end\n")
             else:
@@ -992,7 +992,7 @@ def maskRestartVar(var2mask: str, maskFile: str, varFile: str) -> str:
 
 def correctPrecip(precipFiles: List[str], y1: Optional[int] = None, y2: Optional[int] = None) -> List[str]:
     """
-    Correct negative precipitation by summing pr + prsn
+    Correct negative precipitation by setting pr to prsn where pr<prsn.
     Takes list of pr files and finds matching prsn file.
     Error if no matches found.
 
@@ -1005,11 +1005,16 @@ def correctPrecip(precipFiles: List[str], y1: Optional[int] = None, y2: Optional
 
     outList=[]
     for prF in precipFiles:
+      print(prF)
       prsnF=prF.replace('/pr/','/prsn/').replace('/pr_','/prsn_')
       outPattern=os.path.basename(prF)
       if os.path.isfile(prsnF):
-        selYear(y1, y2, prF,f"{outPattern.replace('pr_','pry_')}.tmp.nc")
-        selYear(y1, y2, prsnF,f"{outPattern.replace('pr_','prsny_')}.tmp.nc")
+        if y1 is not None and y2 is not None:
+          selYear(y1, y2, prF,f"{outPattern.replace('pr_','pry_')}.tmp.nc")
+          selYear(y1, y2, prsnF,f"{outPattern.replace('pr_','prsny_')}.tmp.nc")
+        else:
+          subproc(f"ln -sf {prF} {outPattern.replace('pr_','pry_')}.tmp.nc")
+          subproc(f"ln -sf {prsnF} {outPattern.replace('pr_','prsny_')}.tmp.nc")
         subproc(f"cdo --no_history merge {outPattern.replace('pr_','pry_')}.tmp.nc {outPattern.replace('pr_','prsny_')}.tmp.nc {outPattern.replace('pr_','pr2_')}.tmp.nc")
         subscript(f"ncap2 -s 'where(pr < prsn) pr=prsn' {outPattern.replace('pr_','pr2_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")
         subproc(f"ncks -x -v prsn {outPattern.replace('pr_','totprec_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")

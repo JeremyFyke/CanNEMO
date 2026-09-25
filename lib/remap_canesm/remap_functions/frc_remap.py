@@ -150,6 +150,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
     for year in years:
       # loop through each variable 
       for vV in fVars:
+          print(f"\n{vV}")
           if args.parent_name=='omip':
             omip=True
             if '025' in args.parent_experiment: 
@@ -347,10 +348,10 @@ def checkLowerFreq(yIn: int, pattIn: str, freqIn: str, varIn: str, type: str) ->
 
   # If desired CMIP7 type not found, look for other type
   if type=='tpt':
-    fileOut=matchFileYear(yIn,pattIn.replace(f"{varIn}/{type}-*",f"{varIn}/tavg-*/**"))[0]
+    fileOut=matchFileYear(yIn,pattIn.replace(f"{varIn}/{type}-*/**",f"{varIn}/tavg-*/**"))[0]
     typeOut='tavg'
   else:
-    fileOut=matchFileYear(yIn,pattIn.replace(f"{varIn}/{type}-*",f"{varIn}/tpt-*/**"))[0]
+    fileOut=matchFileYear(yIn,pattIn.replace(f"{varIn}/{type}-*/**",f"{varIn}/tpt-*/**"))[0]
     typeOut='tpt'
   if fileOut is not None:
     print(f"Found {typeOut} {varIn} (not {type}) files at {freqIn} frequency")
@@ -358,7 +359,7 @@ def checkLowerFreq(yIn: int, pattIn: str, freqIn: str, varIn: str, type: str) ->
 
   # look for avg files if lower frequency than desired
   for iF2 in range(int(iF+1),len(freqs)):
-    fileOut=matchFileYear(yIn,pattIn.replace(freqIn,freqs[iF2]).replace(f"{varIn}/{type}-*",f"{varIn}/tavg-*/**"))[0]
+    fileOut=matchFileYear(yIn,pattIn.replace(freqIn,freqs[iF2]).replace(f"{varIn}/{type}-*/**",f"{varIn}/tavg-*/**"))[0]
 
     if fileOut is not None:
       print(f"Found tavg {varIn} files at {freqs[iF2]} frequency")
