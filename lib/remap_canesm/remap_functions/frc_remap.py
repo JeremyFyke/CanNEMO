@@ -62,7 +62,7 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}.1948-2009.23OCT2012.nc')
         else:
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/tavg-*/**')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/{args.frctype}-*/**')
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
@@ -73,12 +73,12 @@ def frc_slice(args: Namespace) -> Tuple[int, int]:
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
                 if file is None:
-                  file=matchFileYear(yr,fPattern.replace('tavg-*/**','**'))[0]
+                  file=matchFileYear(yr,fPattern.replace('{args.frctype}-*/**','**'))[0]
             else:
                 # find matching file
                 file=matchFileYear(year,fPattern)[0]
                 if file is None:
-                  file=matchFileYear(year,fPattern.replace('tavg-*/**','**'))[0]
+                  file=matchFileYear(year,fPattern.replace('{args.frctype}-*/**','**'))[0]
                 yr=year
             print(f'{vV} - {year} ({yr})')
 
@@ -163,7 +163,7 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
             startYear=year
           else:
             omip=False
-            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/tavg-*/**/')
+            varPath=os.path.join(args.parent_path,args.parent_experiment,args.parent_ensemble,f'**/{args.mor}/{vV}/{args.frctype}-*/**/')
             # find all files that match format
             fPattern=os.path.join(varPath,f'{vV}_*.nc')
 
@@ -172,16 +172,16 @@ def frc_remap(args: Namespace) -> Tuple[int, int]:
                 yr=offsetYear(year,args.run_start_year,args.iaf_year_offset,args.iaf_loop_year)
                 file=matchFileYear(yr,fPattern)[0]
                 if (file is None) and ("MIP-DRS7" in args.parent_path):
-                  file=checkLowerFreq(yr,fPattern,args.mor,vV)[0]
+                  file=checkLowerFreq(yr,fPattern,args.mor,vV,args.frctype)[0]
                 if file is None:
-                  file=matchFileYear(yr,fPattern.replace('tavg-*/**','**'))[0]
+                  file=matchFileYear(yr,fPattern.replace('{args.frctype}-*/**','**'))[0]
             else:
                 # find matching file
                 file=matchFileYear(year,fPattern)[0]
                 if (file is None) and ("MIP-DRS7" in args.parent_path):
-                  file=checkLowerFreq(year,fPattern,args.mor,vV)[0]
+                  file=checkLowerFreq(year,fPattern,args.mor,vV,args.frctype)[0]
                 if file is None:
-                  file=matchFileYear(year,fPattern.replace('tavg-*/**','**'))[0]
+                  file=matchFileYear(year,fPattern.replace('{args.frctype}-*/**','**'))[0]
                 yr=year
             fdates=f'{yr}-{year}'
             startYear=yr
@@ -329,7 +329,7 @@ def sos_remap(args: Namespace) -> None:
     # remove intermediate files
     cleanTmp(f"*.tmp.nc")
 
-def checkLowerFreq(yIn: int, pattIn: str, freqIn: str,varIn: str) -> Tuple[str,str]:
+def checkLowerFreq(yIn: int, pattIn: str, freqIn: str, varIn: str, type: str) -> Tuple[str,str]:
   """
   If forcing not available at desired frequency, check for the next
   available frequency.
@@ -344,11 +344,24 @@ def checkLowerFreq(yIn: int, pattIn: str, freqIn: str,varIn: str) -> Tuple[str,s
   except:
     return fileOut,freqOut
 
-  for iF2 in range(int(iF),len(freqs)):
-    fileOut=matchFileYear(yIn,pattIn.replace(freqIn,freqs[iF2]).replace(f"{varIn}/**",f"{varIn}/tavg-*/**"))[0]
+  # If desired CMIP7 type not found, look for other type
+  if type=='tpt':
+    fileOut=matchFileYear(yIn,pattIn.replace(f"{varIn}/{type}-*",f"{varIn}/tavg-*/**"))[0]
+    typeOut='tavg'
+  else:
+    fileOut=matchFileYear(yIn,pattIn.replace(f"{varIn}/{type}-*",f"{varIn}/tpt-*/**"))[0]
+    typeOut='tpt'
+  if fileOut is not None:
+    print(f"Found {typeOut} {varIn} files at {freqs[iF2]} frequency")
+    freqOut=freqs[iF2]
+    break
+
+  # look for avg files if lower frequency than desired
+  for iF2 in range(int(iF+1),len(freqs)):
+    fileOut=matchFileYear(yIn,pattIn.replace(freqIn,freqs[iF2]).replace(f"{varIn}/{type}-*",f"{varIn}/tavg-*/**"))[0]
 
     if fileOut is not None:
-      print(f"Found {varIn} files at {freqs[iF2]} frequency")
+      print(f"Found tavg {varIn} files at {freqs[iF2]} frequency")
       freqOut=freqs[iF2]
       break
 

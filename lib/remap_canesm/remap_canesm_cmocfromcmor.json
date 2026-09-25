@@ -23,6 +23,7 @@
  "loop": 0,
  "nemo_freq_months": "${dada_freq_chunks}",
  "mor": "${dada_forcing_freq}",
+ "frctype": "${dada_forcing_type}",
  "rvr": null,
  "his2cmor": 0,
  "flip_vel": 0,

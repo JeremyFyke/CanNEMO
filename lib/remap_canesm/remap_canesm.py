@@ -85,6 +85,8 @@ parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of th
 parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
 parser.add_argument('-X','--Xdeg',help='Slice to contain X degrees either side of the boundary. Should be larger than the parent grid resolution to guarantee border.',type=float)
 parser.add_argument('-x','--parent_experiment',help='Experiment (e.g., piControl) for parent run.')
+parser.add_argument('-Y','--frctype',help='CMIP7 varible type; `tpt` (instantaneous) or `tavg` (average)')
+ "frctype": "${dada_forcing_type}",
 parser.add_argument('-y','--years',help='Years to process. If two years passed, processes years in range(year1,year2+1). If not two years, processes as a list.',action='append',type=int)
 parser.add_argument('-z','--ts_var_in',help='Array containing names of temperature and salinity in input variables, eg [bigthetao/tavg-ol-hxy-sea, so/tavg-ol-hxy-sea] (default). A certain type of processing (i.e., for CMI7) can be specified with "/"',action='append')
 
@@ -94,7 +96,9 @@ defaults={'convertS2teos10':0,
           'correctPrecip':0,
           'ts_var_in':['bigthetao/tavg-ol-hxy-sea','so/tavg-ol-hxy-sea'],
           'remap_method':'remapbil',
-          'smooth_radius':0}
+          'smooth_radius':0,
+          'mor':'3hr',
+          'frctype':'tpt'}
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())
