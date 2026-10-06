@@ -5,6 +5,14 @@ PROGRAM nemo_ocean_diag
 !
 ! HISTORY
 !--------
+! 2026/07-08  G. Stanley  1. New MOC vars, from vmo and basin mask. 
+!                         2. Use *maskutil to not double count the north fold. 
+!                         3. Use umo, vmo for volume transports
+!                         4. Use hfy for heat transports.
+!                         5. Remove duplicate MLD variables.
+!                         6. Use rho0 specific to NEMO version
+!                         7. Use tos (potential temperature) for SST metrics, not bigthetao
+!                         8. Change area_ave, area_ave_flx --> avg_2d; no thickness e3t weighting.
 ! D. Yang  Jun 26 2023      Revise to use vol, tvol & svol from model
 ! D. Yang  Mar 17 2023      Furthe adjust computations for vol, tvol & svol 
 !                           (exclude ssh portion)
@@ -79,17 +87,17 @@ PROGRAM nemo_ocean_diag
 !
 ! 2. xlf90_r -o nemo_physical_rtd.exe ccc_nemo_rtd_utils.F90 ccc_nemo_physical_rtd.F90 uvic_netcdf.f `nf-config --fflags --flibs`
 ! ======================================================================
-      USE ccc_nemo_rtd_utils, only: area_ave, area_ave_flx, moc, noleap_days
+      USE ccc_nemo_rtd_utils, only: avg_2d, moc, noleap_days
       USE netcdf
       IMPLICIT NONE
       integer, parameter:: dp=kind(0.d0) ! double precision
       INTEGER :: i, j, k, l, imt, jmt, km, lm, year, mon, nrecon
-      INTEGER :: iou1, iou2, iou3, iou4, iou5, iou6, iou7, iou11
+      INTEGER :: iou1, iou2, iou3, iou4, iou5, iou6, iou7, iou8
       INTEGER :: j_20N, j_20S, j_eq, k60, k500, k2000, i_DP, j_DP_S 
       INTEGER :: j_DP_N, i_IN_E1, i_IN_W1, i_IN_E2, i_IN_W2
       INTEGER :: i_AN_E, i_AN_W, i_AS_E, i_AS_W, i_PN_E, i_PN_W
       INTEGER :: varid, status, nf_inq_varid, nf_get_att
-      REAL    :: recn, cp, tz, sz, w_meanx, w_meany, area1, area2
+      REAL    :: recn, rho0, Cp, tz, sz, w_meanx, w_meany, area1, area2
       REAL    :: area, arc, arcn, arcs
       REAL(kind=4) :: fill_value
 ! ======================================================================
@@ -98,11 +106,13 @@ PROGRAM nemo_ocean_diag
 !     Grid-related arrays
       REAL, DIMENSION(:, :), ALLOCATABLE    :: lon2d, lat2d
       REAL, DIMENSION(:, :), ALLOCATABLE    :: e1t, e2t, e1u, e2u, e1v, e2v
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3t, e3u, e3v
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: e3v
       REAL, DIMENSION(:), ALLOCATABLE       :: depthw, deptht
-!     Monthly T,S,u,v,w, eddy-induced u,v,w
+!     Monthly T,S, resvolved u,v,w; GM (eddy-induced) u,v,w; umo,vmo; sst
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: temp, salt, u, v, w
-      REAL, DIMENSION(:, :, :), ALLOCATABLE :: gmu, gmv, gmw
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: gmv
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: umo, vmo
+      REAL, DIMENSION(:, :),    ALLOCATABLE :: sst
 !     Monthly fluxes of heat, water, and momentum, sea surface height, 
 !     and mixed layer depth (MLD) 
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflux_t,hflux_o, wflux, tau_x, tau_y
@@ -112,28 +122,27 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflx_rain_cea, hflx_snow_ao_cea, hflx_oce_ice_cea, hflx_rnf_cea, hflx_evap_cea
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflx_snow_ai_cea
       REAL, DIMENSION(:, :), ALLOCATABLE  :: hflx_qsr_tot, hflx_qns_tot, hflx_qsr_ice, hflx_qns_ice
+      REAL, DIMENSION(:, :, :), ALLOCATABLE  :: hfy
 ! ======================================================================
 !     Pre-computed data  
 ! ======================================================================
 !     t,u,v masks 
-      REAL, DIMENSION(:, :, :), ALLOCATABLE  :: t_mask, u_mask, v_mask 
-!     Winter and summer MLD
-      REAL, DIMENSION(:, :), ALLOCATABLE ::  mld10_win, mld10_sum
+      REAL, DIMENSION(:, :), ALLOCATABLE  :: t_maskutil, u_maskutil, v_maskutil, v_maskutil_atl
+      REAL, DIMENSION(:, :, :), ALLOCATABLE  :: t_mask, u_mask, v_mask
 !     Wind energy input 
       REAL, DIMENSION(:, :), ALLOCATABLE ::  wind_x, wind_y
 !     Global meridional overturning circulation (MOC)
 !     (Note: meaningful values are only south of 20N)
-      REAL, DIMENSION(:, :), ALLOCATABLE :: over_psi, over_psi_eddy
+      REAL, DIMENSION(:, :), ALLOCATABLE :: over_rslvdgm, over_gm, over_net, over_net_atl
 !     Masks for some regions 
       REAL, DIMENSION(:, :), ALLOCATABLE :: trop_up_mask ! for tropical Pacific upwelling 
-      REAL, DIMENSION(:, :), ALLOCATABLE :: g_mask, g_mask1, g_mask2
+      REAL, DIMENSION(:, :), ALLOCATABLE :: basin, weight
       REAL, DIMENSION(:, :), ALLOCATABLE :: nino3_mask, nino34_mask, nino4_mask
 ! ======================================================================
 !     Working arrays / variables  
 ! ======================================================================
-      REAL, DIMENSION(:, :), ALLOCATABLE :: arr2d1, arr2d2, tarea, zarea_ssh
-      REAL                      :: dum, dvol, volssh, volt
-      REAL                      :: area_tot, zztmp
+      REAL, DIMENSION(:, :), ALLOCATABLE :: t_area, u_area, v_area
+      REAL :: dum, area_tot
 ! ======================================================================
 !     Output data 
 ! ======================================================================
@@ -165,9 +174,9 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:), ALLOCATABLE :: wind_work_so  ! wind energy input south of 40S     (TW)
 ! (5) Tropical Pacific dynamics/therodynamics 
       REAL, DIMENSION(:), ALLOCATABLE :: trp_up  ! Upwelling across 60m (Sv), 150E - 75W,  2S - 2N
-      REAL, DIMENSION(:), ALLOCATABLE :: t_nino3 ! Nino3   SST,  150W - 90W,  5S - 5N 
-      REAL, DIMENSION(:), ALLOCATABLE :: t_nino34! Nino3.4 SST,  170W - 120W, 5S - 5N 
-      REAL, DIMENSION(:), ALLOCATABLE :: t_nino4 ! Nino4   SST,  160E - 150W, 5S - 5N 
+      REAL, DIMENSION(:), ALLOCATABLE :: sst_nino3  ! Nino3   SST,  150W - 90W,  5S - 5N 
+      REAL, DIMENSION(:), ALLOCATABLE :: sst_nino34 ! Nino3.4 SST,  170W - 120W, 5S - 5N 
+      REAL, DIMENSION(:), ALLOCATABLE :: sst_nino4  ! Nino4   SST,  160E - 150W, 5S - 5N 
       REAL, DIMENSION(:), ALLOCATABLE :: euc_max ! Max speed of EUC    (m/s)
 ! (6) Transports through key passages 
       REAL, DIMENSION(:), ALLOCATABLE :: dp_tran  ! Drake Passage (Sv)
@@ -176,34 +185,37 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:), ALLOCATABLE :: be_tran2 ! Net transport across 20N in Pacific
                     ! (can be used as proxies to Bering Strait tran.)                  
 ! (7) Mixed layer depth ( for values > 200m) 
-      REAL, DIMENSION(:), ALLOCATABLE :: win_mld      ! mean February MLD (m)     
-      REAL, DIMENSION(:), ALLOCATABLE :: sum_mld      ! mean August MLD (m)
-      REAL, DIMENSION(:), ALLOCATABLE :: win_mld_max  ! max. February MLD (m)  
-      REAL, DIMENSION(:), ALLOCATABLE :: sum_mld_max  ! max. August MLD (m)      
-      REAL, DIMENSION(:), ALLOCATABLE :: win_area     ! area of February MLD (1.e+14 m2)
-      REAL, DIMENSION(:), ALLOCATABLE :: sum_area     ! area of February MLD (1.e+14 m2)
+      REAL, DIMENSION(:), ALLOCATABLE :: mld_max      ! max MLD (m)  
+      REAL, DIMENSION(:), ALLOCATABLE :: mld_mean200  ! mean MLD where MLD >= 200m (m)     
+      REAL, DIMENSION(:), ALLOCATABLE :: mld_area     ! area where MLD > 200m (1.e+14 m2)
 ! (8) Meridional overturning circulation (MOC)   
-!     Maximum upper ocean MOC at 20N and 20S (Sv)
-      REAL, DIMENSION(:), ALLOCATABLE :: over_max_20N, over_max_20S
-!     Minimum lower ocean MOC at 20N and 20S (Sv) 
-      REAL, DIMENSION(:), ALLOCATABLE :: over_min_20N, over_min_20S
-!     Upper Southern Ocean MOC, net and eddy-induced (Sv, south of 40S) 
-      REAL, DIMENSION(:), ALLOCATABLE :: over_max_SO_net, over_min_SO_eddy  
+!     Maximum upper ocean MOC (resolved+GM) at 20N and 20S (Sv)
+      REAL, DIMENSION(:), ALLOCATABLE :: over_rslvdgm_max20n, over_rslvdgm_max20s
+!     Minimum lower ocean MOC (resolved+GM) at 20N and 20S (Sv) 
+      REAL, DIMENSION(:), ALLOCATABLE :: over_rslvdgm_min20n, over_rslvdgm_min20s
+!     Upper Southern Ocean MOC (resolved+GM and GM alone) south of 40S (Sv)
+      REAL, DIMENSION(:), ALLOCATABLE :: over_rslvdgm_maxSO, over_gm_minSO
+!     Maximum upper Atlantic MOC (net) at 20N and 20S (Sv)
+      REAL, DIMENSION(:), ALLOCATABLE :: over_net_atl_max20n, over_net_atl_max20s
+!     Minimum upper Atlantic MOC (net) at 20N and 20S (Sv)
+      REAL, DIMENSION(:), ALLOCATABLE :: over_net_atl_min20n, over_net_atl_min20s
+!     Upper Southern Ocean MOC (net) south of 40S (Sv)
+      REAL, DIMENSION(:), ALLOCATABLE :: over_net_maxSO
 ! (9) Heat transport  (PW)   
-!     across 20N, global ocean and Atlantic 
-      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20N, h_tran_20NA
-!     across 20S, global ocean and Atlantic
-      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20S, h_tran_20SA
+!     across 20N, global ocean and Atlantic, offline and online
+      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20N, h_tran_20NA, h_tran_20N_online, h_tran_20NA_online
+!     across 20S, global ocean and Atlantic, offline and online
+      REAL, DIMENSION(:), ALLOCATABLE :: h_tran_20S, h_tran_20SA, h_tran_20S_online, h_tran_20SA_online
 !----------------
 !  NetCDF-output specific
       INTEGER :: id_time, id_z, iou, ntrec, ntrec2, iyear, imon
       INTEGER :: days_elapsed
       LOGICAL :: exists, exists1, notopen
       REAL    :: tyear, tdays_elapsed
-      CHARACTER :: fname01*100,fname02*100, fname03*100
-      CHARACTER :: fname04*100, fname05*100, fname06*100, fname07*100
+      CHARACTER :: fname01*100, fname02*100, fname03*100, fname04*100
+      CHARACTER :: fname05*100, fname06*100, fname07*100, fname08*100
       CHARACTER(len=32) :: year_arg_in, mon_arg_in
-      integer, dimension(8) :: ierr
+      integer, dimension(9) :: ierr
 ! Constants
       REAL, PARAMETER :: lfus = 0.334e6
 !----------------
@@ -214,22 +226,27 @@ PROGRAM nemo_ocean_diag
       call getdimlen ('y', iou, jmt)
       call getdimlen ('deptht', iou, km)
       call getdimlen ('time_counter', iou, lm)
+      call closefile (iou)
 
       ALLOCATE( lon2d(imt,jmt), lat2d(imt,jmt), e1t(imt,jmt), e2t(imt,jmt),     &
          &      e1u(imt,jmt), e2u(imt,jmt), e1v(imt,jmt), e2v(imt,jmt),         &
-         &      trop_up_mask(imt,jmt), g_mask(imt,jmt), g_mask1(imt,jmt),       &
+         &      t_maskutil(imt,jmt), u_maskutil(imt,jmt), v_maskutil(imt,jmt),  &
+         &      v_maskutil_atl(imt,jmt), basin(imt,jmt),                        &
+         &      trop_up_mask(imt,jmt),                                          &
+         &      weight(imt,jmt),                                                &
          &      nino3_mask(imt,jmt), nino34_mask(imt,jmt), nino4_mask(imt,jmt), &  
-         &      g_mask2(imt,jmt), arr2d1(imt,jmt), arr2d2(imt,jmt),             &
-         &      tarea(imt,jmt), zarea_ssh(imt,jmt), STAT=ierr(1) ) 
-      ALLOCATE( e3t(imt,jmt,km), e3u(imt,jmt,km), e3v(imt,jmt,km),              &
-         &      t_mask(imt,jmt,km), u_mask(imt,jmt,km), v_mask(imt,jmt,km), STAT=ierr(2) )    
+         &      t_area(imt,jmt), u_area(imt,jmt), v_area(imt,jmt), STAT=ierr(1) ) 
+      ALLOCATE( e3v(imt,jmt,km),                                                &
+         &      t_mask(imt,jmt,km), u_mask(imt,jmt,km), v_mask(imt,jmt,km),     &
+         &      STAT=ierr(2) )    
       ALLOCATE( depthw(km), deptht(km), STAT=ierr(3) )
-      ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),    &
-         &      v(imt,jmt,km), w(imt,jmt,km), gmu(imt,jmt,km),         &
-         &      gmv(imt,jmt,km), gmw(imt,jmt,km), STAT=ierr(4) )
+      ALLOCATE( temp(imt,jmt,km), salt(imt,jmt,km), u(imt,jmt,km),              &
+         &      v(imt,jmt,km), w(imt,jmt,km),                                   &
+         &      gmv(imt,jmt,km),                                                &
+         &      umo(imt,jmt,km), vmo(imt,jmt,km),                               &
+         &      hfy(imt,jmt,km), STAT=ierr(4) )
       ALLOCATE( hflux_t(imt,jmt),hflux_o(imt,jmt), wflux(imt,jmt), tau_x(imt,jmt),        &
-         &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt),          &
-         &      mld10_win(imt,jmt), mld10_sum(imt,jmt),                &
+         &      tau_y(imt,jmt), mld10(imt,jmt), ssh(imt,jmt), sst(imt,jmt),     &
          &      wind_x(imt,jmt), wind_y(imt,jmt), STAT=ierr(5) )
       ALLOCATE(snow_ai_cea(imt,jmt), snow_ao_cea(imt,jmt), hflx_rain_cea(imt,jmt), &
          &     hflx_snow_ao_cea(imt,jmt), hflx_oce_ice_cea(imt,jmt), &
@@ -238,24 +255,29 @@ PROGRAM nemo_ocean_diag
          &     hflx_rnf_cea(imt,jmt), & 
          &     hflx_qsr_tot(imt,jmt), hflx_qns_tot(imt,jmt), hflx_qsr_ice(imt,jmt), hflx_qns_ice(imt,jmt), &
          &     STAT=ierr(5) )
-      ALLOCATE( over_psi(jmt,km), over_psi_eddy(jmt,km), STAT=ierr(6) )
+      ALLOCATE( over_rslvdgm(jmt,km), over_gm(jmt,km), over_net(jmt, km),      &
+         &      over_net_atl(jmt,km), STAT=ierr(6) )
       ALLOCATE( temp_z(km, lm), salt_z(km, lm), STAT=ierr(7) )
       ALLOCATE( tvol(lm), svol(lm), hglt(lm),hglo(lm),hgli(lm), wglo(lm), sshglo(lm),             &
-         &      wind_work_glb(lm), wind_work_so(lm), trp_up(lm), t_nino3(lm),   &
-         &      t_nino34(lm), t_nino4(lm), euc_max(lm), dp_tran(lm),            &
-         &      pi_tran(lm), be_tran(lm), be_tran2(lm), win_mld(lm),            &
-         &      sum_mld(lm), win_mld_max(lm), sum_mld_max(lm), win_area(lm),    &
-         &      sum_area(lm), over_max_20N(lm), over_max_20S(lm),               &
-         &      over_min_20N(lm), over_min_20S(lm), over_max_SO_net(lm),          &
-         &      over_min_SO_eddy(lm), h_tran_20N(lm), h_tran_20NA(lm),            &
-         &      h_tran_20S(lm), h_tran_20SA(lm), hflx_ice(lm), hflx_snow(lm),     &
-         &      hflx_snow_ice(lm), hflx_rain(lm), hflx_rnf(lm),hflx_evap(lm),      & 
-         &      snow_ao(lm),snow_ai(lm), &
+         &      wind_work_glb(lm), wind_work_so(lm), trp_up(lm),                &
+         &      sst_nino3(lm), sst_nino34(lm), sst_nino4(lm),                   &
+         &      euc_max(lm), dp_tran(lm),                                       &
+         &      pi_tran(lm), be_tran(lm), be_tran2(lm),                         &
+         &      mld_max(lm), mld_mean200(lm), mld_area(lm),                     &
+         &      over_rslvdgm_max20n(lm), over_rslvdgm_max20s(lm),               &
+         &      over_rslvdgm_min20n(lm), over_rslvdgm_min20s(lm), over_rslvdgm_maxSO(lm), &
+         &      over_net_atl_max20n(lm), over_net_atl_max20s(lm),               &
+         &      over_net_atl_min20n(lm), over_net_atl_min20s(lm), over_net_maxSO(lm), &
+         &      over_gm_minSO(lm),                                              &
+         &      h_tran_20N(lm), h_tran_20NA(lm), h_tran_20N_online(lm), h_tran_20NA_online(lm), &
+         &      h_tran_20S(lm), h_tran_20SA(lm), h_tran_20S_online(lm), h_tran_20SA_online(lm), &
+         &      hflx_ice(lm), hflx_snow(lm),                                      &
+         &      hflx_snow_ice(lm), hflx_rain(lm), hflx_rnf(lm),hflx_evap(lm),     & 
+         &      snow_ao(lm), snow_ai(lm),                                         &
          &      hflx_qsr_tot_ave(lm), hflx_qns_tot_ave(lm),                       &
          &      hflx_qsr_ice_ave(lm), hflx_qns_ice_ave(lm),                       &
          &      vol(lm), sst_nh(lm), sst_sh(lm),                                  &
          &      STAT=ierr(8))
-
          IF (MAXVAL(ierr) /=0) THEN
            STOP 'Memory allocation error in Physical RTD'
          ENDIF
@@ -269,7 +291,6 @@ PROGRAM nemo_ocean_diag
          iou5 =0
          recn =12.
          nrecon = int(recn + 0.001)
-         Cp = 4.09565652400474e+6 ! J/m3/K  = 3991.86795711963 * 1026
 
 ! ======================================================================
 !  Determine resolution and set parameters
@@ -277,6 +298,7 @@ PROGRAM nemo_ocean_diag
 !     ORCA2 (182 X 149)
       if ( imt == 182 ) then
         print *, "Using ORCA2 configuration"
+        rho0 = 1035.0            ! kg/m3   [NEMO3 with LIM2]
         j_20N   =  92; j_20S   = 56; j_eq    = 74
         k60     =   7; k500    = 20; k2000   = 24
         i_DP    = 107; j_DP_S  = 17; j_DP_N  = 34
@@ -288,6 +310,8 @@ PROGRAM nemo_ocean_diag
 !     ORCA1 (with ln_use_jattr = .true., 362 X 292)
       else if ( imt == 362.and.jmt == 292 ) then
         print *, "Using ORCA1 configuration (cut)"
+        ! GJS: for ORCA1 with 46 levels, depthw(k500 = 39) = 4.01478946e+03 -- over 4000 m!
+        rho0 = 1035.0            ! kg/m3   [NEMO3 with LIM2]
         j_20N   = 222-40; j_20S   = 152-40; j_eq    = 187-40
         k60     =  20; k500    =  39; k2000   =  54
         i_DP    = 221; j_DP_S  =  81-40; j_DP_N  = 106-40
@@ -299,6 +323,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA1 (standard, 362 X 332)
       else if ( imt == 362.and.jmt == 332 ) then
         print *, "Using eORCA1 configuration"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   = 222; j_20S   = 152; j_eq    = 187
         k60     =  20; k500    =  39; k2000   =  54
         i_DP    = 221; j_DP_S  =  81; j_DP_N  = 106
@@ -310,6 +336,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA1 (standard, 360 X 331)
       else if ( imt == 360.and.jmt == 331 ) then
         print *, "Using eORCA1 configuration (NEMO4.2)"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   = 222; j_20S   = 152; j_eq    = 187
         k60     =  20; k500    =  39; k2000   =  54
         i_DP    = 220; j_DP_S  =  81; j_DP_N  = 106
@@ -321,6 +349,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA025 (1442 X 1207)
       else if ( imt == 1442 ) then
         print *, "Using eORCA025 configuration"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   =  767; j_20S  =  603; j_eq    = 685
         k60     =   20; k500    =  39; k2000   =  54
         i_DP    =  880; j_DP_S  = 318; j_DP_N  = 424
@@ -332,6 +362,8 @@ PROGRAM nemo_ocean_diag
 !     eORCA025 (1440 X 1206)
       else if ( imt == 1440 ) then
         print *, "Using eORCA025 configuration"
+        ! GJS: for eORCA1 with 75 levels, depthw(k500 = 39) = 4.34090537e+02
+        rho0 = 1026.0            ! kg/m3   [NEMO4 with SI3]
         j_20N   =  767; j_20S  =  603; j_eq    = 685
         k60     =   20; k500    =  39; k2000   =  54
         i_DP    =  879; j_DP_S  = 318; j_DP_N  = 424
@@ -346,6 +378,8 @@ PROGRAM nemo_ocean_diag
         stop
       endif
 
+      Cp = 3991.86795711963 * rho0 ! J/m3/K
+
 !---------------------------------------------------
 !    Define NetCDF files   
 !---------------------------------------------------
@@ -357,6 +391,7 @@ PROGRAM nemo_ocean_diag
         fname05='orca_mesh_mask'
         fname06='icemod'
         fname07='scalar'
+        fname08='basin_cmip6'
 
 !---------------------------------------------------
 !    Open the defined NetCDF files   
@@ -368,6 +403,7 @@ PROGRAM nemo_ocean_diag
       call openfile (fname04,iou4)
       call openfile (fname06,iou6)
       call openfile (fname07,iou7)
+      call openfile (fname08, iou8)
 ! open file with mask/grid info
       call openfile (fname05,iou5)
 
@@ -387,6 +423,12 @@ PROGRAM nemo_ocean_diag
       call getvara ('tmask', iou5, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),t_mask , 1., 0.)
       call getvara ('umask', iou5, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),u_mask , 1., 0.)
       call getvara ('vmask', iou5, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),v_mask , 1., 0.)
+      call getvara ('tmaskutil', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), t_maskutil , 1., 0.)
+      call getvara ('umaskutil', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), u_maskutil , 1., 0.)
+      call getvara ('vmaskutil', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), v_maskutil , 1., 0.)
+      call getvara ('basin', iou8, imt*jmt, (/1,1/), (/imt,jmt/), basin, 1., 0.)
+      ! GJS note: tmask, umask, vmask don't mask out duplicated points at the north fold, which exist over ocean for eorac025.
+      !           should use a combination of these with tmaskutil, umaskutil, vmaskutil to do this properly. 
 
 !---------------------------------------------------
 !    Construct masks for some sub-regions   
@@ -407,7 +449,7 @@ PROGRAM nemo_ocean_diag
              nino3_mask(i,j) = 0. 
              nino34_mask(i,j)= 0. 
              nino4_mask(i,j) = 0.
-             if (t_mask(i,j,1).eq.1.) then ! sst 
+             if (t_maskutil(i,j).eq.1.) then ! sst 
                if (lat2d(i,j).ge.-5..and.lat2d(i,j).le.5.) then 
 ! Nino3
                  if (lon2d(i,j).ge.-150..and.lon2d(i,j).le.-90.) then
@@ -427,37 +469,46 @@ PROGRAM nemo_ocean_diag
           enddo
       enddo
 
-! ********** Init / probably uneeded  ************
-      temp_z(:,:)     = 0.0_dp
+! ********** Init / perhaps unneeded for some; needed for *max* and *min* vars ************
+      temp_z(:,:)      = 0.0_dp
       salt_z(:,:)      = 0.0_dp
       euc_max(:)       = 0.0_dp 
       dp_tran(:)       = 0.0_dp
       pi_tran(:)       = 0.0_dp 
       be_tran(:)       = 0.0_dp
       be_tran2(:)      = 0.0_dp 
-      win_mld(:)       = 0.0_dp
-      sum_mld(:)       = 0.0_dp
-      win_mld_max(:)   = 0.0_dp
-      sum_mld_max(:)   = 0.0_dp
-      win_area(:)      = 0.0_dp
-      sum_area(:)      = 0.0_dp
-      over_max_20N(:)     = 0.0_dp 
-      over_max_20S(:)     = 0.0_dp
-      over_min_20N(:)     = 0.0_dp 
-      over_min_20S(:)     = 0.0_dp
-      over_max_SO_net(:)  = 0.0_dp 
-      over_min_SO_eddy(:) = 0.0_dp
+      mld_max(:)       = 0.0_dp
+      mld_mean200(:)   = 0.0_dp
+      mld_area(:)      = 0.0_dp
+      over_rslvdgm_max20n(:) = 0.0_dp 
+      over_rslvdgm_max20s(:) = 0.0_dp
+      over_rslvdgm_min20n(:) = 0.0_dp 
+      over_rslvdgm_min20s(:) = 0.0_dp
+      over_rslvdgm_maxSO(:)  = 0.0_dp 
+      over_gm_minSO(:)       = 0.0_dp
+      over_net_atl_max20n(:) = 0.0_dp 
+      over_net_atl_max20s(:) = 0.0_dp
+      over_net_atl_min20n(:) = 0.0_dp 
+      over_net_atl_min20s(:) = 0.0_dp
+      over_net_maxSO(:)      = 0.0_dp
       h_tran_20N(:)       = 0.0_dp
       h_tran_20S(:)       = 0.0_dp
       h_tran_20NA(:)      = 0.0_dp
       h_tran_20SA(:)      = 0.0_dp
+      h_tran_20N_online(:)  = 0.0_dp
+      h_tran_20S_online(:)  = 0.0_dp
+      h_tran_20NA_online(:) = 0.0_dp
+      h_tran_20SA_online(:) = 0.0_dp
       wind_work_so(:)     = 0.0_dp
       sst_nh(:)           = 0.0_dp
       sst_sh(:)           = 0.0_dp
 
     ! ---------------------------- total area    
-      tarea(:, :)   = e1t(:, :)*e2t(:, :)*t_mask(:, :, 1)
-      area_tot = SUM(tarea(:, :))
+      t_area(:, :) = e1t(:, :) * e2t(:, :) * t_maskutil(:, :)
+      area_tot = SUM(t_area(:, :))
+
+      u_area(:,:) = e1u(:,:) * e2u(:,:) * u_maskutil(:,:)
+      v_area(:,:) = e1v(:,:) * e2v(:,:) * v_maskutil(:,:)
 
     ! Main loop over all months
       do l = 1, lm 
@@ -465,9 +516,10 @@ PROGRAM nemo_ocean_diag
          ! Read in the monthly data from NetCDF
          !---------------------------------------------------
          ! vertical scale factors - nonlinear free surface case 
-          CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
-          CALL getvara ('thkcelluo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3u , 1., 0.)
+          ! CALL getvara ('thkcello', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t , 1., 0.)
           CALL getvara ('thkcellvo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3v , 1., 0.)
+         ! Sea Surface Temperature SST
+          CALL getvara ('tos', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), sst, 1., 0.)
          ! temperature
           CALL getvara ('bigthetao', iou1, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), temp, 1., 0.)
          ! salinity
@@ -484,19 +536,20 @@ PROGRAM nemo_ocean_diag
           CALL getvara ('vo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), v, 1., 0.)
          ! w-velocity 
           CALL getvara ('wo', iou4, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), w, 1., 0.)
-          gmu = 0.0_dp; gmv = 0.0_dp; gmw = 0.0_dp
-          ! EI u-velocity (only if present in the file)
-          status = nf_inq_varid(iou2, "uoce_eiv", varid)
-          IF (status.eq.nf90_noerr) THEN 
-              CALL getvara ('uoce_eiv', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmu, 1., 0.)
-          ELSE; print*,'WARNING: Eddy induced velovity n ot found (normal if ln_ldfeiv = .FALSE.)'
-          ENDIF
+         ! total x volume transport (converted from kg/s to m3/s)
+          CALL getvara ('umo', iou2, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), umo, 1.0 / rho0, 0.)
+          ! total y volume transport (converted from kg/s to m3/s)
+          CALL getvara ('vmo', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), vmo, 1.0 / rho0, 0.)
+          ! total y-ward heat flux
+          CALL getvara ('hfy', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), hfy, 1.0, 0.)
+          gmv = 0.0_dp;
           ! EI v-velocity (only if present in the file)
           status = nf_inq_varid(iou3, "voce_eiv", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('voce_eiv', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmv, 1., 0.)
-          ! EI w-velocity (only if present in the file)
-          status = nf_inq_varid(iou4, "woce_eiv", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('woce_eiv', iou4, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmw, 1., 0.)
+          IF (status.eq.nf90_noerr) THEN
+              CALL getvara ('voce_eiv', iou3, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), gmv, 1., 0.)
+          ELSE
+              print*,'WARNING: Eddy induced velocity not found (normal if ln_ldfeiv = .FALSE.)'
+          ENDIF
          ! Wind Stress along i-axis
           CALL getvara ('tauuo', iou2, imt*jmt, (/1,1,l/), (/imt,jmt,1/), tau_x, 1., 0.)
          ! Wind Stress along j-axis
@@ -526,143 +579,99 @@ PROGRAM nemo_ocean_diag
           status = nf_inq_varid(iou1, "O_QsrMix", varid)
           IF (status.eq.nf90_noerr) CALL getvara ('O_QsrMix', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qsr_tot, 1., 0.)
           status = nf_inq_varid(iou6, "O_QsrIce", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('O_QsrIce', iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qsr_ice, 1., 0.)
+          IF (status.eq.nf90_noerr) CALL getvara ('O_QsrIce', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qsr_ice, 1., 0.)
           status = nf_inq_varid(iou6, "O_QnsIce", varid)
-          IF (status.eq.nf90_noerr) CALL getvara ('O_QnsIce', iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qns_ice, 1., 0.)
+          IF (status.eq.nf90_noerr) CALL getvara ('O_QnsIce', iou1, imt*jmt, (/1,1,l/), (/imt,jmt,1/), hflx_qns_ice, 1., 0.)
 
           CALL getvara ('volo', iou7, 1, (/l/), (/1/), vol(l), 1., 0.)
           CALL getvara ('bigthetaoga', iou7, 1, (/l/), (/1/), tvol(l), 1., 0.)
           CALL getvara ('soga', iou7, 1, (/l/), (/1/), svol(l), 1., 0.)
           CALL getvara ('zosga', iou7, 1, (/l/), (/1/), sshglo(l), 1., 0.)
 
-         ! Wind enery input
-          wind_x =  tau_x(:,:)*u(:,:,1)* u_mask(:, :, 1)
-          wind_y =  tau_y(:,:)*v(:,:,1)* v_mask(:, :, 1)
-         ! MLD
-         ! Seasonal separation doesnt make sense with monthly RTDs, but define both (as the same),
-         ! in order to maintain backwards compatibility in the plotting routine.
-          mld10_win(:,:)    =  mld10(:,:)
-          mld10_sum(:,:)    =  mld10(:,:)
-
-
-    ! start DY, 11/OCT/2013
-    !---------------------------------------------------
-    ! (1) Global annual mean T and S and SSH
-    ! ---------------------------- volume due to ssh   
-    !      volssh   = 0.
-    !      zarea_ssh(:, :) = tarea(:, :)*ssh(:, :)
-    !      volssh = SUM( zarea_ssh(:, :) )
-    ! ---------------------------- Global mean ssh (cm)
-    !      sshglo(l) = (volssh/area_tot)*1.0e2
-    ! ---------------------------- Total volume
-          ! Total global volume - nonlinear free surface case
-    ! ---------------------------- Global mean temperature (C) & salinity (psu)
-    !     do k = 1, km
-    !         do j = 1, jmt
-    !             do i = 1, imt
-    !                 zztmp = tarea(i,j)*e3t(i,j,k)*t_mask(i, j, k)
-    !                 tvol(l) = tvol(l) + zztmp*temp(i, j, k)
-    !                 svol(l) = svol(l) + zztmp*salt(i, j, k)
-    !             enddo
-    !         enddo
-    !     enddo
-    !     if (vol(l).ne.0.) then
-    !       tvol(l) = tvol(l) / vol(l) ! C 
-    !       svol(l) = svol(l) / vol(l) ! psu 
-    !     endif
-    ! end DY, 11/OCT/2013
-
     !---------------------------------------------------
     ! (1) Global mean T(z) and S(z)
     !---------------------------------------------------
           do k = 1, km
-              call area_ave(e1t, e2t, e3t, t_mask(:, :, k)             &
-                &           , temp(:, :, k), imt, jmt              &
-                &           , km, temp_z(k,l), dvol, k)
-              call area_ave(e1t, e2t, e3t, t_mask(:, :, k)             &
-                &           , salt(:, :, k), imt, jmt               &
-                &           , km, salt_z(k,l), dvol, k)
+              weight(:,:) = t_area(:,:) * t_mask(:,:,k)
+              call avg_2d(temp(:,:,k), weight, imt, jmt, temp_z(k,l), dum)
+              call avg_2d(salt(:,:,k), weight, imt, jmt, salt_z(k,l), dum)
           enddo
 
           ! mean SST in NH
-          g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
-            &               , jmt, sst_nh(l), dum)
+          ! max(0, sign(1, f)) = 1 where f >= 0, otherwise 0
+          weight(:,:) = t_area(:,:) * max(0._dp, sign(1._dp, lat2d(:,:)))
+          call avg_2d(sst, weight, imt, jmt, sst_nh(l), dum)
 
           ! mean SST in SH
-          g_mask(:,:) = t_mask(:,:,1) * max(0._dp, sign(1._dp, -lat2d(:,:)))
-          call area_ave_flx(e1t, e2t, g_mask, temp(:, :, 1), imt      &
-            &               , jmt, sst_sh(l), dum)
+          ! max(0, sign(1, -f)) = 1 where f <= 0, otherwise 0
+          weight(:,:) = t_area(:,:) * max(0._dp, sign(1._dp, -lat2d(:,:)))
+          call avg_2d(sst, weight, imt, jmt, sst_sh(l), dum)
 
     !---------------------------------------------------
     ! (2) Global surface fields (fluxes, SSH, etc...)  
     !---------------------------------------------------
-          g_mask(:,:) = t_mask(:,:,1)
-          call area_ave_flx(e1t, e2t, g_mask, qns_ice+qsr_ice, imt      &
-            &               , jmt, hgli(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflux_o(:, :), imt      &
-            &               , jmt, hglo(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflux_t(:, :), imt      &
-            &               , jmt, hglt(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, wflux(:, :), imt      &
-            &              , jmt, wglo(l), dum)
-    !DY      call area_ave_flx (e1t,e2t,g_mask,ssh_ann,sshglo,dum)
+          call avg_2d(qns_ice+qsr_ice, t_area, imt, jmt, hgli(l), dum)
+          call avg_2d(hflux_o        , t_area, imt, jmt, hglo(l), dum)
+          call avg_2d(hflux_t        , t_area, imt, jmt, hglt(l), dum)
+          call avg_2d(wflux          , t_area, imt, jmt, wglo(l), dum)
           wglo(l)   = wglo(l)*1.e+7   !  1.e-7 kg/m2/s
           sshglo(l) = sshglo(l)*1.e+2 ! cm         
 
     !---------------------------------------------------
     ! (3) Energetics
     !---------------------------------------------------
-    !  Global Ocean 
-          g_mask1(:, :) = u_mask(:, :, 1)
-          g_mask2(:, :) = v_mask(:, :, 1)
-
-          call area_ave_flx(e1u, e2u, g_mask1, wind_x(:, :), imt, jmt &
-            &               , w_meanx, area1)
-          call area_ave_flx(e1v, e2v, g_mask2, wind_y(:, :), imt      &
-            &               , jmt, w_meany, area2)
+    ! Wind enery input
+          wind_x =  tau_x(:,:)*u(:,:,1)* u_maskutil(:, :)
+          wind_y =  tau_y(:,:)*v(:,:,1)* v_maskutil(:, :)
+    ! Global Ocean
+          call avg_2d(wind_x, u_area, imt, jmt, w_meanx, area1)
+          call avg_2d(wind_y, v_area, imt, jmt, w_meany, area2)
           wind_work_glb(l) = (w_meanx*area1 + w_meany*area2) *1.e-12 ! TW 
 
-          !   Southern Ocean         
+    ! Southern Ocean -- south of 40S
+    ! GJS: Note an inconsistency here, using lat2d from the T grid with U and V grid areas.
+    ! GJS: Note lat2d = -1 over missing MPI tiles, making weight = 0 there.
           do i = 1, imt
-            do j = 1, jmt
-               g_mask1(i,j) = 0.
-               g_mask2(i,j) = 0.
-               if (lat2d(i, j).le.-40.) then ! south of 40S 
-                   g_mask1(i, j) = u_mask(i, j, 1)
-                   g_mask2(i, j) = v_mask(i, j, 1)
-               endif
-            enddo
+              do j = 1, jmt
+                  if (lat2d(i, j).le.-40.) then
+                      weight(i, j) = u_area(i, j)
+                  else
+                      weight(i,j) = 0.
+                  endif
+              enddo
           enddo
+          call avg_2d(wind_x, weight, imt, jmt, w_meanx, area1)
 
-          call area_ave_flx(e1u, e2u, g_mask1, wind_x(:,:), imt      & 
-            &               , jmt, w_meanx, area1)
-          call area_ave_flx(e1v, e2v, g_mask2, wind_y(:,:), imt      &
-            &               , jmt, w_meany, area2)
+          do i = 1, imt
+              do j = 1, jmt
+                  if (lat2d(i, j).le.-40.) then
+                      weight(i, j) = v_area(i, j)
+                  else
+                      weight(i,j) = 0.
+                  endif
+              enddo
+          enddo
+          call avg_2d(wind_y, weight, imt, jmt, w_meany, area2)
           wind_work_so(l) = (w_meanx*area1 + w_meany*area2) *1.e-12 ! TW 
 
     !---------------------------------------------------
     ! (4) Tropical Pacific dynamics/therodynamics 
     !---------------------------------------------------
-          arr2d1(:, :)  = temp(:, :, 1)
-          arr2d2(:, :)  = w(:, :, k60)
-          call area_ave_flx(e1t, e2t, trop_up_mask, arr2d2, imt, jmt   &
-            &               , trp_up(l), area)
+          call avg_2d(w(:,:,k60), t_area(:,:) * trop_up_mask(:,:), imt, jmt, trp_up(l), area)
           trp_up(l) = trp_up(l)*area*1.e-6 ! Sv
      
-          call area_ave(e1t, e2t, e3t, nino3_mask, arr2d1, imt, jmt    &
-            &           , km,t_nino3(l), dvol, 1)  
-          call area_ave(e1t, e2t, e3t, nino34_mask, arr2d1, imt, jmt   &
-            &           , km, t_nino34(l), dvol, 1) 
-          call area_ave(e1t, e2t, e3t, nino4_mask, arr2d1, imt, jmt    &
-            &           , km, t_nino4(l), dvol, 1) 
+          call avg_2d(sst, t_area(:,:) * nino3_mask(:,:) , imt, jmt, sst_nino3(l) , dum)
+          call avg_2d(sst, t_area(:,:) * nino34_mask(:,:), imt, jmt, sst_nino34(l), dum)
+          call avg_2d(sst, t_area(:,:) * nino4_mask(:,:) , imt, jmt, sst_nino4(l) , dum)
 
           do i = 1, imt
                if (lon2d(i,j_eq).ge.150..or.lon2d(i,j_eq).le.-75.) then
                    do k = 1, k500 
                      if (u_mask(i,j_eq,k).gt.0.5) then
                        if (u(i, j_eq, k).gt. euc_max(l)) then
-                           euc_max(l) = u(i, j_eq, k)
+                           ! GJS: could use `umo / (rho0 * e2u * e3u)` instead of `u` here, 
+                           ! but we leave it as `u` for better comparison to observational current meters
+                           euc_max(l) = u(i, j_eq, k)  
                        endif
                      endif  
                    enddo 
@@ -671,47 +680,46 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (5) Transports through key passages 
     !---------------------------------------------------
+    ! GJS: Changed to use total transports umo,vmo. The only difference should be
+    ! that these account for the correlations of layer thicknesses and velocity.
+    ! With the z* coordinate, these are expected to be small, so new variables
+    ! were not made; the old ones were simply updated.
     ! Drake Passage
           do j = j_DP_S, j_DP_N
               do k = 1, km
-                  arc = e2u(i_DP, j)*e3u(i_DP, j, k)*u_mask(i_DP, j, k)
-                  dp_tran(l) = dp_tran(l) + u(i_DP, j, k)*arc
+                  dp_tran(l) = dp_tran(l) + umo(i_DP, j, k) * u_maskutil(i_DP, j)
               enddo
           enddo
           dp_tran(l) = dp_tran(l) * 1.e-6 ! Sv         
 
-    ! Indonesian Passage : calculated as transport btwn Africa and Aus. at 20S.
+    ! Indonesian Throughflow : calculated as transport btwn Africa and Aus. at 20S.
     !       Do two loops, because we cross the edge of the domain
     !       From index 1 to Australia         
           do i = i_IN_E1, i_IN_W1
               do k = 1, km
-                  arc = e1v(i, j_20S)*e3v(i, j_20S ,k )*v_mask(i, j_20S, k)
-                  pi_tran(l) = pi_tran(l) + v(i, j_20S, k)*arc
+                  pi_tran(l) = pi_tran(l) + vmo(i, j_20S, k) * v_maskutil(i, j_20S)
               enddo
           enddo
     !       From Africa to the edge of the domain 
     !      (excluding the periodic boundary )         
           do i = i_IN_E2, i_IN_W2
               do k = 1, km
-                  arc = e1v(i, j_20S)*e3v(i, j_20S ,k )*v_mask(i, j_20S, k)
-                  pi_tran(l) = pi_tran(l) + v(i, j_20S, k)*arc
+                  pi_tran(l) = pi_tran(l) + vmo(i, j_20S, k) * v_maskutil(i, j_20S)
               enddo
           enddo
 
           pi_tran(l) = pi_tran(l) * 1.e-6 ! Sv        
 
     ! Net barotropic transports across 20N in Atlantic and Pacific
-    !   (can be used as proxies to Baring Passage transport)
+    !   (can be used as proxies to Bering Strait transport)
           do k = 1, km
     ! Atlantic, 20N
               do i = i_AN_E, i_AN_W
-                  arc = e1v(i, j_20N)*e3v(i, j_20N, k)*v_mask(i, j_20N, k)
-                  be_tran(l) = be_tran(l) + v(i, j_20N, k)*arc
+                  be_tran(l) = be_tran(l) + vmo(i, j_20N, k) * v_maskutil(i, j_20N)
              enddo
     ! Pacific , 20N
               do i = i_PN_E, i_PN_W
-                  arc = e1v(i, j_20N)*e3v(i, j_20N, k)*v_mask(i, j_20N, k)
-                  be_tran2(l) = be_tran2(l) + v(i, j_20N, k)*arc
+                  be_tran2(l) = be_tran2(l) + vmo(i, j_20N, k) * v_maskutil(i, j_20N)
               enddo
           enddo
           be_tran(l)  = be_tran(l)  * 1.e-6 ! Sv       
@@ -720,99 +728,158 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (6) Mixed layer depth  
     !---------------------------------------------------
-          do i =1, imt
-              do j =1, jmt
-                  g_mask1(i,j) = t_mask(i,j,1)
-                  g_mask2(i,j) = t_mask(i,j,1)
-                  if (mld10_win(i,j).lt.200.) then  ! mask for NH MLD > 200m
-                      g_mask1(i,j) = 0.
+          ! weight = t_area where valid and where MLD >= 200m, otherwise 0
+          do i = 1, imt
+              do j = 1, jmt
+                  if (mld10(i,j).lt.200.) then
+                      weight(i,j) = 0.
+                  else
+                      weight(i,j) = t_area(i,j)
                   endif  
-                  if (mld10_sum(i,j).lt.200.) then  ! mask for SH MLD > 200m
-                      g_mask2(i,j) = 0.
-                  endif              
               enddo
           enddo
 
+            ! max MLD globally
           do i=1,imt
               do j=1,jmt
-                  if (t_mask(i,j,1).gt.0.5) then 
-    ! Winter max MLD
-                      if (mld10_win(i, j).gt.win_mld_max(l)) then
-                          win_mld_max(l) = mld10_win(i, j)
-                      endif
-    ! Summer max MLD 
-                      if (mld10_sum(i, j).gt.sum_mld_max(l)) then
-                          sum_mld_max(l) = mld10_sum(i, j)
+                  if (t_maskutil(i,j).gt.0.5) then 
+                      if (mld10(i, j).gt.mld_max(l)) then
+                          mld_max(l) = mld10(i, j)
                       endif
                   endif       
               enddo
           enddo
-          call area_ave_flx(e1t, e2t, g_mask1, mld10(:, :), imt &
-            &               , jmt, win_mld(l), win_area(l))
-          call area_ave_flx(e1t, e2t, g_mask2, mld10(:, :), imt &
-            &               , jmt, sum_mld(l), sum_area(l))          
-          win_area(l) = win_area(l)*1.e-14 ! 1.e+14 m2
-          sum_area(l) = sum_area(l)*1.e-14 ! 1.e+14 m2
+
+          ! mean MLD where >= 200m,  area of MLD where >= 200m.
+          call avg_2d(mld10, weight, imt, jmt, mld_mean200(l), mld_area(l))
+          mld_area(l) = mld_area(l)*1.e-14 ! 1.e+14 m2
 
     !---------------------------------------------------
     ! (7) Meridional overturning circulation (MOC) 
     !---------------------------------------------------
 
-    ! Constract net, or residual velocities
-          v(:, :, :) = v(:, :, :) + gmv(:, :, :) 
-          w(:, :, :) = w(:, :, :) + gmw(:, :, :) 
+    ! Construct volume transports for resolved + GM flow (note this lacks submesoscale eddies (MLE)) and GM flow alone.
+          do k = 1,km
+              do j = 1,jmt
+                  do i = 1,imt
+                      arc = e1v(i, j)*e3v(i, j, k)*v_mask(i, j, k)
+                      v(i,j,k) = (v(i,j,k) + gmv(i,j,k)) * arc
+                      gmv(i,j,k) = gmv(i,j,k) * arc
+                  enddo
+              enddo
+          enddo
+  
+    ! Build Atlantic mask for v grid.
+    ! Combine all of the following basin masks:
+    ! 2 = Atlantic, 4 = Arctic, 6 = Mediterranean, 7 = Black, 8 = Hudson, 9 = Baltic
+    ! These are on the T grid, so check if either (i,j) or (i,j+1) is any of these basin masks, and if v_maskutil is 1.
+    ! Doing (i,j+1) logic at j=jmt is tricky becauase of the North Fold; 
+    ! but, we know j=jmt is all in the Arctic, so just use vmaskutil there.
+          do j = 1,jmt-1
+              do i = 1,imt
+                  if ((any(basin(i,j) == (/2,4,6,7,8,9/)) .or. any(basin(i,j+1) == (/2,4,6,7,8,9/))) .and. (v_maskutil(i,j) .eq. 1.0)) then
+                      v_maskutil_atl(i,j) = 1.0
+                  else
+                      v_maskutil_atl(i,j) = 0.0
+                  endif
+              enddo
+          enddo
+          do i = 1,imt
+              v_maskutil_atl(i,jmt) = v_maskutil(i,jmt)
+          enddo
 
-          call moc(e1v, e3v, v_mask, v(:, :, :), imt, jmt, km               & 
-            &     , over_psi(:, :))
-          call moc(e1v, e3v, v_mask, gmv(:,:,:), imt, jmt, km                &
-            &     , over_psi_eddy(:, :))
+          call moc(v_maskutil, v, imt, jmt, km, over_rslvdgm)
+          call moc(v_maskutil, gmv, imt, jmt, km, over_gm)
+          call moc(v_maskutil, vmo, imt, jmt, km, over_net)
+          call moc(v_maskutil_atl, vmo, imt, jmt, km, over_net_atl)
     ! NADW
           do k = k500, km ! below ~ 500 m 
-              if (over_psi(j_20N, k).gt.over_max_20N(l)) then   
-                  over_max_20N(l) = over_psi(j_20N, k) 
+              if (over_rslvdgm(j_20N, k) .gt. over_rslvdgm_max20n(l)) then
+                  over_rslvdgm_max20n(l) = over_rslvdgm(j_20N, k)
               endif
-    !
-              if (over_psi(j_20S, k).gt.over_max_20S(l)) then   
-                  over_max_20S(l) = over_psi(j_20S, k) 
+              if (over_rslvdgm(j_20S, k) .gt. over_rslvdgm_max20s(l)) then
+                  over_rslvdgm_max20s(l) = over_rslvdgm(j_20S, k)
+              endif
+
+              if (over_net_atl(j_20N, k) .gt. over_net_atl_max20n(l)) then
+                  over_net_atl_max20n(l) = over_net_atl(j_20N, k)
+              endif
+              if (over_net_atl(j_20S, k) .gt. over_net_atl_max20s(l)) then
+                  over_net_atl_max20s(l) = over_net_atl(j_20S, k)
               endif
           enddo    
     ! AABW 
           do k = k2000, km ! below ~ 2000 m 
-              if (over_psi(j_20N, k).lt.over_min_20N(l)) then   
-                  over_min_20N(l) = over_psi(j_20N, k) 
+              if (over_rslvdgm(j_20N, k) .lt. over_rslvdgm_min20n(l)) then
+                  over_rslvdgm_min20n(l) = over_rslvdgm(j_20N, k)
               endif
-
-              if (over_psi(j_20S, k).lt.over_min_20S(l)) then  
-                  over_min_20S(l) = over_psi(j_20S, k) 
+              if (over_rslvdgm(j_20S, k) .lt. over_rslvdgm_min20s(l)) then
+                  over_rslvdgm_min20s(l) = over_rslvdgm(j_20S, k)
+              endif
+              if (over_net_atl(j_20N, k) .lt. over_net_atl_min20n(l)) then
+                  over_net_atl_min20n(l) = over_net_atl(j_20N, k)
+              endif
+              if (over_net_atl(j_20S, k) .lt. over_net_atl_min20s(l)) then
+                  over_net_atl_min20s(l) = over_net_atl(j_20S, k)
               endif
           enddo         
     ! Upper Southern Ocean MOC
           do k = 1, km 
               do j =1, jmt   
-                  if (lat2d(imt,j).le.-40.) then ! south of 40S 
-                    if (v_mask(imt,j,k).gt.0.5) then      
-                      if (over_psi(j, k).gt.over_max_SO_net(l)) then      
-                          over_max_SO_net(l) = over_psi(j, k) 
+                  if (lat2d(imt,j) .le. -40.) then ! south of 40S ! GJS: Bug 1 here.
+                    if (v_mask(imt,j,k).gt.0.5) then  ! GJS: Bug 2 here. 
+                  ! Bug 1: lat2d(i,j) == -1 over missing MPI tiles (fully land). There are very likely missing
+                  !        tiles along i = imt for more of the southernmost rows than there are for other values
+                  !        of i, because of the shape of the Antarctic coastline. Thus, the current code fails
+                  !        to check for extrema among j closest to the Antarctic coast. Tests have shown that 
+                  !        this does sometimes make a difference to the output; i.e. the extrema are sometimes 
+                  !        found close to the Antarctic coast.
+                  ! Bug 2: v_mask(i,j,k) should not be used. The streamfunction has integrated over i, 
+                  !        so it can exist at (j,k) even when v_mask(i,j,k) == 0 for whatever i this has stolen.
+                  ! GS: Leaving these bugs as they are for these old variables. The new, correct variable is over_net_maxSO.
+                  !     I and NL both corrected another bug in the above two lines that stole i from earlier in the code; 
+                  !     it should have been i=imt but for some reason wasn't always, which caused a crash.
+                      if (over_rslvdgm(j, k) .gt. over_rslvdgm_maxSO(l)) then      
+                          over_rslvdgm_maxSO(l) = over_rslvdgm(j, k) 
                       endif
-                      if (over_psi_eddy(j, k).lt.over_min_SO_eddy(l)) then    
-                          over_min_SO_eddy(l) = over_psi_eddy(j, k) 
+                      if (over_gm(j, k) .lt. over_gm_minSO(l)) then  
+                          over_gm_minSO(l) = over_gm(j, k)
                       endif
-                    endif                      
+                    endif
                   endif
-              enddo 
-          enddo    
+              enddo
+          enddo
+      ! Upper Southern Ocean MOC, net velocity, new and correct method
+          do k = 1, km 
+              do j = 1, jmt   
+                  ! nav_lat = lat2d is -1 over missing MPI tiles (fully land).
+                  ! So, loop over i, and if any lat2d(i,j) <= -40, then do the streamfunction
+                  ! check and exit the loop. Note this works because -1 > -40.
+                  do i = 1, imt
+                    if (lat2d(i,j) .le. -40.) then
+                      if (over_net(j, k) .gt. over_net_maxSO(l)) then
+                          over_net_maxSO(l) = over_net(j, k)
+                      endif
+                      exit
+                    endif
+                  enddo
+              enddo
+          enddo
     !---------------------------------------------------
-    ! (8) Heat transport (PW) 
+    ! (8a) Heat transport (PW) offline method
+    ! This uses the monthly temperature, resolved velocity, and layer thicknesses, 
+    ! together with a centered second order advection scheme. 
+    ! It misses correlations between these terms, it misses fluxes due to parameterized advection, 
+    ! and it does not necessarily use the same advection scheme as the model. 
+    ! For these reasons, the online method (8b) below is preferred.
     !---------------------------------------------------
           do k = 1, km
               do i = 1, imt
     ! Global ocean at 20N 
-                  arcn = e1v(i, j_20N)*e3v(i, j_20N, k)*v_mask(i, j_20N, k)
-                  arcn = arcn*0.5*(temp(i, j_20N, k) + temp(i, j_20N+1, k))*t_mask(i, j_20N, k)*t_mask(i, j_20N+1, k)
+                  arcn = 0.5*(temp(i, j_20N, k) + temp(i, j_20N+1, k))*t_mask(i, j_20N, k)*t_mask(i, j_20N+1, k)
                   h_tran_20N(l) = h_tran_20N(l) + v(i, j_20N, k)*arcn
     ! Global ocean at 20S 
-                  arcs = e1v(i, j_20S)*e3v(i, j_20S, k)*v_mask(i, j_20S, k)
-                  arcs = arcs*0.5*(temp(i, j_20S, k) + temp(i, j_20S+1, k))*t_mask(i, j_20S, k)*t_mask(i, j_20S+1, k)
+                  arcs = 0.5*(temp(i, j_20S, k) + temp(i, j_20S+1, k))*t_mask(i, j_20S, k)*t_mask(i, j_20S+1, k)
                   h_tran_20S(l) = h_tran_20S(l) + v(i, j_20S, k)*arcs
     ! Atlantic at 20N
                   if (i.ge.i_AN_E.and.i.le.i_AN_W) then
@@ -824,43 +891,70 @@ PROGRAM nemo_ocean_diag
                   endif
               enddo
           enddo 
-          h_tran_20N(l)  = Cp*h_tran_20N(l)  *1.e-15 ! PW       
-          h_tran_20NA(l) = Cp*h_tran_20NA(l) *1.e-15 ! PW  
-          h_tran_20S(l)  = Cp*h_tran_20S(l)  *1.e-15 ! PW       
-          h_tran_20SA(l) = Cp*h_tran_20SA(l) *1.e-15 ! PW  
+          h_tran_20N(l)  = Cp*h_tran_20N(l)  *1.e-15 ! PW
+          h_tran_20S(l)  = Cp*h_tran_20S(l)  *1.e-15 ! PW
+          h_tran_20NA(l) = Cp*h_tran_20NA(l) *1.e-15 ! PW
+          h_tran_20SA(l) = Cp*h_tran_20SA(l) *1.e-15 ! PW
+
+    !---------------------------------------------------
+    ! (8b) Heat transport (PW) online method
+    !---------------------------------------------------
+        do k = 1, km
+            do i = 1, imt
+                ! Global ocean at 20N 
+                h_tran_20N_online(l) = h_tran_20N_online(l) + hfy(i, j_20N, k) * v_maskutil(i, j_20N)
+                ! Global ocean at 20S 
+                h_tran_20S_online(l) = h_tran_20S_online(l) + hfy(i, j_20S, k) * v_maskutil(i, j_20S)
+                ! Atlantic at 20N
+                if (i.ge.i_AN_E.and.i.le.i_AN_W) then
+                    h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfy(i, j_20N, k) * v_maskutil(i, j_20N)
+                endif
+                ! Atlantic at 20S
+                if (i.ge.i_AS_E.and.i.le.i_AS_W) then
+                    h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfy(i, j_20S, k) * v_maskutil(i, j_20S)
+                endif
+            enddo
+        enddo
+
+        ! GJS: If we prefer to output hfyint instead of hfy, then do the following:
+        ! do i = 1, imt
+        !     ! Global ocean at 20N 
+        !     h_tran_20N_online(l) = h_tran_20N_online(l) + hfyint(i, j_20N) * v_maskutil(i, j_20N)
+        !     ! Global ocean at 20S 
+        !     h_tran_20S_online(l) = h_tran_20S_online(l) + hfyint(i, j_20S) * v_maskutil(i, j_20S)
+        !     ! Atlantic at 20N
+        !     if (i.ge.i_AN_E.and.i.le.i_AN_W) then
+        !         h_tran_20NA_online(l) = h_tran_20NA_online(l) + hfyint(i, j_20N) * v_maskutil(i, j_20N)
+        !     endif
+        !     ! Atlantic at 20S
+        !     if (i.ge.i_AS_E.and.i.le.i_AS_W) then
+        !         h_tran_20SA_online(l) = h_tran_20SA_online(l) + hfyint(i, j_20S) * v_maskutil(i, j_20S)
+        !     endif
+        ! enddo
+        h_tran_20N_online(l)  = h_tran_20N_online(l)  * 1.e-15 ! PW
+        h_tran_20S_online(l)  = h_tran_20S_online(l)  * 1.e-15 ! PW
+        h_tran_20NA_online(l) = h_tran_20NA_online(l) * 1.e-15 ! PW
+        h_tran_20SA_online(l) = h_tran_20SA_online(l) * 1.e-15 ! PW
 
     !---------------------------------------------------
     ! (9) Fluxes for budgets  
     !---------------------------------------------------
     
     ! Heat flux from snow over open ocean
-          g_mask(:,:) = t_mask(:,:,1)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_snow_ao_cea(:, :), imt      &
-            &                  , jmt, hflx_snow(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_snow_ai_cea(:, :), imt      &
-            &                  , jmt, hflx_snow_ice(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_oce_ice_cea(:,:), imt      &
-            &                  , jmt, hflx_ice(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_rnf_cea(:, :), imt      &
-            &                  , jmt, hflx_rnf(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_evap_cea(:, :), imt      &
-            &                  , jmt, hflx_evap(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_rain_cea(:, :), imt      &
-            &                  , jmt, hflx_rain(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, snow_ao_cea(:, :), imt      &
-            &                  , jmt, snow_ao(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, snow_ai_cea(:, :), imt      &
-            &                  , jmt, snow_ai(l), dum)
+          call avg_2d(hflx_snow_ao_cea(:, :), t_area, imt, jmt, hflx_snow(l), dum)
+          call avg_2d(hflx_snow_ai_cea(:, :), t_area, imt, jmt, hflx_snow_ice(l), dum)
+          call avg_2d(hflx_oce_ice_cea(:,:) , t_area, imt, jmt, hflx_ice(l), dum)
+          call avg_2d(hflx_rnf_cea(:, :)    , t_area, imt, jmt, hflx_rnf(l), dum)
+          call avg_2d(hflx_evap_cea(:, :)   , t_area, imt, jmt, hflx_evap(l), dum)
+          call avg_2d(hflx_rain_cea(:, :)   , t_area, imt, jmt, hflx_rain(l), dum)
+          call avg_2d(snow_ao_cea(:, :)     , t_area, imt, jmt, snow_ao(l), dum)
+          call avg_2d(snow_ai_cea(:, :)     , t_area, imt, jmt, snow_ai(l), dum)
 
           ! Coupler fluxes
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qsr_tot(:, :), imt      &
-            &                  , jmt, hflx_qsr_tot_ave(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qns_tot(:, :), imt      &
-            &                  , jmt, hflx_qns_tot_ave(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qsr_ice(:, :), imt      &
-            &                  , jmt, hflx_qsr_ice_ave(l), dum)
-          call area_ave_flx(e1t, e2t, g_mask, hflx_qns_ice(:, :), imt      &
-            &                  , jmt, hflx_qns_ice_ave(l), dum)
+          call avg_2d(hflx_qsr_tot(:, :)    , t_area, imt, jmt, hflx_qsr_tot_ave(l), dum)
+          call avg_2d(hflx_qns_tot(:, :)    , t_area, imt, jmt, hflx_qns_tot_ave(l), dum)
+          call avg_2d(hflx_qsr_ice(:, :)    , t_area, imt, jmt, hflx_qsr_ice_ave(l), dum)
+          call avg_2d(hflx_qns_ice(:, :)    , t_area, imt, jmt, hflx_qns_ice_ave(l), dum)
 
     !---------------------------------------------------
     ! (10) definition in server.R
@@ -880,7 +974,7 @@ PROGRAM nemo_ocean_diag
       print*,'BEGT (O_QnsMIX+O_QsrMix)', hflx_qsr_tot_ave(l)+hflx_qns_tot_ave(l)+hflx_snow(l)+hflx_snow_ice(l)
       print*,'BEGT (qt_atm_oi)', hglt(l)+hflx_rnf(l)
       print*,'BEGO (O_QnsOCE+O_QsrOCE)', hflx_qsr_tot_ave(l)-hflx_qsr_ice_ave(l)+hflx_qns_tot_ave(l)-hflx_qns_ice_ave(l)+hflx_snow(l)+hflx_snow_ice(l)
-      print*,'BEGO (qt_atm_oi-qt_ice)',  hglo(l)+hflx_rnf(l)
+      print*,'BEGO (qt_atm_oi-qt_ice)  (probably wrong: hflx_rnf counted twice!)',  hglo(l)+hflx_rnf(l)  ! GJS: hflx_rnf was already added above... 
       print*,'BEGI (O_QnsICE+O_QsrICE)', hflx_qsr_ice_ave(l)+hflx_qns_ice_ave(l)
       print*,'BEGI (qt_ice)', hgli(l)
       print*,'Snow on ocean', hflx_snow(l)
@@ -898,7 +992,7 @@ PROGRAM nemo_ocean_diag
 !      print*,'-------------------------------------'
 !      print*,'    Temperature (C)                  '
 !      print*,'-------------------------------------'      
-!      print*,'SST     ', temp_z(1,l)
+!      print*,'SST     ', temp_z(1,l)   ! GJS: This is not SST: temp_z is Conservative Temp but SST is potential temp.
 !      print*,'T(220m) ', temp_z(15,l)
 !      print*,'T(450m) ', temp_z(19,l)
 !      print*,'T(850m) ', temp_z(23,l)
@@ -924,28 +1018,28 @@ PROGRAM nemo_ocean_diag
 !      print*,'Sea surface height (cm)', sshglo
 !
 !      print*,'------------------------------------'
-!      print*,'    Upper MOC (Sv)                  '
+!      print*,'    Upper MOC (global resolved+GM, Atlantic net) (Sv)'
 !      print*,'------------------------------------'      
-!      print*,'Max at 20N ', over_max_20N   
-!      print*,'Max at 20S ', over_max_20S   
+!      print*,'Max at 20N ', over_rslvdgm_max20n, over_net_atl_max20n
+!      print*,'Max at 20S ', over_rslvdgm_max20s, over_net_atl_max20s
 !
 !      print*,'------------------------------------'
-!      print*,'    Lower MOC (Sv)                  '
+!      print*,'    Lower MOC (global resolved+GM, Atlantic net) (Sv)'
 !      print*,'------------------------------------'      
-!      print*,'Min at 20N ', over_min_20N   
-!      print*,'Min at 20S ', over_min_20S   
+!      print*,'Min at 20N ', over_rslvdgm_min20n, over_net_atl_min20n
+!      print*,'Min at 20S ', over_rslvdgm_min20s, over_net_atl_min20s
 !      print*,'------------------------------------'
 !      print*,'    Upper Southern Ocean MOC (Sv)   '
 !      print*,'------------------------------------'      
-!      print*,'Max net    ', over_max_SO_net   
-!      print*,'Min eddy   ', over_min_SO_eddy  
+!      print*,'Max net    ', over_rslvdgm_maxSO, over_net_maxSO
+!      print*,'Min eddy   ', over_gm_minSO  
 !      print*,'------------------------------------'
 !      print*,'    Tropical Pacific                '
 !      print*,'------------------------------------'   
 !      print*,'Upwelling across 60m (Sv)',  trp_up
-!      print*,'Nino3   SST           (C)',  t_nino3
-!      print*,'Nino3.4 SST           (C)',  t_nino34
-!      print*,'Nino4   SST           (C)',  t_nino4
+!      print*,'Nino3   SST           (C)',  sst_nino3
+!      print*,'Nino3.4 SST           (C)',  sst_nino34
+!      print*,'Nino4   SST           (C)',  sst_nino4
 !      print*,'Max speed of EUC    (m/s)',  euc_max
 !      print*,'------------------------------------'
 !      print*,'    Transports through key passages '
@@ -957,12 +1051,9 @@ PROGRAM nemo_ocean_diag
 !      print*,'------------------------------------'
 !      print*,'    Deep (>200m) mixed layer        '  
 !      print*,'------------------------------------'
-!      print*,' Winter MLD, mean       (m) ', win_mld
-!      print*,' Summer MLD, mean       (m)' , sum_mld
-!      print*,' Winter MLD area (m2)*1.e+14', win_area
-!      print*,' Summer MLD area (m2)*1.e+14', sum_area
-!      print*,' Winter MLD, max        (m)' , win_mld_max
-!      print*,' Summer MLD, max        (m)' , sum_mld_max
+!      print*,' MLD, max                         (m) ', mld_max
+!      print*,' MLD, mean where MLD>200m         (m) ', mld_mean200
+!      print*,' MLD, area where MLD>200m (1.e+14 m2) ', mld_area
 !      print*,'------------------------------------'
 !      print*,'    Wind energy input (TW)          '  
 !      print*,'------------------------------------'
@@ -975,11 +1066,18 @@ PROGRAM nemo_ocean_diag
 !      print*,' Atlantic Ocean at 20N ', h_tran_20NA
 !      print*,' Global Ocean   at 20S ', h_tran_20S 
 !      print*,' Atlantic Ocean at 20S ', h_tran_20SA 
+!      print*,' Global Ocean   at 20N online', h_tran_20N_online
+!      print*,' Atlantic Ocean at 20N online', h_tran_20NA_online
+!      print*,' Global Ocean   at 20S online', h_tran_20S_online
+!      print*,' Atlantic Ocean at 20S online', h_tran_20SA_online
 !
 !          print*,''             
 !          print*,'Done'
 
-      enddo ! Main computing loop
+      enddo ! Main computing loop (do l = 1, lm)
+
+
+
       print*,'-------------------------------------'
       print*,'    Heat fluxes (W/m2) YEARLY        ' 
       print*,'-------------------------------------'      
@@ -1091,28 +1189,48 @@ PROGRAM nemo_ocean_diag
 !        
 !          MOC UPPER MAX at 20N
           call defvar ('mocmax20n', iou, 1, (/id_time/), -1.e4                 &
-     &        , 1.e4,' ', 'F', 'MOC Max. at 20N'                               &
+     &        , 1.e4,' ', 'F', 'MOC Rslvd+GM Max. at 20N'                      &
      &        , 'mocmax20n', 'Sv')
 !          MOC UPPER MAX at 20S
           call defvar ('mocmax20s', iou, 1, (/id_time/), -1.e4                 &
-     &        , 1.e4,' ', 'F', 'MOC Max. at 20S'                               & 
+     &        , 1.e4,' ', 'F', 'MOC Rslvd+GM Max. at 20S'                      &
      &        , 'mocmax20s', 'Sv')
 !          MOC LOWER MIN at 20N
           call defvar ('mocmin20n', iou, 1, (/id_time/), -1.e4                 &
-     &        , 1.e4,' ', 'F', 'MOC Min. at 20N'                               &
+     &        , 1.e4,' ', 'F', 'MOC Rslvd+GM Min. at 20N'                      &
      &        , 'mocmin20n', 'Sv')
 !          MOC LOWER MIN at 20S
           call defvar ('mocmin20s', iou, 1, (/id_time/), -1.e4                 &
-     &        , 1.e4,' ', 'F', 'MOC Min. at 20S'                               &
+     &        , 1.e4,' ', 'F', 'MOC Rslvd+GM Min. at 20S'                      &
      &        , 'mocmin20s', 'Sv')
-!          MOC UPPER SOU OCN MAX NET (SV)
+!          MOC UPPER SOUTHERN OCEAN MAX NET
           call defvar ('moc_max_SO_net', iou, 1, (/id_time/), -1.e4            &
-     &        , 1.e4,' ', 'F', 'S.O. MOC Max. NET'                             &  
+     &        , 1.e4,' ', 'F', 'MOC Rslvd+GM Max. S.O.'                        &
      &        , 'moc_max_SO_net', 'Sv')
-!          MOC UPPER SOU OCN MIN EDDY (SV)
+!          MOC UPPER SOUTHERN OCEAN MIN EDDY
           call defvar ('moc_min_SO_eddy', iou, 1, (/id_time/), -1.e4           &
-     &        , 1.e4,' ', 'F', 'S.O. MOC Min. Eddy'                            &
+     &        , 1.e4,' ', 'F', 'MOC GM S.O. Min.'                              &
      &        , 'moc_min_SO_eddy', 'Sv')
+!          MOC ATLANTIC UPPER MAX at 20N
+          call defvar ('over_net_atl_max20n', iou, 1, (/id_time/), -1.e4       &
+     &        , 1.e4,' ', 'F', 'MOC Net Atlantic Max. at 20N'                  &
+     &        , 'over_net_atl_max20n', 'Sv')
+!          MOC ATLANTIC UPPER MAX at 20S
+          call defvar ('over_net_atl_max20s', iou, 1, (/id_time/), -1.e4       &
+     &        , 1.e4,' ', 'F', 'MOC Net Atlantic Max. at 20S'                  & 
+     &        , 'over_net_atl_max20s', 'Sv')
+!          MOC ATLANTIC LOWER MIN at 20N
+          call defvar ('over_net_atl_min20n', iou, 1, (/id_time/), -1.e4       &
+     &        , 1.e4,' ', 'F', 'MOC Net Atlantic Min. at 20N'                  &
+     &        , 'over_net_atl_min20n', 'Sv')
+!          MOC ATLANTIC LOWER MIN at 20S
+          call defvar ('over_net_atl_min20s', iou, 1, (/id_time/), -1.e4       &
+     &        , 1.e4,' ', 'F', 'MOC Net Atlantic Min. at 20S'                  &
+     &        , 'over_net_atl_min20s', 'Sv')
+!          MOC ATLANTIC UPPER SOUTHERN OCEAN MAX NET
+          call defvar ('over_net_maxSO', iou, 1, (/id_time/), -1.e4            &
+     &        , 1.e4,' ', 'F', 'MOC Net Max. S.O.'                             &
+     &        , 'over_net_maxSO', 'Sv')
 !-----------------------------------------------------------------
 !        
 !          HEAT TRANS GLOBAL AT 20N (PW)
@@ -1131,6 +1249,23 @@ PROGRAM nemo_ocean_diag
           call defvar ('h_tran_20SA', iou, 1, (/id_time/), -1.e4               & 
      &        , 1.e4,' ', 'F', 'Atlantic heat transport at 20S'                &
      &        , 'h_tran_20SA', 'PW')
+
+!          HEAT TRANS GLOBAL AT 20N (PW) online method
+          call defvar ('h_tran_20N_online', iou, 1, (/id_time/), -1.e4        &
+     &        , 1.e4,' ', 'F', 'Global heat transport at 20N, online'         & 
+     &        , 'h_tran_20N_online', 'PW')
+!          HEAT TRANS GLOBAL AT 20S (PW) online method
+          call defvar ('h_tran_20S_online', iou, 1, (/id_time/), -1.e4        &
+     &        , 1.e4,' ', 'F', 'Global heat transport at 20S, online'         &
+     &        , 'h_tran_20S_online', 'PW')
+!          Atlantic HEAT TRANS AT 20N (PW) online method
+          call defvar ('h_tran_20NA_online', iou, 1, (/id_time/), -1.e4       &
+     &        , 1.e4,' ', 'F', 'Atlantic heat transport at 20N, online'       &  
+     &        , 'h_tran_20NA_online', 'PW')
+!          Atlantic HEAT TRANS AT 20S (PW) online method
+          call defvar ('h_tran_20SA_online', iou, 1, (/id_time/), -1.e4       & 
+     &        , 1.e4,' ', 'F', 'Atlantic heat transport at 20S, online'       &
+     &        , 'h_tran_20SA_online', 'PW')
 !-----------------------------------------------------------------
 !        
 !       MEAN HEAT FLUX SURFACE (W/M^2)
@@ -1197,28 +1332,28 @@ PROGRAM nemo_ocean_diag
      &        , 'wind_work_so', 'TW')
 !-----------------------------------------------------------------
 !        
-!        MLD MEAN WINTER (M)
+!        MLD MEAN WHERE MLD>200m (m)
           call defvar ('feb_mld_mean', iou, 1, (/id_time/), -1.e4              &
      &        , 1.e4,' ', 'F', 'February mean mixed layer depth '              &
      &        , 'feb_mld_mean', 'm')
-!        MLD MEAN SUMMER
+!        MLD MEAN WHERE MLD>200m  (duplicate for RTD)
           call defvar ('aug_mld_mean', iou, 1, (/id_time/), -1.e4              &
      &        , 1.e4,' ', 'F', 'August mean mixed layer depth '                &
      &        , 'aug_mld', 'm')
-!        MLD MAX WINTER (M) 
+!        MLD MAX (M) 
           call defvar ('feb_mld_max', iou, 1, (/id_time/), -1.e4               &
      &        , 1.e4,' ', 'F', 'February max. mixed layer depth '              &  
      &        , 'feb_mld_max', 'm')
-!        MLD MAX SUMMER (M) 
+!        MLD MAX (M)  (duplicate for RTD)
           call defvar ('aug_mld_max', iou, 1, (/id_time/), -1.e4               &
      &        , 1.e4,' ', 'F', 'August max. mixed layer depth '                &
      &        , 'aug_mld_max', 'm')
-!        MLD MEAN WINTER AREA>200M (M^2)
+!        AREA WHERE MLD>200M (1e14 M^2)
           call defvar ('feb_mld_area', iou, 1, (/id_time/), -1.e4              &
      &        , 1.e4,' ', 'F'                                                  & 
      &         , 'February area of mixed layer depth > 200 m'                  &
      &        , 'feb_mld_area', '10^{14} m^2')                                 
-!        MLD MEAN SUMMER AREA>200M (M^2)
+!        AREA WHERE MLD>200M (1e14 M^2)  (duplicate for RTD)
           call defvar ('aug_mld_area', iou, 1, (/id_time/), -1.e4              & 
      &        , 1.e4,' ', 'F'                                                  &
      &        , 'August area of mixed layer depth > 200 m'                     &
@@ -1226,17 +1361,11 @@ PROGRAM nemo_ocean_diag
 !-----------------------------------------------------------------
 !        
 !        NINO3 SST (C) 
-          call defvar ('nino3', iou, 1, (/id_time/), -1.e4                     & 
-     &        , 1.e4,' ', 'F', 'NINO3 SST'                                     & 
-     &        , 'nino3', '^oC')
+          call defvar ('nino3' , iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO3 SST', 'nino3', '^oC')
 !        NINO3.4 SST (C) 
-          call defvar ('nino34', iou, 1, (/id_time/), -1.e4                    &
-     &        , 1.e4,' ', 'F', 'NINO3.4 SST'                                   & 
-     &        , 'nino34', '^oC')
+          call defvar ('nino34', iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO3.4 SST', 'nino34', '^oC')
 !        NINO4 SST (C) 
-          call defvar ('nino4', iou, 1, (/id_time/), -1.e4                     & 
-     &        , 1.e4,' ', 'F', 'NINO4 SST'                                     &
-     &        , 'nino4', '^oC')
+          call defvar ('nino4' , iou, 1, (/id_time/), -1.e4, 1.e4,' ', 'F', 'NINO4 SST', 'nino4', '^oC')
 !        UPWELL ACROSS 60M TROP PAC (SV)
           call defvar ('trop_upwell', iou, 1, (/id_time/), -1.e4               & 
      &        , 1.e4,' ', 'F', 'Topical Pacific upwelling across 60m'          &
@@ -1296,17 +1425,27 @@ PROGRAM nemo_ocean_diag
         call putvars ('pac_tran_20n', iou, ntrec2, be_tran2(l), 1., 0.)
 !--------------------------------------------------------------------------
 !       MOC UPPER MAX at 20N
-        call putvars ('mocmax20n', iou, ntrec2, over_max_20N(l), 1., 0.)
+        call putvars ('mocmax20n', iou, ntrec2, over_rslvdgm_max20n(l), 1., 0.)
 !       MOC UPPER MAX at 20S
-        call putvars ('mocmax20s', iou, ntrec2, over_max_20S(l), 1., 0.)
+        call putvars ('mocmax20s', iou, ntrec2, over_rslvdgm_max20s(l), 1., 0.)
 !       MOC LOWER MIN at 20N
-        call putvars ('mocmin20n', iou, ntrec2, over_min_20N(l), 1., 0.)
+        call putvars ('mocmin20n', iou, ntrec2, over_rslvdgm_min20n(l), 1., 0.)
 !       MOC LOWER MIN at 20S
-        call putvars ('mocmin20s', iou, ntrec2, over_min_20S(l), 1., 0.)
-!       MOC UPPER SOU OCN MAX NET (SV)
-        call putvars ('moc_max_SO_net', iou, ntrec2, over_max_SO_net(l), 1., 0.)
-!       MOC UPPER SOU OCN MIN EDDY (SV)
-        call putvars ('moc_min_SO_eddy', iou, ntrec2, over_min_SO_eddy(l), 1., 0.)
+        call putvars ('mocmin20s', iou, ntrec2, over_rslvdgm_min20s(l), 1., 0.)
+!       MOC UPPER SOUTHERN OCEAN MAX NET
+        call putvars ('moc_max_SO_net', iou, ntrec2, over_rslvdgm_maxSO(l), 1., 0.)
+!       MOC UPPER SOUTHERN OCEAN MIN EDDY
+        call putvars ('moc_min_SO_eddy', iou, ntrec2, over_gm_minSO(l), 1., 0.)
+!       MOC Net Atlantic Upper Max at 20N
+        call putvars ('over_net_atl_max20n', iou, ntrec2, over_net_atl_max20n(l), 1., 0.)
+!       MOC Net Atlantic Upper Max at 20S
+        call putvars ('over_net_atl_max20s', iou, ntrec2, over_net_atl_max20s(l), 1., 0.)
+!       MOC Net Atlantic Upper Min at 20N
+        call putvars ('over_net_atl_min20n', iou, ntrec2, over_net_atl_min20n(l), 1., 0.)
+!       MOC Net Atlantic Upper Min at 20S
+        call putvars ('over_net_atl_min20s', iou, ntrec2, over_net_atl_min20s(l), 1., 0.)
+!       MOC Net Southern Ocean Max
+        call putvars ('over_net_maxSO', iou, ntrec2, over_net_maxSO(l), 1., 0.)
 !--------------------------------------------------------------------------
 !       HEAT TRANS GLOBAL AT 20N (PW)
         call putvars ('h_tran_20N', iou, ntrec2, h_tran_20N(l), 1., 0.)
@@ -1316,6 +1455,15 @@ PROGRAM nemo_ocean_diag
         call putvars ('h_tran_20NA', iou, ntrec2, h_tran_20NA(l), 1., 0.)
 !       Atlantic HEAT TRANS AT 20S (PW)
         call putvars ('h_tran_20SA', iou, ntrec2, h_tran_20SA(l), 1., 0.)
+
+!       HEAT TRANS GLOBAL AT 20N (PW), online
+        call putvars ('h_tran_20N_online', iou, ntrec2, h_tran_20N_online(l), 1., 0.)
+!       HEAT TRANS GLOBAL AT 20S (PW), online
+        call putvars ('h_tran_20S_online', iou, ntrec2, h_tran_20S_online(l), 1., 0.)
+!       Atlantic HEAT TRANS AT 20N (PW), online
+        call putvars ('h_tran_20NA_online', iou, ntrec2, h_tran_20NA_online(l), 1., 0.)
+!       Atlantic HEAT TRANS AT 20S (PW), online
+        call putvars ('h_tran_20SA_online', iou, ntrec2, h_tran_20SA_online(l), 1., 0.)
 !--------------------------------------------------------------------------
 !       MEAN HEAT FLUX SURFACE (W/M^2)
         call putvars ('hglo', iou, ntrec2, hglo(l), 1., 0.)
@@ -1340,31 +1488,31 @@ PROGRAM nemo_ocean_diag
 !        WIND ENERGY INPUT SOU OF 40S (TW)
         call putvars ('wind_work_so', iou, ntrec2, wind_work_so(l), 1., 0.)
 !--------------------------------------------------------------------------
-!         MLD MEAN WINTER (M)
-        call putvars ('feb_mld_mean', iou, ntrec2, win_mld(l), 1., 0.)
-!         MLD MEAN SUMMER
-        call putvars ('aug_mld_mean', iou, ntrec2, sum_mld(l), 1., 0.)
-!         MLD MAX WINTER (M)
-        call putvars ('feb_mld_max', iou, ntrec2, win_mld_max(l), 1., 0.)
-!         MLD MAX SUMMER (M)
-        call putvars ('aug_mld_max', iou, ntrec2, sum_mld_max(l), 1., 0.)
-!         MLD MEAN WINTER AREA>200M (M^2)
-        call putvars ('feb_mld_area', iou, ntrec2, win_area(l), 1., 0.)
-!         MLD MEAN WINTER AREA>200M (M^2)
-        call putvars ('aug_mld_area', iou, ntrec2, sum_area(l), 1., 0.)
+!         MLD MEAN WHERE MLD > 200 m
+        call putvars ('feb_mld_mean', iou, ntrec2, mld_mean200(l), 1., 0.)
+!         MLD MEAN WHERE MLD > 200 m (duplicate for RTD R code)
+        call putvars ('aug_mld_mean', iou, ntrec2, mld_mean200(l), 1., 0.)
+!         MLD GLOBAL MAX
+        call putvars ('feb_mld_max', iou, ntrec2, mld_max(l), 1., 0.)
+!         MLD GLOBAL MAX (duplicate for RTD R code)
+        call putvars ('aug_mld_max', iou, ntrec2, mld_max(l), 1., 0.)
+!         AREA WHERE MLD > 200 m (1e14 m^2)
+        call putvars ('feb_mld_area', iou, ntrec2, mld_area(l), 1., 0.)
+!         AREA WHERE MLD > 200 m (duplicate for RTD R code)
+        call putvars ('aug_mld_area', iou, ntrec2, mld_area(l), 1., 0.)
 !--------------------------------------------------------------------------
 !        NINO3 SST (C) 
-        call putvars ('nino3', iou, ntrec2, t_nino3(l), 1., 0.)
+        call putvars ('nino3', iou, ntrec2, sst_nino3(l), 1., 0.)
 !        NINO3.4 SST (C) 
-        call putvars ('nino34', iou, ntrec2, t_nino34(l), 1., 0.)
+        call putvars ('nino34', iou, ntrec2, sst_nino34(l), 1., 0.)
 !        NINO4 SST (C) 
-        call putvars ('nino4', iou, ntrec2, t_nino4(l), 1., 0.)
+        call putvars ('nino4', iou, ntrec2, sst_nino4(l), 1., 0.)
 !        UPWELL ACROSS 60M TROP PAC (SV)
         call putvars ('trop_upwell', iou, ntrec2, trp_up(l), 1., 0.)
 !        MAX SPEED OF EUC (M/S) 
         call putvars ('euc_max', iou, ntrec2, euc_max(l), 1., 0.)
 !--------------------------------------------------------------------------
-      enddo ! netcdf writing time loop
+      enddo ! netcdf writing time loop (do l = 1, lm)
         print*, 'closing netcdf'
         !call flush(6)
         call closefile (iou)

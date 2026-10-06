@@ -156,7 +156,7 @@ set -e
     ######## Compute the rt diagnostics #######
 
       # Invoke the nemo run time diagnostics
-    echo "Doing  NEMO RTD for files with months ${nemo_rtd_mons}"
+    echo "Doing NEMO RTD for files with months ${nemo_rtd_mons}"
 
     # Month loop
     for mon in $nemo_rtd_mons ; do
@@ -170,7 +170,6 @@ set -e
             yearm=`echo $year | awk '{printf "%04d",$1}'`
           fi
         fi
-                     # Physical run time diagnostics
 
         # Attempt to access the "physical" history files
         rtd_hist1="mc_${runid}_${yearm}_m${mon}_1m_grid_t.nc"
@@ -178,35 +177,32 @@ set -e
         rtd_hist3="mc_${runid}_${yearm}_m${mon}_1m_grid_v.nc"
         rtd_hist4="mc_${runid}_${yearm}_m${mon}_1m_grid_w.nc"
         rtd_hist5="mc_${runid}_${yearm}_m${mon}_mesh_mask.nc"
-        rtd_hist6="mc_${runid}_${yearm}_m${mon}_1m_scalar.nc"
+        rtd_hist6="mc_${runid}_${yearm}_m${mon}_1m_icemod.nc"
+        rtd_hist7="mc_${runid}_${yearm}_m${mon}_1m_scalar.nc"
 
         access grid_t $rtd_hist1 na #|| bail "NEMO rdt cannot access $rtd_hist1"
         access grid_u $rtd_hist2 na #|| bail "NEMO rdt cannot access $rtd_hist2"
         access grid_v $rtd_hist3 na #|| bail "NEMO rdt cannot access $rtd_hist3"
         access grid_w $rtd_hist4 na #|| bail "NEMO rdt cannot access $rtd_hist4"
         access orca_mesh_mask $rtd_hist5 na
-        access scalar $rtd_hist6 na
-
-        # Access additional annual history files containing ICE related variables (needed for qsr_ice anbd qns_ice)
-        rtd_hist7="mc_${runid}_${yearm}_m${mon}_1m_icemod.nc"
-        access icemod $rtd_hist7 na
+        access icemod $rtd_hist6 na
+        access scalar $rtd_hist7 na
+        access basin_cmip6 $nemo_basin_cmip6 na
 
         # Create run time diagnostics for physical ocean variables
         $nemo_physical_rtd_exe ${yearm} ${mon} 
-
-                     # Sea-ice run time diagnostics
 
         # Create run time diagnostics for ice variables
         $nemo_ice_rtd_exe ${yearm} ${mon}
 
         if [ "$nemo_carbon" = "on" ]; then
-                     # Carbon run time diagnostics
           # Access additional annual history files containing PISCES related variables
           rtd_hist8="mc_${runid}_${yearm}_m${mon}_1m_btrc_t.nc"
           rtd_hist9="mc_${runid}_${yearm}_m${mon}_1m_diad_t.nc"
           access ptrc_t $rtd_hist8 na
           access diad_t $rtd_hist9 na
 
+          # Create run time diagnostics for BGC variables
           $nemo_carbon_rtd_exe ${yearm} ${mon}
         fi
 
@@ -215,15 +211,16 @@ set -e
         release grid_u
         release grid_v
         release grid_w
+        release orca_mesh_mask
         release icemod
+        release scalar
+        release basin_cmip6
         release ptrc_t
         release diad_t
-        release orca_mesh_mask
-        release scalar
      done # month loop end
 
      # Cleanup
-     release orca_mesh_mask
+     release orca_mesh_mask  # GJS: why is this here, when done above?
 
   #   Modify attributes
       [ -s nemo_physical_rtd.nc ] && ncatted -a RTD_version,global,o,c,"${physical_rtd_exe}\n" nemo_physical_rtd.nc
