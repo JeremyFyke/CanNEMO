@@ -79,7 +79,7 @@ PROGRAM nemo_diag
    !! Allocate Arrays
    !!----------------
    ierr(:) = 0
-   ALLOCATE( e2u(imt,jmt), e1v(imt,jmt), STAT=ierr(1) )
+   ALLOCATE( e2u(imt,jmt), e1v(imt,jmt), umaskutil(imt,jmt), vmaskutil(imt,jmt), STAT=ierr(1) )
    ALLOCATE( e3u(imt,jmt,km,lm), e3v(imt,jmt,km,lm),    &
              umask(imt,jmt,km), vmask(imt,jmt,km), STAT=ierr(2) )
    ALLOCATE( time(lm), STAT=ierr(3) )
@@ -133,6 +133,8 @@ PROGRAM nemo_diag
    !CALL getvara ('thkcello', iou4, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
    CALL getvara ('umask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),umask , 1., 0.)
    CALL getvara ('vmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),vmask , 1., 0.)
+   CALL getvara ('umaskutil', iou1, imt*jmt, (/1,1,1/), (/imt,jmt,1/), umaskutil, 1., 0.)
+   CALL getvara ('vmaskutil', iou1, imt*jmt, (/1,1,1/), (/imt,jmt,1/), vmaskutil, 1., 0.)
    ! CALL getvara ('tmask', iou1, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/),tmask , 1., 0.)
    CALL getvara ('gdepw_1d', iou1, km, (/1,1/), (/km,1/), depthw , 1., 0.)
 

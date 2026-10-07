@@ -16,6 +16,7 @@ MODULE nemo_diag_glovars
 
       REAL, DIMENSION(:), ALLOCATABLE         :: deptht
       REAL, DIMENSION(:,:), ALLOCATABLE       :: e2u, e1v
+      REAL, DIMENSION(:,:), ALLOCATABLE       :: umaskutil, vmaskutil ! u- and v-mask at the surface with duplicated point at the north fold masked
       REAL, DIMENSION(:), ALLOCATABLE         :: depthw
       REAL, DIMENSION(:,:,:,:), ALLOCATABLE   :: e3u, e3v
       REAL, DIMENSION(:,:,:), ALLOCATABLE     :: umask, vmask

@@ -1,13 +1,16 @@
 PROGRAM nemo_ocean_diag
 ! ======================================================================
-!  New purpose:      Run-time diagnostics in CanESM5 for NEMO4/CanBGC/CMOC (eORCA1)
+!  New purpose:      Run-time diagnostics in CanESM for NEMO4/CanBGC/CMOC (eORCA1)
 !  Obsolete purpose: Run-time diagnostics for NEMO (ORCA2) 
 !
 ! HISTORY:
+! G. Stanley    Aug  2026 1. Use tmaskutil to not double count
+!                         2. Simplify area averages
+!                         3. Delete frn = denit  (at J Christian's request)
 ! K. Rutherford Dec  2025   Updated to only open variables one month at a time, as in 
 !                           physical ocean rtd calculations.
 !
-! J. Sterlin  Nov    2025   CMORize input variable names, with the expection of PPPHY
+! J. Sterlin  Nov    2025   CMORize input variable names, with the exception of PPPHY
 ! 
 ! E. Olson    Dec    2024   PHY, ZOO, POC are in units of C not N: switch conversions
 ! 
@@ -77,8 +80,8 @@ PROGRAM nemo_ocean_diag
 
 
 !     Does the required calculations and saves the output to netcdf
-      USE ccc_nemo_rtd_utils, only: area_ave, area_ave_flx, noleap_days
-      IMPLICIT NONE 
+      USE ccc_nemo_rtd_utils, only: avg_2d, noleap_days
+      IMPLICIT NONE
       integer, parameter:: dp=kind(0.d0) ! double precision
 
 ! ======================================================================
@@ -88,24 +91,23 @@ PROGRAM nemo_ocean_diag
       INTEGER i, j, k, l
 
 !     Grid-related arrays
-      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t
+      REAL, DIMENSION(:, :),    ALLOCATABLE ::   lon2d, lat2d, e1t, e2t, t_maskutil
       REAL, DIMENSION(:),       ALLOCATABLE ::   deptht
-      REAL, DIMENSION(:, :, :), ALLOCATABLE ::    t_mask
-      REAL, DIMENSION(:, :, :, :), ALLOCATABLE :: e3t
+      REAL, DIMENSION(:, :, :), ALLOCATABLE ::   t_mask, e3t
 
 !     Monthly DIC, CaCO3, TA, PH, O2, NO3, NH4, PO4, Si, PHY and Zoo
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: dic, caco3, tal, oxy, ph
-      REAL, DIMENSION(:,:,:), ALLOCATABLE :: no3, nh4, po4, si
+      REAL, DIMENSION(:, :, :), ALLOCATABLE :: no3, nh4, po4, si
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: phy, phy2, zoo, zoo2, poc, goc, doc
 
 !     Monthly primary production: PPPHY, PPPHY2 
       REAL, DIMENSION(:, :, :), ALLOCATABLE :: ppphy, ppphy2
 
 !     Monthly export fluxes of C (EPC100), CaCO3 (EPCAL100)
-      REAL, DIMENSION(:, :), ALLOCATABLE     :: epc100, epcal100
+      REAL, DIMENSION(:, :), ALLOCATABLE    :: epc100, epcal100
 
 !     Monthly surface fluxes of DIC, O2, N2, Fe
-      REAL, DIMENSION(:, :), ALLOCATABLE :: cflux, oflux, nfix, irondep, denit !<CMOC code OR 15/01/2016> denitrification
+      REAL, DIMENSION(:, :), ALLOCATABLE :: cflux, oflux, nfix, irondep
 
 ! ======================================================================
 !     Working arrays / variables  
@@ -117,8 +119,7 @@ PROGRAM nemo_ocean_diag
 !     total ocean carbon, nitrogen      
       REAL, DIMENSION(:), ALLOCATABLE :: toc, ton
  
-! g_mask
-      REAL, DIMENSION(:, :), ALLOCATABLE :: g_mask
+      REAL, DIMENSION(:, :), ALLOCATABLE :: t_area
 
 ! ======================================================================
 !     Output data 
@@ -134,11 +135,11 @@ PROGRAM nemo_ocean_diag
       REAL, DIMENSION(:), ALLOCATABLE :: dicvol, caco3vol, talvol, oxyvol, pocvol, gocvol
       REAL, DIMENSION(:), ALLOCATABLE :: docvol, no3vol, nh4vol, po4vol, sivol, phyvol, phy2vol, phvol
       REAL, DIMENSION(:), ALLOCATABLE :: zoovol, zoo2vol, ppphyvol, ppphy2vol
-      REAL, DIMENSION(:), ALLOCATABLE :: epc100glo, epcal100glo, cglo, ofluxglo, nfixglo, irondepglo, denitglo !<CMOC code OR 15/01/2016> denitrification
+      REAL, DIMENSION(:), ALLOCATABLE :: epc100glo, epcal100glo, cglo, ofluxglo, nfixglo, irondepglo
 
 !----------------
 !  NetCDF-output specific
-      integer id_time, id_z, ntrec, ntrec2, iyear, imon
+      integer id_time, id_z, iou, ntrec, ntrec2, iyear, imon
       integer days_elapsed
       logical exists, exists1, notopen
       real tyear, tdays_elapsed
@@ -147,21 +148,22 @@ PROGRAM nemo_ocean_diag
 
 !----------------
 !     input file stuff
-      character fname05*100, fname06*100, fname07*100, fname08*100 ! OR Jan 10th 2023  
-      integer year, iou, iou4, iou5, iou6, recn, nrecon, iou7 ! OR Jan 10th 2023
+      character fname05*100, fname06*100, fname07*100, fname08*100
+      integer year, iou5, iou6, iou7, iou8, recn, nrecon
 
 !----------------
 ! Allocate Arrays
 !         establish the size of the grid from the input file.
-          CALL openfile ("ptrc_t", iou)
-          CALL getdimlen ('x', iou, imt)
-          CALL getdimlen ('y', iou, jmt)
-          CALL getdimlen ('deptht', iou, km)
-          call getdimlen ('time_counter', iou, lm)
+          CALL openfile ("ptrc_t", iou6)
+          CALL getdimlen ('x', iou6, imt)
+          CALL getdimlen ('y', iou6, jmt)
+          CALL getdimlen ('deptht', iou6, km)
+          call getdimlen ('time_counter', iou6, lm)
+          CALL closefile (iou6)
 
       ALLOCATE( lon2d(imt,jmt), lat2d(imt,jmt), e1t(imt,jmt), e2t(imt,jmt),     &
-         &      g_mask(imt,jmt), STAT=ierr(1) ) 
-      ALLOCATE( e3t(imt,jmt,km,lm), t_mask(imt,jmt,km), STAT=ierr(2) )    
+         &      t_area(imt,jmt), t_maskutil(imt,jmt), STAT=ierr(1) ) 
+      ALLOCATE( e3t(imt,jmt,km), t_mask(imt,jmt,km), STAT=ierr(2) )    
       ALLOCATE( deptht(km), STAT=ierr(3) )
       ALLOCATE( dic(imt, jmt, km), caco3(imt, jmt, km),                 &
          &      tal(imt, jmt, km), ph(imt, jmt, km),                    &
@@ -175,7 +177,7 @@ PROGRAM nemo_ocean_diag
          &       STAT=ierr(4) )
       ALLOCATE( epc100(imt,jmt), epcal100(imt,jmt),                       &
          &      cflux(imt,jmt), oflux(imt,jmt), nfix(imt,jmt),         &
-         &      irondep(imt,jmt), denit(imt,jmt),                         &
+         &      irondep(imt,jmt),                                       &
          &      STAT=ierr(5) )    
       ALLOCATE( dic_z(km, lm), caco3_z(km, lm), tal_z(km, lm),    &
          &      oxy_z(km, lm), poc_z(km, lm), goc_z(km, lm), doc_z(km, lm),     & 
@@ -188,7 +190,7 @@ PROGRAM nemo_ocean_diag
          &      po4vol(lm), sivol(lm), phyvol(lm), phy2vol(lm), zoovol(lm),     &
          &      zoo2vol(lm), ppphyvol(lm), ppphy2vol(lm), epc100glo(lm),        &
          &      phvol(lm), epcal100glo(lm), cglo(lm), ofluxglo(lm), nfixglo(lm), &
-         &      irondepglo(lm), denitglo(lm), toc(lm), ton(lm), STAT=ierr(7) )
+         &      irondepglo(lm), toc(lm), ton(lm), STAT=ierr(7) )
 
          IF (MAXVAL(ierr) /=0) THEN
            STOP 'Memory allocation error in Physical RTD'
@@ -196,10 +198,10 @@ PROGRAM nemo_ocean_diag
 
          year =0
          ntrec=0
-         iou4 =0
          iou5 =0 
          iou6 =0 
          iou7 =0 ! OR Jan 10th 2023
+         iou8 =0
          recn =12.
          nrecon = int(recn + 0.001)
 !---------------------------------------------------
@@ -216,34 +218,39 @@ PROGRAM nemo_ocean_diag
       print*,''
       print*,'Grid size: imt, jmt, km:', imt, jmt, km
 
-      CALL openfile (fname05,iou4)
-      CALL getvara ('e1t', iou4, imt*jmt, (/1,1,1/), (/imt,jmt,1/),e1t , 1., 0.)
-      CALL getvara ('e2t', iou4, imt*jmt, (/1,1,1/),  (/imt,jmt,1/),e2t , 1., 0.)
-      CALL getvara ('tmask', iou4, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/), t_mask , 1., 0.)
-      CALL closefile (iou4)
+      CALL openfile (fname05,iou5)
+      CALL getvara ('e1t', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/),e1t , 1., 0.)
+      CALL getvara ('e2t', iou5, imt*jmt, (/1,1,1/),  (/imt,jmt,1/),e2t , 1., 0.)
+      CALL getvara ('tmask', iou5, imt*jmt*km, (/1,1,1,1/), (/imt,jmt,km,1/), t_mask , 1., 0.)
+      call getvara ('tmaskutil', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), t_maskutil , 1., 0.)
+      CALL closefile (iou5)
 
 !     get some more grid information
-      CALL openfile (fname06,iou5)
-      CALL getvara ('nav_lon', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lon2d, 1., 0.)
-      CALL getvara ('nav_lat', iou5, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lat2d, 1., 0.)
-      CALL getvara ('deptht', iou5, km, (/1/), (/km/), deptht, 1., 0.)   
-      CALL closefile (iou5)
-      CALL openfile(fname08,iou7) 
-      CALL getvara ('thkcello', iou7, imt*jmt*km*lm, (/1,1,1,1/), (/imt,jmt,km,lm/),e3t , 1., 0.)
-      CALL closefile(iou7)  
+      CALL openfile (fname06,iou6)
+      CALL getvara ('nav_lon', iou6, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lon2d, 1., 0.)
+      CALL getvara ('nav_lat', iou6, imt*jmt, (/1,1,1/), (/imt,jmt,1/), lat2d, 1., 0.)
+      CALL getvara ('deptht', iou6, km, (/1/), (/km/), deptht, 1., 0.)   
+      CALL closefile (iou6)
+
+      ! T grid area
+      t_area(:, :) = e1t(:, :) * e2t(:, :) * t_maskutil(:, :)
+
 
 !---------------------------------------------------
 ! Read in from NetCDF
 !---------------------------------------------------
       print*,'opening files...'
 !     read prognostic variables from the prtc_t file        
-      CALL openfile (fname06,iou5)
+      CALL openfile (fname06,iou6)
 
 !     read diagnostic variables from the diad_t file, if it exists
-      inquire (file=trim(fname07), exist=exists)                          
+      inquire (file=trim(fname07), exist=exists)
       if (exists) then         
-          CALL openfile (fname07,iou6)
+          CALL openfile (fname07,iou7)
       endif
+
+!     read T grid thickness from grid_t file
+      CALL openfile(fname08,iou8) 
 
 !  DIC, TA, PH, O2 
       dicvol(:)   = 0.0_dp
@@ -268,46 +275,47 @@ PROGRAM nemo_ocean_diag
 !  PPPHY, PPPHY2      
          ppphyvol(:) = 0.0_dp
          ppphy2vol(:) = 0.0_dp
-                       
       do l = 1, lm
          print*,'Reading monhtly data...' 
       !---------------------------------------------------
       ! Read in monthly data from NetCDF
       !---------------------------------------------------
+      ! T grid thickness
+         CALL getvara ('thkcello', iou8, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), e3t, 1., 0.)
+
       !!! K Rutherford Dec 5 2025: looping through monthly data as in ccc_nemo_physical_rtd.F90
       !  DIC, TA, O2 
-         CALL getvara('dissic', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), dic, 1., 0.)                                 
-         CALL getvara('talk', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), tal, 1., 0.)   
+         CALL getvara('dissic', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), dic, 1., 0.)                                 
+         CALL getvara('talk', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), tal, 1., 0.)   
          print*,'read in DIC and TA '
       !  PH moved below for reading with other diat_t input
-         CALL getvara('o2', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), oxy, 1., 0.)   
+         CALL getvara('o2', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), oxy, 1., 0.)   
          
       ! POC, GOC, DOC
-         CALL getvara('pon', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), poc, 1., 0.)   
+         CALL getvara('pon', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), poc, 1., 0.)   
 
       !  NO3, NH4, PO4, Si 
-         CALL getvara('no3', iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), no3, 1., 0.)
+         CALL getvara('no3', iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), no3, 1., 0.)
 
       !  PHY, PHY2, ZOO, ZOO2
-         CALL getvara('phyn',  iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phy, 1., 0.)  
-         CALL getvara('zooc' , iou5, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), zoo, 1., 0.)    
+         CALL getvara('phyn',  iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), phy, 1., 0.)  
+         CALL getvara('zooc' , iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), zoo, 1., 0.)    
          print*,'Read in Phy and zoo'
-!        Diagnostic variables
+      !  Diagnostic variables
          if (exists) then 
             print*,'Reading primary production'
 !           3-D: PPPHY, PPPHY2, EPC100,
-            CALL getvara('PPPHY',    iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), ppphy, 1., 0.)   
-            CALL getvara('ph',       iou6, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    ph, 1., 0.)   
+            CALL getvara('PPPHY',    iou7, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/), ppphy, 1., 0.)   
+            CALL getvara('ph',       iou7, imt*jmt*km, (/1,1,1,l/), (/imt,jmt,km,1/),    ph, 1., 0.)   
             print*,'Reading 2d fields'
 !           2-D :  PH, EPCAL100, DIC flux, Oflux, Nfix, Irondep
-            CALL getvara('epc100',   iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
-            CALL getvara('epcalc100',iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
-            CALL getvara('fgco2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
-            CALL getvara('fgo2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
-            CALL getvara('intpn2',     iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),     nfix, 1., 0.)    
-            CALL getvara('frn',    iou6, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    denit, 1., 0.)     !<CMOC code OR 15/01/2016> denitrification
+            CALL getvara('epc100',   iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),   epc100, 1., 0.)    
+            CALL getvara('epcalc100',iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/), epcal100, 1., 0.)    
+            CALL getvara('fgco2',    iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    cflux, 1., 0.)    
+            CALL getvara('fgo2',     iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),    oflux, 1., 0.)    
+            CALL getvara('intpn2',     iou7, imt*jmt, (/1,1,l/), (/imt,jmt,1/),     nfix, 1., 0.)    
             print*,'loaded in!'
-         endif 
+         endif
 
          ! Unit conversions
          dic(:,:,:) = dic(:,:,:) * 1e3         ! mol/m3 to mmol/m3
@@ -320,30 +328,28 @@ PROGRAM nemo_ocean_diag
          !ppphy(:,:,:) = ppphy(:,:,:)          ! 
          cflux(:,:) = cflux(:,:) / 0.012       ! kgC/m2/s1 to mol/m2/s
 
-
          vol = 0.0_dp
          do k = 1, km   
-             g_mask(:, :)  = t_mask(:, :, k) 
              print*,'doing area averages...'
     !        DIC, TA, PH, O2 
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, dic(:, :, k), imt, jmt, km, dicz,   dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, tal(:, :, k), imt, jmt, km, talz,   dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, oxy(:, :, k), imt, jmt, km, oxyz,   dvol, k)
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ph(:, :, k), imt, jmt, km, phz,   dvol, k)
+             CALL avg_2d(dic(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, dicz, dvol)
+             CALL avg_2d(tal(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, talz, dvol)
+             CALL avg_2d(oxy(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, oxyz, dvol)
 
     !        POC, GOC, DOC
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, poc(:, :, k), imt, jmt, km, pocz, dvol, k)
+             CALL avg_2d(poc(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, pocz, dvol)
 
     !        NO3, NH4, PO4, Si 
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, no3(:, :, k), imt, jmt, km, no3z, dvol, k)
+             CALL avg_2d(no3(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, no3z, dvol)
 
     !        PHY, PHY2, ZOO, ZOO2
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, phy(:, :, k),  imt, jmt, km, phyz,  dvol, k)  
-             CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, zoo(:, :, k),  imt, jmt, km, zooz,  dvol, k)  
+             CALL avg_2d(phy(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, phyz, dvol)  
+             CALL avg_2d(zoo(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, zooz, dvol)  
 
              if (exists) then
     !            PPPHY, PPPHY2      
-                 CALL area_ave(e1t, e2t, e3t(:,:,:,l), g_mask, ppphy(:, :, k),  imt, jmt, km, ppphyz,  dvol, k) 
+                 CALL avg_2d(ph(:, :, k)   , t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, phz,  dvol)
+                 CALL avg_2d(ppphy(:, :, k), t_area(:,:) * e3t(:,:,k) * t_mask(:, :, k), imt, jmt, ppphyz, dvol) 
              endif 
     !================================================================
     !        Assign outputs
@@ -369,9 +375,9 @@ PROGRAM nemo_ocean_diag
              endif 
 
     !        DIC, TA, PH, O2 
-             dicvol(l)   = dicvol(l) + dicz*dvol  
-             talvol(l) = talvol(l) + talz*dvol  
-             oxyvol(l) = oxyvol(l) + oxyz*dvol  
+             dicvol(l)   = dicvol(l)  + dicz*dvol  
+             talvol(l) = talvol(l)  + talz*dvol  
+             oxyvol(l) = oxyvol(l)  + oxyz*dvol  
 
     !        POC, GOC, DOC
              pocvol(l) = pocvol(l) + pocz*dvol  
@@ -380,11 +386,11 @@ PROGRAM nemo_ocean_diag
              no3vol(l) = no3vol(l) + no3z*dvol  
 
     !        PHY, PHY2, ZOO, ZOO2
-             phyvol(l)    = phyvol(l)  + phyz*dvol
-             zoovol(l)    = zoovol(l)  + zooz*dvol
+             phyvol(l)    = phyvol(l)   + phyz*dvol
+             zoovol(l)    = zoovol(l)   + zooz*dvol
 
              if (exists) then 
-                 phvol(l)     =     phvol(l) + phz*dvol    
+                 phvol(l)     =     phvol(l) + phz*dvol
                  ppphyvol(l)  =  ppphyvol(l) + ppphyz*dvol  
              endif
                        
@@ -392,10 +398,10 @@ PROGRAM nemo_ocean_diag
           enddo  ! depth, k        
 
     !     compute toc and ton
-          toc(l) = dicvol(l)  +  pocvol(l) + phyvol(l) + zoovol(l)                                         
+          toc(l) = dicvol(l)  +  pocvol(l) + phyvol(l) + zoovol(l)
     !     convert from mmol C to Pg C      
           toc(l) = toc(l) * 12.0e-18
-          ton(l) = no3vol(l) + 16./106. * ( phyvol(l) + zoovol(l)  + pocvol(l) )                                            
+          ton(l) = no3vol(l) + 16./106. * ( phyvol(l) + zoovol(l)  + pocvol(l) )
     !     convert to Pg      
           ton(l) = ton(l) * 14.007e-18
 
@@ -419,34 +425,27 @@ PROGRAM nemo_ocean_diag
     !---------------------------------------------------
     ! (2) Global surface fields (fluxes, etc...)  
     !---------------------------------------------------
-          do i=1,imt
-              do j=1,jmt
-                  g_mask(i,j) = t_mask(i,j,1)
-              enddo
-          enddo
 
           if (exists) then 
     !        EPC100, EPCAL100  
-             CALL area_ave_flx(e1t, e2t, g_mask, epc100(:,:),   imt, jmt,   epc100glo(l), dum) 
-             CALL area_ave_flx(e1t, e2t, g_mask, epcal100(:,:), imt, jmt, epcal100glo(l), dum) 
+             CALL avg_2d(epc100(:,:)  , t_area, imt, jmt, epc100glo(l)  , dum) 
+             CALL avg_2d(epcal100(:,:), t_area, imt, jmt, epcal100glo(l), dum) 
 
     !        Cflux, Oflux, Nfix, Irondep  
-             CALL area_ave_flx (e1t, e2t, g_mask, cflux(:,:),   imt, jmt, cglo(l),       dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, oflux(:,:),   imt, jmt, ofluxglo(l),   dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, nfix(:,:),    imt, jmt, nfixglo(l),   dum) 
-             CALL area_ave_flx (e1t, e2t, g_mask, denit(:,:),   imt, jmt, denitglo(l),  dum) !<CMOC code OR 15/01/2016> denitrification
+             CALL avg_2d(cflux(:,:)   , t_area, imt, jmt, cglo(l)    , dum) 
+             CALL avg_2d(oflux(:,:)   , t_area, imt, jmt, ofluxglo(l), dum) 
+             CALL avg_2d(nfix(:,:)    , t_area, imt, jmt, nfixglo(l) , dum) 
 
     !        convert into PgC/yr 
-             cglo(l)         = cglo(l)        * dum * 12.e-15 * 86400 * 365
-             epc100glo(l)    = epc100glo(l)   * dum * 12.e-15 * 86400 * 365
-             epcal100glo(l)  = epcal100glo(l) * dum * 12.e-15 * 86400 * 365
+             cglo(l)         = cglo(l)        * dum * 12.e-15 * 86400. * 365.
+             epc100glo(l)    = epc100glo(l)   * dum * 12.e-15 * 86400. * 365.
+             epcal100glo(l)  = epcal100glo(l) * dum * 12.e-15 * 86400. * 365.
 
     !        convert to TgN/yr (assuming this is N not N2)
-             nfixglo(l)      = nfixglo(l)  * dum * 14.007e-12 * 86400 * 365
-             denitglo(l)     = denitglo(l) * dum * 14.007e-12 * 86400 * 365  !<CMOC code OR 15/01/2016>
+             nfixglo(l)      = nfixglo(l)  * dum * 14.007e-12 * 86400. * 365.
 
     !        convert to mol O2/yr
-             ofluxglo(l)     = ofluxglo(l) * dum *  86400 * 365
+             ofluxglo(l)     = ofluxglo(l) * dum *  86400. * 365.
           endif
       enddo ! time loop
       CALL closeall ! close all open netcdf files
@@ -543,8 +542,8 @@ PROGRAM nemo_ocean_diag
      &        , 'NO3z', 'uM')
 
 !         TC
-          CALL defvar ('TC', iou, 1, (/id_time/), -1.e4                          &
-     &        , 1.e4,' ', 'F', 'Total Ocean Carbon'                              & 
+          CALL defvar ('TC', iou, 1, (/id_time/), -1.e6                          &
+     &        , 1.e6,' ', 'F', 'Total Ocean Carbon'                              & 
      &        , 'TC', 'Pg')
 !         TN
           CALL defvar ('TN', iou, 1, (/id_time/), -1.e4                          & 
@@ -581,18 +580,13 @@ PROGRAM nemo_ocean_diag
      &            , 1.e4,' ', 'F', 'Global mean surface flux of DIC'             &
      &            , 'CFLX', 'PgC/yr')
 !             Oflux
-              CALL defvar ('OFLX', iou, 1, (/id_time/), -1.e4                    & 
-     &           , 1.e4,' ', 'F', 'Global mean surface flux of oxygen'           &
+              CALL defvar ('OFLX', iou, 1, (/id_time/), -1.e15                   & 
+     &           , 1.e15,' ', 'F', 'Global mean surface flux of oxygen'          &
      &           , 'OFLX', 'mol/yr')
 !             Nfix
               CALL defvar ('NFIX', iou, 1, (/id_time/), -1.e4                    & 
      &            , 1.e4,' ', 'F', 'Nitrogen fixation at surface'                &
      &            , 'NFIX', 'TgN/yr')
-
-!             Denti <CMOC code OR 01/15/2016>
-              CALL defvar ('DENIT', iou, 1, (/id_time/), -1.e4                    & 
-     &            , 1.e4,' ', 'F', 'Water column denitrification '                &
-     &            , 'DENIT', 'TgN/yr')
           endif
 
           CALL enddef (iou)
@@ -669,13 +663,8 @@ PROGRAM nemo_ocean_diag
 !           Nfix
             CALL putvars ('NFIX', iou, ntrec2, nfixglo(l), 1., 0.)
             
-!           Denit
-            CALL putvars ('DENIT', iou, ntrec2, denitglo(l), 1., 0.)  !<CMOC code OR 15/01/2016>
-
-            
-            
         endif
-      enddo
+      enddo ! time loop
       print*, 'closing netcdf'
       !CALL flush(6)
 
