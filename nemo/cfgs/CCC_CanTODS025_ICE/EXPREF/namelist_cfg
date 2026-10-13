@@ -19,56 +19,39 @@
 !-----------------------------------------------------------------------
 &namrun        !   parameters of the run
 !-----------------------------------------------------------------------
-  nn_no       =       0   !  Assimilation cycle index
-  cn_exp = "CanTODS"
-  nn_it000    =    0  !  first time step
-  nn_itend    =    52560   !  last  time step (std 5475)
-  nn_istate = 0
-  nn_date0 = 19930101
-  nn_leapy    =       0   !  Leap year calendar (1) or not (0)
-  ln_rstart = .false.
+   nn_no       =       0   !  Assimilation cycle index
+   cn_exp      = "CanTODS025" !  experience name
+   nn_it000    =       1   !  first time step
+   nn_itend    =    5840   !  last  time step (std 5475)
+   nn_istate   =       0   !  output the initial state (1) or not (0)
+   nn_date0    =  010101   !  date at nit_0000 (format yyyymmdd) used if ln_rstart=F or (ln_rstart=T and nn_rstctl=0 or 1)
+   ln_rstart   = .false.   !  start from rest (F) or from a restart file (T)
    nn_rstctl   =    0      !  restart control ==> activated only if ln_rstart=T
+   nn_leapy    =       0   !  Leap year calendar (1) or not (0)
       !                          !    = 0 nn_date0 read in namelist ; nn_it000 : read in namelist
       !                          !    = 1 nn_date0 read in namelist ; nn_it000 : check consistancy between namelist and restart
       !                          !    = 2 nn_date0 read in restart  ; nn_it000 : check consistancy between namelist and restart
-  cn_ocerst_in = "restart"
-  cn_ocerst_indir = "."         !  directory from which to read input ocean restarts
-  cn_ocerst_out = "restart"
-  cn_ocerst_outdir = "."        !  directory in which to write output ocean restarts
+   cn_ocerst_in    = "restart"   !  suffix of ocean restart name (input)
+   cn_ocerst_indir = "."         !  directory from which to read input ocean restarts
+   cn_ocerst_out   = "restart"   !  suffix of ocean restart name (output)
+   cn_ocerst_outdir = "."        !  directory in which to write output ocean restarts
    ln_clobber  = .true.    !  clobber (overwrite) an existing file
-   nn_stock    =       8640   
-   nn_write    =       0  
- 
-/
-!-----------------------------------------------------------------------
-&namzgr        !   vertical coordinate
-!-----------------------------------------------------------------------
-   ln_zps      = .true.   !  z-coordinate - partial steps   (T/F)
-   ln_zco      = .false.    !  z-coordinate - full    steps   (T/F)      ("key_zco" may also be defined)
-   ln_sco      = .false.   !  s- or hybrid z-s-coordinate    (T/F)
-   ln_isfcav   = .false.   !  ice shelf cavity               (T/F)
-/
-!-----------------------------------------------------------------------
-&namzgr_sco    !   s-coordinate or hybrid z-s-coordinate
-!-----------------------------------------------------------------------
-  rn_sbot_min =   300.0    !  minimum depth of s-bottom surface (>0) (m)
-  rn_sbot_max = 5250.0    !  maximum depth of s-bottom surface (= ocean depth) (>0) (m)/
-  rn_thetb    =    0.75    !  bottom control parameter  (0<=thetb<= 1)
-  rn_rmax     =    0.15    !  maximum cut-off r-value allowed (0<r_max<1)
+   nn_stock    =       0   
+   nn_write    =       0   
 /
 !-----------------------------------------------------------------------
 &namdom        !   time and space domain
 !-----------------------------------------------------------------------
-  rn_Dt = 900
-  ln_meshmask = .true.
+   rn_Dt       = 900.     !  time step for the dynamics and tracer
+   ln_meshmask = .true.   !  =T create a mesh file
 /
 !-----------------------------------------------------------------------
 &namcfg        !   parameters of the configuration                      (default: use namusr_def in namelist_cfg)
 !-----------------------------------------------------------------------
    ln_read_cfg = .true.    !  (=T) read the domain configuration file
-   cn_domcfg = "domain_cfg"  ! domain configuration filename
+      cn_domcfg = "domain_cfg"  ! domain configuration filename
       !
-  ln_closea = .false.
+      ln_closea    = .false. 
       !                      !  (=T => fill namclo) 
       !                      !  (=F) no control of net precip/evap over closed sea
 /
@@ -90,14 +73,14 @@
 &namtsd        !    Temperature & Salinity Data  (init/dmp)             (default: OFF)
 !-----------------------------------------------------------------------
    !                       ! =T  read T-S fields for:
-  ln_tsd_init = .true.
+   ln_tsd_init = .true.          !  ocean initialisation  (if ln_rstart = .false.)
 
    cn_dir = './'     !  root directory for the T-S data location
    !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
    !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
-  sn_tem =  'data_1m_temperature'        ,   -12            ,'votemper',   .false.    , .true. , 'yearly'  ,    ''            ,    ''    ,    '' 
-  sn_sal =  'data_1m_salinity'           ,   -12            ,'vosaline',   .false.    , .true. , 'yearly'  ,    ''            ,    ''    ,    '' 
+   sn_tem = 'data_1m_temperature'        ,     -12.         ,'votemper',   .false.    , .true. , 'yearly'  ,    ''            ,    ''    ,    '' 
+   sn_sal = 'data_1m_salinity'           ,     -12.         ,'vosaline',   .false.    , .true. , 'yearly'  ,    ''            ,    ''    ,    '' 
 /
 !!======================================================================
 !!            ***  Surface Boundary Condition namelists  ***          !!
@@ -121,24 +104,22 @@
 !-----------------------------------------------------------------------
 &namsbc        !   Surface Boundary Condition manager                   (default: NO selection)
 !-----------------------------------------------------------------------
-  nn_fsbc = 1
+   nn_fsbc     = 1         !  frequency of SBC module call
                            !     (also = the frequency of sea-ice & iceberg model call)
-                     ! Type of air-sea fluxes
-                     !   ln_blk or ln_cpl will be set to true by config-canesm
+                     ! Type of air-sea fluxes 
    ln_flx      = .false.   !  flux formulation                          (T => fill namsbc_flx )
    ln_blk      = .true.    !  Bulk formulation                          (T => fill namsbc_blk )
       !              ! Type of coupling (Ocean/Ice/Atmosphere) :
    ln_cpl      = .false.   !  atmosphere coupled   formulation          ( requires key_oasis3 )
-     lk_cancpl   = .false.    !  CanCPL coupler 
                      ! Sea-ice :
-  nn_ice = 2
+   nn_ice      = 2         !  =2 or 3 automatically for SI3 or CICE    ("key_si3" or "key_cice")
                            !          except in AGRIF zoom where it has to be specified
-                     ! Misc. options of sbc :
+                     ! Misc. options of sbc : 
    ln_traqsr   = .true.    !  Light penetration in the ocean            (T => fill namtra_qsr)
-  ln_ssr = .false.  ! sea surface restoring
-  ln_rnf = .true.   ! runoff
-  ln_apr_dyn = .true.
-  nn_fwb = 0
+   ln_ssr      = .true.    !  Sea Surface Restoring on T and/or S       (T => fill namsbc_ssr)
+   ln_rnf      = .true.    !  runoffs                                   (T => fill namsbc_rnf)
+   ln_apr_dyn  = .false.   !  Patm gradient added in ocean & ice Eqs.   (T => fill namsbc_apr )
+   nn_fwb      = 0         ! FreshWater Budget: 
    !                       !    =2 annual global mean of e-p-r set to zero
    ln_wave     = .false.   !  Activate coupling with wave  (T => fill namsbc_wave)
 /
@@ -154,55 +135,25 @@
    !___________!_________________________!___________________!___________!_____________!________!___________!______________________________________!__________!_______________!
    !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ !          weights filename            ! rotation ! land/sea mask !
    !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                                      ! pairing  !    filename   !
-  sn_wndi =  'u_cantods025',                    3        ,   'uas',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', 'U'       , '' 
-  sn_wndj =  'v_cantods025',                    3        ,   'vas',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', 'V'       , '' 
-  sn_qsr =   'qsr_cantods025',                  3        ,   'rsds',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
-  sn_qlw =   'qlw_cantods025',                  3        ,   'rlds',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
-  sn_tair =  'tair_cantods025',                 3        ,   'tas',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
-  sn_humi =  'humi_cantods025',                 3        ,   'huss',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
-  sn_prec =  'prec_cantods025',                 3        ,   'prra',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
-  sn_snow =  'snow_cantods025',                 3        ,   'prsn',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
-  sn_slp =   'slp_cantods025',                  3        ,   'psl',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
-/
-!-----------------------------------------------------------------------
-&namsbc_cpl        ! Stochastic parametrization of EOS                      (default: OFF)
-!-----------------------------------------------------------------------
-!nn_cats_cpl = 1
-!sn_snd_temp   =       'oce and ice'          ,    'no'    ,     ''      ,         ''           ,   ''    
-!sn_snd_alb    =       'none'                 ,    'no'    ,     ''      ,         ''           ,   ''    
-!sn_snd_thick  =       'weighted iwe and swe' ,    'no'    ,     ''      ,         ''           ,   ''    
-!sn_snd_crt    =       'none'                 ,    'no'    , 'spherical' , 'eastward-northward' ,  'T'       
-!sn_snd_co2    =       'coupled'              ,    'no'    ,     ''      ,         ''           ,   ''        
-!sn_snd_crtw   =   'none'                     ,    'no'    ,     ''      ,         ''           , 'U,V'
-!sn_snd_ifrac  =   'none'                     ,    'no'    ,     ''      ,         ''           ,   ''
-!sn_snd_wlev   =   'none'                     ,    'no'    ,     ''      ,         ''           ,   ''
-!sn_snd_cond   =   'none'                     ,    'no'    ,     ''      ,         ''           ,   ''
-!sn_snd_thick1 =   'none'                     ,    'no'    ,     ''      ,         ''           ,   ''
-!sn_snd_mpnd   =   'none'                     ,    'no'    ,     ''      ,         ''           ,   ''
-!sn_snd_sstfrz =   'none'                     ,    'no'    ,     ''      ,         ''           ,   ''
-!sn_snd_ttilyr =   'none'                     ,    'no'    ,     ''      ,         ''           ,   ''
-!! receive
-!sn_rcv_w10m   =       'coupled'              ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_taumod =       'none'                 ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_tau    =       'oce and ice'          ,    'no'    , 'spherical' , 'eastward-northward',  'T'   
-!sn_rcv_dqnsdt =       'coupled'              ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_qsr    =       'conservative'         ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_qns    =       'conservative'         ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_emp    =       'conservative'         ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_rnf    =       'coupled'              ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_cal    =       'none'                 ,    'no'    ,     ''      ,         ''          ,   ''    
-!sn_rcv_co2    =       'coupled'              ,    'no'    ,     ''      ,         ''          ,   ''    
-!
+   sn_wndi =  'u_cantods025',                    3        ,   'uas',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', 'U'       , '' 
+   sn_wndj =  'v_cantods025',                    3        ,   'vas',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', 'V'       , '' 
+   sn_qsr =   'qsr_cantods025',                  3        ,   'rsds',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
+   sn_qlw =   'qlw_cantods025',                  3        ,   'rlds',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
+   sn_tair =  'tair_cantods025',                 3        ,   'tas',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
+   sn_humi =  'humi_cantods025',                 3        ,   'huss',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
+   sn_prec =  'prec_cantods025',                 3        ,   'prra',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
+   sn_snow =  'snow_cantods025',                 3        ,   'prsn',      .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
+   sn_slp =   'slp_cantods025',                  3        ,   'psl',       .true.    ,   .false. , 'yearly'  , 'weights_bilinear_cantods025', ''        , '' 
 /
 !-----------------------------------------------------------------------
 &namtra_qsr    !   penetrative solar radiation                          (ln_traqsr =T)
 !-----------------------------------------------------------------------
    !                       ! type of penetration                        (default: NO selection)
-  ln_qsr_rgb = .true.
-  ln_qsr_2bd = .false.
-  ln_qsr_bio = .false.
+   ln_qsr_rgb  = .true.       !  RGB light penetration (Red-Green-Blue)
+   ln_qsr_2bd  = .false.      !  2BD light penetration (two bands)
+   ln_qsr_bio  = .false.      !  bio-model light penetration
    !
-  nn_chldta = 0
+   nn_chldta   =      1       !  RGB : Chl data (=1) or cst value (=0)
 
    cn_dir = './'  !  root directory for the chlorophyl data location
    !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
@@ -213,7 +164,7 @@
 !-----------------------------------------------------------------------
 &namsbc_ssr    !   surface boundary condition : sea surface restoring   (ln_ssr =T)
 !-----------------------------------------------------------------------
-  nn_sssr = 2
+   nn_sssr     =     2     !  add a damping term to the surface freshwater flux
       rn_deds     =  -166.67  !  magnitude of the damping on salinity   [mm/day]
       ln_sssr_bnd =  .true.   !  flag to bound erp term (associated with nn_sssr=2)
       rn_sssr_bnd =   4.e0    !  ABS(Max/Min) value of the damping erp term [mm/day]
@@ -227,11 +178,8 @@
 !-----------------------------------------------------------------------
 &namsbc_rnf    !   runoffs                                              (ln_rnf =T)
 !-----------------------------------------------------------------------
-   ln_rnf_depth = .false.  !  read in depth information for runoff
-   ln_rnf_mouth = .true.
-      rn_hrnf     =  10.e0    !  depth over which enhanced vertical mixing is used    (ln_rnf_mouth=T)
-      rn_avt_rnf  =   2.e-3   !  value of the additional vertical mixing coef. [m2/s] (ln_rnf_mouth=T)
-   rn_rfact    =   1.e0    !  multiplicative factor for runoff
+   ln_rnf_depth = .true.   !  read in depth information for runoff
+   ln_rnf_mouth = .false.  !  specific treatment at rivers mouths
 
    cn_dir = './'  !  root directory for the location of the runoff files
    !___________!_____________!___________________!___________!_____________!_________!___________!__________!__________!_______________!
@@ -257,8 +205,18 @@
 !-----------------------------------------------------------------------
 &namberg       !   iceberg parameters                                   (default: OFF)
 !-----------------------------------------------------------------------
-  ln_icebergs = .false.
-  ln_use_calving = .false.
+   ln_icebergs = .false.   ! activate iceberg floats (force =F with "key_agrif")
+   !                          ! restart
+   cn_icbrst_in     = "restart_icb_in" !  suffix of iceberg restart name (input)
+   cn_icbrst_out    = "restart_icb"    !  suffix of ocean restart name (output)
+   !
+   ln_use_calving= .false.  ! Use calving data even when nn_test_icebergs > 0
+   nn_test_icebergs = -1    ! Create test icebergs of this class (-1 = no)
+   nn_verbose_level  = 4             ! Turn on more verbose output if level > 0
+   !
+   ! nn_verbose_write and nn_sample_rate need to be a multiple of nn_fsbc
+   nn_verbose_write  = 16            ! Timesteps between verbose messages
+   nn_sample_rate    = 16            ! Timesteps between sampling for trajectory storage
 
    cn_dir = './'  !  root directory for the location of drag coefficient files
    !______!___________!___________________!______________!______________!_________!___________!__________!__________!_______________!
@@ -280,7 +238,7 @@
 !-----------------------------------------------------------------------
 &namlbc        !   lateral momentum boundary condition                  (default: NO selection)
 !-----------------------------------------------------------------------
-   rn_shlat    =    2.     !  partial slip
+   rn_shlat    =    2.     !  no slip
 /
 !-----------------------------------------------------------------------
 &nam_tide      !   tide parameters (#ifdef key_tide)
@@ -405,40 +363,13 @@
 !-----------------------------------------------------------------------
 &namdrg        !   top/bottom drag coefficient                          (default: NO selection)
 !-----------------------------------------------------------------------
-   ln_drg_OFF  = .false.   !  free-slip       : Cd = 0                  (F => fill namdrg_bot
-   ln_lin      = .true.   !      linear  drag: Cd = Cd0 Uc0                   &   namdrg_top)
-   ln_non_lin  = .false.   !  non-linear  drag: Cd = Cd0 |U|
-   ln_loglayer = .false.   !  logarithmic drag: Cd = vkarmn/log(z/z0) |U|
-   !
-   ln_drgimp   = .true.    !  implicit top/bottom friction flag
-      ln_drgice_imp = .false. ! implicit ice-ocean drag
-/
-!-----------------------------------------------------------------------
-&namdrg_top    !   TOP friction                                         (ln_drg_OFF =F & ln_isfcav=T)
-!-----------------------------------------------------------------------
-   rn_Cd0      =  1.e-3    !  drag coefficient [-]
-   rn_Uc0      =  0.4      !  ref. velocity [m/s] (linear drag=Cd0*Uc0)
-   rn_Cdmax    =  0.1      !  drag value maximum [-] (logarithmic drag)
-   rn_ke0      =  0.0   !  background kinetic energy  [m2/s2] (non-linear cases)
-   rn_z0       =  3.e-3    !  roughness [m] (ln_loglayer=T)
-   ln_boost    = .false.   !  =T regional boost of Cd0 ; =F constant
-      rn_boost =  50.         !  local boost factor  [-]
-/
-!-----------------------------------------------------------------------
-&namdrg_bot    !   BOTTOM friction                                      (ln_drg_OFF =F)
-!-----------------------------------------------------------------------
-   rn_Cd0      =  1.e-3    !  drag coefficient [-]
-   rn_Uc0      =  0.4      !  ref. velocity [m/s] (linear drag=Cd0*Uc0)
-   rn_Cdmax    =  0.1      !  drag value maximum [-] (logarithmic drag)
-   rn_ke0      =  2.5e-3   !  background kinetic energy  [m2/s2] (non-linear cases)
-   rn_z0       =  3.e-3    !  roughness [m] (ln_loglayer=T)
-   ln_boost    = .false.   !  =T regional boost of Cd0 ; =F constant
-      rn_boost =  50.         !  local boost factor  [-]
+   ln_non_lin  = .true.   !  non-linear  drag: Cd = Cd0 |U|
+      ln_drgice_imp = .true. ! implicit ice-ocean drag
 /
 !-----------------------------------------------------------------------
 &nambbc        !   bottom temperature boundary condition                (default: OFF)
 !-----------------------------------------------------------------------
-  ln_trabbc = .false.
+   ln_trabbc   = .false.      !  Apply a geothermal heating at the ocean bottom
       nn_geoflx   =    2      !  geothermal heat flux: = 2 read variable flux [mW/m2]
 
    cn_dir = './'  !  root directory for the geothermal data location
@@ -470,27 +401,14 @@
 !-----------------------------------------------------------------------
 &nameos        !   ocean Equation Of Seawater                           (default: NO selection)
 !-----------------------------------------------------------------------
-   ln_teos10 = .true. ! = Use TEOS-10
-   ln_eos80 = .false. ! = Use EOS80
-   ln_seos = .false. ! = Use S-EOS (simplified Eq.)
-   !
-   ! ! S-EOS coefficients (ln_seos=T):
-   ! ! rd(T,S,Z)*rau0 = -a0*(1+.5*lambda*dT+mu*Z+nu*dS)*dT+b0*dS
-   rn_a0 = 1.6550e-1 ! thermal expension coefficient
-   rn_b0 = 7.6554e-1 ! saline expension coefficient
-   rn_lambda1 = 5.9520e-2 ! cabbeling coeff in T^2 (=0 for linear eos)
-   rn_lambda2 = 7.4914e-4 ! cabbeling coeff in S^2 (=0 for linear eos)
-   rn_mu1 = 1.4970e-4 ! thermobaric coeff. in T (=0 for linear eos)
-   rn_mu2 = 1.1090e-5 ! thermobaric coeff. in S (=0 for linear eos)
-   rn_nu = 2.4341e-3 ! cabbeling coeff in T*S (=0 for linear eos)
-
+   ln_teos10   = .true.         !  = Use TEOS-10
 /
 !-----------------------------------------------------------------------
 &namtra_adv    !   advection scheme for tracer                          (default: NO selection)
 !-----------------------------------------------------------------------
    ln_traadv_fct = .true.     !  FCT scheme
-      nn_fct_h   =  4               !  =2/4, horizontal 2nd / 4th order
-      nn_fct_v   =  4               !  =2/4, vertical   2nd / COMPACT 4th order
+      nn_fct_h   =  4               !  =2/4, horizontal 2nd / 4th order 
+      nn_fct_v   =  4               !  =2/4, vertical   2nd / COMPACT 4th order 
 /
 !-----------------------------------------------------------------------
 &namtra_ldf    !   lateral diffusion scheme for tracers                 (default: NO selection)
@@ -512,16 +430,16 @@
 !-----------------------------------------------------------------------
 &namtra_eiv    !   eddy induced velocity param.                         (default: OFF)
 !-----------------------------------------------------------------------
-   ln_ldfeiv   = .false.    ! use eddy induced velocity parameterization
-   ln_syg2018  = .true.        ! compute mesoscale eddy transfer coefficien following Saenko, Yang & Gregory, J.Clim., 2018                                    ln_thl1997  = .false.       ! compute mesoscale eddy transfer coefficien following Tréguier et al. (1997);
+   ln_ldfeiv   = .false.       ! use eddy induced velocity parameterization
+   ln_syg2018  = .true.        ! compute mesoscale eddy transfer coefficien following Saenko, Yang & Gregory, J.Clim., 2018
+   ln_thl1997  = .false.       ! compute mesoscale eddy transfer coefficien following Tréguier et al. (1997);
                                ! this is the original code containing errors, being kept for traceability.
       !                        !  Coefficients:
-  nn_aei_ijk_t = 21
+      nn_aei_ijk_t  = 21          ! space/time variation of the eiv coeficient
       !                                !   = 21 F(i,j,t)  =Treguier et al. JPO 1997 formulation
-                                       !   revised following Saenko, Yang & Gregory, J.Clim., 2018
-      !                           !  time invariant coefficients:  aei0 = 1/2  Ue*Le
-      rn_Ue        = 0.03              !  lateral diffusive velocity [m/s] (nn_aht_ijk_t= 0, 10, 20, 30)
-      rn_Le        = 200.e+3           !  lateral diffusive length   [m]   (nn_aht_ijk_t= 0, 10)
+      !                           !  time invariant coefficients:  aei0 = 1/2  Ue*Le 
+      rn_Ue        = 0.03              !  lateral diffusive velocity [m/s] (nn_aei_ijk_t= 0, 10, 20, 30)
+      rn_Le        = 200.e+3           !  lateral diffusive length   [m]   (nn_aei_ijk_t= 0, 10)
       rn_zRomax    = 200.e+3        !  Rossby radius in the tropical regions: 200 km
       rn_zRocoef   = 25.e+3         !  a prescribed "typical" eddy scale: 25 or 50 km
       rn_eiwmin    = 100.           !  lower limit of eddy induced velocity (m2/s)
@@ -533,7 +451,7 @@
 !-----------------------------------------------------------------------
 &namtra_dmp    !   tracer: T & S newtonian damping                      (default: OFF)
 !-----------------------------------------------------------------------
-  ln_tradmp = .false.
+   ln_tradmp   =  .false.     !  add a damping term (using resto.nc coef.)
       nn_zdmp  =    0         !  vertical shape =0    damping throughout the water column
 /
 !!======================================================================
@@ -573,13 +491,14 @@
 !-----------------------------------------------------------------------
 &namdyn_ldf    !   lateral diffusion on momentum                        (default: NO selection)
 !-----------------------------------------------------------------------
-   ln_dynldf_lap =  .false.     !    laplacian operator
-   ln_dynldf_blp  =  .true.   !  bilaplacian operator
-   ln_dynldf_lev =  .true.     !  iso-level
-   ln_dynldf_hor = .false.     !  horizontal  (geopotential)
-  nn_ahm_ijk_t = 20
+   ln_dynldf_lap =  .false.    !  laplacian operator
+   ln_dynldf_blp =  .true.     !  bilaplacian operator
+   ln_dynldf_lev = .true.      !  iso-level
+   nn_ahm_ijk_t  =  30         !  =-30  3D coeff. read in eddy_diffusivity_3D.nc
                                !  = 20  F(i,j)=F(grid spacing)=c2d
+   rn_ahm_ratio  = 0.5         ! surface to bottom ratio of lateral eddy coefficient (nn_ahm_ijk_t = 10, 30)
    rn_Uv = 0.0838
+   rn_Lv = 10.e+3              !  lateral viscous length   [m]   (nn_ahm_ijk_t= 0, 10)
 /
 !!======================================================================
 !!                     vertical physics namelists                     !!
@@ -595,6 +514,8 @@
 !-----------------------------------------------------------------------
 &namzdf        !   vertical physics manager                             (default: NO selection)
 !-----------------------------------------------------------------------
+   !                       ! adaptive-implicit vertical advection
+   ln_zad_Aimp = .false.      !  Courant number dependent scheme (Shchepetkin 2015)
    ln_zdftke   = .true.       !  Turbulent Kinetic Energy closure       (T =>   fill namzdf_tke)
    ln_zdfevd   = .true.       !  Enhanced Vertical Diffusion scheme
       nn_evdm  =    1            !  evd apply on tracer (=0) or on tracer and momentum (=1)
@@ -602,26 +523,13 @@
    ln_zdfddm   = .true.    ! double diffusive mixing
       rn_avts  =    1.e-4     !  maximum avs (vertical mixing on salinity)
       rn_hsbfr =    1.6       !  heat/salt buoyancy flux ratio
-  ln_zdfiwm = .false.
-  ln_zdftmx = .false. 
+   ln_zdfiwm   = .true.       ! internal wave-induced mixing            (T =>   fill namzdf_iwm)
+   ln_zdftmx   = .false.      !  tidal mixing scheme (Simmons et al 2004) (T =>   fill namzdf_tmx)
    !                       !  Coefficients
    rn_avm0     =   1.2e-4     !  vertical eddy viscosity   [m2/s]       (background Kz if ln_zdfcst=F)
    rn_avt0     =   1.2e-5     !  vertical eddy diffusivity [m2/s]       (background Kz if ln_zdfcst=F)
    nn_avb      =    0         !  profile for background avt & avm (=1) or not (=0)
    nn_havtb    =    1         !  horizontal shape for avtb (=1) or not (=0)
-/
-!-----------------------------------------------------------------------
-&namzdf_ric    !   richardson number dependent vertical diffusion       ("key_zdfric" )
-!-----------------------------------------------------------------------
-   rn_avmri    = 100.e-4   !  maximum value of the vertical viscosity
-   rn_alp      =   5.      !  coefficient of the parameterization
-   nn_ric      =   2       !  coefficient of the parameterization
-   rn_ekmfc    =   0.7     !  Factor in the Ekman depth Equation
-   rn_mldmin   =   1.0     !  minimum allowable mixed-layer depth estimate (m)
-   rn_mldmax   =1000.0     !  maximum allowable mixed-layer depth estimate (m)
-   rn_wtmix    =  10.0     !  vertical eddy viscosity coeff [m2/s] in the mixed-layer
-   rn_wvmix    =  10.0     !  vertical eddy diffusion coeff [m2/s] in the mixed-layer
-   ln_mldw     = .false.    !  Flag to use or not the mized layer depth param.
 /
 !-----------------------------------------------------------------------
 &namzdf_tke    !   turbulent eddy kinetic dependent vertical diffusion  (ln_zdftke =T)
@@ -634,27 +542,39 @@
                                !        = 0 none ; = 1 add a tke source below the ML
                                !        = 2 add a tke source just at the base of the ML
                                !        = 3 as = 1 applied on HF part of the stress           (ln_cpl=T)
-      nn_htau     =   0       !  type of exponential decrease of tke
+      nn_htau     =   0       !  type of exponential decrease of tke penetration below the ML
+      !                       !        = 0  constant length scale given by rn_htau
+      !                       !        = 1  0.5m at the equator to 30m poleward of 40 degrees
 /
 !-----------------------------------------------------------------------
 &namzdf_iwm    !    internal wave-driven mixing parameterization        (ln_zdfiwm =T)
 !-----------------------------------------------------------------------
    ln_mevar    = .true.    !  variable (T) or constant (F) mixing efficiency
    ln_tsdiff   = .true.    !  account for differential T/S mixing (T) or not (F)
+   cn_dir      = './'      !  root directory for the iwm data location
+   !___________!_________________________!___________________!___________!_____________!________!___________!__________________!__________!_______________!
+   !           !  file name              ! frequency (hours) ! variable  ! time interp.!  clim  ! 'yearly'/ ! weights filename ! rotation ! land/sea mask !
+   !           !                         !  (if <0  months)  !   name    !   (logical) !  (T/F) ! 'monthly' !                  ! pairing  !    filename   !
+   sn_mpb      = 'zdfiwm_forcing'        , -12.              , 'power_bot' , .false.  , .true. , 'yearly' , '' , ''  , ''
+   sn_mpc      = 'zdfiwm_forcing'        , -12.              , 'power_cri' , .false.  , .true. , 'yearly' , '' , ''  , ''
+   sn_mpn      = 'zdfiwm_forcing'        , -12.              , 'power_nsq' , .false.  , .true. , 'yearly' , '' , ''  , ''
+   sn_mps      = 'zdfiwm_forcing'        , -12.              , 'power_sho' , .false.  , .true. , 'yearly' , '' , ''  , ''
+   sn_dsb      = 'zdfiwm_forcing'        , -12.              , 'scale_bot' , .false.  , .true. , 'yearly' , '' , ''  , ''
+   sn_dsc      = 'zdfiwm_forcing'        , -12.              , 'scale_cri' , .false.  , .true. , 'yearly' , '' , ''  , ''
 /
 !-----------------------------------------------------------------------
 &namzdf_tmx    !   tidal mixing parameterization                        ("ln_zdftmx = T")
 !-----------------------------------------------------------------------
    rn_htmx     = 500.      !  vertical decay scale for turbulence (meters)
-   rn_n2min    = 1.e-20     !  threshold of the Brunt-Vaisala frequency (s-1)
+   rn_n2min    = 1.e-20    !  threshold of the Brunt-Vaisala frequency (s-1)
    rn_tfe      = 0.333     !  tidal dissipation efficiency
    rn_me       = 0.2       !  mixing efficiency
-   ln_tmx_itf  = .false.    !  ITF specific parameterisation
+   ln_tmx_itf  = .true.    !  ITF specific parameterisation
    rn_tfe_itf  = 1.        !  ITF tidal dissipation efficiency
    ln_s2004    = .false.   !  Compute zav_tide following Simmons et al (2004)
    ln_sm2005   = .true.    !  Compute zav_tide following Saenko and Merryfield (2005)
-  ln_leewmx = .true.
-   rn_lwm      = 0.3       !  lee wave mixing scaling
+   ln_leewmx   = .true.    !  addition of Lee Wave mixing (.true.) or not (.false.)
+   rn_lwm      =  0.0999   !  lee wave mixing scaling
 /
 !!======================================================================
 !!                  ***  Diagnostics namelists  ***                   !!
@@ -673,7 +593,7 @@
 !-----------------------------------------------------------------------
 &namtrd        !   trend diagnostics                                    (default: OFF)
 !-----------------------------------------------------------------------
-  ln_tra_trd = .false.
+   ln_tra_trd  = .false.   ! (T) 3D tracer trend output (needed var. for ttrd_zdfp, ttrd_zdfp, etc.)
 /
 !
 !!======================================================================
@@ -694,4 +614,3 @@
 !-----------------------------------------------------------------------
    ln_timing   = .true.    !  timing by routine write out in timing.output file
 /
-
