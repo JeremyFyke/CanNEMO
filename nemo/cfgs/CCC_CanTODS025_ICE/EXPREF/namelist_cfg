@@ -27,7 +27,6 @@
    nn_date0    =  010101   !  date at nit_0000 (format yyyymmdd) used if ln_rstart=F or (ln_rstart=T and nn_rstctl=0 or 1)
    ln_rstart   = .false.   !  start from rest (F) or from a restart file (T)
    nn_rstctl   =    0      !  restart control ==> activated only if ln_rstart=T
-   nn_leapy    =       0   !  Leap year calendar (1) or not (0)
       !                          !    = 0 nn_date0 read in namelist ; nn_it000 : read in namelist
       !                          !    = 1 nn_date0 read in namelist ; nn_it000 : check consistancy between namelist and restart
       !                          !    = 2 nn_date0 read in restart  ; nn_it000 : check consistancy between namelist and restart
@@ -228,7 +227,6 @@
 !!               ***  Lateral boundary condition  ***                 !!
 !!                                                                    !!
 !!   namlbc        lateral momentum boundary condition                  (default: NO selection)
-!!   namagrif      agrif nested grid   (read by child model only)       ("key_agrif")
 !!   nam_tide      Tidal forcing                                        (default: OFF)
 !!   nambdy        Unstructured open boundaries                         (default: OFF)
 !!   nambdy_dta    Unstructured open boundaries - external data         (see  nambdy)
@@ -239,28 +237,6 @@
 &namlbc        !   lateral momentum boundary condition                  (default: NO selection)
 !-----------------------------------------------------------------------
    rn_shlat    =    2.     !  no slip
-/
-!-----------------------------------------------------------------------
-&nam_tide      !   tide parameters (#ifdef key_tide)
-!-----------------------------------------------------------------------
-   ln_tide     = .false.      ! Activate tides
-      nn_tide_var   = 1          !  Variant of tidal parameter set and tide-potential computation
-      !                          !     (1: default; 0: compatibility with previous versions)
-      ln_tide_dia   = .false.    !  Enable tidal diagnostic output
-      ln_tide_pot   = .false.   !  use tidal potential forcing
-         rn_tide_gamma = 0.7                   ! Tidal tilt factor
-         ln_scal_load = .false. ! Use scalar approximation for
-            rn_scal_load = 0.094 ! load potential
-         ln_read_load = .false. ! Or read load potential from file
-            cn_tide_load = 'tide_LOAD_grid_T.nc' ! filename for load potential
-
-   ln_tide_ramp  = .true.  !
-      rn_tide_ramp_dt = 10. ! ramp duration in days
-   sn_tide_cnames(1)     = 'M2'      !  name of constituent
-   sn_tide_cnames(2)     = 'S2'
-   sn_tide_cnames(3)     = 'N2'
-   sn_tide_cnames(4)     = 'K1'
-   sn_tide_cnames(5)     = 'O1'
 /
 !-----------------------------------------------------------------------
 &nambdy        !  unstructured open boundaries                          ("key_bdy")
@@ -337,19 +313,6 @@
    cn_dir  =    './'
    ln_full_vel = .true.
 /
-!-----------------------------------------------------------------------
-&nambdy_tide     ! tidal forcing at open boundaries
-!-----------------------------------------------------------------------
-   filtide          = 'tide_north_cantods025'  !  file name root of tidal forcing files
-   ln_bdytide_2ddta = .true.
-/
-!-----------------------------------------------------------------------
-&nambdy_tide     ! tidal forcing at open boundaries
-!-----------------------------------------------------------------------
-   filtide          = 'tide_south_cantods025'  !  file name root of tidal forcing files
-   ln_bdytide_2ddta = .true.
-/
-
 !!======================================================================
 !!                ***  Top/Bottom boundary condition  ***             !!
 !!                                                                    !!
