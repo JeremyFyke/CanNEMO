@@ -44,11 +44,11 @@ PROGRAM nemo_diag_canoe
    LOGICAL   :: exists
    !INTEGER   :: strlen
    INTEGER, DIMENSION(10)            :: ierr
-   REAL, DIMENSION(:), ALLOCATABLE   :: time
+   REAL(kind=8), DIMENSION(:), ALLOCATABLE   :: time
    REAL, DIMENSION(:), ALLOCATABLE   :: ytime
    REAL, DIMENSION(:), ALLOCATABLE   :: x, y
    REAL, DIMENSION(:,:), ALLOCATABLE :: nav_lon_t, nav_lat_t
-   REAL, DIMENSION(:,:), ALLOCATABLE :: time_bnds
+   REAL(kind=8), DIMENSION(:,:), ALLOCATABLE :: time_bnds
    !!-------------------------------------
    !! Establish grid size from input files.
    !!-------------------------------------
@@ -125,7 +125,7 @@ PROGRAM nemo_diag_canoe
    !! Read in the monthly data from NetCDF
    !!-------------------------------------
    ! time_counter
-   CALL getvara ('time_counter', iou2, lm, (/1/), (/lm/), time, 1., 0.)
+   CALL getvard ('time_counter', iou2, lm, (/1/), (/lm/), time, 1., 0.)
    !WRITE(*,*) 'time'
    !WRITE(*,*) time
    ! time_counter attribute
@@ -138,7 +138,7 @@ PROGRAM nemo_diag_canoe
    CALL getatttext (iou2, 'time_counter', 'time_origin', time_origin)
    CALL getatttext (iou2, 'time_counter', 'bounds', bounds)
    ! time_counter_bnds
-   CALL getvara ('time_counter_bnds', iou2, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+   CALL getvard ('time_counter_bnds', iou2, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
    ! nav_lon on grid_T
    CALL getvara ('nav_lon', iou2, imt*jmt, (/1,1/), (/imt,jmt/), nav_lon_t, 1., 0.)
    ! nav_lat on grid_T
@@ -232,8 +232,8 @@ PROGRAM nemo_diag_canoe
       !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_t(:,:), 1., 0.)
       !CALL putvara ('nav_lat', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lat_t(:,:), 1., 0.)
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('CO3sata', iou, imt*jmt*km*lm, (/1,1,1,1/), (/imt, jmt, km, lm/), CO3_sata(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'CO3sata.nc written OK!'
@@ -280,8 +280,8 @@ PROGRAM nemo_diag_canoe
       !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_t(:,:), 1., 0.)
       !CALL putvara ('nav_lat', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lat_t(:,:), 1., 0.)
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('CO3satc', iou, imt*jmt*km*lm, (/1,1,1,1/), (/imt, jmt, km, lm/), CO3_satc(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'CO3satc.nc written OK!'
@@ -328,8 +328,8 @@ PROGRAM nemo_diag_canoe
       !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_t(:,:), 1., 0.)
       !CALL putvara ('nav_lat', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lat_t(:,:), 1., 0.)
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('o2sol', iou, imt*jmt*km*lm, (/1,1,1,1/), (/imt, jmt, km, lm/), o2sol(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'o2sol.nc written OK!'
@@ -376,8 +376,8 @@ PROGRAM nemo_diag_canoe
       !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_t(:,:), 1., 0.)
       !CALL putvara ('nav_lat', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lat_t(:,:), 1., 0.)
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('CO3', iou, imt*jmt*km*lm, (/1,1,1,1/), (/imt, jmt, km, lm/), CO3(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'CO3.nc written OK!'
@@ -424,8 +424,8 @@ PROGRAM nemo_diag_canoe
       !CALL putvara ('nav_lon', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lon_t(:,:), 1., 0.)
       !CALL putvara ('nav_lat', iou, imt*jmt, (/1,1/), (/imt, jmt/), nav_lat_t(:,:), 1., 0.)
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('pH3D', iou, imt*jmt*km*lm, (/1,1,1,1/), (/imt, jmt, km, lm/), pH(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'pH3D.nc written OK!'
@@ -470,8 +470,8 @@ PROGRAM nemo_diag_canoe
       CALL putatttext (iou, 'Omega_C', 'coordinates', 'nav_lat nav_lon')
       CALL enddef (iou)
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('Omega_C', iou, imt*jmt*km*lm, (/1,1,1,1/), (/imt, jmt, km, lm/), Omega_C(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'Omega_C.nc written OK!'
@@ -516,8 +516,8 @@ PROGRAM nemo_diag_canoe
       CALL putatttext (iou, 'Omega_A', 'coordinates', 'nav_lat nav_lon')
       CALL enddef (iou)
       CALL putvara ('deptht', iou, km, (/1/), (/km/), deptht(:), 1., 0.)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('Omega_A', iou, imt*jmt*km*lm, (/1,1,1,1/), (/imt, jmt, km, lm/), Omega_A(:,:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'Omega_A.nc written OK!'
@@ -553,8 +553,8 @@ PROGRAM nemo_diag_canoe
                    'Zsat_A', 'Aragonite saturation horizon depth', 'm')
       CALL putatttext (iou, 'Zsat_A', 'coordinates', 'nav_lat nav_lon')
       CALL enddef (iou)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('Zsat_A', iou, imt*jmt*lm, (/1,1,1/), (/imt, jmt, lm/), zsat_a(:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'Zsat_A.nc written OK!'
@@ -590,8 +590,8 @@ PROGRAM nemo_diag_canoe
                    'Zsat_C', 'Calcite saturation horizon depth', 'm')
       CALL putatttext (iou, 'Zsat_C', 'coordinates', 'nav_lat nav_lon')
       CALL enddef (iou)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('Zsat_C', iou, imt*jmt*lm, (/1,1,1/), (/imt, jmt, lm/), zsat_c(:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'Zsat_C.nc written OK!'
@@ -627,8 +627,8 @@ PROGRAM nemo_diag_canoe
                    'o2min', 'Minimum oxygen concentration', 'mol m^-3')
       CALL putatttext (iou, 'o2min', 'coordinates', 'nav_lat nav_lon')
       CALL enddef (iou)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('o2min', iou, imt*jmt*lm, (/1,1,1/), (/imt, jmt, lm/), o2min(:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'o2min.nc written OK!'
@@ -664,8 +664,8 @@ PROGRAM nemo_diag_canoe
                    'zo2min', 'Depth of minimum oxygen concentration', 'm')
       CALL putatttext (iou, 'zo2min', 'coordinates', 'nav_lat nav_lon')
       CALL enddef (iou)
-      CALL putvara ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
-      CALL putvara ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
+      CALL putvard ('time_counter', iou, lm, (/1/), (/lm/), time, 1., 0.)
+      CALL putvard ('time_counter_bnds', iou, ntbnds*lm, (/1,1/), (/ntbnds,lm/), time_bnds, 1., 0.)
       CALL putvara ('zo2min', iou, imt*jmt*lm, (/1,1,1/), (/imt, jmt, lm/), zo2min(:,:,:), 1., 0.)
       print*, '---------------------'
       print*, 'zo2min.nc written OK!'
