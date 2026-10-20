@@ -30,17 +30,23 @@ for index in $(seq 1 $inner_loop_count); do
     done
   else
     # if not the final chunk, then only delete files that are two years prior to the current year (if they exist) and any ic files
+    # provided they are not also needed next year (i.e., in the edge case where a 3-year dataset is used for forcing)
 
-    # calculate forcing year minus 2
+    # calculate forcing year minus 2 and forcing year plus 1
     # no matter the loop_year parameter, DADA files get labelled with the model year
-    yearca=$(( inner_loop_start_year - run_start_year + 1 ))
-    fym2=$(( yearca - 2 ))
-    if [[ ! -z $iaf_loop_year ]] && [[ ! -z $iaf_year_offset ]] ; then
-      # identify appropriate forcing year given loop and offsets
-      yd=$(( iaf_loop_year - iaf_year_offset ))
-      fym2=$(( iaf_year_offset + 1 + (yd+fym2-1)%yd ))
-    fi
-    fym2=$(echo ${fym2} | awk  '{printf "%04d",$1}')
+    yd=$((iaf_loop_year-iaf_year_offset))
+    ym2=$(( inner_loop_start_year - 2 - iaf_year_offset ))
+    fym2=$(( iaf_year_offset + 1 + ((ym2 - 1)%yd + yd)%yd ))
+
+    safe2delete=1
+    for yp in $(seq -1 2 ); do
+      ypym=$(( inner_loop_start_year + yp - iaf_year_offset ))
+      fypyp=$(( iaf_year_offset + 1 + ((ypyp - 1)%yd + yd)%yd ))
+      if [[ "${fym2}" == "${fypyp}" ]] ; then
+        safe2delete=0
+        break
+      fi
+    done
 
     # get list of all forcing files
     # start by copying imsi_get_input_files (will be modified to identify only the relevant files)

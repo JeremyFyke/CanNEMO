@@ -459,6 +459,7 @@ that are available in the tidal-forcing implementation (see
       <field id="fsitherm"     long_name="Water Flux into Sea Water Due to Sea Ice Thermodynamics"  standard_name="water_flux_into_sea_water_due_to_sea_ice_thermodynamics"  field_ref="fmmflx"  unit="kg/m2/s" > -1 * this </field>
       <field id="snowpre"      long_name="Snow precipitation"                   standard_name="snowfall_flux"                                                        unit="kg/m2/s"   />
       <field id="runoffs"      long_name="River Runoffs"                        standard_name="water_flux_into_sea_water_from_rivers"                                unit="kg/m2/s"   />
+      <field id="rodepth"      long_name="River mouth depth"                    standard_name="river_mouth_depth"                                                    unit="m"         />
       <field id="precip"       long_name="Total precipitation"                  standard_name="precipitation_flux"                                                   unit="kg/m2/s"   />
       <field id="wclosea"      long_name="closed sea empmr correction"          standard_name="closea_empmr"                                                         unit="kg/m2/s"   />
 
