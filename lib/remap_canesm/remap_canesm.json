@@ -11,6 +11,8 @@
  "parent_grid": null,
  "outfile": null,
  "meshfile": "domain_cfg.nc",
+ "parent_mask": "dada_parent_mask.nc",
+ "child_mask": "dada_child_mask.nc",
  "bdyfile": null,
  "forcing": "CanESM",
  "ic_ind":  $dada_ic_min1,
@@ -21,11 +23,14 @@
  "loop": 0,
  "nemo_freq_months": "${dada_freq_chunks}",
  "mor": "${dada_forcing_freq}",
+ "frctype": "${dada_forcing_type}",
  "rvr": null,
  "his2cmor": 0,
  "flip_vel": 0,
  "remap_method": "${dada_remap_method}",
  "convertT2teos10": ${dada_convertT2teos10},
  "convertS2teos10": ${dada_convertS2teos10},
- "smooth_radius": ${dada_smooth_radius}
+ "correctPrecip": ${dada_correctPrecip},
+ "smooth_radius": ${dada_smooth_radius},
+ "ts_var_in":["bigthetao/tavg-ol-hxy-sea","so/tavg-ol-hxy-sea"]
 }

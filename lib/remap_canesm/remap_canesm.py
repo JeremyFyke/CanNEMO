@@ -35,7 +35,7 @@ import numpy as np # for array
 # import specific remapping functions
 from remap_functions.bdy_remap import bdy_remap
 from remap_functions.frc_remap import frc_slice, frc_remap, sos_remap
-from remap_functions.ic_remap import ic_remap,rs_remap
+from remap_functions.ic_remap import ic_remap,rs_remap, ice_ic
 from remap_functions.remap_utils import calc_nemo_chunk_dates
 from remap_functions.rvr_remap import rvr_remap
 
@@ -49,48 +49,55 @@ parser.add_argument("-j","--json",help="Path to JSON file for run-specific optio
 parser.add_argument("-J","--jout",help="Specify path to write a new JSON file with options used to run here. Default: do not write.",default="None")
 
 # additional arguments to overwrite JSON
-parser.add_argument('-I','--runid',help='Run ID.')
-parser.add_argument('-y','--years',help='Years to process. If two years passed, processes years in range(year1,year2+1). If not two years, processes as a list.',action='append',type=int)
-parser.add_argument('-a','--iaf_loop_year',help='Reference year for loop if offset for cyclical forcing.')
 parser.add_argument('-A','--iaf_year_offset',help='Year offset if wanting to use cyclical forcing.')
-parser.add_argument('-P','--parent_path',help='Full path to files containing model output from parent run, ending before the ensemble identifier.\ne.g., /fs/site5/eccc/crd/ccrn/model_output/CMIP6/final/CMIP6/CMIP/CCCma/CanESM5')
-parser.add_argument('-p','--parent_name',help='Name of parent run to help identify output files. Required for finding files.\ne.g., CanESM5')
-parser.add_argument('-e','--parent_ensemble',help='Ensemble identifier for parent run.')
-parser.add_argument('-x','--parent_experiment',help='Experiment (e.g., piControl) for parent run.')
-parser.add_argument('-g','--parent_grid',help='Parent meshfile. Only needed if remapping rivers.')
-parser.add_argument('-o','--outfile',help='Prefix for output file. If None, default name is created based on type of file being produced.')
-parser.add_argument('-m','--meshfile',help='Meshfile for remapping.')
+parser.add_argument('-a','--iaf_loop_year',help='Reference year for loop if offset for cyclical forcing.')
 parser.add_argument('-B','--bdyfile',help='Map to a specific boundary coordinate file (if type=1), e.g., to the Med. Otherwise maps to presumed north/south boudary.')
-parser.add_argument('-F','--forcing',help='Type of forcing CanESM (default) or OMIP')
-parser.add_argument('-i','--ic_ind',help='Index in file of desired time for initial condition.')
-parser.add_argument('-H','--hot_start',help='If remapping IC, generate hotstart file from NEMO restart.')
-parser.add_argument('-X','--Xdeg',help='Slice to contain X degrees either side of the boundary. Should be larger than the parent grid resolution to guarantee border.',type=float)
-parser.add_argument('-R','--run_start_year',help='Run start year if type==-1')
-parser.add_argument('-r','--run_start_month',help='Run start month if type==-1')
-parser.add_argument('-l','--loop',help='Sequencer loop if type==-1')
-parser.add_argument('-f','--nemo_freq_months',help='If type==-1')
-parser.add_argument('-M','--mor',help='CMOR frequency/directory (e.g., 3hr or Amon) for atmospheric forcing.')
-parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
-parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
-parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
-parser.add_argument('-S','--convertS2teos10',help='If 1, convert from Sp to S* (default 0)')
-parser.add_argument('-T','--convertT2teos10',help='If 1, convert from pt to CT (requires -S unless salinity is already S*) (default 0)')
-parser.add_argument('-z','--ts_var_in',help='Array containing names of temperature and salinity in input variables, eg [thetao, so] (default)',type=json.loads)
 parser.add_argument('-b','--remap_method',help='cdo remap method name, one of remapdis, remapnn, remapbil (default)',choices=['remapdis', 'remapnn', 'remapbil'])
-parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0 (default)',type=float)
+parser.add_argument('-c','--his2cmor',help='If 1, look for history file rather than CMORized file.')
+parser.add_argument('-C','--correctPrecip',help='If 1, correct negative rainfall by summing pr + prsn')
+parser.add_argument('-e','--parent_ensemble',help='Ensemble identifier for parent run.')
+parser.add_argument('-F','--forcing',help='Type of forcing CanESM (default) or OMIP')
+parser.add_argument('-f','--nemo_freq_months',help='If type==-1')
+parser.add_argument('-G','--gridTypes',help='dictionary mapping variable source names to the grids to which they should be remapped (t, u , v) in the form {"varin":"grid"} \n \
+        if gridTypes is missing and variable names are supplied, t grid is assumed',type=json.loads) 
+parser.add_argument('-g','--parent_grid',help='Parent meshfile. Only needed if remapping rivers.')
+parser.add_argument('-H','--hot_start',help='If remapping IC, generate hotstart file from NEMO restart.')
+parser.add_argument('-I','--runid',help='Run ID.')
+parser.add_argument('-i','--ic_ind',help='Index in file of desired time for initial condition.')
+parser.add_argument('-K','--parent_mask',help='File containing t, u, v, and f masks from the parent domain')
+parser.add_argument('-k','--child_mask',help='File containing t, u, v, and f masks from the child domain')
+parser.add_argument('-l','--loop',help='Sequencer loop if type==-1')
+parser.add_argument('-M','--mor',help='CMOR frequency/directory (e.g., 3hr or Amon) for atmospheric forcing.')
+parser.add_argument('-m','--meshfile',help='Meshfile for remapping.')
 parser.add_argument('-N','--variables',help='list of variables to process, or lists of lists of the form [[varin, varout, c, attdict],], where \n \
         varin: input variable name\n varout: output variable name \n c: constant multiplier for unit conversion \n \
         attdict: dictionary mapping attribute names to values to be applied to the variable in the output netcdf file \n \
         if missing, trailing list elements are filled with defaults-- varout=varin, c=1, attdict={}',type=json.loads) 
-parser.add_argument('-G','--gridTypes',help='dictionary mapping variable source names to the grids to which they should be remapped (t, u , v) in the form {"varin":"grid"} \n \
-        if gridTypes is missing and variable names are supplied, t grid is assumed',type=json.loads) 
+parser.add_argument('-o','--outfile',help='Prefix for output file. If None, default name is created based on type of file being produced.')
+parser.add_argument('-P','--parent_path',help='Full path to files containing model output from parent run, ending before the ensemble identifier.\ne.g., /fs/site5/eccc/crd/ccrn/model_output/CMIP6/final/CMIP6/CMIP/CCCma/CanESM5')
+parser.add_argument('-p','--parent_name',help='Name of parent run to help identify output files. Required for finding files.\ne.g., CanESM5')
+parser.add_argument('-R','--run_start_year',help='Run start year if type==-1')
+parser.add_argument('-r','--run_start_month',help='Run start month if type==-1')
+parser.add_argument('-S','--convertS2teos10',help='If 1, convert from Sp to S* (default 0)')
+parser.add_argument('-s','--smooth_radius',help='Radius (in decimal degrees) over which to apply smoothing to input field. Does not smooth if =0 (default)',type=float)
+parser.add_argument('-T','--convertT2teos10',help='If 1, convert from pt to CT (requires -S unless salinity is already S*) (default 0)')
+parser.add_argument('-V','--flip_vel',help='Flip velocities in the "north" of the domain if regional fold')
+parser.add_argument('-v','--rvr',help='River file for remapping/scaling of freshwater inputs (if type==3)')
+parser.add_argument('-X','--Xdeg',help='Slice to contain X degrees either side of the boundary. Should be larger than the parent grid resolution to guarantee border.',type=float)
+parser.add_argument('-x','--parent_experiment',help='Experiment (e.g., piControl) for parent run.')
+parser.add_argument('-Y','--frctype',help='CMIP7 varible type; `tpt` (instantaneous) or `tavg` (average)')
+parser.add_argument('-y','--years',help='Years to process. If two years passed, processes years in range(year1,year2+1). If not two years, processes as a list.',action='append',type=int)
+parser.add_argument('-z','--ts_var_in',help='Array containing names of temperature and salinity in input variables, eg [bigthetao/tavg-ol-hxy-sea, so/tavg-ol-hxy-sea] (default). A certain type of processing (i.e., for CMI7) can be specified with "/"',action='append')
 
 # save dictionary of default values:
 defaults={'convertS2teos10':0,
           'convertT2teos10':0,
-          'ts_var_in':['thetao','so'],
+          'correctPrecip':0,
+          'ts_var_in':['bigthetao/tavg-ol-hxy-sea','so/tavg-ol-hxy-sea'],
           'remap_method':'remapbil',
-          'smooth_radius':0}
+          'smooth_radius':0,
+          'mor':'3hr',
+          'frctype':'tpt'}
 
 # parse arguments; convert to dictionary
 prs=vars(parser.parse_args())
@@ -136,7 +143,6 @@ if (not 'variables' in args.keys()) or (args['variables'] is None) or (type(args
     args['variables']=None #homogenize
 arr=np.array(args.pop('variables'))
 s=np.shape(arr)
-print(arr)
 # case list of variable names
 if len(s)==1: # not None and has only input variable names; assume input and output names are the same
     args['trdict']={el:el for el in arr}
@@ -163,7 +169,6 @@ if args['trdict'] is not None and args['gridTypes'] is None:
 
 # convert args back to namespace object
 args=argparse.Namespace(**args)
-print(args)
 # keep track of how long it takes to remap
 start=time.time()
 
@@ -175,7 +180,7 @@ elif args.type==0:
     if args.hot_start==0:
         # restart from rest using history/CMORized files
         if args.trdict is None:
-            args.trdict={'thetao':'temperature','so':'salinity'} # previously hardcoded vRep
+            args.trdict={args.ts_var_in[0]:'temperature',args.ts_var_in[1]:'salinity'}
         if args.varattrs is None:
             args.varattrs={el:{} for el in args.trdict.keys()}
         ic_remap(args)
@@ -183,19 +188,22 @@ elif args.type==0:
         # hot start
         rs_remap(args)
     print(f'Done making IC files!\n{time.time()-start} s elapsed.')
+elif args.type==-100:
+    # make a single-category ice file
+    ice_ic(args)
+    print(f"Done making single-category ice file.\n{time.time()-start} s elapsed.")
 elif args.type==1:
-    # vars2interp=['thetao','so','uo','vo','zos']
     # set default values for dictionaries trdict and uconv that may not be provided
     if args.trdict is None:
-        args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
-        args.gridTypes={'thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
+        args.trdict={args.ts_var_in[0]:'votemper',args.ts_var_in[1]:'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}#{el:el for el in ['thetao','so','uo','vo','zos']} # previously hardcoded vars2interp
+        args.gridTypes={'bigthetao':'t','thetao':'t','so':'t','uo':'u','vo':'v','zos':'t','ts':'t'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount=bdy_remap(args)
     print(f'Done making the boundary files!\n{fcount} files created.\n{time.time()-start} s elapsed.')
 elif args.type==2:
     if args.trdict is None:
-        args.trdict={'thetao':'votemper','so':'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
+        args.trdict={f"{args.ts_var_in[0].split('/')[0]}":'votemper',f"{args.ts_var_in[1].split('/')[0]}":'vosaline','uo':'vozocrtx','vo':'vomecrty','zos':'sossheig'}
     if args.varattrs is None:
         args.varattrs={el:{} for el in args.trdict.keys()}
     fcount,fexpect=frc_slice(args)

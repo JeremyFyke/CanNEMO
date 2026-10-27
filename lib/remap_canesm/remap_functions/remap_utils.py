@@ -23,6 +23,25 @@ import socket
 #####################
 # GENERAL PROCESSING
 #####################
+def splitVar(varIn: str) -> Tuple[str,str]:
+    """
+    If a variable name is passed with a processing type (e.g., in CMIP7 so/tavg-ol-hxy-sea) then the variable
+    is split to allow specific variable to be identified and processed.
+
+    Inputs:
+      varIn - input variable name with/without path
+    Outputs:
+      varOut - just the variable name from varIn
+      varP - if /* included in the name, returns the identified; otherwise returns **
+    """
+
+    if '/' in varIn:
+      varOut,varP=varIn.split('/')
+    else:
+      varOut=varIn ; varP='**'
+
+    return varOut,varP
+
 def calc_nemo_chunk_dates(args: Namespace) -> None:
     """
     Compute the start and end date of the current chunk
@@ -361,7 +380,7 @@ def checkFullYear(frcFile: str) -> None:
             print("  Not enough data in file.")
             print("  Timestep  Days  N in File  N Expected  First Time Last Time")
             print(f"  {tstep} {dstep} {ninf} {nexp} {time[0]} {time[-1]}")
-            if time[0].hour < tstep.seconds/(60*60):
+            if time[0].hour <= tstep.seconds/(60*60):
                 print("  -> Repeating final step at end.")
                 subproc(f"ncks -d time,-1 {frcFile} -O {frcFile}.end\n")
             else:
@@ -391,8 +410,6 @@ def addMetaData(args: Namespace, outFile: str) -> None:
     aDict=args.__dict__
     for aA, aV in vars(args).items():
         if not aA in {'varattrs',}: # set of keys to exclude
-            print(aA,aV)
-            print(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
             err=subscript(f"ncatted -h -a args-{aA},global,c,c,'{aV}' {outFile} -O {outFile}")
 
     return
@@ -420,7 +437,7 @@ def getZ(meshFile: str, outFile: str) -> None:
                    zz=np.squeeze(mF[dV].values)
                 break
             if zz is None: # depths not yet found; check 3d(4d) variable coordinates, assuming typical dimension order ([t,]z,y,x)
-                for dV in ['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature']:
+                for dV in ['e3t_0','tmask','gdept_0','votemper','thetao', 'temperature','bigthetao']:
                     if dV in mF.keys():
                         dims=mF[dV].dims
                         zdim=None
@@ -459,7 +476,6 @@ def intZ(inFile: str, outFile: str, dpth_txt: str) -> None:
     """
 
     cmd=f"cdo -w --no_history intlevel,extrapolate=True,level={dpth_txt} {inFile} {outFile}.int.tmp.nc"
-    print(cmd)
     err=subproc(cmd)
     # fill any missing values vertically
     subproc(f"cdo -w --no_history vertfillmiss {outFile}.int.tmp.nc {outFile}")
@@ -553,7 +569,7 @@ def subscript(cmd: str) -> bytes:
     """
 
     with open("tmp.sh","w") as shFile:
-        shFile.write(f"#!/bin/bash\n\nsource ~/.profile\n\n{cmd}")
+        shFile.write(f"#!/bin/bash\n\n{cmd}\n")
     err=subproc("chmod +x tmp.sh")
     err=subproc("./tmp.sh")          # run temporary shell script
     err=subproc("rm -f tmp.sh")    # remove temporary shell script
@@ -807,6 +823,209 @@ def cleanTmp(pattern: str) -> None:
 
     return
 
+def maskRestartVar(var2mask: str, maskFile: str, varFile: str) -> str:
+    """
+    Identify the appropriate mask for a variable in a restart file.
+    Attempts to infer from how the mask is applied.
+
+    Inputs:
+      var2mask - name of variable to check
+      maskFile - path to file containing t, u, v, f, and w masks
+      varFile - file containing var2mask
+
+    Outputs:
+      maskName - name of the mask; if only surface, appends 0 (e.g., tmask or tmask0)
+                 If no mask is requuired, returns None
+    """
+
+    def checkIfSame(varIn):
+      """
+      Check if all values are identical.
+      """
+      allSame=False
+      if np.nanmin(v2check)==np.nanmax(v2check):
+        allSame=True
+    
+      return allSame
+    
+    def landVar(varIn,maskIn,hasZ,ocn=False):
+      """
+      Mask the variable.
+      """
+      if ocn:
+        maskIn=np.invert(maskIn)
+      if hasZ:
+        maskedVar=varIn[maskIn]
+      else:
+        maskedVar=varIn[maskIn[0,:,:]]
+    
+      return maskedVar
+    
+    def check0Land(varIn,masksIn,hasZ):
+      """
+      Check if all values are 0 in "land" for each mask.
+      """
+      ms=[] ; foundMask=False
+      for mm in masksIn.keys():
+        vLand=landVar(varIn,masksIn[mm],hasZ)
+        if np.logical_and(np.nanmax(vLand)==0,np.nanmin(vLand)==0):
+          foundMask=True
+          ms.append(mm)
+      return ms, foundMask
+    
+    def checkSameLand(varIn,masksIn,hasZ):
+      """
+      Check if non-0 land values are identical in specified grids.
+      """
+      ms=[] ; foundMask=False
+      for mm in masksIn.keys():
+        vLand=landVar(varIn,masksIn[mm],hasZ)
+        vLand=vLand[vLand!=0]
+        if np.nanmax(vLand)==np.nanmin(vLand):
+          foundMask=True
+          ms.append(mm)
+      return ms, foundMask
+
+    def plotUncertain(v4plot,mask4plot,hasZ):
+      """
+      Plot variables with unknown masks.
+      """
+      import matplotlib as mpl
+      mpl.use('Agg')
+      import matplotlib.pyplot as plt
+
+      for mm in mask4plot.keys():
+        for ii in [0,1]:
+          msk=mask4plot[mm].copy()
+          if ii == 1:
+            msk=np.invert(msk)
+          plt.close('all')
+          v2plot=v4plot.copy()
+          if hasZ:
+            v2plot[msk]=np.nan
+            v2plot=v2plot[0,:,:]
+          else:
+            v2plot[msk[0,:,:]]=np.nan
+          plt.pcolor(v2plot)
+          plt.colorbar()
+          plt.title(f"{var2mask} | {mm}mask\n{np.nanmin(v2plot)}-{np.nanmax(v2plot)}")
+          if ii==1:
+            plt.savefig(f"{var2mask}_{mm}mask_land.png")
+          else:
+            plt.savefig(f"{var2mask}_{mm}mask_ocean.png")
+          plt.close('all')
+
+    with xr.open_dataset(maskFile) as msk:
+      masks={}
+      for mM in ['t','u','v','w','f']:
+        if f"{mM}mask" in msk.keys():
+          masks[mM]=msk[f'{mM}mask'].values==0
+      with xr.open_dataset(varFile) as fIn:
+          if 'x' not in fIn.variables[var2mask].dims and 'y' not in fIn.variables[var2mask].dims or var2mask == 'nav_lon' or var2mask == 'nav_lat':
+            return None
+
+          # prep variable and identify if it is 3D
+          zVar=False ; k0='0'
+          if 'nav_lev' in fIn.variables[var2mask].dims:
+            zVar=True ; k0=''
+          if 'numcat' in fIn.variables[var2mask].dims:
+             v2check=fIn[var2mask].sum(dim='numcat',skipna=True).values.squeeze()
+          else:
+             v2check=fIn[var2mask].values.squeeze()
+
+          # Don't bother masking if all values identical everywhere
+          if checkIfSame(v2check):
+            # No mask required
+            return None
+
+          # check which mask has all 0 values over land
+          m0,fM=check0Land(v2check,masks,zVar)
+          if fM and (len(m0) == 1):
+            # only one mask has 0-values everywhere over land
+            return f"{m0[0]}mask{k0}"
+
+          # Check which mask has constant (but non-0) values over land
+          if not fM:
+            mS,fM=checkSameLand(v2check,masks,zVar)
+            if fM and len(mS) == 1:
+              # only one mask has constant (but non-0) values over land
+              return f"{mS[0]}mask{k0}"
+          else:
+            mS=m0.copy()
+
+          # Try defaulting to mask based on name or sequence
+          if fM:
+            mO=mS.copy()
+          else:
+            mO=list(masks.keys())
+          for sV in ['u','v','w']:
+            if var2mask[0]==sV and sV in mO and (var2mask not in ['v_ip','v_il']):
+              m0,defaultMask=check0Land(v2check,{f'{sV}':masks[sV]},zVar)
+              if not defaultMask:
+                m0,defaultMask=checkSameLand(v2check,{f'{sV}':masks[sV]},zVar)
+              if defaultMask:
+                return f"{sV}mask{k0}"
+          for mm in ['t','u','v','f','w']:
+            mask2check={}
+            if mm in mO:
+                m0,defaultMask=check0Land(v2check,{f"{mm}":masks[mm]},zVar)
+                if not defaultMask:
+                  m0,defaultMask=checkSameLand(v2check,{f"{mm}":masks[mm]},zVar)
+                if defaultMask:
+                  return f"{mm}mask{k0}"
+
+          # If made it this far, try hard coding some variables
+          if var2mask in ['dissl','en']:
+            if 'wmask' in masks.keys():
+              return f'wmask{k0}'
+            else:
+              return f'tmask{k0}'
+          elif var2mask[0]=='u':
+            return f'umask{k0}'
+          elif var2mask[0]=='v':
+            return f'vmask{k0}'
+
+          # otherwise error - mask cannot be automatically identified
+          for mm in masks.keys():
+            plotUncertain(v2check,masks,zVar)
+          sys.exit(f"{var2mask}` : mask unknown!! No masks eliminate land")
+
+def correctPrecip(precipFiles: List[str], y1: Optional[int] = None, y2: Optional[int] = None) -> List[str]:
+    """
+    Correct negative precipitation by setting pr to prsn where pr<prsn.
+    Takes list of pr files and finds matching prsn file.
+    Error if no matches found.
+
+    Inputs:
+      precipFiles: list of files containing pr
+      y1/y2: years to select from input file (e.g., in case of multi-year files)
+    Outputs:
+      List of corrected files.
+    """
+
+    outList=[]
+    for prF in precipFiles:
+      print(prF)
+      prsnF=prF.replace('/pr/','/prsn/').replace('/pr_','/prsn_')
+      outPattern=os.path.basename(prF)
+      if os.path.isfile(prsnF):
+        if y1 is not None and y2 is not None:
+          selYear(y1, y2, prF,f"{outPattern.replace('pr_','pry_')}.tmp.nc")
+          selYear(y1, y2, prsnF,f"{outPattern.replace('pr_','prsny_')}.tmp.nc")
+        else:
+          subproc(f"ln -sf {prF} {outPattern.replace('pr_','pry_')}.tmp.nc")
+          subproc(f"ln -sf {prsnF} {outPattern.replace('pr_','prsny_')}.tmp.nc")
+        subproc(f"cdo --no_history merge {outPattern.replace('pr_','pry_')}.tmp.nc {outPattern.replace('pr_','prsny_')}.tmp.nc {outPattern.replace('pr_','pr2_')}.tmp.nc")
+        subscript(f"ncap2 -s 'where(pr < prsn) pr=prsn' {outPattern.replace('pr_','pr2_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")
+        subproc(f"ncks -x -v prsn {outPattern.replace('pr_','totprec_')}.tmp.nc -O {outPattern.replace('pr_','totprec_')}.tmp.nc")
+      if os.path.isfile(f"{outPattern.replace('pr_','totprec_')}.tmp.nc"):
+        outList.append(f"{outPattern.replace('pr_','totprec_')}.tmp.nc")
+
+    if len(outList) == 0:
+      raise RuntimeError(f"Could not apply precipitation correction!!")
+
+    return outList
+
 def convert2teos10(tIn: Optional[str] = None, sIn: Optional[str]=None, tfileIn: Optional[str]=None, sfileIn: Optional[str]=None, tfileOut: Optional[str]=None, sfileOut: Optional[str]=None, convertT: Optional[bool] = False, convertS: Optional[bool] = False) -> None:
     """
     Convert potential temperature and/or salinity to conservative temperature (CT) and/or preformed salinity (S*).
@@ -934,9 +1153,13 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
         Writes a new "CMOR-like" file to fOut
     """
     if args.parent_name.lower()=='glorys':
+        swappedTheta=False
+        if var4cmor=='bigthetao':
+          swappedThetao=True
+          var4cmor='thetao'
         ftype={'thetao':'grid_[tT]','so':'grid_[tT]','zos':'grid_[tT]','uo':'grid_[tT]','vo':'grid_[tT]'}
     else:
-        ftype={'thetao':'grid_[tT]','so':'grid_[tT]','zos':'grid_[tT]','uo':'grid_[uU]','vo':'grid_[vV]'}
+        ftype={'bigthetao':'grid_[tT]','thetao':'grid_[tT]','so':'grid_[tT]','zos':'grid_[tT]','uo':'grid_[uU]','vo':'grid_[vV]'}
     lev={'grid_[tT]':'deptht','grid_[uU]':'depthu','grid_[vV]':'depthv'}
 
     # find correct file
@@ -947,7 +1170,6 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
     flist=np.array(sorted(glob.glob(varPath,recursive=True)))
     if len(flist)==0 and 'glorys' in args.parent_name.lower():
       varPath=os.path.join(pPath,f"cmems_mod_glo_*{fYear}*.nc")
-      print(varPath)
       flist=np.array(sorted(glob.glob(varPath,recursive=True)))
       # keep only files that contain variable name or "multi-var"
       flist=flist[np.array([np.logical_or(var4cmor in fle,'multi-var' in fle) for fle in flist])]
@@ -1027,6 +1249,10 @@ def his2cmor(var4cmor: str, fYear: int, fOut: str, args: Namespace, bN: Optional
         else:
             cmfile=[f'{cmfile}.ij.tmp.nc']
 
+    if args.parent_name.lower()=='glorys':
+        if swappedTheta:
+          subproc(f"ncrename -h -v thetao,bigthetao {cmfile} -O {cmfile}")
+
     return cmfile
 
 def concatFiles(catvarlist: list, ftemplateIn: str, fnameOut: str) -> None:
@@ -1041,7 +1267,8 @@ def concatFiles(catvarlist: list, ftemplateIn: str, fnameOut: str) -> None:
     """
     
     flist=[]; ccount=0
-    for vV in catvarlist:
+    for vC in catvarlist:
+        vV,_=splitVar(vC)
         fname=ftemplateIn.replace('VV',vV) 
         if os.path.isfile(fname):
             print(f"Adding: {fname}")

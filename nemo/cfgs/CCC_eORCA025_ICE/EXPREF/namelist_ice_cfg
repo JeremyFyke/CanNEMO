@@ -80,9 +80,17 @@
 !------------------------------------------------------------------------------
 &namini         !   Ice initialization  (if ln_rstart = .false.)
 !------------------------------------------------------------------------------
+   nn_iceini_file = 0
    rn_thres_sst     =   1.0           !  max temp. above Tfreeze with initial ice = (sst - tfreeze)
    rn_hti_ini_n     =   2.0           !  initial ice thickness       (m), North
    rn_hti_ini_s     =   1.0           !        "            "             South
+   ! Following only used if nn_iceini_file = 1 (e.g., CanTODS)
+   sn_hti = 'ice_restart'    , -12. ,'sithick'   ,  .false.  , .true., 'yearly'  , '' , '', ''
+   sn_hts = 'ice_restart'    , -12. ,'sisnthick'   ,  .false.  , .true., 'yearly'  , '' , '', ''
+   sn_ati = 'ice_restart'    , -12. ,'siconc'   ,  .false.  , .true., 'yearly'  , '' , '', ''
+   sn_smi = 'ice_restart'    , -12. ,'sisaltconc'   ,  .false.  , .true., 'yearly'  , '' , '', ''
+   sn_tmi = 'ice_restart'    , -12. ,'iicetemp'   ,  .false.  , .true., 'yearly'  , '' , '', ''
+   sn_tsu = 'ice_restart'    , -12. ,'ts'   ,  .false.  , .true., 'yearly'  , '' , '', ''
 /
 !------------------------------------------------------------------------------
 &namalb         !   albedo parameters
