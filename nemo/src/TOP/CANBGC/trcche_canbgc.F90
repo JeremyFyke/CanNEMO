@@ -505,6 +505,7 @@ CONTAINS
       REAL(wp) ::   zak1, zak2, zakb, zakw, zakp1, zakp2, zakp3, zaksi
       REAL(wp) ::   zck1, zck2, zckw, zckb, zckp1, zckp2, zckp3, zcksi
       REAL(wp) ::   ztmas, ztmas1
+      REAL(wp) ::   zt, zt2, zcek1, ztgg, ztgg2, ztgg3, ztgg4, ztgg5, zoxy
       !!---------------------------------------------------------------------
 
       IF( ln_timing )  CALL timing_start('trc_che_init_2D')
@@ -575,6 +576,39 @@ CONTAINS
              END DO
           END DO
 
+! solubility of CO2 and O2 in seawater (note the names of these arrays are different from the PISCES-based one used in CanESM5)
+          DO jj = 1, jpj
+            DO ji = 1, jpi
+
+            ztmas   = tmask_bgc_closea(ji,jj,1)
+            ztmas1  = 1. - tmask_bgc_closea(ji,jj,1)
+            !                             ! SET ABSOLUTE TEMPERATURE
+            ztkel = ts(ji,jj,1,jp_tem,Kmm) + 273.15
+            zt    = ztkel * 0.01
+            zt2   = zt * zt
+            !
+            zsal  = ts(ji,jj,1,jp_sal,Kmm)*ztmas + ztmas1*35.
+            zsal  = MAX(zsal,4.)
+            zsal2 = zsal * zsal
+            zlogt = LOG( zt )
+            !                             ! LN(K0) OF SOLUBILITY OF CO2 (EQ. 12, WEISS, 1980)
+            !                             !     AND FOR THE ATMOSPHERE FOR NON IDEAL GAS
+            zcek1 = ca0 + ca1 / zt + ca2 * zlogt + ca3 * zt2 + zsal * ( ca4 + ca5 * zt + ca6 * zt2 )
+            !                             ! LN(K0) OF SOLUBILITY OF O2 and N2 in ml/L (EQ. 8, GARCIA AND GORDON, 1992)
+            ztgg  = LOG( ( 298.15 - ts(ji,jj,1,jp_tem,Kmm) ) / ztkel )  ! Set the GORDON & GARCIA scaled temperature
+            ztgg2 = ztgg  * ztgg
+            ztgg3 = ztgg2 * ztgg
+            ztgg4 = ztgg3 * ztgg
+            ztgg5 = ztgg4 * ztgg
+            zoxy  = ox0 + ox1 * ztgg + ox2 * ztgg2 + ox3 * ztgg3 + ox4 * ztgg4 + ox5 * ztgg5   &
+                   + zsal * ( ox6 + ox7 * ztgg + ox8 * ztgg2 + ox9 * ztgg3 ) +  ox10 * zsal2
+
+            !                             ! SET SOLUBILITIES OF O2 AND CO2 
+            K0CO2(ji,jj) = EXP( zcek1 ) * 1.025                         ! use reference density
+            K0O2(ji,jj) = ( EXP( zoxy  ) * o2atm ) * oxyco              ! mol/(L atm)
+            !
+            END DO
+          END DO
       ! -------------------------------
       !
       IF( ln_timing )  CALL timing_stop('trc_che_init_2D')
